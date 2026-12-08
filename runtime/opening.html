@@ -1,0 +1,5465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>奥瑞利安大陆 · 自定义开局面板预览（典籍启封 · 梦境对话 · 命运手稿）</title>
+<style>
+  :root {
+    --aur-open-bg: #030408;
+    --aur-open-ink: #f4f6fb;
+    --aur-open-ink-soft: #b8c2d8;
+    --aur-open-silver: #d8e1f2;
+    --aur-open-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    --aur-open-ui: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+
+    /* 第三幕：老化羊皮纸 & 绯红火漆复古色阶 */
+    --aur-paper-bg: #efdfb8;
+    --aur-paper-bg-deep: #ddc292;
+    --aur-paper-wash: rgba(110, 72, 34, 0.065);
+    --aur-paper-wash-strong: rgba(255, 250, 236, 0.52);
+    --aur-paper-border: rgba(112, 74, 36, 0.32);
+    --aur-paper-border-strong: rgba(102, 64, 28, 0.62);
+    --aur-paper-ink: #2c1a0e;
+    --aur-paper-ink-soft: #5c3f26;
+    --aur-paper-ink-muted: #7f5f3e;
+    --aur-wax: #7f2224;
+    --aur-wax-hover: #992a2d;
+    --aur-wax-deep: #541416;
+    --aur-wax-soft: rgba(127, 34, 36, 0.12);
+    --aur-brass: #9a6d2a;
+    --aur-brass-soft: rgba(154, 109, 42, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #151722 0%, #0b0c12 52%, #050508 100%);
+    color: #d6dce8;
+    font-family: var(--aur-open-ui);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px 40px;
+    gap: 12px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 离线预览控制条（正式嵌入酒馆时移除） ===== */
+  .aur-preview-bar {
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(12, 14, 22, 0.92);
+    border: 1px solid rgba(185, 198, 224, 0.24);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #c5cfe0;
+  }
+
+  .aur-preview-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .aur-preview-label {
+    color: #8f9bb4;
+    margin-right: 2px;
+  }
+
+  .aur-preview-btn {
+    background: linear-gradient(180deg, #232836 0%, #141720 100%);
+    color: #e3e9f5;
+    border: 1px solid #4c566d;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    border-radius: 3px;
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  }
+
+  .aur-preview-btn:hover,
+  .aur-preview-btn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #374056 0%, #1e2331 100%);
+    border-color: #d3dff4;
+    color: #ffffff;
+  }
+
+  /* ===== 模拟 SillyTavern 首楼容器 ===== */
+  .aur-st-shell {
+    width: 100%;
+    max-width: 980px;
+    transition: max-width 0.22s ease;
+  }
+
+  .aur-st-shell.is-narrow {
+    max-width: 700px;
+  }
+
+  .aur-st-shell.is-mobile {
+    max-width: 390px;
+  }
+
+  /* ===== 开局主舞台 ===== */
+  .aur-open-stage {
+    position: relative;
+    width: 100%;
+    min-height: clamp(520px, 76vh, 680px);
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 48%, rgba(22, 28, 48, 0.44) 0%, rgba(7, 9, 16, 0.92) 56%, #020306 100%);
+    border: 1px solid rgba(206, 218, 240, 0.14);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 0 80px rgba(0, 0, 0, 0.65);
+    user-select: none;
+    isolation: isolate;
+  }
+
+  .aur-st-shell.is-mobile .aur-open-stage {
+    min-height: 540px;
+    border-radius: 8px;
+  }
+
+  .aur-open-stage.is-dream {
+    background:
+      radial-gradient(ellipse 64% 52% at 50% 50%, rgba(16, 19, 32, 0.32) 0%, rgba(4, 5, 9, 0.96) 58%, #010103 100%);
+  }
+
+  .aur-open-stage.is-dream.is-eerie {
+    background:
+      radial-gradient(ellipse 56% 48% at 50% 50%, rgba(36, 12, 26, 0.42) 0%, rgba(6, 4, 10, 0.97) 56%, #000000 100%);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.86), inset 0 0 110px rgba(34, 4, 18, 0.62);
+  }
+
+  /* 第三幕与已启程态：暖烛复古书案底色，解除不可选文本 */
+  .aur-open-stage.is-folio-mode {
+    min-height: 580px;
+    user-select: text;
+    background:
+      radial-gradient(ellipse 76% 48% at 50% 6%, rgba(112, 72, 34, 0.34) 0%, rgba(30, 20, 13, 0.94) 56%, #110b07 100%);
+    border-color: rgba(186, 146, 94, 0.32);
+    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.82), inset 0 0 90px rgba(0, 0, 0, 0.68);
+  }
+
+  .aur-open-stage.is-committed-mode {
+    min-height: auto;
+    user-select: text;
+    background:
+      radial-gradient(ellipse 78% 60% at 50% 10%, rgba(92, 58, 28, 0.3) 0%, #150e09 70%, #0d0805 100%);
+    border-color: rgba(186, 146, 94, 0.36);
+  }
+
+  /* 粒子画布层（白蝶 + 萤火虫 + 细微星尘） */
+  .aur-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* 右上角极简跳过键 */
+  .aur-skip-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 40;
+    background: rgba(14, 17, 26, 0.36);
+    border: 1px solid rgba(216, 225, 242, 0.18);
+    color: rgba(216, 225, 242, 0.52);
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.25s ease;
+  }
+
+  .aur-skip-btn:hover,
+  .aur-skip-btn:focus-visible {
+    color: rgba(246, 249, 255, 0.92);
+    border-color: rgba(224, 234, 252, 0.48);
+    background: rgba(22, 27, 42, 0.68);
+    outline: none;
+  }
+
+  .aur-skip-btn[hidden] {
+    display: none;
+  }
+
+  /* 通用幕切换层 */
+  .aur-act {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.72s ease, visibility 0.72s ease;
+  }
+
+  .aur-act.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* =========================================================
+     第一幕 · 典籍封面 + 3D 缓慢翻页 + 做旧羊皮纸 + 白蝶涌出
+     ========================================================= */
+  .aur-act-book {
+    z-index: 10;
+    gap: 24px;
+  }
+
+  .aur-book-aura {
+    position: absolute;
+    width: clamp(280px, 44vw, 440px);
+    height: clamp(320px, 52vw, 480px);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(216, 232, 255, 0.17) 0%,
+      rgba(130, 156, 214, 0.08) 42%,
+      rgba(0, 0, 0, 0) 72%
+    );
+    filter: blur(18px);
+    pointer-events: none;
+    animation: aurAuraBreath 5.2s ease-in-out infinite;
+    transition: transform 1.4s ease, opacity 1.2s ease, filter 1.2s ease;
+  }
+
+  .aur-act-book.is-opening .aur-book-aura {
+    transform: scale(1.75);
+    opacity: 0.95;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(226, 236, 255, 0.24) 38%,
+      rgba(0, 0, 0, 0) 72%
+    );
+  }
+
+  .aur-book-scene {
+    position: relative;
+    perspective: 1450px;
+    z-index: 2;
+    transition: transform 2.1s cubic-bezier(0.22, 0.85, 0.3, 1), opacity 0.9s ease;
+  }
+
+  .aur-act-book.is-opening .aur-book-scene {
+    transform: translateX(clamp(32px, 6vw, 72px)) scale(1.06);
+  }
+
+  .aur-act-book.is-fading-out .aur-book-scene {
+    opacity: 0;
+    transform: translateX(clamp(44px, 7vw, 88px)) scale(1.12);
+  }
+
+  .aur-book-btn {
+    position: relative;
+    display: block;
+    width: clamp(206px, 31vw, 276px);
+    aspect-ratio: 568 / 760;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: filter 0.32s ease, transform 0.35s ease;
+    outline: none;
+  }
+
+  .aur-book-body {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: aurBookFloat 5s ease-in-out infinite;
+    transition: transform 0.35s ease;
+  }
+
+  .aur-st-shell.is-mobile .aur-book-btn {
+    width: 214px;
+  }
+
+  .aur-book-btn:hover,
+  .aur-book-btn:focus-visible {
+    filter: drop-shadow(0 0 24px rgba(215, 232, 255, 0.32));
+  }
+
+  .aur-book-btn:focus-visible {
+    outline: 1px solid rgba(220, 232, 255, 0.55);
+    outline-offset: 10px;
+    border-radius: 6px;
+  }
+
+  .aur-act-book.is-opening .aur-book-btn {
+    cursor: default;
+  }
+
+  .aur-act-book.is-opening .aur-book-body {
+    animation: none;
+    transform: rotateX(7deg);
+  }
+
+  .aur-book-shadow {
+    position: absolute;
+    left: 10%;
+    right: 8%;
+    bottom: -26px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 74%);
+    filter: blur(6px);
+    pointer-events: none;
+    animation: aurShadowBreath 5s ease-in-out infinite;
+    transition: opacity 0.6s ease;
+  }
+
+  .aur-act-book.is-opening .aur-book-shadow {
+    opacity: 0.25;
+  }
+
+  /* 书本底层 + 做旧羊皮纸内页块 */
+  .aur-book-base {
+    position: absolute;
+    inset: 3% 4% 3% 9%;
+    border-radius: 3px 10px 10px 3px;
+    background:
+      radial-gradient(ellipse 74% 66% at 54% 48%, rgba(246, 232, 198, 0.92) 0%, rgba(226, 200, 152, 0.88) 56%, rgba(186, 151, 98, 0.96) 100%),
+      radial-gradient(circle at 22% 18%, rgba(138, 96, 46, 0.24) 0%, transparent 46%),
+      radial-gradient(circle at 82% 84%, rgba(122, 82, 38, 0.28) 0%, transparent 52%),
+      linear-gradient(90deg, #3c2a18 0%, #8e6c3f 3.5%, #e2cb9c 10%, #eddab2 48%, #d9bc86 91%, #b08a52 100%);
+    box-shadow:
+      inset 18px 0 30px rgba(48, 30, 12, 0.56),
+      inset -8px 0 18px rgba(104, 72, 34, 0.42),
+      inset 0 10px 18px rgba(124, 88, 42, 0.26),
+      inset 0 -10px 18px rgba(104, 70, 32, 0.3),
+      6px 10px 26px rgba(0, 0, 0, 0.72);
+    transform: translateZ(-10px);
+    overflow: hidden;
+  }
+
+  .aur-book-base::before {
+    content: "";
+    position: absolute;
+    inset: 13px 14px 13px 18px;
+    border: 1px solid rgba(112, 78, 38, 0.46);
+    border-radius: 3px;
+    background:
+      radial-gradient(circle at 50% 48%, transparent 32%, rgba(126, 88, 44, 0.26) 33%, rgba(126, 88, 44, 0.26) 34.5%, transparent 35.5%),
+      radial-gradient(circle at 50% 48%, transparent 48%, rgba(126, 88, 44, 0.2) 49%, rgba(126, 88, 44, 0.2) 50%, transparent 51%),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 13px,
+        rgba(116, 82, 42, 0.14) 13px,
+        rgba(116, 82, 42, 0.14) 14px
+      );
+    box-shadow: inset 0 0 16px rgba(124, 86, 40, 0.22);
+    opacity: 0.92;
+  }
+
+  .aur-book-base::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 18% 72%, rgba(116, 78, 34, 0.16) 0%, transparent 28%),
+      radial-gradient(circle at 78% 24%, rgba(128, 86, 38, 0.14) 0%, transparent 24%),
+      repeating-linear-gradient(90deg, rgba(90, 58, 22, 0.03) 0px, rgba(90, 58, 22, 0.03) 1px, transparent 1px, transparent 4px);
+    pointer-events: none;
+  }
+
+  .aur-book-core-glow {
+    position: absolute;
+    inset: -26% -30%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 48% 50%,
+      rgba(255, 253, 245, 0.84) 0%,
+      rgba(255, 244, 214, 0.44) 28%,
+      rgba(224, 236, 255, 0.18) 54%,
+      rgba(255, 255, 255, 0) 76%
+    );
+    opacity: 0;
+    transform: scale(0.32);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 1.65s ease 0.4s, transform 2.1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+  }
+
+  .aur-act-book.is-opening .aur-book-core-glow {
+    opacity: 0.88;
+    transform: scale(1.68);
+  }
+
+  .aur-book-sheet {
+    position: absolute;
+    inset: 3.4% 4.4% 3.4% 9.2%;
+    border-radius: 2px 9px 9px 2px;
+    background:
+      radial-gradient(ellipse 80% 72% at 50% 50%, rgba(247, 234, 202, 0.96) 0%, rgba(226, 200, 152, 0.94) 62%, rgba(192, 158, 106, 0.96) 100%),
+      linear-gradient(90deg, #987547 0%, #e7d2a4 10%, #f1e1ba 54%, #d5b67e 100%);
+    transform-origin: left center;
+    transform: rotateY(0deg) translateZ(1px);
+    opacity: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 14px 0 22px rgba(62, 40, 16, 0.32),
+      inset -6px 0 12px rgba(112, 78, 36, 0.25),
+      0 0 16px rgba(255, 246, 218, 0.34);
+    z-index: 3;
+  }
+
+  .aur-book-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(124, 88, 44, 0.28);
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 15px,
+      rgba(122, 86, 44, 0.11) 15px,
+      rgba(122, 86, 44, 0.11) 16px
+    );
+  }
+
+  .aur-act-book.is-opening .aur-book-sheet {
+    opacity: 0.96;
+  }
+
+  .aur-act-book.is-opening .aur-book-sheet.s1 {
+    transition: transform 1.85s cubic-bezier(0.22, 0.84, 0.3, 1) 0.48s, opacity 0.35s ease 0.35s;
+    transform: rotateY(-152deg) translateZ(2px);
+  }
+
+  .aur-act-book.is-opening .aur-book-sheet.s2 {
+    transition: transform 1.95s cubic-bezier(0.22, 0.84, 0.3, 1) 0.78s, opacity 0.35s ease 0.62s;
+    transform: rotateY(-136deg) translateZ(3px);
+  }
+
+  .aur-act-book.is-opening .aur-book-sheet.s3 {
+    transition: transform 2.05s cubic-bezier(0.22, 0.84, 0.3, 1) 1.08s, opacity 0.35s ease 0.9s;
+    transform: rotateY(-118deg) translateZ(4px);
+  }
+
+  .aur-book-cover-leaf {
+    position: absolute;
+    inset: 0;
+    transform-origin: 9% center;
+    transform-style: preserve-3d;
+    z-index: 6;
+    transition: transform 2.15s cubic-bezier(0.22, 0.82, 0.28, 1);
+  }
+
+  .aur-act-book.is-reset-instant .aur-book-scene,
+  .aur-act-book.is-reset-instant .aur-book-cover-leaf,
+  .aur-act-book.is-reset-instant .aur-book-sheet,
+  .aur-act-book.is-reset-instant .aur-book-core-glow,
+  .aur-act-book.is-reset-instant .aur-book-aura {
+    transition: none !important;
+  }
+
+  .aur-book-btn:hover .aur-book-cover-leaf {
+    transform: rotateY(-10deg);
+  }
+
+  .aur-act-book.is-opening .aur-book-cover-leaf,
+  .aur-act-book.is-opening .aur-book-btn:hover .aur-book-cover-leaf {
+    transform: rotateY(-162deg);
+  }
+
+  .aur-cover-front,
+  .aur-cover-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .aur-cover-front {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aur-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.72));
+    pointer-events: none;
+  }
+
+  .aur-crystal-glint {
+    position: absolute;
+    left: 52.5%;
+    top: 49.5%;
+    width: 24%;
+    height: 24%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(208, 228, 255, 0.34) 44%,
+      rgba(255, 255, 255, 0) 76%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: aurCrystalPulse 3.6s ease-in-out infinite;
+  }
+
+  .aur-cover-back {
+    transform: rotateY(180deg);
+    inset: 2% 4% 2% 8%;
+    border-radius: 10px 3px 3px 10px;
+    background: radial-gradient(circle at 50% 50%, #171c2b 0%, #0d1019 68%, #090b12 100%);
+    border: 2px solid #2e364a;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.8), inset -10px 0 20px rgba(0, 0, 0, 0.55);
+  }
+
+  .aur-cover-back::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(188, 202, 228, 0.28);
+    border-radius: 6px;
+  }
+
+  .aur-book-hint {
+    position: relative;
+    z-index: 3;
+    font-family: var(--aur-open-serif);
+    font-size: clamp(13px, 1.5vw, 15px);
+    letter-spacing: 0.24em;
+    color: rgba(226, 234, 248, 0.78);
+    text-shadow: 0 0 14px rgba(206, 224, 255, 0.35);
+    animation: aurSacredBreath 3.8s ease-in-out infinite;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .aur-act-book.is-opening .aur-book-hint {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: none;
+  }
+
+  /* =========================================================
+     第二幕 · 漆黑梦境对话 + 萤火虫微光 + 缓慢浮起神圣呼吸字
+     ========================================================= */
+  .aur-act-dream {
+    z-index: 15;
+    background: transparent;
+    cursor: pointer;
+    padding: 44px 28px;
+  }
+
+  .aur-act-dream.is-awaiting-name {
+    cursor: default;
+  }
+
+  .aur-dream-center {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 640px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 28px;
+  }
+
+  .aur-dream-line-slot {
+    position: relative;
+    width: 100%;
+    min-height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aur-dream-line {
+    font-family: var(--aur-open-serif);
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 500;
+    line-height: 1.75;
+    letter-spacing: 0.14em;
+    color: #f6f8fd;
+    max-width: 100%;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-shadow:
+      0 0 10px rgba(255, 251, 238, 0.56),
+      0 0 26px rgba(214, 228, 255, 0.36),
+      0 0 54px rgba(176, 204, 255, 0.18);
+    will-change: transform, opacity, filter;
+  }
+
+  .aur-st-shell.is-mobile .aur-dream-line {
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    padding: 0 4px;
+  }
+
+  .aur-dream-line.is-entering {
+    animation:
+      aurRiseSacred 1.45s cubic-bezier(0.16, 0.82, 0.26, 1) forwards,
+      aurSacredBreath 4.4s ease-in-out 1.45s infinite;
+  }
+
+  .aur-dream-line.is-leaving {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    animation: aurFloatAway 0.72s cubic-bezier(0.36, 0, 0.64, 1) forwards;
+  }
+
+  .aur-dream-line.is-playful {
+    color: #f4f7ff;
+    text-shadow:
+      0 0 12px rgba(232, 240, 255, 0.62),
+      0 0 28px rgba(196, 214, 255, 0.36),
+      0 0 56px rgba(164, 190, 255, 0.2);
+  }
+
+  .aur-dream-line.is-giggle {
+    letter-spacing: 0.22em;
+    color: #fbf5ff;
+    text-shadow:
+      -2px 0 rgba(214, 56, 108, 0.72),
+      2px 0 rgba(120, 178, 255, 0.66),
+      0 0 22px rgba(242, 224, 255, 0.84),
+      0 0 48px rgba(176, 46, 108, 0.34);
+  }
+
+  .aur-dream-line.is-giggle.is-entering {
+    animation:
+      aurRiseSacred 1.25s cubic-bezier(0.16, 0.82, 0.26, 1) forwards,
+      aurEerieTwitch 1.9s steps(1, end) 1.25s infinite;
+  }
+
+  .aur-giggle-char {
+    display: inline-block;
+    will-change: transform, opacity, filter;
+    animation: aurEerieCharJitter 1.35s steps(1, end) infinite;
+    animation-delay: calc(var(--i, 0) * -0.23s);
+  }
+
+  .aur-name-box {
+    width: min(340px, 90%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    transition: opacity 0.75s ease 0.28s, transform 0.75s cubic-bezier(0.2, 0.88, 0.28, 1) 0.28s;
+  }
+
+  .aur-name-box.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .aur-name-box[hidden] {
+    display: none;
+  }
+
+  .aur-name-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .aur-name-input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(220, 232, 255, 0.42);
+    padding: 10px 14px;
+    text-align: center;
+    font-family: var(--aur-open-serif);
+    font-size: 19px;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+    caret-color: #eef4ff;
+    text-shadow: 0 0 12px rgba(226, 236, 255, 0.45);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    outline: none;
+  }
+
+  .aur-name-input::placeholder {
+    color: rgba(190, 204, 232, 0.42);
+    font-size: 15px;
+    letter-spacing: 0.16em;
+  }
+
+  .aur-name-input:focus {
+    border-bottom-color: rgba(255, 252, 240, 0.88);
+    box-shadow: 0 8px 22px -12px rgba(226, 238, 255, 0.55);
+  }
+
+  .aur-name-submit {
+    min-width: 132px;
+    min-height: 40px;
+    padding: 8px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(228, 236, 252, 0.42);
+    background: radial-gradient(circle at 50% 0%, rgba(235, 242, 255, 0.16) 0%, rgba(20, 24, 38, 0.52) 100%);
+    color: #f4f7ff;
+    font-family: var(--aur-open-serif);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(208, 224, 255, 0.16);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .aur-name-submit:hover,
+  .aur-name-submit:focus-visible {
+    border-color: rgba(255, 252, 240, 0.86);
+    box-shadow: 0 0 24px rgba(235, 244, 255, 0.34);
+    background: radial-gradient(circle at 50% 0%, rgba(245, 249, 255, 0.24) 0%, rgba(28, 34, 52, 0.66) 100%);
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  .aur-name-error {
+    min-height: 18px;
+    font-family: var(--aur-open-serif);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: rgba(255, 214, 178, 0.88);
+    text-shadow: 0 0 10px rgba(255, 200, 150, 0.32);
+  }
+
+  .aur-dream-cue {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    color: rgba(212, 224, 246, 0.52);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .aur-dream-cue.is-shown {
+    opacity: 1;
+    animation: aurCuePulse 2.8s ease-in-out infinite;
+  }
+
+  .aur-dream-cue-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(242, 246, 255, 0.78);
+    box-shadow: 0 0 10px rgba(230, 240, 255, 0.8);
+  }
+
+  /* =========================================================
+     全屏圣光 / 白光特效层
+     ========================================================= */
+  .aur-whiteout {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle at 50% 50%,
+      #ffffff 0%,
+      rgba(255, 255, 255, 0.98) 42%,
+      rgba(240, 246, 255, 0.96) 100%
+    );
+    transition: opacity 0.75s ease;
+  }
+
+  .aur-whiteout.is-book-flash {
+    opacity: 1;
+    transition: opacity 0.95s ease;
+  }
+
+  .aur-whiteout.is-book-fade {
+    opacity: 0;
+    transition: opacity 1.15s ease;
+  }
+
+  .aur-whiteout.is-ending-bloom {
+    opacity: 1;
+    transition: opacity 1.15s cubic-bezier(0.28, 0.08, 0.22, 1);
+  }
+
+  .aur-whiteout.is-ending-fade {
+    opacity: 0;
+    transition: opacity 0.95s ease;
+  }
+
+  /* =========================================================
+     第三幕 · 老化羊皮纸分页手稿 & 绯红火漆印章（三轨模式）
+     ========================================================= */
+  .aur-act-folio {
+    position: relative;
+    inset: auto;
+    display: none;
+    width: 100%;
+    padding: 18px 20px 26px;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 14;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .aur-act-folio.is-active {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    animation: aurFolioReveal 0.6s ease forwards;
+  }
+
+  .aur-st-shell.is-narrow .aur-act-folio {
+    padding: 14px 12px 22px;
+  }
+
+  .aur-st-shell.is-mobile .aur-act-folio {
+    padding: 10px 6px 18px;
+    gap: 8px;
+  }
+
+  /* 书案顶部导览条（三轨模式书签 + 回看按钮） */
+  .aur-desk-topbar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 0 8px;
+  }
+
+  .aur-st-shell.is-mobile .aur-desk-topbar {
+    padding: 0 4px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .aur-mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+    flex: 1 1 auto;
+  }
+
+  .aur-st-shell.is-mobile .aur-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .aur-mode-tab {
+    position: relative;
+    text-align: left;
+    padding: 8px 14px 9px;
+    border-radius: 6px 6px 2px 2px;
+    border: 1px solid rgba(196, 158, 102, 0.28);
+    border-bottom-color: rgba(196, 158, 102, 0.16);
+    background: linear-gradient(180deg, rgba(48, 34, 22, 0.88) 0%, rgba(30, 21, 14, 0.94) 100%);
+    color: #d6c3a4;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+  }
+
+  .aur-st-shell.is-mobile .aur-mode-tab {
+    padding: 7px 6px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .aur-mode-tab:hover,
+  .aur-mode-tab:focus-visible {
+    border-color: rgba(226, 188, 128, 0.56);
+    color: #f6e7cc;
+    background: linear-gradient(180deg, rgba(66, 46, 28, 0.92) 0%, rgba(42, 29, 18, 0.96) 100%);
+    outline: none;
+  }
+
+  .aur-mode-tab[aria-selected="true"] {
+    background: linear-gradient(180deg, #ecd8b1 0%, #dfc28e 100%);
+    border-color: #9f713a;
+    color: var(--aur-paper-ink);
+    box-shadow: 0 -2px 14px rgba(127, 34, 36, 0.24), inset 0 1px 0 rgba(255, 250, 236, 0.72);
+    transform: translateY(-1px);
+  }
+
+  .aur-mode-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background: var(--aur-wax);
+  }
+
+  .aur-mode-tab-title {
+    font-family: var(--aur-open-serif);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .aur-st-shell.is-mobile .aur-mode-tab-title {
+    font-size: 13px;
+    justify-content: center;
+  }
+
+  .aur-mode-tab[aria-selected="true"] .aur-mode-tab-title {
+    color: var(--aur-wax-deep);
+  }
+
+  .aur-mode-badge {
+    font-family: var(--aur-open-ui);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(127, 34, 36, 0.16);
+    color: var(--aur-wax);
+    border: 1px solid rgba(127, 34, 36, 0.28);
+  }
+
+  .aur-mode-tab:not([aria-selected="true"]) .aur-mode-badge {
+    background: rgba(226, 188, 128, 0.14);
+    color: #e4c694;
+    border-color: rgba(226, 188, 128, 0.28);
+  }
+
+  .aur-st-shell.is-mobile .aur-mode-badge,
+  .aur-st-shell.is-mobile .aur-mode-tab-desc {
+    display: none;
+  }
+
+  .aur-mode-tab-desc {
+    font-size: 11.5px;
+    line-height: 1.35;
+    opacity: 0.78;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 205px;
+  }
+
+  .aur-desk-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .aur-desk-link {
+    background: rgba(24, 17, 12, 0.65);
+    border: 1px solid rgba(196, 158, 102, 0.3);
+    color: #d6c2a0;
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 5px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .aur-desk-link:hover,
+  .aur-desk-link:focus-visible {
+    background: rgba(66, 46, 28, 0.85);
+    border-color: rgba(228, 194, 138, 0.65);
+    color: #fff4df;
+    outline: none;
+  }
+
+  /* 羊皮纸叠页舞台（含纸叠厚度 + 整页左下角抽离/放回动效） */
+  .aur-folio-deck {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    padding: 0 6px 10px 0;
+  }
+
+  .aur-st-shell.is-mobile .aur-folio-deck {
+    padding: 0 2px 6px 0;
+  }
+
+  /* 底层叠纸阴影层，制造真实古卷册页厚度 */
+  .aur-deck-under {
+    position: absolute;
+    inset: 6px 0 0 8px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #caa975 0%, #a8834d 100%);
+    opacity: 0.42;
+    transform: rotate(0.45deg);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .aur-deck-under.is-back2 {
+    inset: 11px -4px -5px 13px;
+    opacity: 0.24;
+    transform: rotate(0.95deg);
+  }
+
+  .aur-st-shell.is-mobile .aur-deck-under {
+    display: none;
+  }
+
+  /* 真实老化羊皮纸九宫格主卷（不拉伸四角花纹与双线内框） */
+  .aur-parchment-sheet {
+    position: relative;
+    width: 100%;
+    color: var(--aur-paper-ink);
+    isolation: isolate;
+    z-index: 2;
+  }
+
+  .aur-parchment-sheet.is-reveal-under {
+    animation: aurUnderReveal 0.54s cubic-bezier(0.22, 0.82, 0.3, 1) forwards;
+  }
+
+  .aur-parchment-sheet::before,
+  .aur-sheet-turner::before,
+  .aur-under-hold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-style: solid;
+    border-width: 72px 76px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-slice: 148 156 148 156 fill;
+    border-image-repeat: stretch;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.68));
+  }
+
+  .aur-st-shell.is-narrow .aur-parchment-sheet::before,
+  .aur-st-shell.is-narrow .aur-sheet-turner::before,
+  .aur-st-shell.is-narrow .aur-under-hold::before {
+    border-width: 58px 60px;
+  }
+
+  .aur-st-shell.is-mobile .aur-parchment-sheet::before,
+  .aur-st-shell.is-mobile .aur-sheet-turner::before,
+  .aur-st-shell.is-mobile .aur-under-hold::before {
+    border-width: 38px 36px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.62));
+  }
+
+  /* 下层羊皮纸遮光渐变（随上页往左下角挪走自然散开） */
+  .aur-under-shadow {
+    position: absolute;
+    inset: 14px 18px;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 4px;
+    background: linear-gradient(
+      215deg,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(44, 24, 9, 0.28) 54%,
+      rgba(22, 11, 4, 0.56) 100%
+    );
+  }
+
+  .aur-under-shadow.is-next {
+    animation: aurUnderShadowNext 0.52s ease-out forwards;
+  }
+
+  .aur-under-shadow.is-prev {
+    animation: aurUnderShadowPrev 0.5s ease-in forwards;
+  }
+
+  /* 往回翻页时的底层暂留页（确保返回过程中底层稳定无穿帮） */
+  .aur-under-hold {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 6px;
+    z-index: 6;
+    color: var(--aur-paper-ink);
+    isolation: isolate;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .aur-st-shell.is-mobile .aur-under-hold {
+    right: 2px;
+  }
+
+  /* 整张羊皮纸往左下角挪走 / 从左下角放回动效层 */
+  .aur-sheet-turner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 6px;
+    z-index: 20;
+    color: var(--aur-paper-ink);
+    isolation: isolate;
+    pointer-events: none;
+    overflow: hidden;
+    transform-origin: 24% 78%;
+    will-change: transform, opacity;
+  }
+
+  .aur-sheet-turner::before {
+    filter: drop-shadow(12px 24px 36px rgba(0, 0, 0, 0.76));
+  }
+
+  .aur-st-shell.is-mobile .aur-sheet-turner {
+    right: 2px;
+  }
+
+  .aur-sheet-turner.is-next {
+    animation: aurSlideOutBottomLeft 0.54s cubic-bezier(0.32, 0.06, 0.22, 1) forwards;
+  }
+
+  .aur-sheet-turner.is-prev {
+    animation: aurSlideInBottomLeft 0.52s cubic-bezier(0.16, 0.88, 0.26, 1) forwards;
+  }
+
+  /* 主卷内文安全区（避开烧灼毛边与四角蔓草花纹） */
+  .aur-folio-inner {
+    position: relative;
+    z-index: 1;
+    padding: 40px 54px 46px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 510px;
+  }
+
+  .aur-st-shell.is-narrow .aur-folio-inner {
+    padding: 34px 40px 38px;
+    min-height: 490px;
+  }
+
+  .aur-st-shell.is-mobile .aur-folio-inner {
+    padding: 24px 20px 30px;
+    gap: 11px;
+    min-height: 460px;
+  }
+
+  /* 页眉：卷名 + 页码印记 */
+  .aur-folio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--aur-paper-border);
+    position: relative;
+  }
+
+  .aur-folio-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: rgba(112, 74, 36, 0.16);
+  }
+
+  .aur-folio-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .aur-folio-title {
+    font-family: var(--aur-open-serif);
+    font-size: clamp(20px, 2.3vw, 25px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--aur-paper-ink);
+    text-shadow: 0 1px 0 rgba(255, 250, 236, 0.55);
+  }
+
+  .aur-folio-sub {
+    font-family: var(--aur-open-serif);
+    font-size: 13px;
+    color: var(--aur-paper-ink-soft);
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+
+  .aur-folio-counter {
+    font-family: var(--aur-open-serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--aur-wax);
+    padding: 3px 10px;
+    border: 1px solid rgba(127, 34, 36, 0.34);
+    border-radius: 999px;
+    background: rgba(127, 34, 36, 0.06);
+    white-space: nowrap;
+  }
+
+  /* 模块分页书签进度条 */
+  .aur-page-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0 4px;
+  }
+
+  .aur-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 4px;
+    border: 1px solid rgba(112, 74, 36, 0.28);
+    background: rgba(255, 250, 236, 0.34);
+    color: var(--aur-paper-ink-soft);
+    font-family: var(--aur-open-serif);
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .aur-st-shell.is-mobile .aur-step-pill {
+    padding: 4px 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .aur-step-pill:hover,
+  .aur-step-pill:focus-visible {
+    background: rgba(255, 251, 240, 0.68);
+    border-color: var(--aur-paper-border-strong);
+    color: var(--aur-paper-ink);
+    outline: none;
+  }
+
+  .aur-step-pill[aria-current="step"] {
+    background: var(--aur-wax);
+    border-color: var(--aur-wax-deep);
+    color: #fdf6e9;
+    box-shadow: 0 3px 10px rgba(84, 20, 22, 0.26);
+  }
+
+  .aur-step-roman {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  .aur-step-check {
+    font-size: 11px;
+    color: var(--aur-brass);
+    font-weight: 700;
+  }
+
+  .aur-step-pill[aria-current="step"] .aur-step-check {
+    color: #f6d89e;
+  }
+
+  /* 当前页正文容器 */
+  .aur-page-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 330px;
+  }
+
+  .aur-page-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 手稿模块区块（去生硬白框，改为羊皮纸墨线章节排版） */
+  .aur-section {
+    background: var(--aur-paper-wash);
+    border: 1px solid rgba(112, 74, 36, 0.22);
+    border-radius: 4px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.36);
+  }
+
+  .aur-st-shell.is-mobile .aur-section {
+    padding: 10px 10px;
+    gap: 9px;
+  }
+
+  .aur-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed rgba(112, 74, 36, 0.32);
+  }
+
+  .aur-section-title {
+    font-family: var(--aur-open-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--aur-paper-ink);
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .aur-section-title::before {
+    content: "✦";
+    font-size: 11px;
+    color: var(--aur-wax);
+    opacity: 0.88;
+  }
+
+  .aur-section-hint {
+    font-size: 12px;
+    color: var(--aur-paper-ink-muted);
+    line-height: 1.45;
+  }
+
+  /* 表单网格与手稿墨水输入控件 */
+  .aur-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .aur-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .aur-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .aur-st-shell.is-narrow .aur-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aur-st-shell.is-mobile .aur-grid-2,
+  .aur-st-shell.is-mobile .aur-grid-3,
+  .aur-st-shell.is-mobile .aur-grid-4 {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .aur-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .aur-label {
+    font-family: var(--aur-open-serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--aur-paper-ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .aur-input,
+  .aur-select,
+  .aur-textarea {
+    width: 100%;
+    min-width: 0;
+    font-family: var(--aur-open-ui);
+    font-size: 13.5px;
+    color: var(--aur-paper-ink);
+    background: rgba(255, 250, 237, 0.56);
+    border: 1px solid rgba(112, 74, 36, 0.36);
+    border-bottom: 1.5px solid rgba(98, 60, 24, 0.52);
+    border-radius: 3px;
+    padding: 7px 10px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+
+  .aur-input::placeholder,
+  .aur-textarea::placeholder {
+    color: rgba(110, 78, 46, 0.62);
+  }
+
+  .aur-textarea {
+    resize: vertical;
+    min-height: 76px;
+    line-height: 1.65;
+  }
+
+  .aur-input:focus,
+  .aur-select:focus,
+  .aur-textarea:focus {
+    outline: none;
+    border-color: var(--aur-wax);
+    background: rgba(255, 252, 244, 0.88);
+    box-shadow: 0 0 0 2px rgba(127, 34, 36, 0.16);
+  }
+
+  /* 快捷标签芯片 */
+  .aur-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .aur-chip {
+    background: rgba(255, 249, 234, 0.5);
+    border: 1px solid rgba(112, 74, 36, 0.36);
+    color: var(--aur-paper-ink-soft);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--aur-open-serif);
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .aur-chip:hover,
+  .aur-chip:focus-visible {
+    background: rgba(255, 251, 240, 0.86);
+    border-color: var(--aur-paper-border-strong);
+    color: var(--aur-paper-ink);
+    outline: none;
+  }
+
+  .aur-chip[aria-pressed="true"],
+  .aur-chip.is-selected {
+    background: var(--aur-wax);
+    border-color: var(--aur-wax-deep);
+    color: #fff8ee;
+  }
+
+  /* 家庭 / 预设身份卡片网格 */
+  .aur-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .aur-st-shell.is-narrow .aur-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aur-st-shell.is-mobile .aur-card-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .aur-choice-card {
+    position: relative;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 4px;
+    border: 1px solid rgba(112, 74, 36, 0.32);
+    background: rgba(255, 250, 236, 0.44);
+    color: var(--aur-paper-ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .aur-choice-card:hover,
+  .aur-choice-card:focus-visible {
+    background: rgba(255, 252, 242, 0.78);
+    border-color: var(--aur-paper-border-strong);
+    outline: none;
+  }
+
+  .aur-choice-card[aria-pressed="true"] {
+    background: rgba(255, 252, 244, 0.88);
+    border-color: var(--aur-wax);
+    box-shadow: inset 0 0 0 1px rgba(127, 34, 36, 0.32), 0 3px 10px rgba(84, 20, 22, 0.12);
+  }
+
+  .aur-choice-card[aria-pressed="true"]::after {
+    content: "✦";
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    font-size: 11px;
+    color: var(--aur-wax);
+  }
+
+  .aur-choice-name {
+    font-family: var(--aur-open-serif);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--aur-paper-ink);
+    padding-right: 16px;
+  }
+
+  .aur-choice-card[aria-pressed="true"] .aur-choice-name {
+    color: var(--aur-wax);
+  }
+
+  .aur-choice-desc {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--aur-paper-ink-soft);
+  }
+
+  .aur-choice-meta {
+    font-size: 11px;
+    color: var(--aur-brass);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* 走马灯时间轴舞台 */
+  .aur-lantern-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .aur-lantern-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 3px;
+    border: 1px solid rgba(112, 74, 36, 0.36);
+    background: rgba(255, 250, 236, 0.46);
+    color: var(--aur-paper-ink-soft);
+    font-family: var(--aur-open-serif);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .aur-lantern-node:hover {
+    border-color: var(--aur-paper-border-strong);
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-lantern-node[aria-selected="true"] {
+    background: var(--aur-wax);
+    border-color: var(--aur-wax-deep);
+    color: #fff8ee;
+    box-shadow: 0 3px 10px rgba(84, 20, 22, 0.24);
+  }
+
+  .aur-lantern-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.78;
+  }
+
+  .aur-lantern-stage {
+    position: relative;
+    background: rgba(255, 251, 240, 0.62);
+    border: 1px solid rgba(127, 34, 36, 0.3);
+    border-radius: 4px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: inset 0 0 22px rgba(154, 109, 42, 0.1);
+    animation: aurLanternSlide 0.3s ease;
+  }
+
+  .aur-lantern-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(112, 74, 36, 0.26);
+  }
+
+  /* 走马灯前传手稿摘要盒 */
+  .aur-chronicle-box {
+    background: rgba(255, 252, 244, 0.64);
+    border: 1px solid rgba(112, 74, 36, 0.24);
+    border-left: 3px solid var(--aur-wax);
+    padding: 12px 15px;
+    border-radius: 0 4px 4px 0;
+    font-family: var(--aur-open-serif);
+    font-size: 13.5px;
+    line-height: 1.82;
+    color: var(--aur-paper-ink);
+    white-space: pre-wrap;
+  }
+
+  /* 先天数值 / 既定出身数值条 */
+  .aur-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .aur-st-shell.is-narrow .aur-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .aur-st-shell.is-mobile .aur-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aur-stat-pill {
+    background: rgba(255, 251, 240, 0.66);
+    border: 1px solid rgba(112, 74, 36, 0.32);
+    border-radius: 4px;
+    padding: 8px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .aur-stat-pill-name {
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+    color: var(--aur-paper-ink-soft);
+  }
+
+  .aur-stat-pill-val {
+    font-family: var(--aur-open-serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--aur-wax);
+  }
+
+  .aur-derived-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: var(--aur-brass-soft);
+    border: 1px solid rgba(154, 109, 42, 0.34);
+    font-size: 13px;
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-derived-bar strong {
+    color: var(--aur-wax);
+  }
+
+  /* 动态列表行（天赋 / 技能） */
+  .aur-list-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .aur-inline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: rgba(255, 251, 240, 0.56);
+    border: 1px solid rgba(112, 74, 36, 0.24);
+  }
+
+  .aur-inline-row .aur-input,
+  .aur-inline-row .aur-select {
+    flex: 1 1 100px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .aur-skill-card {
+    padding: 10px;
+    border-radius: 4px;
+    background: rgba(255, 251, 240, 0.58);
+    border: 1px solid rgba(112, 74, 36, 0.26);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* 通用复古墨水链接按钮 */
+  .aur-ink-link {
+    background: transparent;
+    border: 1px solid rgba(112, 74, 36, 0.34);
+    color: var(--aur-paper-ink-soft);
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .aur-ink-link:hover,
+  .aur-ink-link:focus-visible {
+    background: rgba(138, 94, 44, 0.12);
+    border-color: var(--aur-paper-border-strong);
+    color: var(--aur-paper-ink);
+    outline: none;
+  }
+
+  /* 底部翻页与火漆封缄操作栏 */
+  .aur-folio-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--aur-paper-border);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .aur-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .aur-footer-status {
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+    color: var(--aur-paper-ink-muted);
+    line-height: 1.5;
+  }
+
+  .aur-footer-error {
+    color: #8f161a;
+    font-weight: 700;
+  }
+
+  .aur-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .aur-btn {
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    border: 1px solid var(--aur-paper-border-strong);
+    background: linear-gradient(180deg, rgba(255, 251, 241, 0.86) 0%, rgba(235, 214, 174, 0.82) 100%);
+    color: var(--aur-paper-ink);
+    font-family: var(--aur-open-serif);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(68, 42, 16, 0.1);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+
+  .aur-btn:hover:not(:disabled),
+  .aur-btn:focus-visible:not(:disabled) {
+    background: linear-gradient(180deg, #fffdf7 0%, #ecd9b4 100%);
+    border-color: var(--aur-wax);
+    color: var(--aur-wax-deep);
+    outline: none;
+  }
+
+  .aur-btn:disabled {
+    opacity: 0.44;
+    cursor: not-allowed;
+  }
+
+  .aur-btn-primary {
+    background: linear-gradient(180deg, var(--aur-wax-hover) 0%, var(--aur-wax) 54%, var(--aur-wax-deep) 100%);
+    border-color: #421012;
+    color: #fff8ee;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(84, 20, 22, 0.34);
+  }
+
+  .aur-btn-primary:hover:not(:disabled),
+  .aur-btn-primary:focus-visible:not(:disabled) {
+    background: linear-gradient(180deg, #ae3236 0%, #8b2427 58%, #631618 100%);
+    border-color: #360c0e;
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .aur-btn-sm {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .aur-btn-danger {
+    color: #8b1e20;
+    border-color: rgba(139, 30, 32, 0.36);
+  }
+
+  /* 真实火漆印章盖印按钮 */
+  .aur-wax-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 16px 5px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(127, 34, 36, 0.56);
+    background: linear-gradient(180deg, rgba(127, 34, 36, 0.12) 0%, rgba(84, 20, 22, 0.2) 100%);
+    color: var(--aur-wax-deep);
+    font-family: var(--aur-open-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(84, 20, 22, 0.18), inset 0 1px 0 rgba(255, 248, 232, 0.5);
+    transition: transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .aur-wax-cta:hover,
+  .aur-wax-cta:focus-visible {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, rgba(153, 42, 45, 0.18) 0%, rgba(110, 26, 28, 0.28) 100%);
+    border-color: var(--aur-wax);
+    box-shadow: 0 7px 20px rgba(102, 22, 24, 0.32);
+    outline: none;
+  }
+
+  .aur-wax-cta:active {
+    transform: scale(0.97);
+  }
+
+  .aur-wax-cta.is-featured {
+    padding: 6px 20px 6px 8px;
+    background: linear-gradient(180deg, var(--aur-wax-hover) 0%, var(--aur-wax) 58%, var(--aur-wax-deep) 100%);
+    border-color: #3f0f11;
+    color: #fff6e6;
+    box-shadow: 0 8px 22px rgba(84, 20, 22, 0.42), inset 0 1px 0 rgba(255, 220, 208, 0.28);
+  }
+
+  .aur-wax-cta.is-featured:hover,
+  .aur-wax-cta.is-featured:focus-visible {
+    background: linear-gradient(180deg, #b03236 0%, #8f2528 58%, #631618 100%);
+    box-shadow: 0 10px 26px rgba(102, 22, 24, 0.52);
+  }
+
+  .aur-wax-seal-img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    transform: rotate(-7deg);
+    filter: drop-shadow(0 3px 6px rgba(42, 8, 10, 0.45));
+    transition: transform 0.22s ease, filter 0.22s ease;
+  }
+
+  .aur-wax-cta.is-featured .aur-wax-seal-img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .aur-wax-cta:hover .aur-wax-seal-img {
+    transform: rotate(0deg) scale(1.06);
+    filter: drop-shadow(0 4px 10px rgba(84, 16, 18, 0.62));
+  }
+
+  /* =========================================================
+     只读确认弹窗（老化羊皮纸卷轴 + 火漆封缄）
+     ========================================================= */
+  .aur-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(8, 5, 4, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 14px;
+  }
+
+  .aur-modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .aur-modal {
+    position: relative;
+    width: min(760px, 100%);
+    max-height: min(88vh, 760px);
+    display: flex;
+    flex-direction: column;
+    color: var(--aur-paper-ink);
+    isolation: isolate;
+    padding: 26px 32px 24px;
+  }
+
+  .aur-modal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-style: solid;
+    border-width: 56px 58px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-slice: 148 156 148 156 fill;
+    border-image-repeat: stretch;
+    filter: drop-shadow(0 26px 64px rgba(0, 0, 0, 0.82));
+  }
+
+  .aur-modal-head {
+    padding: 6px 8px 12px;
+    border-bottom: 1px solid var(--aur-paper-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .aur-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .aur-modal-seal {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 3px 6px rgba(46, 10, 12, 0.4));
+  }
+
+  .aur-modal-title {
+    font-family: var(--aur-open-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--aur-wax-deep);
+  }
+
+  .aur-modal-body {
+    padding: 14px 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .aur-preview-pre {
+    background: rgba(34, 22, 14, 0.92);
+    color: #f4e8d2;
+    border: 1px solid rgba(112, 74, 36, 0.55);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 210px;
+    overflow-y: auto;
+    font-family: var(--aur-open-ui);
+  }
+
+  .aur-preview-pre.is-code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+  }
+
+  .aur-modal-foot {
+    padding: 10px 8px 4px;
+    border-top: 1px solid var(--aur-paper-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* =========================================================
+     已启程折叠态（火漆封缄羊皮纸信笺）
+     ========================================================= */
+  .aur-act-committed {
+    position: relative;
+    inset: auto;
+    display: none;
+    width: 100%;
+    padding: 18px 20px;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 16;
+  }
+
+  .aur-act-committed.is-active {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    justify-content: center;
+  }
+
+  .aur-committed-card {
+    position: relative;
+    width: 100%;
+    max-width: 880px;
+    color: var(--aur-paper-ink);
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    isolation: isolate;
+  }
+
+  .aur-committed-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-style: solid;
+    border-width: 44px 48px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-slice: 148 156 148 156 fill;
+    border-image-repeat: stretch;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.6));
+  }
+
+  .aur-committed-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .aur-committed-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .aur-committed-seal {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+    transform: rotate(-8deg);
+    filter: drop-shadow(0 4px 10px rgba(56, 12, 14, 0.48));
+  }
+
+  .aur-committed-title {
+    font-family: var(--aur-open-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--aur-wax-deep);
+  }
+
+  .aur-committed-meta {
+    font-size: 13px;
+    color: var(--aur-paper-ink-soft);
+    margin-top: 2px;
+  }
+
+  /* ===== 关键帧动效 ===== */
+  @keyframes aurBookFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+  }
+
+  @keyframes aurShadowBreath {
+    0%, 100% { transform: scaleX(1); opacity: 0.75; }
+    50% { transform: scaleX(0.88); opacity: 0.48; }
+  }
+
+  @keyframes aurAuraBreath {
+    0%, 100% { opacity: 0.72; transform: scale(0.96); }
+    50% { opacity: 1; transform: scale(1.06); }
+  }
+
+  @keyframes aurCrystalPulse {
+    0%, 100% { opacity: 0.36; transform: translate(-50%, -50%) scale(0.9); }
+    50% { opacity: 0.88; transform: translate(-50%, -50%) scale(1.16); }
+  }
+
+  @keyframes aurRiseSacred {
+    0% { opacity: 0; transform: translateY(34px); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+
+  @keyframes aurFloatAway {
+    0% { opacity: 0.92; transform: translateY(0); filter: blur(0); }
+    100% { opacity: 0; transform: translateY(-26px); filter: blur(5px); }
+  }
+
+  @keyframes aurSacredBreath {
+    0%, 100% {
+      opacity: 0.86;
+      text-shadow:
+        0 0 8px rgba(255, 250, 236, 0.44),
+        0 0 22px rgba(212, 228, 255, 0.28),
+        0 0 46px rgba(176, 204, 255, 0.14);
+    }
+    50% {
+      opacity: 1;
+      text-shadow:
+        0 0 16px rgba(255, 252, 242, 0.92),
+        0 0 36px rgba(222, 236, 255, 0.58),
+        0 0 72px rgba(188, 214, 255, 0.32);
+    }
+  }
+
+  @keyframes aurEerieTwitch {
+    0%, 100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+    11% {
+      transform: translate(-2px, 1px) skewX(-5deg);
+      text-shadow: -4px 1px rgba(226, 48, 96, 0.88), 4px -1px rgba(114, 184, 255, 0.82), 0 0 26px rgba(255, 228, 248, 0.9);
+    }
+    14% { transform: translate(3px, -2px) skewX(7deg); filter: blur(0.6px); }
+    17% { transform: translate(0, 0) skewX(0deg); filter: none; }
+    46% { transform: translate(2px, 2px) scale(1.03) skewX(-3deg); }
+    49% {
+      transform: translate(-4px, -1px) skewX(9deg);
+      text-shadow: -5px -1px rgba(235, 42, 92, 0.92), 5px 2px rgba(132, 194, 255, 0.86), 0 0 32px rgba(255, 215, 240, 0.94);
+    }
+    52% { transform: translate(1px, 0) skewX(-2deg); }
+    55% { transform: translate(0, 0) skewX(0deg); }
+    78% { transform: translate(-3px, 2px) skewX(-8deg) scale(1.04); filter: blur(0.8px); }
+    81% { transform: translate(2px, -3px) skewX(6deg); }
+    84% { transform: translate(0, 0) skewX(0deg); filter: none; }
+  }
+
+  @keyframes aurEerieCharJitter {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    18% { transform: translate(-1.5px, -2.5px) rotate(-5deg) scale(1.06); }
+    24% { transform: translate(2px, 1.5px) rotate(4deg) scale(0.95); }
+    30% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    62% { transform: translate(1.5px, -3px) rotate(6deg) scale(1.1); }
+    68% { transform: translate(-2.5px, 2px) rotate(-7deg) scale(0.94); }
+    73% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  }
+
+  @keyframes aurCuePulse {
+    0%, 100% { opacity: 0.34; }
+    50% { opacity: 0.78; }
+  }
+
+  @keyframes aurFolioReveal {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes aurLanternSlide {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 整张羊皮纸往左下角顺滑挪走 / 从左下角放回关键帧 */
+  @keyframes aurSlideOutBottomLeft {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    16% {
+      transform: translate3d(-2%, 1%, 0) rotate(-1.2deg) scale(1.005);
+      opacity: 1;
+    }
+    70% {
+      transform: translate3d(-30%, 20%, 0) rotate(-9deg) scale(0.96);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(-52%, 36%, 0) rotate(-14deg) scale(0.92);
+      opacity: 0;
+    }
+  }
+
+  @keyframes aurSlideInBottomLeft {
+    0% {
+      transform: translate3d(-46%, 32%, 0) rotate(-13deg) scale(0.93);
+      opacity: 0;
+    }
+    20% {
+      transform: translate3d(-24%, 16%, 0) rotate(-7deg) scale(0.97);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes aurUnderReveal {
+    0% {
+      transform: scale(0.986);
+      filter: brightness(0.93);
+    }
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+  }
+
+  @keyframes aurUnderShadowNext {
+    0% { opacity: 0.72; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes aurUnderShadowPrev {
+    0% { opacity: 0; }
+    75% { opacity: 0.56; }
+    100% { opacity: 0; }
+  }
+
+  @media (max-width: 720px) {
+    .aur-grid-4,
+    .aur-card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .aur-stat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .aur-parchment-sheet::before,
+    .aur-sheet-turner::before,
+    .aur-under-hold::before {
+      border-width: 56px 58px;
+    }
+    .aur-folio-inner {
+      padding: 34px 38px 36px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .aur-open-stage {
+      min-height: 540px;
+      border-radius: 8px;
+    }
+    .aur-book-btn {
+      width: 214px;
+    }
+    .aur-dream-line {
+      font-size: 20px;
+      letter-spacing: 0.1em;
+      padding: 0 4px;
+    }
+    .aur-act-folio {
+      padding: 10px 6px 18px;
+      gap: 8px;
+    }
+    .aur-desk-topbar {
+      padding: 0 4px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .aur-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .aur-mode-tab {
+      padding: 7px 6px;
+      text-align: center;
+      align-items: center;
+    }
+    .aur-mode-badge,
+    .aur-mode-tab-desc {
+      display: none;
+    }
+    .aur-deck-under {
+      display: none;
+    }
+    .aur-parchment-sheet::before,
+    .aur-sheet-turner::before,
+    .aur-under-hold::before {
+      border-width: 38px 36px;
+    }
+    .aur-folio-inner {
+      padding: 24px 20px 30px;
+      gap: 11px;
+    }
+    .aur-modal {
+      padding: 20px 18px;
+    }
+    .aur-modal::before {
+      border-width: 38px 36px;
+    }
+    .aur-committed-card {
+      padding: 20px 20px;
+    }
+    .aur-committed-card::before {
+      border-width: 34px 34px;
+    }
+    .aur-grid-2,
+    .aur-grid-3,
+    .aur-grid-4,
+    .aur-card-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .aur-stat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .aur-section {
+      padding: 10px 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aur-book-body,
+    .aur-book-shadow,
+    .aur-book-aura,
+    .aur-crystal-glint,
+    .aur-book-hint,
+    .aur-dream-line.is-entering,
+    .aur-dream-line.is-giggle.is-entering,
+    .aur-giggle-char,
+    .aur-dream-cue.is-shown,
+    .aur-act-folio.is-active,
+    .aur-lantern-stage,
+    .aur-sheet-turner,
+    .aur-parchment-sheet.is-reveal-under,
+    .aur-under-shadow {
+      animation: none !important;
+    }
+
+    .aur-dream-line.is-entering {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .aur-book-cover-leaf,
+    .aur-book-sheet,
+    .aur-book-scene,
+    .aur-whiteout {
+      transition-duration: 0.25s !important;
+    }
+  }
+
+  body {
+    min-height: auto !important;
+    background: transparent !important;
+    padding: 4px 0 8px !important;
+    gap: 0 !important;
+  }
+  .aur-st-shell {
+    max-width: 100% !important;
+  }
+  
+</style>
+</head>
+<body>
+  <main class="aur-st-shell" id="aurShell">
+    <section class="aur-open-stage" id="aurStage" aria-label="奥瑞利安大陆自定义开局">
+      <!-- 白蝶与萤火虫特效层 -->
+      <canvas class="aur-fx-canvas" id="aurFxCanvas" aria-hidden="true"></canvas>
+
+      <!-- 跳过演出按钮（仅第一/二幕显示） -->
+      <button type="button" class="aur-skip-btn" id="aurSkipBtn">跳过开场</button>
+
+      <!-- 第一幕：典籍封面与缓慢羊皮纸翻页白蝶 -->
+      <div class="aur-act aur-act-book is-active" id="aurActBook" aria-hidden="false">
+        <div class="aur-book-aura" aria-hidden="true"></div>
+        <div class="aur-book-scene" id="aurBookScene">
+          <button type="button" class="aur-book-btn" id="aurBookBtn" aria-label="点击翻开奥瑞利安典籍">
+            <span class="aur-book-shadow" aria-hidden="true"></span>
+            <span class="aur-book-body" aria-hidden="true">
+              <span class="aur-book-base"></span>
+              <span class="aur-book-core-glow"></span>
+              <span class="aur-book-sheet s1"></span>
+              <span class="aur-book-sheet s2"></span>
+              <span class="aur-book-sheet s3"></span>
+              <span class="aur-book-cover-leaf">
+                <span class="aur-cover-front">
+                  <img
+                    class="aur-cover-img"
+                    id="aurBookCoverImg"
+                    src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-book-cover.webp"
+                    alt="奥瑞利安大陆午夜星穹典籍封面"
+                  />
+                  <span class="aur-crystal-glint"></span>
+                </span>
+                <span class="aur-cover-back"></span>
+              </span>
+            </span>
+          </button>
+        </div>
+        <p class="aur-book-hint" id="aurBookHint">轻触典籍，翻开序章</p>
+      </div>
+
+      <!-- 第二幕：漆黑梦境对话 -->
+      <div
+        class="aur-act aur-act-dream"
+        id="aurActDream"
+        tabindex="-1"
+        aria-hidden="true"
+        aria-live="polite"
+      >
+        <div class="aur-dream-center">
+          <div class="aur-dream-line-slot" id="aurDreamSlot"></div>
+
+          <div class="aur-name-box" id="aurNameBox" hidden>
+            <form class="aur-name-form" id="aurNameForm" autocomplete="off">
+              <label for="aurNameInput" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">你的名字</label>
+              <input
+                type="text"
+                id="aurNameInput"
+                class="aur-name-input"
+                maxlength="24"
+                placeholder="在此写下你的名字"
+                aria-describedby="aurNameError"
+              />
+              <button type="submit" class="aur-name-submit" id="aurNameSubmit">告知真名</button>
+              <div class="aur-name-error" id="aurNameError" role="alert"></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="aur-dream-cue" id="aurDreamCue" aria-hidden="true">
+          <span class="aur-dream-cue-dot"></span>
+          <span>轻触继续</span>
+        </div>
+      </div>
+
+      <!-- 第三幕：老化羊皮纸分页手稿（三轨模式 + 翻页动效 + 绯红火漆） -->
+      <div class="aur-act aur-act-folio" id="aurActFolio" aria-hidden="true">
+        <!-- 书案顶部：三轨模式书签 + 回看按钮 -->
+        <div class="aur-desk-topbar">
+          <div class="aur-mode-tabs" role="tablist" aria-label="开局方式">
+            <button type="button" class="aur-mode-tab" role="tab" data-mode="lantern" aria-selected="true">
+              <span class="aur-mode-tab-title">人生走马灯 <span class="aur-mode-badge">默认</span></span>
+              <span class="aur-mode-tab-desc">写下启程前经历，由 AI 首轮推演面板</span>
+            </button>
+            <button type="button" class="aur-mode-tab" role="tab" data-mode="newborn" aria-selected="false">
+              <span class="aur-mode-tab-title">从零开始</span>
+              <span class="aur-mode-tab-desc">初生起手，一阶幼年低基线起跑</span>
+            </button>
+            <button type="button" class="aur-mode-tab" role="tab" data-mode="preset" aria-selected="false">
+              <span class="aur-mode-tab-title">既定出身</span>
+              <span class="aur-mode-tab-desc">选用现成模板或全字段手动精配</span>
+            </button>
+          </div>
+          <div class="aur-desk-actions">
+            <button type="button" class="aur-desk-link" id="aurBackDreamBtn">回看梦境</button>
+            <button type="button" class="aur-desk-link" id="aurBackBookBtn">重翻封面</button>
+          </div>
+        </div>
+
+        <!-- 羊皮纸叠页主卷 -->
+        <div class="aur-folio-deck" id="aurFolioDeck">
+          <div class="aur-deck-under is-back2" aria-hidden="true"></div>
+          <div class="aur-deck-under" aria-hidden="true"></div>
+
+          <div class="aur-parchment-sheet" id="aurParchmentSheet">
+            <div class="aur-under-shadow" id="aurUnderShadow" aria-hidden="true"></div>
+            <div class="aur-folio-inner" id="aurFolioInner">
+              <header class="aur-folio-head">
+                <div>
+                  <div class="aur-folio-title-row">
+                    <h1 class="aur-folio-title">奥瑞利安 · 旅人手稿</h1>
+                  </div>
+                  <p class="aur-folio-sub" id="aurFolioSub">回顾启程前的几段记忆，余下数值与天赋交由命运在首轮为你推演。</p>
+                </div>
+                <span class="aur-folio-counter" id="aurPageCounter" aria-live="polite">第 I / IV 页</span>
+              </header>
+
+              <!-- 模块分页书签条 -->
+              <nav class="aur-page-stepper" id="aurPageStepper" aria-label="手稿分页导航"></nav>
+
+              <!-- 分页主视口（承载当前模块页 + 3D 翻纸动效） -->
+              <div class="aur-page-viewport" id="aurPageViewport">
+                <div class="aur-page-content" id="aurFolioBody"></div>
+              </div>
+
+              <!-- 底部翻页与火漆封缄操作栏 -->
+              <footer class="aur-folio-footer">
+                <div class="aur-footer-bar">
+                  <div class="aur-btn-row">
+                    <button type="button" class="aur-btn" id="aurPrevPageBtn">← 上一页</button>
+                    <button type="button" class="aur-ink-link" id="aurResetDraftBtn">清空重填</button>
+                  </div>
+                  <div class="aur-btn-row">
+                    <button type="button" class="aur-btn" id="aurNextPageBtn">下一页 →</button>
+                    <button type="button" class="aur-wax-cta" id="aurOpenPreviewBtn">
+                      <img class="aur-wax-seal-img" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+                      <span id="aurOpenPreviewLabel">预览并启程</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="aur-footer-status" id="aurFooterStatus" aria-live="polite">草稿仅存于本地，确认前不会改动任何游戏变量。</div>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已启程折叠态（火漆封缄退场信笺） -->
+      <div class="aur-act aur-act-committed" id="aurActCommitted" aria-hidden="true">
+        <div class="aur-committed-card">
+          <div class="aur-committed-top">
+            <div class="aur-committed-brand">
+              <img class="aur-committed-seal" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="星月火漆印章" />
+              <div>
+                <div class="aur-committed-title" id="aurCommittedTitle">手稿已封缄 · 启程完成</div>
+                <div class="aur-committed-meta" id="aurCommittedMeta"></div>
+              </div>
+            </div>
+            <div class="aur-btn-row">
+              <button type="button" class="aur-btn aur-btn-sm" id="aurToggleReceiptBtn">展开首条开局消息</button>
+              <button type="button" class="aur-btn aur-btn-sm" id="aurResetCommittedBtn">重置模拟</button>
+            </div>
+          </div>
+          <pre class="aur-preview-pre" id="aurCommittedMsg" hidden></pre>
+        </div>
+      </div>
+
+      <!-- 全屏白光特效层 -->
+      <div class="aur-whiteout" id="aurWhiteout" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <!-- 只读提交预览弹窗（羊皮纸卷轴 + 火漆封缄确认） -->
+  <div class="aur-modal-backdrop" id="aurPreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="aurModalTitle">
+    <div class="aur-modal">
+      <div class="aur-modal-head">
+        <div class="aur-modal-title-wrap">
+          <img class="aur-modal-seal" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+          <h2 class="aur-modal-title" id="aurModalTitle">封缄确认 · 只读预览</h2>
+        </div>
+        <button type="button" class="aur-btn aur-btn-sm" id="aurCloseModalBtn">返回修改</button>
+      </div>
+      <div class="aur-modal-body">
+        <div class="aur-section-hint" id="aurModalNote">
+          以下为只读预览，尚未写入变量。点击「盖印踏入奥瑞利安」后将一次性写入第 0 层初始变量，并发送下方玩家开局消息触发第一幕。
+        </div>
+        <div class="aur-field">
+          <div class="aur-label">
+            <span>即将发出的真实玩家开局消息</span>
+            <button type="button" class="aur-ink-link" id="aurCopyMsgBtn">复制文本</button>
+          </div>
+          <pre class="aur-preview-pre" id="aurModalMsgPre"></pre>
+        </div>
+        <div class="aur-field">
+          <div class="aur-label">
+            <span>即将写入第 0 层 stat_data（已过公式派生与规范化预览）</span>
+          </div>
+          <pre class="aur-preview-pre is-code" id="aurModalJsonPre"></pre>
+        </div>
+        <div class="aur-footer-error" id="aurModalError" role="alert"></div>
+      </div>
+      <div class="aur-modal-foot">
+        <span class="aur-section-hint" id="aurModalModeTag">酒馆实机开局事务（写第 0 层变量并发送首条消息）</span>
+        <div class="aur-btn-row">
+          <button type="button" class="aur-btn" id="aurCancelModalBtn">取消</button>
+          <button type="button" class="aur-wax-cta is-featured" id="aurConfirmCommitBtn">
+            <img class="aur-wax-seal-img" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+            <span>盖印踏入奥瑞利安</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DRAFT_KEY_V1 = 'aurelian_opening_draft_v1';
+  const DRAFT_KEY_V2 = 'aurelian_opening_draft_v2';
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* =========================================================
+     世界观静态数据（严格对齐 10 大区 + 37 LOC，隐藏灰雾岛防剧透）
+     ========================================================= */
+  const REGION_LOCATIONS = {
+    '奥斯兰王国': ['灰麦镇', '白狮王城', '断矛要塞', '旧盾公墓原'],
+    '布兰德帝国': ['灰桦配给镇', '铁棘帝都', '霜牙关', '熔钢堡'],
+    '维斯塔法域': ['碎砖巷', '镜湖悬塔都', '星穹总院', '静水观测所'],
+    '洛伦圣城': ['晨钟修道院', '白羽大圣堂', '神谕广场', '慈光济世院'],
+    '梅尔维自由同盟': ['百铃自由城', '金沙蜃楼城', '赤井矿区', '骰子桥镇'],
+    '霜冠冰原': ['白毛皮集市', '热泉穹顶城', '极光冰湖', '风吼战坪'],
+    '炉心山脊': ['千级魔轨栈道', '地心悬日熔炉', '黑锤试验坑'],
+    '苍穹古林': ['外客树桥镇', '星冠巨树城', '荧光浮孢谷', '枯根禁林'],
+    '汐歌海湾': ['雾帆酒馆岛', '潮汐浮港', '沉渊明珠海沟'],
+    '失魔裂谷': ['灰烬前哨', '碎晶荒原', '黑曜王庭'],
+    '远海旅途': ['远航商船甲板', '迷雾航线', '无名礁岛驿站'],
+  };
+
+  const RACES = ['人类', '精灵', '矮人', '兽人', '海裔', '混居亚人'];
+  const BRANCHES = ['体魔系', '炼构系', '生机系', '驭能系', '灵识系'];
+  const ELEMENTS = ['火', '水', '风', '土', '冰', '雷', '木', '光', '暗'];
+  const SIX_KEYS = ['体魄', '魔源', '精神', '敏捷', '技艺', '魅力'];
+  const SKILL_TYPES = ['攻击', '防御', '治疗', '增益', '控制'];
+  const SKILL_TIERS = ['低', '中', '高', '必杀'];
+  const TALENT_LEVELS = ['Lv.0', 'Lv.1', 'Lv.2', 'Lv.3'];
+  const TIME_SLOTS = ['清晨', '上午', '正午', '午后', '黄昏', '夜晚', '深夜'];
+
+  // 8 套大陆风貌出身家庭（走马灯与「从零开始」共用）
+  const FAMILY_CARDS = [
+    {
+      id: 'knight_branch',
+      name: '边境骑士偏枝',
+      region: '奥斯兰王国',
+      location: '灰麦镇',
+      desc: '家族守着一小块边境麦田与旧盾徽，家风讲求体魄操练与体面礼节。',
+      summary: '生于奥斯兰边境的没落骑士偏枝，院里常年摆着磨损的木剑与旧盾。',
+      newbornStats: { 体魄: 6, 魔源: 4, 精神: 5, 敏捷: 5, 技艺: 4, 魅力: 5 },
+      newbornTalents: { 剑术体魔: 'Lv.1' },
+      newbornWear: '素色细麻襁褓与一枚磨亮的旧银盾挂坠',
+    },
+    {
+      id: 'tower_scholar',
+      name: '悬塔寒门书香',
+      region: '维斯塔法域',
+      location: '碎砖巷',
+      desc: '父母是替法师塔抄录旧卷与整理试剂的底层文书，家里堆满发黄的笔记。',
+      summary: '生于维斯塔法域碎砖巷的底层抄书人家，摇篮边总散着淡淡墨水与魔晶粉味。',
+      newbornStats: { 体魄: 4, 魔源: 6, 精神: 6, 敏捷: 4, 技艺: 5, 魅力: 4 },
+      newbornTalents: { 魔纹推演: 'Lv.1' },
+      newbornWear: '印着褪色星纹的旧棉布襁褓',
+    },
+    {
+      id: 'merchant_house',
+      name: '自由城行商之家',
+      region: '梅尔维自由同盟',
+      location: '百铃自由城',
+      desc: '家业靠倒腾魔导小件与跨国货路起家，从小听着算盘声与各族口音长大。',
+      summary: '生于百铃自由城热闹商街的行商人家，账本与香料味是最初的记忆。',
+      newbornStats: { 体魄: 4, 魔源: 4, 精神: 5, 敏捷: 5, 技艺: 5, 魅力: 6 },
+      newbornTalents: { 商贸话术: 'Lv.1' },
+      newbornWear: '织着细金边的柔软驼绒襁褓',
+    },
+    {
+      id: 'herb_smith',
+      name: '乡野铁匠与药农',
+      region: '奥斯兰王国',
+      location: '灰麦镇',
+      desc: '父母一打农具一采药草，日子朴实安稳，手脚勤快、皮实耐折腾。',
+      summary: '生于寻常边境镇的铁匠与药农之家，门前有风炉火星，屋后晾满干草药。',
+      newbornStats: { 体魄: 6, 魔源: 4, 精神: 4, 敏捷: 5, 技艺: 6, 魅力: 4 },
+      newbornTalents: { 器物修补: 'Lv.1', 辨识草药: 'Lv.0' },
+      newbornWear: '洗得发软的粗麻小襁褓',
+    },
+    {
+      id: 'abbey_orphan',
+      name: '圣城修道院孤儿',
+      region: '洛伦圣城',
+      location: '晨钟修道院',
+      desc: '不知亲生父母是谁，在钟声与祈祷里被修女拉扯大，性情沉静或格外早熟。',
+      summary: '被留在洛伦圣城晨钟修道院门阶上的弃婴，在微温的生机祷光中睁开眼。',
+      newbornStats: { 体魄: 4, 魔源: 5, 精神: 6, 敏捷: 5, 技艺: 4, 魅力: 5 },
+      newbornTalents: { 生机亲和: 'Lv.1' },
+      newbornWear: '修道院统一缝制的洁白麻布襁褓',
+    },
+    {
+      id: 'frost_clan',
+      name: '霜原游猎氏族',
+      region: '霜冠冰原',
+      location: '白毛皮集市',
+      desc: '逐暖泉与雪兽迁徙的部族家庭，崇尚直率与抗寒耐力。',
+      summary: '生于霜冠冰原边缘的游猎氏族帐中，初啼声混在呼啸的雪风与炉火噼啪里。',
+      newbornStats: { 体魄: 6, 魔源: 5, 精神: 4, 敏捷: 6, 技艺: 4, 魅力: 4 },
+      newbornTalents: { 严寒耐受: 'Lv.1' },
+      newbornWear: '厚实暖和的雪兔绒皮襁褓',
+    },
+    {
+      id: 'forest_kin',
+      name: '古林林地人家',
+      region: '苍穹古林',
+      location: '外客树桥镇',
+      desc: '居住在古林外缘树桥之间的采集与灵植家庭，习惯与枝叶和魔虫打交道。',
+      summary: '生于苍穹古林外客树桥镇的木屋，窗外夜夜飘着淡蓝色的浮孢微光。',
+      newbornStats: { 体魄: 4, 魔源: 6, 精神: 5, 敏捷: 6, 技艺: 4, 魅力: 5 },
+      newbornTalents: { 林间感知: 'Lv.1' },
+      newbornWear: '染着草木清香的浅绿亚麻襁褓',
+    },
+    {
+      id: 'forge_dwarf',
+      name: '炉心矿脉匠户',
+      region: '炉心山脊',
+      location: '千级魔轨栈道',
+      desc: '世代与地热魔晶矿和法阵器械为伴，手稳心细、讲究真材实料。',
+      summary: '生于炉心山脊栈道旁的匠户石屋，摇篮下隔着石板都能听见矿轨轰鸣。',
+      newbornStats: { 体魄: 6, 魔源: 5, 精神: 4, 敏捷: 4, 技艺: 6, 魅力: 4 },
+      newbornTalents: { 炼构手作: 'Lv.1' },
+      newbornWear: '耐脏暖厚的红褐绒布襁褓',
+    },
+    {
+      id: 'custom',
+      name: '自定义家庭',
+      region: '',
+      location: '',
+      desc: '不套模板，随便写一段属于你的出身家庭与家境背景。',
+      summary: '',
+      newbornStats: { 体魄: 4, 魔源: 4, 精神: 4, 敏捷: 4, 技艺: 4, 魅力: 4 },
+      newbornTalents: {},
+      newbornWear: '寻常素布襁褓',
+    },
+  ];
+
+  // 走马灯快捷灵感事件签（按阶段）
+  const LANTERN_PROMPTS = [
+    [
+      '无意间在旧阁楼翻到一册缺页的初级魔纹手记，从此对魔法着了迷',
+      '跟着镇上老猎户进林子采药，学会了辨识魔兽踪迹与止血草',
+      '在一场突如其来的魔力潮汐里发了三天高烧，醒来后对元素格外敏感',
+      '帮家中看店跑腿，小小年纪就摸清了集市讨价还价的门道',
+      '独自在河边捡到一枚微弱发光的旧魔晶碎片，一直贴身藏着',
+    ],
+    [
+      '在学院或工会外旁听了两年基础课，靠自己攒下的银币买了第一件法具',
+      '替路过的商队修好坏掉的魔导车轴，对方顺手教了一套实用防身术',
+      '卷入一场地方小纷争，靠冷静和一点运气全身而退，学会了看人脸色',
+      '拜在一名脾气古怪的落魄老法师门下打杂，偷偷记下不少偏门诀窍',
+      '在酒馆角落听老冒险者吹牛，从此铁了心要走遍奥瑞利安各大领地',
+    ],
+    [
+      '存够了路费与行囊，与家人告别，决定独自去外面的世界闯出名堂',
+      '接下一封酬劳不错但语焉不详的跨城送信委托，踏上了第一段远行',
+      '故乡遭遇赋税或小股魔物侵扰，不得不背起行囊另寻出路',
+      '在一次私下试验魔法时闹出不大不小的动静，干脆顺势出门游历避风头',
+      '只是单纯受够了日复一日的平淡生活，趁清晨薄雾背上包袱出了门',
+    ],
+  ];
+
+  // 既定出身 6 套快捷预设（模式三使用）
+  const PRESET_ORIGINS = [
+    {
+      id: 'squire',
+      name: '边境见习骑士',
+      desc: '奥斯兰王国 · 灰麦镇 · 一阶体魔/驭能',
+      region: '奥斯兰王国',
+      location: '灰麦镇',
+      race: '人类',
+      title: '见习骑士',
+      look: '身姿挺拔的年轻旅人，眉眼间还带着军营操练留下的利落劲',
+      wear: '擦得发亮的灰铁护胸与深蓝披风',
+      tier: 1,
+      branch: '体魔系',
+      elements: ['风'],
+      stats: { 体魄: 13, 魔源: 9, 精神: 10, 敏捷: 11, 技艺: 9, 魅力: 10 },
+      talents: { 剑术体魔: 'Lv.1', 骑乘行军: 'Lv.1', 危机直觉: 'Lv.0' },
+      skills: [
+        { 名称: '风行斩击', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '攻击', 属性: '风', 威力档: '低', 效果简述: '以体魔裹挟轻风挥出迅疾斜斩' },
+        { 名称: '盾姿格挡', 等级: 1, 熟练度: 0, 消耗魔力: 10, 类型: '防御', 属性: '无', 威力档: '低', 效果简述: '稳住下盘并以魔力加固招架' },
+      ],
+      weapon: { 名称: '制式练习长剑', 品阶: '普通', 描述: '王国边境铁匠铺打造的平衡钢剑', 加成: { 体魄: 1 } },
+      armor: { 名称: '轻铆钉皮甲', 品阶: '普通', 描述: '便于长途跋涉的制式轻甲', 加成: { 生命上限: 10 } },
+      currency: { 魔晶: 0, 金币: 2, 银币: 4, 铜币: 0 },
+    },
+    {
+      id: 'apprentice',
+      name: '悬塔边缘学徒',
+      desc: '维斯塔法域 · 碎砖巷 · 一阶驭能/炼构',
+      region: '维斯塔法域',
+      location: '碎砖巷',
+      race: '人类',
+      title: '自由魔法学徒',
+      look: '指节沾着淡淡墨痕的年轻法师，袖口别着两枚铜制测魔针',
+      wear: '洗得略微发白的深蓝学徒长袍与帆布挎包',
+      tier: 1,
+      branch: '驭能系',
+      elements: ['火', '风'],
+      stats: { 体魄: 8, 魔源: 14, 精神: 12, 敏捷: 10, 技艺: 11, 魅力: 9 },
+      talents: { 元素操控: 'Lv.2', 魔纹识读: 'Lv.1' },
+      skills: [
+        { 名称: '基础火球术', 等级: 1, 熟练度: 15, 消耗魔力: 15, 类型: '攻击', 属性: '火', 威力档: '低', 效果简述: '凝聚火球投向单体目标' },
+        { 名称: '微风护幕', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '防御', 属性: '风', 威力档: '低', 效果简述: '在身前织起偏转飞矢的轻风屏障' },
+      ],
+      weapon: { 名称: '胡桃木导魔短杖', 品阶: '普通', 描述: '碎砖巷旧货摊淘来的稳固施法杖', 加成: { 魔源: 1 } },
+      armor: null,
+      currency: { 魔晶: 0, 金币: 1, 银币: 8, 铜币: 50 },
+    },
+    {
+      id: 'merchant',
+      name: '自由城行商旅人',
+      desc: '梅尔维自由同盟 · 百铃自由城 · 一阶灵识',
+      region: '梅尔维自由同盟',
+      location: '百铃自由城',
+      race: '混居亚人',
+      title: '独立行商',
+      look: '目光活络、笑起来很讨喜的旅商模样，腰间挂着成串小铜铃',
+      wear: '多口袋褐色旅行马甲与防沙披肩',
+      tier: 1,
+      branch: '灵识系',
+      elements: ['风', '土'],
+      stats: { 体魄: 9, 魔源: 10, 精神: 11, 敏捷: 11, 技艺: 11, 魅力: 13 },
+      talents: { 商贸话术: 'Lv.2', 器物鉴定: 'Lv.1', 讨价还价: 'Lv.1' },
+      skills: [
+        { 名称: '察言观色', 等级: 1, 熟练度: 10, 消耗魔力: 10, 类型: '增益', 属性: '无', 威力档: '低', 效果简述: '借灵识捕捉对方细微情绪波动' },
+        { 名称: '沙尘致盲', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '控制', 属性: '土', 威力档: '低', 效果简述: '卷起一阵细沙干扰敌方视线' },
+      ],
+      weapon: { 名称: '防身魔纹短匕', 品阶: '普通', 描述: '商队护身用的轻巧短刃', 加成: { 敏捷: 1 } },
+      armor: null,
+      currency: { 魔晶: 0, 金币: 4, 银币: 5, 铜币: 0 },
+    },
+    {
+      id: 'scout',
+      name: '帝国退役斥候',
+      desc: '布兰德帝国 · 灰桦配给镇 · 二阶体魔/冰',
+      region: '布兰德帝国',
+      location: '灰桦配给镇',
+      race: '人类',
+      title: '退役边防斥候',
+      look: '眼神沉静警觉，左眉骨留着一道极浅的旧冻伤疤',
+      wear: '去掉军衔的灰呢防风大衣与厚底战靴',
+      tier: 2,
+      branch: '体魔系',
+      elements: ['冰', '土'],
+      stats: { 体魄: 16, 魔源: 12, 精神: 13, 敏捷: 15, 技艺: 12, 魅力: 9 },
+      talents: { 潜行侦查: 'Lv.2', 弓弩体魔: 'Lv.2', 野外求生: 'Lv.1' },
+      skills: [
+        { 名称: '霜簇穿刺', 等级: 2, 熟练度: 10, 消耗魔力: 18, 类型: '攻击', 属性: '冰', 威力档: '中', 效果简述: '凝冰附刃刺出附带迟缓效果的精准一击' },
+        { 名称: '雪步闪避', 等级: 1, 熟练度: 25, 消耗魔力: 14, 类型: '增益', 属性: '冰', 威力档: '低', 效果简述: '短时提升闪避身法并隐匿脚步声' },
+      ],
+      weapon: { 名称: '军用复合短弓', 品阶: '精良', 描述: '退役时折价买下的北方军规短弓', 加成: { 敏捷: 2 } },
+      armor: { 名称: '防寒镶皮大衣', 品阶: '普通', 描述: '内衬薄魔纹隔寒层', 加成: { 体魄: 1 } },
+      currency: { 魔晶: 0, 金币: 3, 银币: 2, 铜币: 0 },
+    },
+    {
+      id: 'healer',
+      name: '巡游草药修士',
+      desc: '洛伦圣城 · 晨钟修道院 · 一阶生机',
+      region: '洛伦圣城',
+      location: '晨钟修道院',
+      race: '精灵',
+      title: '巡游生机药师',
+      look: '举止温和从容，肩头总飘着淡淡安神草与晨露气味',
+      wear: '米白亚麻旅行僧袍与挂满小药瓶的皮带',
+      tier: 1,
+      branch: '生机系',
+      elements: ['木', '光'],
+      stats: { 体魄: 9, 魔源: 13, 精神: 13, 敏捷: 10, 技艺: 11, 魅力: 11 },
+      talents: { 生机疗愈: 'Lv.2', 草药调配: 'Lv.1' },
+      skills: [
+        { 名称: '微光愈合', 等级: 1, 熟练度: 20, 消耗魔力: 16, 类型: '治疗', 属性: '光', 威力档: '低', 效果简述: '引导温和生机魔力抚平外伤与疲劳' },
+        { 名称: '荆蔓缠足', 等级: 1, 熟练度: 0, 消耗魔力: 14, 类型: '控制', 属性: '木', 威力档: '低', 效果简述: '催生柔韧藤蔓束缚敌方脚步' },
+      ],
+      weapon: { 名称: '白桦木药师杖', 品阶: '普通', 描述: '杖头嵌着一颗温和导魔的白晶', 加成: { 精神: 1 } },
+      armor: null,
+      currency: { 魔晶: 0, 金币: 2, 银币: 0, 铜币: 0 },
+    },
+    {
+      id: 'blank',
+      name: '空白自由建档',
+      desc: '极简默认值起手，全部字段自行填写',
+      region: '奥斯兰王国',
+      location: '灰麦镇',
+      race: '人类',
+      title: '初出茅庐的学徒',
+      look: '寻常年轻旅人模样',
+      wear: '朴素麻布旅人服',
+      tier: 1,
+      branch: '驭能系',
+      elements: ['火'],
+      stats: { 体魄: 10, 魔源: 10, 精神: 10, 敏捷: 10, 技艺: 10, 魅力: 10 },
+      talents: {},
+      skills: [
+        { 名称: '基础火球术', 等级: 1, 熟练度: 0, 消耗魔力: 15, 类型: '攻击', 属性: '火', 威力档: '低', 效果简述: '凝聚火球投向单体目标' },
+      ],
+      weapon: null,
+      armor: null,
+      currency: { 魔晶: 0, 金币: 1, 银币: 5, 铜币: 0 },
+    },
+  ];
+
+  // 严格对照作者手写第二幕台词（统一称呼「你」，一字不改）
+  const DREAM_LINES_BEFORE_NAME = [
+    { text: '哦？终于来了吗。', tone: 'sacred' },
+    { text: '被选中的天命之子啊……', tone: 'sacred' },
+    { text: '你将踏上一条有去无回的险途', tone: 'sacred' },
+    { text: '受尽万难、披荆斩棘……', tone: 'sacred' },
+    { text: '一切都是为了完成……', tone: 'sacred' },
+    { text: '独属于你的使命。', tone: 'sacred' },
+    { text: '现在', tone: 'sacred' },
+    { text: '告诉我你的名字吧。', tone: 'sacred', askName: true },
+  ];
+
+  function buildDreamLinesAfterName(name) {
+    return [
+      { text: `${name}吗……`, tone: 'sacred' },
+      { text: '嗯……', tone: 'sacred' },
+      { text: '噗。', tone: 'playful', burstFireflies: true },
+      { text: '其实，', tone: 'playful' },
+      { text: '你告诉我也没什么用', tone: 'playful' },
+      { text: '最后还是得自己填表', tone: 'playful' },
+      { text: '自定义开场不就是这么一种东西吗？', tone: 'playful' },
+      { text: '什么？', tone: 'playful' },
+      { text: '这段对话有什么用？', tone: 'playful' },
+      { text: '逗你玩玩而已啦~', tone: 'playful' },
+      { text: '当然', tone: 'playful' },
+      { text: '你也压根不是什么天命之子', tone: 'playful' },
+      { text: '使命？', tone: 'playful' },
+      { text: '哪有那种东西', tone: 'playful' },
+      { text: '你不过是这个世界的普通人之一。', tone: 'playful' },
+      { text: '好啦，不多废话', tone: 'playful' },
+      { text: '总之……', tone: 'playful' },
+      { text: '祝你玩的开心', tone: 'playful' },
+      { text: '桀桀桀桀桀', tone: 'giggle', isFinal: true },
+    ];
+  }
+
+  /* =========================================================
+     DOM 引用
+     ========================================================= */
+  const shellEl = document.getElementById('aurShell');
+  const stageEl = document.getElementById('aurStage');
+  const canvasEl = document.getElementById('aurFxCanvas');
+  const ctx = canvasEl.getContext('2d');
+  const skipBtn = document.getElementById('aurSkipBtn');
+  const whiteoutEl = document.getElementById('aurWhiteout');
+
+  const actBookEl = document.getElementById('aurActBook');
+  const bookBtn = document.getElementById('aurBookBtn');
+  const actDreamEl = document.getElementById('aurActDream');
+  const dreamSlotEl = document.getElementById('aurDreamSlot');
+  const dreamCueEl = document.getElementById('aurDreamCue');
+  const nameBoxEl = document.getElementById('aurNameBox');
+  const nameFormEl = document.getElementById('aurNameForm');
+  const nameInputEl = document.getElementById('aurNameInput');
+  const nameErrorEl = document.getElementById('aurNameError');
+
+  const actFolioEl = document.getElementById('aurActFolio');
+  const folioDeckEl = document.getElementById('aurFolioDeck');
+  const parchmentSheetEl = document.getElementById('aurParchmentSheet');
+  const underShadowEl = document.getElementById('aurUnderShadow');
+  const folioInnerEl = document.getElementById('aurFolioInner');
+  const folioSubEl = document.getElementById('aurFolioSub');
+  const pageCounterEl = document.getElementById('aurPageCounter');
+  const pageStepperEl = document.getElementById('aurPageStepper');
+  const pageViewportEl = document.getElementById('aurPageViewport');
+  const folioBodyEl = document.getElementById('aurFolioBody');
+  const prevPageBtn = document.getElementById('aurPrevPageBtn');
+  const nextPageBtn = document.getElementById('aurNextPageBtn');
+  const openPreviewBtn = document.getElementById('aurOpenPreviewBtn');
+  const openPreviewLabelEl = document.getElementById('aurOpenPreviewLabel');
+  const footerStatusEl = document.getElementById('aurFooterStatus');
+
+  const actCommittedEl = document.getElementById('aurActCommitted');
+  const committedTitleEl = document.getElementById('aurCommittedTitle');
+  const committedMetaEl = document.getElementById('aurCommittedMeta');
+  const committedMsgEl = document.getElementById('aurCommittedMsg');
+
+  const previewModalEl = document.getElementById('aurPreviewModal');
+  const modalMsgPreEl = document.getElementById('aurModalMsgPre');
+  const modalJsonPreEl = document.getElementById('aurModalJsonPre');
+  const modalErrorEl = document.getElementById('aurModalError');
+
+  /* =========================================================
+     草稿状态管理（与正式 MVU 严格隔离，支持 v1 -> v2 自动迁移）
+     ========================================================= */
+  function createDefaultDraft(initialName = '') {
+    return {
+      version: 2,
+      mode: 'lantern', // 'lantern' | 'newborn' | 'preset'
+      name: initialName || '',
+      gender: '未定',
+      race: '人类',
+      age: 18,
+      region: '奥斯兰王国',
+      location: '灰麦镇',
+      look: '',
+      wear: '',
+      date: '星历 742 年 4 月 1 日',
+      timeSlot: '清晨',
+      weather: '晴朗',
+      openingWish: '',
+
+      // 家庭（走马灯与从零开始共用）
+      familyId: 'herb_smith',
+      customFamilyText: '',
+
+      // 走马灯节点（1~4 段）
+      activeLanternIdx: 0,
+      memories: [
+        { age: 6, title: '幼年印象', text: '' },
+        { age: 13, title: '少年际遇', text: '' },
+        { age: 17, title: '启程前夕', text: '' },
+      ],
+
+      // 既定出身（模式三）
+      presetId: 'squire',
+      title: '见习骑士',
+      tier: 1,
+      branch: '体魔系',
+      elements: ['风'],
+      stats: { 体魄: 13, 魔源: 9, 精神: 10, 敏捷: 11, 技艺: 9, 魅力: 10 },
+      talents: [
+        { name: '剑术体魔', level: 'Lv.1' },
+        { name: '骑乘行军', level: 'Lv.1' },
+        { name: '危机直觉', level: 'Lv.0' },
+      ],
+      skills: [
+        { 名称: '风行斩击', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '攻击', 属性: '风', 威力档: '低', 效果简述: '以体魔裹挟轻风挥出迅疾斜斩' },
+        { 名称: '盾姿格挡', 等级: 1, 熟练度: 0, 消耗魔力: 10, 类型: '防御', 属性: '无', 威力档: '低', 效果简述: '稳住下盘并以魔力加固招架' },
+      ],
+      weaponName: '制式练习长剑',
+      weaponDesc: '王国边境铁匠铺打造的平衡钢剑',
+      armorName: '轻铆钉皮甲',
+      armorDesc: '便于长途跋涉的制式轻甲',
+      currency: { 魔晶: 0, 金币: 2, 银币: 4, 铜币: 0 },
+    };
+  }
+
+  function loadDraft() {
+    try {
+      const rawV2 = localStorage.getItem(DRAFT_KEY_V2);
+      if (rawV2) {
+        const parsed = JSON.parse(rawV2);
+        if (parsed && typeof parsed === 'object') {
+          const base = createDefaultDraft();
+          return {
+            ...base,
+            ...parsed,
+            stats: { ...base.stats, ...(parsed.stats || {}) },
+            currency: { ...base.currency, ...(parsed.currency || {}) },
+            memories: Array.isArray(parsed.memories) && parsed.memories.length > 0
+              ? parsed.memories.slice(0, 4)
+              : base.memories,
+            talents: Array.isArray(parsed.talents) ? parsed.talents.slice(0, 6) : base.talents,
+            skills: Array.isArray(parsed.skills) ? parsed.skills.slice(0, 10) : base.skills,
+            elements: Array.isArray(parsed.elements) && parsed.elements.length > 0 ? parsed.elements : base.elements,
+          };
+        }
+      }
+      const rawV1 = localStorage.getItem(DRAFT_KEY_V1);
+      if (rawV1) {
+        const p1 = JSON.parse(rawV1);
+        const migrated = createDefaultDraft(typeof p1?.playerName === 'string' ? p1.playerName.trim().slice(0, 24) : '');
+        saveDraft(migrated);
+        return migrated;
+      }
+    } catch (_e) {
+      // 忽略受限存储错误
+    }
+    return createDefaultDraft();
+  }
+
+  function saveDraft(draftObj) {
+    try {
+      localStorage.setItem(DRAFT_KEY_V2, JSON.stringify(draftObj));
+    } catch (_e) {
+      // 忽略写入异常
+    }
+  }
+
+  const state = {
+    act: 'book', // 'book' | 'opening' | 'dream' | 'ending' | 'form' | 'committed'
+    draft: loadDraft(),
+    pageIndex: 0,
+    flipTimer: 0,
+    dreamPhase: 'before',
+    dreamIndex: 0,
+    awaitingName: false,
+    lastAdvanceAt: 0,
+    timers: [],
+    frozenCommit: null,
+    committedBundle: null,
+  };
+
+  const ROMAN_NUMS = ['I', 'II', 'III', 'IV', 'V'];
+
+  function getPagesForMode(mode) {
+    if (mode === 'newborn') {
+      return [
+        { id: 'identity', label: '初生印记' },
+        { id: 'family', label: '出身家庭' },
+        { id: 'finish', label: '降生落笔' },
+      ];
+    }
+    if (mode === 'preset') {
+      return [
+        { id: 'origin', label: '出身模板' },
+        { id: 'location', label: '降临之地' },
+        { id: 'realm', label: '境界六维' },
+        { id: 'abilities', label: '天赋技能' },
+        { id: 'gear', label: '行囊启程' },
+      ];
+    }
+    return [
+      { id: 'identity', label: '旅人印记' },
+      { id: 'family', label: '出身家庭' },
+      { id: 'lantern', label: '记忆走马灯' },
+      { id: 'finish', label: '落笔启程' },
+    ];
+  }
+
+  function isPageComplete(d, pageId) {
+    if (pageId === 'identity') {
+      return Boolean(d.name.trim() && d.location.trim());
+    }
+    if (pageId === 'origin') {
+      return Boolean(d.name.trim());
+    }
+    if (pageId === 'location') {
+      return Boolean(d.location.trim());
+    }
+    if (pageId === 'family') {
+      if (d.familyId === 'custom') return Boolean(d.customFamilyText.trim());
+      return Boolean(d.familyId);
+    }
+    if (pageId === 'lantern') {
+      return d.memories.some(m => String(m.text || '').trim().length > 0);
+    }
+    if (pageId === 'realm') {
+      return d.elements.length > 0;
+    }
+    if (pageId === 'abilities' || pageId === 'gear') {
+      return true;
+    }
+    if (pageId === 'finish') {
+      return !validateDraftWithPage(d);
+    }
+    return false;
+  }
+
+  function addTimer(fn, ms) {
+    const id = window.setTimeout(() => {
+      state.timers = state.timers.filter(t => t !== id);
+      fn();
+    }, ms);
+    state.timers.push(id);
+    return id;
+  }
+
+  function clearAllTimers() {
+    for (const id of state.timers) window.clearTimeout(id);
+    state.timers = [];
+  }
+
+  /* =========================================================
+     Schema 确定性计算辅助（对齐 zod_schema.js，不越权改写）
+     ========================================================= */
+  function toInt(val, fallback = 0) {
+    const n = Number(val);
+    return Number.isFinite(n) ? Math.trunc(n) : fallback;
+  }
+
+  function clampInt(val, min, max, fallback = min) {
+    return Math.min(max, Math.max(min, toInt(val, fallback)));
+  }
+
+  function normalizeCurrency(raw) {
+    const 魔晶 = Math.max(0, toInt(raw?.魔晶, 0));
+    let totalCopper = Math.max(0, toInt(raw?.金币, 0) * 1000 + toInt(raw?.银币, 0) * 100 + toInt(raw?.铜币, 0));
+    const 金币 = Math.floor(totalCopper / 1000);
+    const rem = totalCopper % 1000;
+    const 银币 = Math.floor(rem / 100);
+    const 铜币 = rem % 100;
+    return { 魔晶, 金币, 银币, 铜币 };
+  }
+
+  function computeHpMp(stats, bonusHp = 0, bonusMp = 0) {
+    const phy = Math.max(0, toInt(stats?.体魄, 10));
+    const mana = Math.max(0, toInt(stats?.魔源, 10));
+    return {
+      hpMax: Math.max(1, 60 + phy * 10 + bonusHp),
+      mpMax: Math.max(0, 50 + mana * 10 + bonusMp),
+    };
+  }
+
+  function getSelectedFamily(d) {
+    return FAMILY_CARDS.find(f => f.id === d.familyId) || FAMILY_CARDS[0];
+  }
+
+  function getFamilyText(d) {
+    const fam = getSelectedFamily(d);
+    if (fam.id === 'custom') {
+      return d.customFamilyText.trim();
+    }
+    const extra = d.customFamilyText.trim();
+    return extra ? `${fam.name}（${fam.summary} 补充：${extra}）` : `${fam.name}（${fam.summary}）`;
+  }
+
+  function buildLanternChronicleText(d) {
+    const lines = [];
+    const name = d.name.trim() || '旅人';
+    lines.push(`${name}（${d.gender || '未定'} · ${d.race || '人类'} · 现年 ${clampInt(d.age, 10, 80, 18)} 岁）`);
+    const famTxt = getFamilyText(d);
+    if (famTxt) lines.push(`出身家庭：${famTxt}`);
+    const validMems = d.memories.filter(m => String(m.text || '').trim());
+    if (validMems.length > 0) {
+      validMems.forEach(m => {
+        const label = m.title && m.title.trim() ? m.title.trim() : '过往记忆';
+        lines.push(`・${clampInt(m.age, 0, 99, 10)} 岁（${label}）：${m.text.trim()}`);
+      });
+    } else {
+      lines.push('・过往经历尚未落笔（可在上方自由填写或点选快捷事件签）。');
+    }
+    return lines.join('\n');
+  }
+
+  /**
+   * 唯一真相源构建器：同时服务于只读预览、提交校验与最终发出的消息和初始变量。
+   */
+  function buildOpeningCommitBundle(d) {
+    const name = d.name.trim() || '旅人';
+    const gender = d.gender.trim() || '未定';
+    const race = d.race.trim() || '人类';
+    const region = Object.keys(REGION_LOCATIONS).includes(d.region) ? d.region : '奥斯兰王国';
+    const location = d.location.trim() || (REGION_LOCATIONS[region]?.[0] || '灰麦镇');
+    const date = d.date.trim() || '星历 742 年 4 月 1 日';
+    const timeSlot = TIME_SLOTS.includes(d.timeSlot) ? d.timeSlot : '清晨';
+    const weather = d.weather.trim() || '晴朗';
+    const wish = d.openingWish.trim();
+
+    if (d.mode === 'lantern') {
+      const famTxt = getFamilyText(d) || '寻常大陆人家';
+      const memLines = d.memories
+        .filter(m => String(m.text || '').trim())
+        .map(m => `- ${clampInt(m.age, 0, 99, 10)}岁｜${(m.title || '经历').trim()}：${m.text.trim()}`);
+      const baseStats = { 体魄: 10, 魔源: 10, 精神: 10, 敏捷: 10, 技艺: 10, 魅力: 10 };
+      const { hpMax, mpMax } = computeHpMp(baseStats);
+      const statData = {
+        世界: {
+          日期: date,
+          时段: timeSlot,
+          天气: weather,
+          当前大区: region,
+          当前地点: location,
+          近期动向: [],
+        },
+        玩家: {
+          基础档案: {
+            姓名: name,
+            性别: gender,
+            种族: race,
+            身份头衔: '待定型旅人',
+            声望: 0,
+          },
+          外观: {
+            外貌简述: d.look.trim() || `${clampInt(d.age, 10, 80, 18)}岁左右的${race}模样`,
+            当前穿着: d.wear.trim() || '朴素旅行便服',
+          },
+          境界: {
+            魔力阶位: 1,
+            阶位进度: 0,
+            主修分支: '待首轮推演',
+            属性亲和: ['无'],
+          },
+          基础六维: baseStats,
+          战斗资源: {
+            当前生命: hpMax,
+            生命上限: hpMax,
+            当前魔力: mpMax,
+            魔力上限: mpMax,
+            状态效果: [],
+          },
+          天赋: {},
+          技能: [],
+          装备栏: { 武器: null, 防具: null, 饰品: [] },
+          资产: { 魔晶: 0, 金币: 1, 银币: 5, 铜币: 0 },
+          背包物品: [],
+          当前委托: [],
+          灵识契约: [],
+        },
+        角色: {},
+        经营: {},
+      };
+
+      const msgParts = [
+        `【自定义开局 · 人生走马灯】`,
+        `姓名：${name}｜性别：${gender}｜种族：${race}｜开局年龄：${clampInt(d.age, 10, 80, 18)}岁`,
+        `起始位置：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
+        `外观与穿着：${statData.玩家.外观.外貌简述}；身着${statData.玩家.外观.当前穿着}。`,
+        `出身家庭：${famTxt}`,
+        `人生走马灯经历：\n${memLines.join('\n')}`,
+      ];
+      if (wish) msgParts.push(`开局情境愿望：${wish}`);
+      msgParts.push(
+        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与人生走马灯经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、魔力阶位(1~6)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项)、初始技能(1~3个)、起手装备与合理盘缠（生命/魔力上限由脚本自动派生，勿手写上限）。`
+      );
+
+      return {
+        modeLabel: '人生走马灯（AI 首轮推演面板）',
+        statData,
+        openingUserMessage: msgParts.join('\n\n'),
+      };
+    }
+
+    if (d.mode === 'newborn') {
+      const fam = getSelectedFamily(d);
+      const isCustomFam = fam.id === 'custom';
+      const baseStats = { ...fam.newbornStats };
+      const { hpMax, mpMax } = computeHpMp(baseStats);
+      const famTxt = getFamilyText(d) || '寻常大陆人家';
+
+      const statData = {
+        世界: {
+          日期: date,
+          时段: timeSlot,
+          天气: weather,
+          当前大区: region,
+          当前地点: location,
+          近期动向: [],
+        },
+        玩家: {
+          基础档案: {
+            姓名: name,
+            性别: gender,
+            种族: race,
+            身份头衔: '初生婴孩（魔源未醒）',
+            声望: 0,
+          },
+          外观: {
+            外貌简述: d.look.trim() || `刚降生不久的${race}婴孩`,
+            当前穿着: fam.newbornWear || '素布襁褓',
+          },
+          境界: {
+            魔力阶位: 1,
+            阶位进度: 0,
+            主修分支: '未定',
+            属性亲和: ['未觉醒'],
+          },
+          基础六维: baseStats,
+          战斗资源: {
+            当前生命: hpMax,
+            生命上限: hpMax,
+            当前魔力: mpMax,
+            魔力上限: mpMax,
+            状态效果: [],
+          },
+          天赋: { ...fam.newbornTalents },
+          技能: [],
+          装备栏: { 武器: null, 防具: null, 饰品: [] },
+          资产: { 魔晶: 0, 金币: 0, 银币: 0, 铜币: 0 },
+          背包物品: [],
+          当前委托: [],
+          灵识契约: [],
+        },
+        角色: {},
+        经营: {},
+      };
+
+      const msgParts = [
+        `【自定义开局 · 从零开始（刚出生）】`,
+        `姓名：${name}｜性别：${gender}｜种族：${race}｜年龄：0岁（初生）`,
+        `降生之地：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
+        `出身家庭：${famTxt}`,
+      ];
+      if (wish) msgParts.push(`开局氛围愿望：${wish}`);
+      msgParts.push(
+        isCustomFam
+          ? `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，并依据上述自定义家庭背景，在首轮变量更新中对幼年基础六维（建议每项 3~7）与 0~2 项先天潜质天赋（Lv.0~Lv.1）做轻微契合调整；保持魔力阶位为 1 阶未启蒙状态。`
+          : `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，结合家庭氛围写出真实的成长起点（初始幼年六维与先天潜质已就位，保持魔力阶位为 1 阶未启蒙状态）。`
+      );
+
+      return {
+        modeLabel: '从零开始（刚出生 · 一阶低基线）',
+        statData,
+        openingUserMessage: msgParts.join('\n\n'),
+      };
+    }
+
+    // 模式三：既定出身 / 全手动精配
+    const stats = {};
+    for (const k of SIX_KEYS) {
+      stats[k] = Math.max(0, toInt(d.stats?.[k], 10));
+    }
+    const weapon = d.weaponName.trim()
+      ? { 名称: d.weaponName.trim(), 品阶: '普通', 描述: d.weaponDesc.trim() || '随身携带的起手武器', 加成: {} }
+      : null;
+    const armor = d.armorName.trim()
+      ? { 名称: d.armorName.trim(), 品阶: '普通', 描述: d.armorDesc.trim() || '随身穿着的起手防具', 加成: {} }
+      : null;
+    const { hpMax, mpMax } = computeHpMp(stats);
+    const talentsObj = {};
+    d.talents.slice(0, 6).forEach(t => {
+      const k = String(t.name || '').trim();
+      if (k) talentsObj[k] = TALENT_LEVELS.includes(t.level) ? t.level : 'Lv.0';
+    });
+    const skillsArr = d.skills
+      .slice(0, 10)
+      .filter(s => String(s.名称 || '').trim())
+      .map(s => ({
+        名称: s.名称.trim(),
+        等级: clampInt(s.等级, 1, 10, 1),
+        熟练度: clampInt(s.熟练度, 0, 100, 0),
+        消耗魔力: Math.max(0, toInt(s.消耗魔力, 10)),
+        类型: SKILL_TYPES.includes(s.类型) ? s.类型 : '攻击',
+        属性: String(s.属性 || '无').trim() || '无',
+        威力档: SKILL_TIERS.includes(s.威力档) ? s.威力档 : '低',
+        效果简述: String(s.效果简述 || '').trim(),
+      }));
+    const currency = normalizeCurrency(d.currency);
+    const elements = d.elements.length > 0 ? d.elements : ['火'];
+
+    const statData = {
+      世界: {
+        日期: date,
+        时段: timeSlot,
+        天气: weather,
+        当前大区: region,
+        当前地点: location,
+        近期动向: [],
+      },
+      玩家: {
+        基础档案: {
+          姓名: name,
+          性别: gender,
+          种族: race,
+          身份头衔: d.title.trim() || '初出茅庐的学徒',
+          声望: 0,
+        },
+        外观: {
+          外貌简述: d.look.trim() || '寻常年轻旅人模样',
+          当前穿着: d.wear.trim() || '朴素麻布旅人服',
+        },
+        境界: {
+          魔力阶位: clampInt(d.tier, 1, 6, 1),
+          阶位进度: 0,
+          主修分支: d.branch.trim() || '驭能系',
+          属性亲和: elements,
+        },
+        基础六维: stats,
+        战斗资源: {
+          当前生命: hpMax,
+          生命上限: hpMax,
+          当前魔力: mpMax,
+          魔力上限: mpMax,
+          状态效果: [],
+        },
+        天赋: talentsObj,
+        技能: skillsArr,
+        装备栏: { 武器: weapon, 防具: armor, 饰品: [] },
+        资产: currency,
+        背包物品: [],
+        当前委托: [],
+        灵识契约: [],
+      },
+      角色: {},
+      经营: {},
+    };
+
+    const msgParts = [
+      `【自定义开局 · 既定出身】`,
+      `姓名：${name}｜性别：${gender}｜种族：${race}｜身份：${statData.玩家.基础档案.身份头衔}`,
+      `实力：${statData.玩家.境界.魔力阶位}阶 · ${statData.玩家.境界.主修分支}（属性亲和：${elements.join('、')}）`,
+      `起始位置：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
+      `外观与穿着：${statData.玩家.外观.外貌简述}；身着${statData.玩家.外观.当前穿着}。`,
+    ];
+    if (wish) msgParts.push(`开局情境愿望：${wish}`);
+    msgParts.push(`请以此身份与起始位置直接展开第一幕剧情（初始角色面板已写入第 0 层变量，无需重复修改已定基础数值）。`);
+
+    return {
+      modeLabel: '既定出身（面板已直写）',
+      statData,
+      openingUserMessage: msgParts.join('\n\n'),
+    };
+  }
+
+  function validateDraftWithPage(d) {
+    if (!d.name.trim()) {
+      return {
+        message: '请先填写玩家姓名。',
+        pageId: d.mode === 'preset' ? 'origin' : 'identity',
+      };
+    }
+    if (!d.location.trim()) {
+      return {
+        message: '请先选择或填写起始地点。',
+        pageId: d.mode === 'preset' ? 'location' : 'identity',
+      };
+    }
+    if (d.mode === 'lantern') {
+      const hasAny = d.memories.some(m => String(m.text || '').trim().length > 0);
+      if (!hasAny) {
+        return {
+          message: '人生走马灯至少需要填写一段过往经历（也可点快捷事件签或随机来一段）。',
+          pageId: 'lantern',
+        };
+      }
+    }
+    if (d.mode === 'newborn' && d.familyId === 'custom' && !d.customFamilyText.trim()) {
+      return {
+        message: '选择了「自定义家庭」，请至少写一句家庭背景描述。',
+        pageId: 'family',
+      };
+    }
+    return null;
+  }
+
+  /* =========================================================
+     第三幕动态渲染（安全 DOM 构建，零用户值 innerHTML 拼接）
+     ========================================================= */
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, String(v));
+    }
+    for (const child of children) {
+      if (child === null || child === undefined) continue;
+      node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+    }
+    return node;
+  }
+
+  function applyPresetToDraft(presetId) {
+    const p = PRESET_ORIGINS.find(item => item.id === presetId);
+    if (!p) return;
+    const d = state.draft;
+    d.presetId = p.id;
+    d.region = p.region;
+    d.location = p.location;
+    d.race = p.race;
+    d.title = p.title;
+    d.look = p.look;
+    d.wear = p.wear;
+    d.tier = p.tier;
+    d.branch = p.branch;
+    d.elements = [...p.elements];
+    d.stats = { ...p.stats };
+    d.talents = Object.entries(p.talents).map(([name, level]) => ({ name, level }));
+    d.skills = p.skills.map(s => ({ ...s }));
+    d.weaponName = p.weapon ? p.weapon.名称 : '';
+    d.weaponDesc = p.weapon ? p.weapon.描述 : '';
+    d.armorName = p.armor ? p.armor.名称 : '';
+    d.armorDesc = p.armor ? p.armor.描述 : '';
+    d.currency = { ...p.currency };
+    saveDraft(d);
+    renderFolio();
+  }
+
+  function recalcMemoryAges(targetAge) {
+    const d = state.draft;
+    const a = clampInt(targetAge, 10, 80, 18);
+    const n = d.memories.length;
+    if (n === 1) {
+      d.memories[0].age = Math.max(1, a - 1);
+    } else if (n === 2) {
+      d.memories[0].age = Math.max(1, Math.round(a * 0.45));
+      d.memories[1].age = Math.max(2, a - 1);
+    } else if (n === 3) {
+      d.memories[0].age = Math.max(1, Math.round(a * 0.34));
+      d.memories[1].age = Math.max(2, Math.round(a * 0.72));
+      d.memories[2].age = Math.max(3, a - 1);
+    } else if (n >= 4) {
+      d.memories[0].age = Math.max(1, Math.round(a * 0.25));
+      d.memories[1].age = Math.max(2, Math.round(a * 0.52));
+      d.memories[2].age = Math.max(3, Math.round(a * 0.78));
+      d.memories[3].age = Math.max(4, a - 1);
+    }
+  }
+
+  function buildLocationPickerSection(d, headingText, hintText) {
+    const regionSelect = el('select', {
+      class: 'aur-select',
+      id: 'aurRegionSelect',
+      onchange: e => {
+        d.region = e.target.value;
+        const locs = REGION_LOCATIONS[d.region] || [];
+        if (locs.length > 0) d.location = locs[0];
+        saveDraft(d);
+        renderFolio();
+      },
+    }, Object.keys(REGION_LOCATIONS).map(r => {
+      const opt = el('option', { value: r, text: r });
+      if (d.region === r) opt.selected = true;
+      return opt;
+    }));
+
+    const locInput = el('input', {
+      class: 'aur-input',
+      type: 'text',
+      id: 'aurLocationInput',
+      value: d.location,
+      placeholder: '点下方地标或手填任意村镇',
+      oninput: e => {
+        d.location = e.target.value;
+        saveDraft(d);
+      },
+    });
+
+    const locs = REGION_LOCATIONS[d.region] || [];
+    const locChips = el('div', { class: 'aur-chip-row' }, locs.map(loc =>
+      el('button', {
+        type: 'button',
+        class: 'aur-chip',
+        'aria-pressed': d.location === loc ? 'true' : 'false',
+        text: loc,
+        onclick: () => {
+          d.location = loc;
+          saveDraft(d);
+          renderFolio();
+        },
+      })
+    ));
+
+    return el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: headingText }),
+        el('span', { class: 'aur-section-hint', text: hintText }),
+      ]),
+      el('div', { class: 'aur-grid-2' }, [
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurRegionSelect', text: '所在大区（同步大区世界书挂载）' }),
+          regionSelect,
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurLocationInput', text: '具体地点' }),
+          locInput,
+        ]),
+      ]),
+      locChips,
+    ]);
+  }
+
+  function buildFamilySection(d, showNewbornPreview) {
+    const cards = FAMILY_CARDS.map(fam => {
+      const selected = d.familyId === fam.id;
+      const meta = showNewbornPreview && fam.id !== 'custom'
+        ? `先天潜质：${Object.entries(fam.newbornTalents).map(([k, v]) => `${k} ${v}`).join(' · ')}`
+        : (fam.region ? `常见于 ${fam.region}` : '完全自由书写');
+      return el('button', {
+        type: 'button',
+        class: 'aur-choice-card',
+        'aria-pressed': selected ? 'true' : 'false',
+        onclick: () => {
+          d.familyId = fam.id;
+          if (fam.region) {
+            d.region = fam.region;
+            d.location = fam.location;
+          }
+          saveDraft(d);
+          renderFolio();
+        },
+      }, [
+        el('span', { class: 'aur-choice-name', text: fam.name }),
+        el('span', { class: 'aur-choice-desc', text: fam.desc }),
+        el('span', { class: 'aur-choice-meta', text: meta }),
+      ]);
+    });
+
+    const isCustom = d.familyId === 'custom';
+    const customField = el('div', { class: 'aur-field' }, [
+      el('label', {
+        class: 'aur-label',
+        for: 'aurFamilyCustomInput',
+        text: isCustom ? '自定义家庭背景（必填）' : '补充细节（选填，可在卡片基础上随便添几句）',
+      }),
+      el('textarea', {
+        class: 'aur-textarea',
+        id: 'aurFamilyCustomInput',
+        placeholder: isCustom
+          ? '例如：出生于自由城一间专修坏掉魔导灯的父女小铺，家里穷但满屋子都是稀奇零件……'
+          : '可补充父母性格、家境变故、传家小物等，留空则直接采用上方卡片描述。',
+        oninput: e => {
+          d.customFamilyText = e.target.value;
+          saveDraft(d);
+          const chron = document.getElementById('aurChroniclePreview');
+          if (chron) chron.textContent = buildLanternChronicleText(d);
+        },
+      }),
+    ]);
+    customField.querySelector('textarea').value = d.customFamilyText;
+
+    const children = [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '出身家庭' }),
+        el('span', {
+          class: 'aur-section-hint',
+          text: showNewbornPreview
+            ? '家庭会影响一点幼年先天倾向；选「自定义家庭」则由 AI 首轮按你的文字微调'
+            : '点选家庭会自动推荐对应出生地，仍可在上方自由改动',
+        }),
+      ]),
+      el('div', { class: 'aur-card-grid' }, cards),
+      customField,
+    ];
+
+    if (showNewbornPreview) {
+      const fam = getSelectedFamily(d);
+      const { hpMax, mpMax } = computeHpMp(fam.newbornStats);
+      const pills = SIX_KEYS.map(k => el('div', { class: 'aur-stat-pill' }, [
+        el('span', { class: 'aur-stat-pill-name', text: k }),
+        el('span', { class: 'aur-stat-pill-val', text: String(fam.newbornStats[k]) }),
+      ]));
+      const talentText = fam.id === 'custom'
+        ? '交由 AI 依自定义家庭微调（0~2 项 Lv.0~Lv.1）'
+        : Object.entries(fam.newbornTalents).map(([k, v]) => `${k}（${v}）`).join('、');
+
+      children.push(
+        el('div', { class: 'aur-derived-bar' }, [
+          el('span', {}, ['魔力阶位：', el('strong', { text: '1 阶（幼年未启蒙）' })]),
+          el('span', {}, ['派生生命/魔力：', el('strong', { text: `${hpMax} / ${mpMax}` })]),
+          el('span', {}, ['先天潜质：', el('strong', { text: talentText })]),
+        ]),
+        el('div', { class: 'aur-stat-grid' }, pills)
+      );
+    }
+
+    return el('div', { class: 'aur-section' }, children);
+  }
+
+  function buildBasicIdentitySection(d, { showAge, showAppearance, showTitle }) {
+    const nameInput = el('input', {
+      class: 'aur-input',
+      id: 'aurFolioName',
+      type: 'text',
+      maxlength: '24',
+      value: d.name,
+      placeholder: '已自动承接梦境里的名字',
+      oninput: e => {
+        d.name = e.target.value;
+        saveDraft(d);
+        const chron = document.getElementById('aurChroniclePreview');
+        if (chron) chron.textContent = buildLanternChronicleText(d);
+      },
+    });
+
+    const genderInput = el('input', {
+      class: 'aur-input',
+      id: 'aurFolioGender',
+      type: 'text',
+      maxlength: '12',
+      value: d.gender,
+      placeholder: '男 / 女 / 自填',
+      oninput: e => {
+        d.gender = e.target.value;
+        saveDraft(d);
+      },
+    });
+
+    const raceInput = el('input', {
+      class: 'aur-input',
+      id: 'aurFolioRace',
+      type: 'text',
+      maxlength: '18',
+      value: d.race,
+      placeholder: '人类 / 精灵 / 自填',
+      oninput: e => {
+        d.race = e.target.value;
+        saveDraft(d);
+      },
+    });
+
+    const raceChips = el('div', { class: 'aur-chip-row' }, RACES.map(r =>
+      el('button', {
+        type: 'button',
+        class: 'aur-chip',
+        'aria-pressed': d.race === r ? 'true' : 'false',
+        text: r,
+        onclick: () => {
+          d.race = r;
+          saveDraft(d);
+          renderFolio();
+        },
+      })
+    ));
+
+    const genderChips = el('div', { class: 'aur-chip-row' }, ['男', '女', '未定'].map(g =>
+      el('button', {
+        type: 'button',
+        class: 'aur-chip',
+        'aria-pressed': d.gender === g ? 'true' : 'false',
+        text: g,
+        onclick: () => {
+          d.gender = g;
+          saveDraft(d);
+          renderFolio();
+        },
+      })
+    ));
+
+    const topFields = [
+      el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', for: 'aurFolioName', text: '姓名' }),
+        nameInput,
+      ]),
+      el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', for: 'aurFolioGender', text: '性别' }),
+        genderInput,
+        genderChips,
+      ]),
+      el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', for: 'aurFolioRace', text: '种族' }),
+        raceInput,
+        raceChips,
+      ]),
+    ];
+
+    if (showAge) {
+      const ageNum = el('input', {
+        class: 'aur-input',
+        id: 'aurFolioAge',
+        type: 'number',
+        min: '10',
+        max: '80',
+        value: String(d.age),
+        oninput: e => {
+          const val = clampInt(e.target.value, 10, 80, 18);
+          d.age = val;
+          recalcMemoryAges(val);
+          saveDraft(d);
+        },
+      });
+      topFields.push(el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', for: 'aurFolioAge', text: '开局年龄（自动调整走马灯节点岁数）' }),
+        ageNum,
+      ]));
+    }
+
+    if (showTitle) {
+      const titleInput = el('input', {
+        class: 'aur-input',
+        id: 'aurFolioTitle',
+        type: 'text',
+        value: d.title,
+        placeholder: '如：见习骑士、自由旅人',
+        oninput: e => {
+          d.title = e.target.value;
+          saveDraft(d);
+        },
+      });
+      topFields.push(el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', for: 'aurFolioTitle', text: '身份头衔' }),
+        titleInput,
+      ]));
+    }
+
+    const sectionKids = [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '基本印记' }),
+        el('span', { class: 'aur-section-hint', text: '姓名已自动带入，随时可改' }),
+      ]),
+      el('div', { class: 'aur-grid-2' }, topFields),
+    ];
+
+    if (showAppearance) {
+      sectionKids.push(el('div', { class: 'aur-grid-2' }, [
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurFolioLook', text: '外貌简述（选填）' }),
+          el('input', {
+            class: 'aur-input',
+            id: 'aurFolioLook',
+            type: 'text',
+            value: d.look,
+            placeholder: '发色、瞳色、气质特征等，留空由 AI 自然描绘',
+            oninput: e => { d.look = e.target.value; saveDraft(d); },
+          }),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurFolioWear', text: '当前穿着（选填）' }),
+          el('input', {
+            class: 'aur-input',
+            id: 'aurFolioWear',
+            type: 'text',
+            value: d.wear,
+            placeholder: '如：旧旅人斗篷、学徒长袍',
+            oninput: e => { d.wear = e.target.value; saveDraft(d); },
+          }),
+        ]),
+      ]));
+    }
+
+    return el('div', { class: 'aur-section' }, sectionKids);
+  }
+
+  function buildLanternTimelineSection(d) {
+    const idx = Math.min(Math.max(0, d.activeLanternIdx), d.memories.length - 1);
+    d.activeLanternIdx = idx;
+    const cur = d.memories[idx];
+
+    const railNodes = d.memories.map((m, i) => {
+      const filled = Boolean(String(m.text || '').trim());
+      return el('button', {
+        type: 'button',
+        class: 'aur-lantern-node',
+        'aria-selected': i === idx ? 'true' : 'false',
+        onclick: () => {
+          d.activeLanternIdx = i;
+          saveDraft(d);
+          renderFolio();
+        },
+      }, [
+        el('span', { class: 'aur-lantern-dot', 'aria-hidden': 'true' }),
+        `${clampInt(m.age, 0, 99, 10)} 岁 · ${m.title || `第 ${i + 1} 幕`}${filled ? ' ✓' : ''}`,
+      ]);
+    });
+
+    if (d.memories.length < 4) {
+      railNodes.push(el('button', {
+        type: 'button',
+        class: 'aur-ink-link',
+        text: '＋ 增加一段记忆',
+        onclick: () => {
+          const prevAge = d.memories[d.memories.length - 1]?.age || 14;
+          d.memories.push({
+            age: Math.min(d.age, prevAge + 2),
+            title: `第 ${d.memories.length + 1} 段记忆`,
+            text: '',
+          });
+          d.activeLanternIdx = d.memories.length - 1;
+          saveDraft(d);
+          renderFolio();
+        },
+      }));
+    }
+
+    const promptPool = LANTERN_PROMPTS[Math.min(idx, LANTERN_PROMPTS.length - 1)];
+    const promptChips = el('div', { class: 'aur-chip-row' }, promptPool.map(snippet =>
+      el('button', {
+        type: 'button',
+        class: 'aur-chip',
+        text: `+ ${snippet.slice(0, 18)}…`,
+        title: snippet,
+        onclick: () => {
+          const curTxt = String(cur.text || '').trim();
+          cur.text = curTxt ? `${curTxt}；${snippet}` : snippet;
+          saveDraft(d);
+          renderFolio();
+        },
+      })
+    ));
+
+    const memTextarea = el('textarea', {
+      class: 'aur-textarea',
+      id: 'aurLanternText',
+      rows: '3',
+      placeholder: '直接写下这段岁月里发生的事——想要什么魔法分支、属性、性格习惯或执念，顺手在经历里提一嘴，AI 会在首轮为你推演出契合的完整面板。',
+      oninput: e => {
+        cur.text = e.target.value;
+        saveDraft(d);
+        const chron = document.getElementById('aurChroniclePreview');
+        if (chron) chron.textContent = buildLanternChronicleText(d);
+      },
+    });
+    memTextarea.value = cur.text || '';
+
+    const stageCard = el('div', { class: 'aur-lantern-stage' }, [
+      el('div', { class: 'aur-grid-2' }, [
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurMemAge', text: '当年岁数' }),
+          el('input', {
+            class: 'aur-input',
+            id: 'aurMemAge',
+            type: 'number',
+            min: '0',
+            max: String(d.age),
+            value: String(cur.age),
+            oninput: e => {
+              cur.age = clampInt(e.target.value, 0, d.age, 10);
+              saveDraft(d);
+              const chron = document.getElementById('aurChroniclePreview');
+              if (chron) chron.textContent = buildLanternChronicleText(d);
+            },
+          }),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurMemTitle', text: '记忆小标题' }),
+          el('input', {
+            class: 'aur-input',
+            id: 'aurMemTitle',
+            type: 'text',
+            maxlength: '16',
+            value: cur.title || '',
+            placeholder: '如：初触魔源 / 远行历练',
+            oninput: e => {
+              cur.title = e.target.value;
+              saveDraft(d);
+              const chron = document.getElementById('aurChroniclePreview');
+              if (chron) chron.textContent = buildLanternChronicleText(d);
+            },
+          }),
+        ]),
+      ]),
+      el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', for: 'aurLanternText', text: '这一段发生了什么（自由书写）' }),
+        memTextarea,
+      ]),
+      el('div', { class: 'aur-field' }, [
+        el('span', { class: 'aur-label', text: '快捷灵感事件签（点击追加，可自由改写）' }),
+        promptChips,
+      ]),
+      el('div', { class: 'aur-lantern-nav' }, [
+        el('div', { class: 'aur-btn-row' }, [
+          el('button', {
+            type: 'button',
+            class: 'aur-btn aur-btn-sm',
+            text: '随机来一段',
+            onclick: () => {
+              const pick = promptPool[Math.floor(Math.random() * promptPool.length)];
+              cur.text = pick;
+              saveDraft(d);
+              renderFolio();
+            },
+          }),
+          d.memories.length > 1
+            ? el('button', {
+                type: 'button',
+                class: 'aur-btn aur-btn-sm aur-btn-danger',
+                text: '删去此段',
+                onclick: () => {
+                  d.memories.splice(idx, 1);
+                  d.activeLanternIdx = Math.max(0, idx - 1);
+                  saveDraft(d);
+                  renderFolio();
+                },
+              })
+            : null,
+        ]),
+        el('div', { class: 'aur-btn-row' }, [
+          el('button', {
+            type: 'button',
+            class: 'aur-btn aur-btn-sm',
+            text: '← 上一段',
+            disabled: idx === 0 ? 'disabled' : null,
+            onclick: () => {
+              if (idx > 0) {
+                d.activeLanternIdx = idx - 1;
+                saveDraft(d);
+                renderFolio();
+              }
+            },
+          }),
+          el('button', {
+            type: 'button',
+            class: 'aur-btn aur-btn-sm',
+            text: '下一段 →',
+            disabled: idx >= d.memories.length - 1 ? 'disabled' : null,
+            onclick: () => {
+              if (idx < d.memories.length - 1) {
+                d.activeLanternIdx = idx + 1;
+                saveDraft(d);
+                renderFolio();
+              }
+            },
+          }),
+        ]),
+      ]),
+    ]);
+
+    const filledCount = d.memories.filter(m => String(m.text || '').trim()).length;
+
+    return el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: `记忆走马灯（已落笔 ${filledCount}/${d.memories.length} 段）` }),
+        el('span', { class: 'aur-section-hint', text: '全交由 AI 按经历推演阶位、六维、天赋与技能；至少写一段即可翻到末页启程' }),
+      ]),
+      el('div', { class: 'aur-lantern-rail', role: 'tablist', 'aria-label': '走马灯时间轴' }, railNodes),
+      stageCard,
+    ]);
+  }
+
+  function buildLanternChronicleSection(d) {
+    const chroniclePre = el('div', {
+      class: 'aur-chronicle-box',
+      id: 'aurChroniclePreview',
+      text: buildLanternChronicleText(d),
+    });
+
+    return el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '前传手稿成文' }),
+        el('span', { class: 'aur-section-hint', text: `启程地：${d.region} · ${d.location}（翻回前页可随时修订）` }),
+      ]),
+      chroniclePre,
+    ]);
+  }
+
+  function buildNewbornSummarySection(d) {
+    const fam = getSelectedFamily(d);
+    const { hpMax, mpMax } = computeHpMp(fam.newbornStats);
+    const famTxt = getFamilyText(d) || '未填写自定义家庭';
+    const talentText = fam.id === 'custom'
+      ? '交由 AI 依自定义家庭微调（0~2 项 Lv.0~Lv.1）'
+      : Object.entries(fam.newbornTalents).map(([k, v]) => `${k}（${v}）`).join('、');
+
+    const lines = [
+      `初生名号：${d.name.trim() || '未命名'}（${d.gender || '未定'} · ${d.race || '人类'} · 0 岁）`,
+      `降生之地：${d.region} · ${d.location}`,
+      `出身家庭：${famTxt}`,
+      `一阶幼年基线：生命 ${hpMax} / 魔力 ${mpMax} ｜ 先天潜质：${talentText}`,
+    ];
+
+    return el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '初生手稿一览' }),
+        el('span', { class: 'aur-section-hint', text: '确认无误后点击右下角火漆印章即可预览并启程' }),
+      ]),
+      el('div', { class: 'aur-chronicle-box', text: lines.join('\n') }),
+    ]);
+  }
+
+  function buildCalendarSection(d) {
+    return el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '启程历法与天时' }),
+        el('span', { class: 'aur-section-hint', text: '默认星历 742 年春晨，可按喜好微调' }),
+      ]),
+      el('div', { class: 'aur-grid-3' }, [
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurDateInput', text: '日期' }),
+          el('input', {
+            class: 'aur-input',
+            id: 'aurDateInput',
+            type: 'text',
+            value: d.date,
+            oninput: e => { d.date = e.target.value; saveDraft(d); },
+          }),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurTimeSlotSelect', text: '时段' }),
+          el('select', {
+            class: 'aur-select',
+            id: 'aurTimeSlotSelect',
+            onchange: e => { d.timeSlot = e.target.value; saveDraft(d); },
+          }, TIME_SLOTS.map(slot => {
+            const o = el('option', { value: slot, text: slot });
+            if (d.timeSlot === slot) o.selected = true;
+            return o;
+          })),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', for: 'aurWeatherInput', text: '天气' }),
+          el('input', {
+            class: 'aur-input',
+            id: 'aurWeatherInput',
+            type: 'text',
+            value: d.weather,
+            oninput: e => { d.weather = e.target.value; saveDraft(d); },
+          }),
+        ]),
+      ]),
+    ]);
+  }
+
+  function buildOpeningWishSection(d) {
+    const area = el('textarea', {
+      class: 'aur-textarea',
+      id: 'aurOpeningWish',
+      rows: '2',
+      placeholder: '选填：例如“我想在一个下细雨的清晨走进镇口酒馆”，或留空交给 AI 自然起笔。',
+      oninput: e => {
+        d.openingWish = e.target.value;
+        saveDraft(d);
+      },
+    });
+    area.value = d.openingWish || '';
+
+    return el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '开局情境愿望（选填）' }),
+        el('span', { class: 'aur-section-hint', text: '将直接附在首条玩家消息中，引导第一幕氛围' }),
+      ]),
+      area,
+    ]);
+  }
+
+  function buildPresetPageNodes(d, pageId) {
+    if (pageId === 'origin') {
+      const presetCards = PRESET_ORIGINS.map(p =>
+        el('button', {
+          type: 'button',
+          class: 'aur-choice-card',
+          'aria-pressed': d.presetId === p.id ? 'true' : 'false',
+          onclick: () => applyPresetToDraft(p.id),
+        }, [
+          el('span', { class: 'aur-choice-name', text: p.name }),
+          el('span', { class: 'aur-choice-desc', text: p.desc }),
+        ])
+      );
+      return [
+        el('div', { class: 'aur-section' }, [
+          el('div', { class: 'aur-section-head' }, [
+            el('h2', { class: 'aur-section-title', text: '快捷出身模板' }),
+            el('span', { class: 'aur-section-hint', text: '一键载入全部字段，翻页后任意项均可手动修改' }),
+          ]),
+          el('div', { class: 'aur-card-grid' }, presetCards),
+        ]),
+        buildBasicIdentitySection(d, { showAge: false, showAppearance: true, showTitle: true }),
+      ];
+    }
+
+    if (pageId === 'location') {
+      return [
+        buildLocationPickerSection(d, '降临地点', '已隐藏未探索秘密孤岛，可自由填写任意村镇'),
+        buildCalendarSection(d),
+      ];
+    }
+
+    if (pageId === 'realm') {
+      const { hpMax, mpMax } = computeHpMp(d.stats);
+      const statInputs = SIX_KEYS.map(k => {
+        const inp = el('input', {
+          class: 'aur-input',
+          type: 'number',
+          min: '0',
+          max: '999',
+          value: String(d.stats[k] ?? 10),
+          style: 'text-align:center;font-weight:700;',
+          oninput: e => {
+            d.stats[k] = Math.max(0, toInt(e.target.value, 10));
+            saveDraft(d);
+            const derived = document.getElementById('aurPresetDerivedHpMp');
+            if (derived) {
+              const r = computeHpMp(d.stats);
+              derived.textContent = `${r.hpMax} / ${r.mpMax}`;
+            }
+          },
+        });
+        return el('div', { class: 'aur-stat-pill' }, [
+          el('span', { class: 'aur-stat-pill-name', text: k }),
+          inp,
+        ]);
+      });
+
+      const elemChips = el('div', { class: 'aur-chip-row' }, ELEMENTS.map(elem => {
+        const active = d.elements.includes(elem);
+        return el('button', {
+          type: 'button',
+          class: 'aur-chip',
+          'aria-pressed': active ? 'true' : 'false',
+          text: elem,
+          onclick: () => {
+            if (d.elements.includes(elem)) {
+              if (d.elements.length > 1) d.elements = d.elements.filter(x => x !== elem);
+            } else {
+              d.elements.push(elem);
+            }
+            saveDraft(d);
+            renderFolio();
+          },
+        });
+      }));
+
+      return [
+        el('div', { class: 'aur-section' }, [
+          el('div', { class: 'aur-section-head' }, [
+            el('h2', { class: 'aur-section-title', text: '境界与基础六维' }),
+            el('span', { class: 'aur-section-hint', text: '自由手填，HP/MP 上限按公式自动派生' }),
+          ]),
+          el('div', { class: 'aur-grid-2' }, [
+            el('div', { class: 'aur-field' }, [
+              el('label', { class: 'aur-label', for: 'aurPresetTier', text: '魔力阶位（1~6 阶）' }),
+              el('select', {
+                class: 'aur-select',
+                id: 'aurPresetTier',
+                onchange: e => { d.tier = clampInt(e.target.value, 1, 6, 1); saveDraft(d); },
+              }, [1, 2, 3, 4, 5, 6].map(t => {
+                const labels = ['', '一阶（学徒）', '二阶（正式）', '三阶（资深）', '四阶（魔导）', '五阶（大魔导）', '六阶（传奇）'];
+                const o = el('option', { value: String(t), text: labels[t] });
+                if (d.tier === t) o.selected = true;
+                return o;
+              })),
+            ]),
+            el('div', { class: 'aur-field' }, [
+              el('label', { class: 'aur-label', for: 'aurPresetBranch', text: '主修分支（兼容五大职能与自填）' }),
+              el('input', {
+                class: 'aur-input',
+                id: 'aurPresetBranch',
+                type: 'text',
+                value: d.branch,
+                oninput: e => { d.branch = e.target.value; saveDraft(d); },
+              }),
+              el('div', { class: 'aur-chip-row' }, BRANCHES.map(b =>
+                el('button', {
+                  type: 'button',
+                  class: 'aur-chip',
+                  'aria-pressed': d.branch === b ? 'true' : 'false',
+                  text: b,
+                  onclick: () => { d.branch = b; saveDraft(d); renderFolio(); },
+                })
+              )),
+            ]),
+          ]),
+          el('div', { class: 'aur-field' }, [
+            el('span', { class: 'aur-label', text: '属性亲和（可多选）' }),
+            elemChips,
+          ]),
+          el('div', { class: 'aur-derived-bar' }, [
+            el('span', {}, ['公式派生 生命上限 / 魔力上限：', el('strong', { id: 'aurPresetDerivedHpMp', text: `${hpMax} / ${mpMax}` })]),
+          ]),
+          el('div', { class: 'aur-stat-grid' }, statInputs),
+        ]),
+      ];
+    }
+
+    if (pageId === 'abilities') {
+      const talentRows = d.talents.map((t, idx) => el('div', { class: 'aur-inline-row' }, [
+        el('input', {
+          class: 'aur-input',
+          type: 'text',
+          value: t.name,
+          placeholder: '天赋名（如：魔纹推演）',
+          oninput: e => { t.name = e.target.value; saveDraft(d); },
+        }),
+        el('select', {
+          class: 'aur-select',
+          style: 'flex:0 0 92px;',
+          onchange: e => { t.level = e.target.value; saveDraft(d); },
+        }, TALENT_LEVELS.map(lv => {
+          const o = el('option', { value: lv, text: lv });
+          if (t.level === lv) o.selected = true;
+          return o;
+        })),
+        el('button', {
+          type: 'button',
+          class: 'aur-btn aur-btn-sm aur-btn-danger',
+          text: '删除',
+          onclick: () => { d.talents.splice(idx, 1); saveDraft(d); renderFolio(); },
+        }),
+      ]));
+
+      const skillCards = d.skills.map((s, idx) => el('div', { class: 'aur-skill-card' }, [
+        el('div', { class: 'aur-inline-row', style: 'padding:0;border:0;background:transparent;' }, [
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            value: s.名称,
+            placeholder: '技能名称',
+            oninput: e => { s.名称 = e.target.value; saveDraft(d); },
+          }),
+          el('select', {
+            class: 'aur-select',
+            style: 'flex:0 0 88px;',
+            onchange: e => { s.类型 = e.target.value; saveDraft(d); },
+          }, SKILL_TYPES.map(tp => {
+            const o = el('option', { value: tp, text: tp });
+            if (s.类型 === tp) o.selected = true;
+            return o;
+          })),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            style: 'flex:0 0 72px;',
+            value: s.属性,
+            placeholder: '属性',
+            oninput: e => { s.属性 = e.target.value; saveDraft(d); },
+          }),
+          el('input', {
+            class: 'aur-input',
+            type: 'number',
+            min: '0',
+            style: 'flex:0 0 82px;',
+            value: String(s.消耗魔力),
+            title: '消耗魔力',
+            oninput: e => { s.消耗魔力 = Math.max(0, toInt(e.target.value, 0)); saveDraft(d); },
+          }),
+          el('button', {
+            type: 'button',
+            class: 'aur-btn aur-btn-sm aur-btn-danger',
+            text: '删除',
+            onclick: () => { d.skills.splice(idx, 1); saveDraft(d); renderFolio(); },
+          }),
+        ]),
+        el('input', {
+          class: 'aur-input',
+          type: 'text',
+          value: s.效果简述,
+          placeholder: '技能效果简述',
+          oninput: e => { s.效果简述 = e.target.value; saveDraft(d); },
+        }),
+      ]));
+
+      return [
+        el('div', { class: 'aur-section' }, [
+          el('div', { class: 'aur-section-head' }, [
+            el('h2', { class: 'aur-section-title', text: `天赋与初始技能（天赋 ${d.talents.length}/6 · 技能 ${d.skills.length}/10）` }),
+            el('div', { class: 'aur-btn-row' }, [
+              d.talents.length < 6
+                ? el('button', {
+                    type: 'button',
+                    class: 'aur-btn aur-btn-sm',
+                    text: '＋ 添加天赋',
+                    onclick: () => { d.talents.push({ name: '', level: 'Lv.1' }); saveDraft(d); renderFolio(); },
+                  })
+                : null,
+              d.skills.length < 10
+                ? el('button', {
+                    type: 'button',
+                    class: 'aur-btn aur-btn-sm',
+                    text: '＋ 添加技能',
+                    onclick: () => {
+                      d.skills.push({ 名称: '', 等级: 1, 熟练度: 0, 消耗魔力: 15, 类型: '攻击', 属性: d.elements[0] || '火', 威力档: '低', 效果简述: '' });
+                      saveDraft(d);
+                      renderFolio();
+                    },
+                  })
+                : null,
+            ]),
+          ]),
+          el('div', { class: 'aur-list-stack' }, talentRows.length ? talentRows : [el('span', { class: 'aur-section-hint', text: '暂无天赋，可按需添加。' })]),
+          el('div', { class: 'aur-list-stack' }, skillCards.length ? skillCards : [el('span', { class: 'aur-section-hint', text: '暂无初始技能，可按需添加。' })]),
+        ]),
+      ];
+    }
+
+    return [
+      el('div', { class: 'aur-section' }, [
+        el('div', { class: 'aur-section-head' }, [
+          el('h2', { class: 'aur-section-title', text: '起手装备与盘缠' }),
+          el('span', { class: 'aur-section-hint', text: '留空即空手上路；铜银金自动按 100/10 进位' }),
+        ]),
+        el('div', { class: 'aur-grid-2' }, [
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', for: 'aurWeaponName', text: '初始武器（选填）' }),
+            el('input', {
+              class: 'aur-input',
+              id: 'aurWeaponName',
+              type: 'text',
+              value: d.weaponName,
+              placeholder: '留空则无武器',
+              oninput: e => { d.weaponName = e.target.value; saveDraft(d); },
+            }),
+          ]),
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', for: 'aurArmorName', text: '初始防具（选填）' }),
+            el('input', {
+              class: 'aur-input',
+              id: 'aurArmorName',
+              type: 'text',
+              value: d.armorName,
+              placeholder: '留空则无防具',
+              oninput: e => { d.armorName = e.target.value; saveDraft(d); },
+            }),
+          ]),
+        ]),
+        el('div', { class: 'aur-grid-4' }, ['魔晶', '金币', '银币', '铜币'].map(coin =>
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', text: coin }),
+            el('input', {
+              class: 'aur-input',
+              type: 'number',
+              min: '0',
+              value: String(d.currency[coin] ?? 0),
+              oninput: e => { d.currency[coin] = Math.max(0, toInt(e.target.value, 0)); saveDraft(d); },
+            }),
+          ])
+        )),
+      ]),
+      buildOpeningWishSection(d),
+    ];
+  }
+
+  function buildActivePageNodes(d, pageId) {
+    if (d.mode === 'lantern') {
+      if (pageId === 'identity') {
+        return [
+          buildBasicIdentitySection(d, { showAge: true, showAppearance: true, showTitle: false }),
+          buildLocationPickerSection(d, '启程之地', '已隐藏未探索秘密孤岛，可点选地标或手填村镇'),
+        ];
+      }
+      if (pageId === 'family') return [buildFamilySection(d, false)];
+      if (pageId === 'lantern') return [buildLanternTimelineSection(d)];
+      return [buildLanternChronicleSection(d), buildOpeningWishSection(d)];
+    }
+
+    if (d.mode === 'newborn') {
+      if (pageId === 'identity') {
+        return [
+          buildBasicIdentitySection(d, { showAge: false, showAppearance: false, showTitle: false }),
+          buildLocationPickerSection(d, '降生之地', '默认随家庭推荐，也可自由指定降生大区与地点'),
+        ];
+      }
+      if (pageId === 'family') return [buildFamilySection(d, true)];
+      return [buildNewbornSummarySection(d), buildOpeningWishSection(d)];
+    }
+
+    return buildPresetPageNodes(d, pageId);
+  }
+
+  function cleanupFlipLeaf() {
+    if (state.flipTimer) {
+      window.clearTimeout(state.flipTimer);
+      state.flipTimer = 0;
+    }
+    folioDeckEl.querySelectorAll('.aur-sheet-turner, .aur-under-hold').forEach(node => node.remove());
+    parchmentSheetEl.style.visibility = '';
+    parchmentSheetEl.classList.remove('is-reveal-under');
+    folioDeckEl.style.minHeight = '';
+    underShadowEl.className = 'aur-under-shadow';
+  }
+
+  function cloneSyncedFolioInner() {
+    const clone = folioInnerEl.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    const origControls = folioInnerEl.querySelectorAll('input, textarea, select, button');
+    const cloneControls = clone.querySelectorAll('input, textarea, select, button');
+    origControls.forEach((ctrl, i) => {
+      const target = cloneControls[i];
+      if (!target) return;
+      target.tabIndex = -1;
+      if (ctrl.tagName === 'TEXTAREA') {
+        target.textContent = ctrl.value;
+        target.disabled = true;
+      } else if (ctrl.tagName === 'INPUT') {
+        target.setAttribute('value', ctrl.value);
+        target.disabled = true;
+      } else if (ctrl.tagName === 'SELECT') {
+        target.selectedIndex = ctrl.selectedIndex;
+        target.disabled = true;
+      }
+    });
+    return clone;
+  }
+
+  function buildWholeSheetTurner(clonedInner, heightPx) {
+    const turner = document.createElement('div');
+    turner.className = 'aur-sheet-turner';
+    turner.setAttribute('aria-hidden', 'true');
+    turner.style.height = `${heightPx}px`;
+    turner.appendChild(clonedInner);
+    return turner;
+  }
+
+  function goToPage(nextIdx, { animate = true, direction = null, preserveStatus = false } = {}) {
+    const pages = getPagesForMode(state.draft.mode);
+    const clamped = Math.min(Math.max(0, nextIdx), pages.length - 1);
+    const prevIdx = state.pageIndex;
+    const dir = direction || (clamped >= prevIdx ? 'next' : 'prev');
+
+    cleanupFlipLeaf();
+    const shouldAnimate = animate && !REDUCED_MOTION && folioBodyEl.childElementCount > 0 && (clamped !== prevIdx || direction);
+
+    let oldHeight = 0;
+    let outgoingClone = null;
+    if (shouldAnimate) {
+      oldHeight = Math.round(parchmentSheetEl.getBoundingClientRect().height);
+      outgoingClone = cloneSyncedFolioInner();
+    }
+
+    state.pageIndex = clamped;
+    renderFolio({ preserveStatus });
+
+    if (shouldAnimate && outgoingClone) {
+      const newHeight = Math.round(parchmentSheetEl.getBoundingClientRect().height);
+      const lockHeight = Math.max(oldHeight, newHeight);
+      folioDeckEl.style.minHeight = `${lockHeight}px`;
+
+      if (dir === 'next') {
+        // 下一页：新羊皮纸已在下层浮现，整张旧羊皮纸往左下角顺滑挪走
+        const turner = buildWholeSheetTurner(outgoingClone, oldHeight);
+        turner.classList.add('is-next');
+        folioDeckEl.appendChild(turner);
+        parchmentSheetEl.classList.add('is-reveal-under');
+        underShadowEl.className = 'aur-under-shadow is-next';
+      } else {
+        // 上一页：旧羊皮纸暂留底面，整张目标羊皮纸从左下角顺滑挪回覆盖
+        const underHold = document.createElement('div');
+        underHold.className = 'aur-under-hold';
+        underHold.setAttribute('aria-hidden', 'true');
+        underHold.style.height = `${oldHeight}px`;
+        underHold.appendChild(outgoingClone);
+
+        const incomingClone = cloneSyncedFolioInner();
+        const turner = buildWholeSheetTurner(incomingClone, newHeight);
+        turner.classList.add('is-prev');
+
+        parchmentSheetEl.style.visibility = 'hidden';
+        folioDeckEl.append(underHold, turner);
+        underShadowEl.className = 'aur-under-shadow is-prev';
+      }
+
+      state.flipTimer = window.setTimeout(() => {
+        cleanupFlipLeaf();
+      }, 560);
+    }
+  }
+
+  function renderFolio(options = {}) {
+    const { preserveStatus = false } = options;
+    const d = state.draft;
+    const pages = getPagesForMode(d.mode);
+    state.pageIndex = Math.min(Math.max(0, state.pageIndex), pages.length - 1);
+    const curPage = pages[state.pageIndex];
+    const isFirst = state.pageIndex === 0;
+    const isLast = state.pageIndex === pages.length - 1;
+
+    document.querySelectorAll('.aur-mode-tab').forEach(btn => {
+      btn.setAttribute('aria-selected', btn.getAttribute('data-mode') === d.mode ? 'true' : 'false');
+    });
+
+    if (d.mode === 'lantern') {
+      folioSubEl.textContent = '按页写下启程前的几段记忆，余下数值、天赋与技能交由命运在首轮为你推演。';
+    } else if (d.mode === 'newborn') {
+      folioSubEl.textContent = '从零降生，仅定出身家庭与降生之地，一阶幼年低基线起跑。';
+    } else {
+      folioSubEl.textContent = '选用现成出身模板，或逐页精配阶位、六维、天赋、技能与起手盘缠。';
+    }
+
+    pageCounterEl.textContent = `第 ${ROMAN_NUMS[state.pageIndex] || state.pageIndex + 1} / ${ROMAN_NUMS[pages.length - 1] || pages.length} 页`;
+
+    // 渲染模块分页书签条
+    pageStepperEl.innerHTML = '';
+    pages.forEach((pg, idx) => {
+      const active = idx === state.pageIndex;
+      const done = isPageComplete(d, pg.id);
+      const pill = el('button', {
+        type: 'button',
+        class: 'aur-step-pill',
+        'aria-current': active ? 'step' : null,
+        onclick: () => {
+          if (idx !== state.pageIndex) goToPage(idx);
+        },
+      }, [
+        el('span', { class: 'aur-step-roman', text: ROMAN_NUMS[idx] || String(idx + 1) }),
+        el('span', { text: pg.label }),
+        done ? el('span', { class: 'aur-step-check', text: '✓', 'aria-hidden': 'true' }) : null,
+      ]);
+      pageStepperEl.appendChild(pill);
+    });
+
+    // 渲染当前模块页正文
+    folioBodyEl.innerHTML = '';
+    folioBodyEl.append(...buildActivePageNodes(d, curPage.id));
+
+    // 更新底部翻页与火漆封缄按钮
+    prevPageBtn.disabled = isFirst;
+    prevPageBtn.textContent = isFirst ? '← 首页' : `← ${pages[state.pageIndex - 1].label}`;
+
+    if (isLast) {
+      nextPageBtn.hidden = true;
+      openPreviewBtn.classList.add('is-featured');
+      openPreviewLabelEl.textContent = '盖印封缄 · 预览启程';
+    } else {
+      nextPageBtn.hidden = false;
+      nextPageBtn.textContent = `翻至「${pages[state.pageIndex + 1].label}」 →`;
+      openPreviewBtn.classList.remove('is-featured');
+      openPreviewLabelEl.textContent = '预览启程';
+    }
+
+    if (!preserveStatus) {
+      footerStatusEl.className = 'aur-footer-status';
+      footerStatusEl.textContent = '草稿仅存于本地，盖印确认前不会改动任何游戏变量。';
+    }
+  }
+
+  /* =========================================================
+     只读预览弹窗与开局事务提交
+     ========================================================= */
+  function openCommitPreview() {
+    const err = validateDraftWithPage(state.draft);
+    if (err) {
+      const pages = getPagesForMode(state.draft.mode);
+      const targetIdx = pages.findIndex(p => p.id === err.pageId);
+      if (targetIdx >= 0 && targetIdx !== state.pageIndex) {
+        goToPage(targetIdx, { preserveStatus: true });
+      }
+      footerStatusEl.className = 'aur-footer-status aur-footer-error';
+      footerStatusEl.textContent = err.message;
+      return;
+    }
+    const frozenDraft = JSON.parse(JSON.stringify(state.draft));
+    const bundle = buildOpeningCommitBundle(frozenDraft);
+    state.frozenCommit = { frozenDraft, bundle };
+    modalMsgPreEl.textContent = bundle.openingUserMessage;
+    modalJsonPreEl.textContent = JSON.stringify(bundle.statData, null, 2);
+    modalErrorEl.textContent = '';
+    previewModalEl.hidden = false;
+    document.getElementById('aurConfirmCommitBtn').focus();
+  }
+
+  function closeCommitPreview() {
+    previewModalEl.hidden = true;
+    state.frozenCommit = null;
+    openPreviewBtn.focus();
+  }
+
+  async function executeCommitTransaction() {
+    if (!state.frozenCommit) return;
+    const confirmBtn = document.getElementById('aurConfirmCommitBtn');
+    const { bundle } = state.frozenCommit;
+    if (confirmBtn) confirmBtn.disabled = true;
+    modalErrorEl.textContent = '';
+
+    let hw = window;
+    try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
+
+    const mvu = window.Mvu || hw.Mvu;
+    const insertVars = typeof window.insertOrAssignVariables === 'function' ? window.insertOrAssignVariables : hw.insertOrAssignVariables;
+    const createMsgs = typeof window.createChatMessages === 'function' ? window.createChatMessages : hw.createChatMessages;
+    const triggerSl = typeof window.triggerSlash === 'function' ? window.triggerSlash : hw.triggerSlash;
+
+    let writeNote = '离线预览模拟';
+    let sentReal = false;
+
+    try {
+      // 1. 写入第 0 层初始 stat_data（优先走 MVU replaceMvuData，兼容降级 insertOrAssignVariables）
+      if (mvu && typeof mvu.getMvuData === 'function' && typeof mvu.replaceMvuData === 'function') {
+        const oldMvu = mvu.getMvuData({ type: 'message', message_id: 0 }) || {};
+        await mvu.replaceMvuData(
+          { ...oldMvu, stat_data: bundle.statData },
+          { type: 'message', message_id: 0 }
+        );
+        writeNote = '已写入第 0 层 MVU stat_data';
+      } else if (typeof insertVars === 'function') {
+        await insertVars({ stat_data: bundle.statData }, { type: 'message', message_id: 0 });
+        writeNote = '已通过酒馆助手写入第 0 层 stat_data';
+      }
+
+      // 2. 走酒馆正常发送链：创建真实玩家消息并触发 AI 生成第一幕
+      if (typeof createMsgs === 'function') {
+        await createMsgs([{ role: 'user', message: bundle.openingUserMessage }], { refresh: 'affected' });
+        sentReal = true;
+        if (typeof triggerSl === 'function') {
+          await triggerSl('/trigger');
+        }
+      } else if (typeof triggerSl === 'function') {
+        const escaped = bundle.openingUserMessage.replace(/\|/g, '｜');
+        await triggerSl('/send ' + escaped);
+        sentReal = true;
+        await triggerSl('/trigger');
+      }
+    } catch (err) {
+      if (confirmBtn) confirmBtn.disabled = false;
+      modalErrorEl.textContent = '提交到酒馆失败：' + (err?.message || String(err)) + '。可先点击上方「复制文本」手动发送。';
+      return;
+    }
+
+    if (confirmBtn) confirmBtn.disabled = false;
+    state.committedBundle = bundle;
+    previewModalEl.hidden = true;
+    state.frozenCommit = null;
+
+    const p = bundle.statData.玩家.基础档案;
+    const w = bundle.statData.世界;
+    committedTitleEl.textContent = `手稿已封缄 · ${p.姓名} 踏入奥瑞利安`;
+    committedMetaEl.textContent = `${bundle.modeLabel} ｜ ${w.当前大区} · ${w.当前地点} ｜ ${writeNote}${sentReal ? ' · 已发送首条开局消息' : ''}`;
+    committedMsgEl.textContent = bundle.openingUserMessage;
+    committedMsgEl.hidden = true;
+    document.getElementById('aurToggleReceiptBtn').textContent = '展开首条开局消息';
+
+    state.act = 'committed';
+    fx.fireflyTargetOpacity = 0;
+    setVisibleAct('committed');
+  }
+
+  /* =========================================================
+     Canvas 粒子引擎：白蝶群 + 梦境萤火虫 + 细微星尘
+     ========================================================= */
+  const fx = {
+    w: 0,
+    h: 0,
+    seededW: 0,
+    dpr: 1,
+    butterflies: [],
+    motes: [],
+    fireflies: [],
+    fireflyTargetOpacity: 0,
+    fireflyOpacity: 0,
+    fireflySpeedBoost: 1,
+    rafId: 0,
+    lastTs: 0,
+  };
+
+  function resizeCanvas() {
+    const rect = stageEl.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+    fx.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fx.w = Math.round(rect.width);
+    fx.h = Math.round(rect.height);
+    canvasEl.width = Math.round(fx.w * fx.dpr);
+    canvasEl.height = Math.round(fx.h * fx.dpr);
+    ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+    if (fx.fireflies.length === 0 || (fx.seededW > 0 && fx.w > fx.seededW * 1.8)) {
+      seedFireflies(46);
+      fx.seededW = fx.w;
+    }
+  }
+
+  function seedFireflies(count) {
+    fx.fireflies = [];
+    const palette = [
+      { r: 255, g: 245, b: 214 },
+      { r: 224, g: 238, b: 255 },
+      { r: 202, g: 226, b: 255 },
+    ];
+    for (let i = 0; i < count; i++) {
+      const c = palette[i % palette.length];
+      fx.fireflies.push({
+        x: Math.random() * (fx.w || 800),
+        y: Math.random() * (fx.h || 560),
+        vx: (Math.random() - 0.5) * 14,
+        vy: -4 - Math.random() * 11,
+        size: 1.0 + Math.random() * 1.45,
+        phase: Math.random() * Math.PI * 2,
+        pulseSpeed: 0.9 + Math.random() * 1.9,
+        wobblePhase: Math.random() * Math.PI * 2,
+        wobbleAmp: 6 + Math.random() * 18,
+        color: c,
+      });
+    }
+  }
+
+  function spawnWhiteButterflies(originX, originY, count) {
+    if (REDUCED_MOTION) return;
+    for (let i = 0; i < count; i++) {
+      const spread = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.55;
+      const speed = 96 + Math.random() * 210;
+      const delay = Math.random() * 0.44;
+      fx.butterflies.push({
+        x: originX + (Math.random() - 0.5) * 56,
+        y: originY + (Math.random() - 0.5) * 86,
+        vx: Math.cos(spread) * speed,
+        vy: Math.sin(spread) * speed - (26 + Math.random() * 44),
+        size: 7.5 + Math.random() * 11.5,
+        flapPhase: Math.random() * Math.PI * 2,
+        flapSpeed: 9.5 + Math.random() * 7.5,
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 20 + Math.random() * 44,
+        age: -delay,
+        maxAge: 2.1 + Math.random() * 1.4,
+        tilt: (Math.random() - 0.5) * 0.6,
+      });
+    }
+    for (let i = 0; i < 64; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 25 + Math.random() * 130;
+      fx.motes.push({
+        x: originX + (Math.random() - 0.5) * 48,
+        y: originY + (Math.random() - 0.5) * 74,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        size: 1.2 + Math.random() * 2.4,
+        age: -(Math.random() * 0.35),
+        maxAge: 1.4 + Math.random() * 1.1,
+      });
+    }
+  }
+
+  function burstDreamSparkles() {
+    if (REDUCED_MOTION) return;
+    const cx = fx.w * 0.5;
+    const cy = fx.h * 0.48;
+    for (let i = 0; i < 18; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 26 + Math.random() * 68;
+      fx.motes.push({
+        x: cx + (Math.random() - 0.5) * 70,
+        y: cy + (Math.random() - 0.5) * 26,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 10,
+        size: 1.3 + Math.random() * 2.2,
+        age: 0,
+        maxAge: 1.1 + Math.random() * 0.8,
+      });
+    }
+  }
+
+  function drawButterfly(b, alpha) {
+    const flap = Math.abs(Math.cos(b.flapPhase));
+    const wingW = b.size * (0.26 + 0.74 * flap);
+    const wingH = b.size;
+    const heading = Math.atan2(b.vy, b.vx) + Math.PI * 0.5;
+
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(heading * 0.32 + b.tilt);
+    ctx.globalAlpha = alpha;
+
+    const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, wingH * 1.55);
+    halo.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+    halo.addColorStop(0.45, 'rgba(226, 238, 255, 0.24)');
+    halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, wingH * 1.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(252, 254, 255, 0.94)';
+    ctx.shadowColor = 'rgba(232, 242, 255, 0.92)';
+    ctx.shadowBlur = 10;
+
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.beginPath();
+      ctx.moveTo(0, -wingH * 0.08);
+      ctx.bezierCurveTo(wingW * 0.52, -wingH * 0.95, wingW * 1.38, -wingH * 0.56, wingW * 0.98, wingH * 0.08);
+      ctx.bezierCurveTo(wingW * 0.58, wingH * 0.22, wingW * 0.22, wingH * 0.14, 0, wingH * 0.06);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, wingH * 0.04);
+      ctx.bezierCurveTo(wingW * 0.82, wingH * 0.16, wingW * 0.88, wingH * 0.86, wingW * 0.32, wingH * 0.78);
+      ctx.bezierCurveTo(wingW * 0.12, wingH * 0.62, wingW * 0.04, wingH * 0.34, 0, wingH * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
+    ctx.beginPath();
+    ctx.ellipse(0, wingH * 0.04, Math.max(0.8, b.size * 0.06), b.size * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function stepFx(ts) {
+    try {
+      if (!fx.lastTs) fx.lastTs = ts;
+      const dt = Math.min(0.05, (ts - fx.lastTs) / 1000);
+      fx.lastTs = ts;
+      if (fx.w < 20 || fx.h < 20) resizeCanvas();
+      if (fx.w >= 20 && fx.h >= 20) {
+        ctx.clearRect(0, 0, fx.w, fx.h);
+
+        fx.fireflyOpacity += (fx.fireflyTargetOpacity - fx.fireflyOpacity) * Math.min(1, dt * 2.2);
+        if (fx.fireflyOpacity > 0.01) {
+          const spdMul = REDUCED_MOTION ? 0.15 : fx.fireflySpeedBoost;
+          for (const f of fx.fireflies) {
+            f.phase += dt * f.pulseSpeed * spdMul;
+            f.wobblePhase += dt * 0.75 * spdMul;
+            f.x += (f.vx + Math.sin(f.wobblePhase) * f.wobbleAmp * 0.45) * dt * spdMul;
+            f.y += f.vy * dt * spdMul;
+            if (f.y < -18) { f.y = fx.h + 18; f.x = Math.random() * fx.w; }
+            if (f.x < -20) f.x = fx.w + 20;
+            if (f.x > fx.w + 20) f.x = -20;
+
+            const glow = 0.18 + 0.82 * (0.5 + 0.5 * Math.sin(f.phase));
+            const a = glow * fx.fireflyOpacity;
+            const rOuter = f.size * (3.2 + glow * 2.4);
+            const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rOuter);
+            grad.addColorStop(0, `rgba(${f.color.r}, ${f.color.g}, ${f.color.b}, ${Math.min(1, a * 0.92).toFixed(3)})`);
+            grad.addColorStop(0.28, `rgba(${f.color.r}, ${f.color.g}, ${f.color.b}, ${(a * 0.34).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${f.color.r}, ${f.color.g}, ${f.color.b}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, rOuter, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${(a * 0.96).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.size * 0.52, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (let i = fx.motes.length - 1; i >= 0; i--) {
+          const m = fx.motes[i];
+          m.age += dt;
+          if (m.age < 0) continue;
+          if (m.age >= m.maxAge) { fx.motes.splice(i, 1); continue; }
+          const t = m.age / m.maxAge;
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.vx *= 0.982;
+          m.vy *= 0.985;
+          const alpha = Math.sin(t * Math.PI) * 0.9;
+          const rad = m.size * 3.2;
+          const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, rad);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(220, 236, 255, ${(alpha * 0.35).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = fx.butterflies.length - 1; i >= 0; i--) {
+          const b = fx.butterflies[i];
+          b.age += dt;
+          if (b.age < 0) continue;
+          if (b.age >= b.maxAge) { fx.butterflies.splice(i, 1); continue; }
+          const t = b.age / b.maxAge;
+          b.flapPhase += dt * b.flapSpeed;
+          b.swayPhase += dt * 3.2;
+          b.x += (b.vx + Math.sin(b.swayPhase) * b.swayAmp) * dt;
+          b.y += b.vy * dt;
+          b.vx *= 0.992;
+          b.vy -= 14 * dt;
+          const fadeIn = Math.min(1, t / 0.14);
+          const fadeOut = t > 0.65 ? Math.max(0, 1 - (t - 0.65) / 0.35) : 1;
+          drawButterfly(b, fadeIn * fadeOut * 0.95);
+        }
+      }
+    } catch (_err) {}
+
+    fx.rafId = window.requestAnimationFrame(stepFx);
+  }
+
+  /* =========================================================
+     幕次切换与一二三幕流转
+     ========================================================= */
+  function setVisibleAct(target) {
+    const map = {
+      book: actBookEl,
+      dream: actDreamEl,
+      form: actFolioEl,
+      committed: actCommittedEl,
+    };
+    for (const [key, node] of Object.entries(map)) {
+      const active = key === target;
+      node.classList.toggle('is-active', active);
+      node.setAttribute('aria-hidden', active ? 'false' : 'true');
+    }
+    stageEl.classList.toggle('is-dream', target === 'dream');
+    stageEl.classList.toggle('is-folio-mode', target === 'form');
+    stageEl.classList.toggle('is-committed-mode', target === 'committed');
+    if (target !== 'dream') stageEl.classList.remove('is-eerie');
+    skipBtn.hidden = target === 'form' || target === 'committed';
+    window.requestAnimationFrame(resizeCanvas);
+  }
+
+  function resetBookClosedSilently() {
+    actBookEl.classList.add('is-reset-instant');
+    actBookEl.classList.remove('is-opening', 'is-fading-out');
+    void actBookEl.offsetWidth;
+    actBookEl.classList.remove('is-reset-instant');
+  }
+
+  function resetToBook() {
+    clearAllTimers();
+    state.act = 'book';
+    state.dreamPhase = 'before';
+    state.dreamIndex = 0;
+    state.awaitingName = false;
+    resetBookClosedSilently();
+    whiteoutEl.className = 'aur-whiteout';
+    dreamSlotEl.innerHTML = '';
+    nameBoxEl.hidden = true;
+    nameBoxEl.classList.remove('is-visible');
+    dreamCueEl.classList.remove('is-shown');
+    actDreamEl.classList.remove('is-awaiting-name');
+    fx.butterflies = [];
+    fx.motes = [];
+    fx.fireflyTargetOpacity = 0.22;
+    fx.fireflySpeedBoost = 0.65;
+    setVisibleAct('book');
+  }
+
+  function triggerOpenBook() {
+    if (state.act !== 'book') return;
+    resizeCanvas();
+    state.act = 'opening';
+    actBookEl.classList.add('is-opening');
+
+    const stageRect = stageEl.getBoundingClientRect();
+    const bookRect = bookBtn.getBoundingClientRect();
+    const originX = (bookRect.left - stageRect.left) + bookRect.width * 0.56;
+    const originY = (bookRect.top - stageRect.top) + bookRect.height * 0.48;
+
+    addTimer(() => spawnWhiteButterflies(originX, originY, 44), REDUCED_MOTION ? 60 : 620);
+    addTimer(() => spawnWhiteButterflies(originX + 18, originY - 10, 32), REDUCED_MOTION ? 100 : 1260);
+
+    addTimer(() => {
+      whiteoutEl.className = 'aur-whiteout is-book-flash';
+    }, REDUCED_MOTION ? 220 : 2450);
+
+    addTimer(() => {
+      actBookEl.style.transition = 'none';
+      enterDream(0, { keepWhiteout: true, delayFirstLine: REDUCED_MOTION ? 80 : 520 });
+      void actBookEl.offsetWidth;
+      actBookEl.style.transition = '';
+      resetBookClosedSilently();
+    }, REDUCED_MOTION ? 480 : 3450);
+
+    addTimer(() => {
+      whiteoutEl.className = 'aur-whiteout is-book-fade';
+    }, REDUCED_MOTION ? 540 : 3620);
+
+    addTimer(() => {
+      whiteoutEl.className = 'aur-whiteout';
+    }, REDUCED_MOTION ? 820 : 4820);
+  }
+
+  function enterDream(startIndex = 0, options = {}) {
+    const { keepWhiteout = false, delayFirstLine = 0 } = options;
+    if (!keepWhiteout) {
+      clearAllTimers();
+      whiteoutEl.className = 'aur-whiteout';
+    }
+    state.act = 'dream';
+    state.dreamPhase = 'before';
+    state.dreamIndex = startIndex;
+    state.awaitingName = false;
+    dreamSlotEl.innerHTML = '';
+    nameBoxEl.hidden = true;
+    nameBoxEl.classList.remove('is-visible');
+    nameErrorEl.textContent = '';
+    actDreamEl.classList.remove('is-awaiting-name');
+    fx.fireflyTargetOpacity = 1;
+    fx.fireflySpeedBoost = 1;
+    setVisibleAct('dream');
+    if (delayFirstLine > 0) {
+      addTimer(() => {
+        if (state.act === 'dream') renderCurrentDreamLine();
+      }, delayFirstLine);
+    } else {
+      renderCurrentDreamLine();
+    }
+    actDreamEl.focus({ preventScroll: true });
+  }
+
+  function getCurrentLineObj() {
+    if (state.dreamPhase === 'before') return DREAM_LINES_BEFORE_NAME[state.dreamIndex] || null;
+    const list = buildDreamLinesAfterName(state.draft.name || '旅人');
+    return list[state.dreamIndex] || null;
+  }
+
+  function renderCurrentDreamLine() {
+    const lineObj = getCurrentLineObj();
+    if (!lineObj) return;
+
+    const existing = dreamSlotEl.querySelector('.aur-dream-line:not(.is-leaving)');
+    if (existing) {
+      existing.classList.remove('is-entering');
+      existing.classList.add('is-leaving');
+      addTimer(() => existing.remove(), 760);
+    }
+
+    const p = document.createElement('p');
+    p.className = 'aur-dream-line is-entering';
+    stageEl.classList.toggle('is-eerie', lineObj.tone === 'giggle');
+    if (lineObj.tone === 'playful') p.classList.add('is-playful');
+    if (lineObj.tone === 'giggle') {
+      p.classList.add('is-playful', 'is-giggle');
+      fx.fireflySpeedBoost = 1.9;
+      Array.from(lineObj.text).forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'aur-giggle-char';
+        span.style.setProperty('--i', String(idx));
+        span.textContent = ch;
+        p.appendChild(span);
+      });
+    } else {
+      p.textContent = lineObj.text;
+    }
+    dreamSlotEl.appendChild(p);
+
+    if (lineObj.burstFireflies) burstDreamSparkles();
+    dreamCueEl.classList.remove('is-shown');
+
+    if (lineObj.askName) {
+      state.awaitingName = true;
+      actDreamEl.classList.add('is-awaiting-name');
+      nameBoxEl.hidden = false;
+      nameInputEl.value = state.draft.name || '';
+      nameErrorEl.textContent = '';
+      window.requestAnimationFrame(() => nameBoxEl.classList.add('is-visible'));
+      addTimer(() => nameInputEl.focus({ preventScroll: true }), 360);
+    } else {
+      state.awaitingName = false;
+      actDreamEl.classList.remove('is-awaiting-name');
+      nameBoxEl.classList.remove('is-visible');
+      nameBoxEl.hidden = true;
+      addTimer(() => {
+        if (state.act === 'dream' && !state.awaitingName) dreamCueEl.classList.add('is-shown');
+      }, REDUCED_MOTION ? 80 : 920);
+    }
+  }
+
+  function advanceDream() {
+    if (state.act !== 'dream' || state.awaitingName) return;
+    const now = performance.now();
+    if (now - state.lastAdvanceAt < 220) return;
+    state.lastAdvanceAt = now;
+
+    const current = getCurrentLineObj();
+    if (!current) return;
+    if (current.isFinal) {
+      triggerEndingWhiteout();
+      return;
+    }
+
+    if (state.dreamPhase === 'before') {
+      if (state.dreamIndex + 1 < DREAM_LINES_BEFORE_NAME.length) {
+        state.dreamIndex += 1;
+        renderCurrentDreamLine();
+      }
+    } else {
+      const afterList = buildDreamLinesAfterName(state.draft.name || '旅人');
+      if (state.dreamIndex + 1 < afterList.length) {
+        state.dreamIndex += 1;
+        renderCurrentDreamLine();
+      }
+    }
+  }
+
+  function submitDreamName(event) {
+    event.preventDefault();
+    if (state.act !== 'dream' || !state.awaitingName) return;
+    const raw = nameInputEl.value.trim();
+    if (!raw) {
+      nameErrorEl.textContent = '总得先留个称呼吧。';
+      nameInputEl.focus();
+      return;
+    }
+    state.draft.name = raw.slice(0, 24);
+    saveDraft(state.draft);
+    nameErrorEl.textContent = '';
+    state.awaitingName = false;
+    state.dreamPhase = 'after';
+    state.dreamIndex = 0;
+    state.lastAdvanceAt = performance.now();
+    renderCurrentDreamLine();
+    actDreamEl.focus({ preventScroll: true });
+  }
+
+  function triggerEndingWhiteout() {
+    if (state.act === 'ending') return;
+    clearAllTimers();
+    state.act = 'ending';
+    dreamCueEl.classList.remove('is-shown');
+    burstDreamSparkles();
+    whiteoutEl.className = 'aur-whiteout is-ending-bloom';
+
+    addTimer(() => {
+      enterFolio();
+      whiteoutEl.className = 'aur-whiteout is-ending-fade';
+    }, REDUCED_MOTION ? 220 : 1280);
+
+    addTimer(() => {
+      whiteoutEl.className = 'aur-whiteout';
+    }, REDUCED_MOTION ? 480 : 2280);
+  }
+
+  function enterFolio() {
+    clearAllTimers();
+    cleanupFlipLeaf();
+    state.act = 'form';
+    state.awaitingName = false;
+    state.pageIndex = 0;
+    fx.fireflyTargetOpacity = 0;
+    fx.butterflies = [];
+    setVisibleAct('form');
+    renderFolio();
+  }
+
+  /* =========================================================
+     事件绑定
+     ========================================================= */
+  bookBtn.addEventListener('click', triggerOpenBook);
+
+  actDreamEl.addEventListener('click', event => {
+    if (event.target.closest('#aurNameBox') || event.target.closest('#aurSkipBtn')) return;
+    advanceDream();
+  });
+
+  nameFormEl.addEventListener('submit', submitDreamName);
+
+  skipBtn.addEventListener('click', event => {
+    event.stopPropagation();
+    enterFolio();
+  });
+
+  document.getElementById('aurBackBookBtn').addEventListener('click', resetToBook);
+  document.getElementById('aurBackDreamBtn').addEventListener('click', () => enterDream(0));
+
+  document.querySelectorAll('.aur-mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const nextMode = tab.getAttribute('data-mode');
+      if (!nextMode || state.draft.mode === nextMode) return;
+      state.draft.mode = nextMode;
+      saveDraft(state.draft);
+      goToPage(0, { direction: 'next' });
+    });
+  });
+
+  prevPageBtn.addEventListener('click', () => {
+    if (state.pageIndex > 0) goToPage(state.pageIndex - 1, { direction: 'prev' });
+  });
+
+  nextPageBtn.addEventListener('click', () => {
+    const pages = getPagesForMode(state.draft.mode);
+    if (state.pageIndex < pages.length - 1) goToPage(state.pageIndex + 1, { direction: 'next' });
+  });
+
+  document.getElementById('aurResetDraftBtn').addEventListener('click', () => {
+    const keepName = state.draft.name;
+    const keepMode = state.draft.mode;
+    state.draft = createDefaultDraft(keepName);
+    state.draft.mode = keepMode;
+    saveDraft(state.draft);
+    goToPage(0, { animate: false, preserveStatus: true });
+    footerStatusEl.className = 'aur-footer-status';
+    footerStatusEl.textContent = '已重置当前手稿草稿（已保留你的名字）。';
+  });
+
+  document.getElementById('aurOpenPreviewBtn').addEventListener('click', openCommitPreview);
+  document.getElementById('aurCloseModalBtn').addEventListener('click', closeCommitPreview);
+  document.getElementById('aurCancelModalBtn').addEventListener('click', closeCommitPreview);
+  document.getElementById('aurConfirmCommitBtn').addEventListener('click', executeCommitTransaction);
+
+  document.getElementById('aurCopyMsgBtn').addEventListener('click', async () => {
+    const txt = modalMsgPreEl.textContent || '';
+    try {
+      await navigator.clipboard.writeText(txt);
+      modalErrorEl.textContent = '';
+      document.getElementById('aurCopyMsgBtn').textContent = '已复制';
+      addTimer(() => { document.getElementById('aurCopyMsgBtn').textContent = '复制文本'; }, 1500);
+    } catch (_e) {
+      modalErrorEl.textContent = '当前环境不支持自动剪贴板，请直接选中上方文本复制。';
+    }
+  });
+
+  document.getElementById('aurToggleReceiptBtn').addEventListener('click', () => {
+    const isHidden = committedMsgEl.hidden;
+    committedMsgEl.hidden = !isHidden;
+    document.getElementById('aurToggleReceiptBtn').textContent = isHidden ? '收起首条开局消息' : '展开首条开局消息';
+  });
+
+  document.getElementById('aurResetCommittedBtn').addEventListener('click', () => {
+    state.committedBundle = null;
+    enterFolio();
+  });
+
+  previewModalEl.addEventListener('click', e => {
+    if (e.target === previewModalEl) closeCommitPreview();
+  });
+
+  window.addEventListener('keydown', event => {
+    if (!previewModalEl.hidden && event.key === 'Escape') {
+      closeCommitPreview();
+      return;
+    }
+    if (state.act === 'form' || state.act === 'committed') return;
+    if (event.target === nameInputEl) return;
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+      if (state.act === 'book') {
+        event.preventDefault();
+        triggerOpenBook();
+      } else if (state.act === 'dream' && !state.awaitingName) {
+        event.preventDefault();
+        advanceDream();
+      }
+    }
+  });
+
+  document.querySelectorAll('[data-viewport]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-viewport');
+      shellEl.classList.toggle('is-narrow', mode === 'narrow');
+      shellEl.classList.toggle('is-mobile', mode === 'mobile');
+      document.querySelectorAll('[data-viewport]').forEach(b => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      addTimer(resizeCanvas, 240);
+    });
+  });
+
+  document.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-jump');
+      if (target === 'book') resetToBook();
+      else if (target === 'dream') enterDream(0);
+      else if (target === 'name') enterDream(DREAM_LINES_BEFORE_NAME.length - 1);
+      else if (target === 'form') enterFolio();
+    });
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(resizeCanvas).observe(stageEl);
+  }
+
+  resizeCanvas();
+  let alreadyStarted = false;
+  try {
+    let hw = window;
+    try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
+    const getMsgs = typeof window.getChatMessages === 'function' ? window.getChatMessages : hw.getChatMessages;
+    if (typeof getMsgs === 'function') {
+      const msgs = getMsgs('0-2');
+      if (Array.isArray(msgs) && msgs.length >= 2) alreadyStarted = true;
+    }
+  } catch (_e) {}
+  if (alreadyStarted) {
+    committedTitleEl.textContent = `手稿已封缄 · ${state.draft.name || '旅人'} 正在奥瑞利安旅途中`;
+    committedMetaEl.textContent = '检测到本对话已开启，已自动收起开局手稿（点击右侧按钮可重看或重新模拟）';
+    state.act = 'committed';
+    fx.fireflyTargetOpacity = 0;
+    setVisibleAct('committed');
+  } else {
+    resetToBook();
+  }
+  fx.rafId = window.requestAnimationFrame(stepFx);
+})();
+</script>
+</body>
+</html>
