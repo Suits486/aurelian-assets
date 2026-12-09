@@ -1,0 +1,7651 @@
+/**
+ * 奥瑞利安大陆 · 魔导星盘悬浮球宿主常驻脚本（v0.9.7-preview）
+ * 集成本体自由停靠/侧边栏 + 世界地图 + 异闻录实体古书 + BGM 留声匣 + 魔导总控台
+ * 幂等挂载于 SillyTavern 宿主页面，跨楼层不断播，切卡自动隐藏并停播清理。
+ */
+(() => {
+  'use strict';
+
+  const INSTANCE_KEY = '__aurelianFloatingOrbCleanup';
+  const STYLE_ID = 'aurFloatingOrbHostStyle';
+  const ROOT_ID = 'aurFloatingOrbRoot';
+
+  function getHostWin() {
+    try { if (window.parent && window.parent !== window && window.parent.document) return window.parent; } catch (_e) {}
+    return window;
+  }
+
+  const hw = getHostWin();
+  const doc = hw.document;
+  if (!doc || !doc.body) return;
+
+  if (typeof hw[INSTANCE_KEY] === 'function') {
+    try { hw[INSTANCE_KEY](); } catch (_e) {}
+  }
+
+  const PRIMARY_CDN = "https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main";
+  const ACTIVE_CDN = (typeof globalThis.__aurelianCdnBase === 'string' && globalThis.__aurelianCdnBase)
+    || (hw && typeof hw.__aurelianCdnBase === 'string' && hw.__aurelianCdnBase)
+    || PRIMARY_CDN;
+  const ORB_CSS = ACTIVE_CDN === PRIMARY_CDN
+    ? "\n#aurFloatingOrbRoot {\n\n    --aur-wood-deepest: #120905;\n    --aur-wood-dark: #201209;\n    --aur-wood-mid: #321c10;\n    --aur-wood-warm: #4c2d18;\n    --aur-brass-bright: #fff3cc;\n    --aur-brass-hi: #f2cb7a;\n    --aur-brass-mid: #c18d43;\n    --aur-brass-low: #784c1c;\n    --aur-brass-dark: #38200a;\n    --aur-arcane-deep: #0b1322;\n    --aur-arcane-mid: #162844;\n    --aur-arcane-glow: #6fd3ff;\n    --aur-amber-glow: #ffcf6e;\n    --aur-cream: #f7e9ce;\n    --aur-cream-soft: #d7bc92;\n    --aur-cream-dim: #9a805a;\n    --aur-font: \"Noto Serif SC\", \"Source Han Serif SC\", \"Microsoft YaHei UI\", \"PingFang SC\", serif;\n    --aur-font-ui: \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans SC\", sans-serif;\n\n    /* 悬浮球、侧边栏与星盘几何真值（稳定布局尺寸，避免测动画缩放态 rect） */\n    --aur-orb-size: 58px;\n    --aur-tab-w: 22px;\n    --aur-tab-h: 78px;\n    --aur-dial-size: 236px;\n    --aur-dial-radius: 78px;\n    --aur-dial-btn-w: 66px;\n    --aur-dial-btn-h: 58px;\n  \n  position: fixed;\n  inset: 0;\n  pointer-events: none;\n  z-index: 9500;\n  overflow: hidden;\n  font-family: var(--aur-font-ui);\n  color: var(--aur-cream);\n  -webkit-font-smoothing: antialiased;\n}\n#aurFloatingOrbRoot *, #aurFloatingOrbRoot *::before, #aurFloatingOrbRoot *::after {\n  box-sizing: border-box;\n}\n#aurFloatingOrbRoot[data-vp=\"mobile\"] {\n  --aur-orb-size: 54px;\n    --aur-tab-w: 20px;\n    --aur-tab-h: 70px;\n    --aur-dial-size: 214px;\n    --aur-dial-radius: 70px;\n    --aur-dial-btn-w: 62px;\n    --aur-dial-btn-h: 54px;\n}\n  /* =========================================================================\n     奥瑞利安大陆 · 魔导星盘悬浮球（v1.1 自由停靠 + 靠边自动收缩侧边栏）\n     ========================================================================= */\n  .aur-orb-layer {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n    z-index: 650;\n    overflow: hidden;\n  }\n\n  /* 拖动进入左右靠边阈值时的微弱金光吸附预告条（仅提示「松手将缩为侧边栏」） */\n  .aur-edge-cue {\n    position: absolute;\n    top: 52px;\n    bottom: 66px;\n    width: 4px;\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.16s ease;\n    background: linear-gradient(180deg, transparent 0%, rgba(242, 203, 122, 0.72) 50%, transparent 100%);\n    box-shadow: 0 0 14px rgba(242, 203, 122, 0.55);\n  }\n\n  .aur-edge-cue[data-edge=\"left\"]  { left: 0; border-radius: 0 4px 4px 0; }\n  .aur-edge-cue[data-edge=\"right\"] { right: 0; border-radius: 4px 0 0 4px; }\n\n  .aur-orb-layer[data-drag-edge=\"left\"]  .aur-edge-cue[data-edge=\"left\"],\n  .aur-orb-layer[data-drag-edge=\"right\"] .aur-edge-cue[data-edge=\"right\"] {\n    opacity: 1;\n  }\n\n  /* 展开圆盘时的轻暗角点击收起层 */\n  .aur-orb-backdrop {\n    position: absolute;\n    inset: 0;\n    background: radial-gradient(circle at var(--aur-cx, 50%) var(--aur-cy, 50%), rgba(10, 14, 24, 0.14) 0%, rgba(8, 6, 5, 0.46) 65%);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-backdrop {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  /* 悬浮锚点（统一以中心点坐标定位） */\n  .aur-orb-anchor {\n    position: absolute;\n    left: 0;\n    top: 0;\n    width: 0;\n    height: 0;\n    pointer-events: none;\n    will-change: transform;\n    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-orb-layer[data-dragging=\"true\"] .aur-orb-anchor {\n    transition: none;\n  }\n\n  /* ===== 1. 展开星盘圆盘（360° 古铜四象限圆盘） ===== */\n  .aur-dial {\n    position: absolute;\n    left: calc(var(--aur-dial-size) * -0.5);\n    top: calc(var(--aur-dial-size) * -0.5);\n    width: var(--aur-dial-size);\n    height: var(--aur-dial-size);\n    border-radius: 50%;\n    pointer-events: none;\n    opacity: 0;\n    transform: scale(0.38) rotate(-32deg);\n    transition:\n      opacity 0.22s ease,\n      transform 0.28s cubic-bezier(0.22, 1.12, 0.36, 1);\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-dial {\n    opacity: 1;\n    transform: scale(1) rotate(0deg);\n    pointer-events: auto;\n  }\n\n  .aur-dial-plate {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none;\n    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.72));\n  }\n\n  .aur-dial-needle {\n    transform-origin: 120px 120px;\n    opacity: 0;\n    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;\n  }\n\n  .aur-dial[data-active-dir] .aur-dial-needle {\n    opacity: 1;\n  }\n\n  .aur-dial[data-active-dir=\"north\"] .aur-dial-needle { transform: rotate(0deg); }\n  .aur-dial[data-active-dir=\"east\"]  .aur-dial-needle { transform: rotate(90deg); }\n  .aur-dial[data-active-dir=\"south\"] .aur-dial-needle { transform: rotate(180deg); }\n  .aur-dial[data-active-dir=\"west\"]  .aur-dial-needle { transform: rotate(270deg); }\n\n  .aur-dial-sector-glow {\n    opacity: 0;\n    transition: opacity 0.16s ease;\n  }\n\n  .aur-dial[data-active-dir=\"north\"] .aur-dial-sector-glow[data-dir=\"north\"],\n  .aur-dial[data-active-dir=\"east\"]  .aur-dial-sector-glow[data-dir=\"east\"],\n  .aur-dial[data-active-dir=\"south\"] .aur-dial-sector-glow[data-dir=\"south\"],\n  .aur-dial[data-active-dir=\"west\"]  .aur-dial-sector-glow[data-dir=\"west\"] {\n    opacity: 1;\n  }\n\n  .aur-dial-item {\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: var(--aur-dial-btn-w);\n    height: var(--aur-dial-btn-h);\n    margin-left: calc(var(--aur-dial-btn-w) * -0.5);\n    margin-top: calc(var(--aur-dial-btn-h) * -0.5);\n    appearance: none;\n    border: 1px solid transparent;\n    border-radius: 14px;\n    background: transparent;\n    color: var(--aur-cream);\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 3px;\n    padding: 4px;\n    font-family: var(--aur-font);\n    outline: none;\n    opacity: 0;\n    transition:\n      opacity 0.18s ease,\n      transform 0.24s cubic-bezier(0.22, 1.1, 0.36, 1),\n      color 0.15s ease;\n  }\n\n  .aur-dial-item[data-dir=\"north\"] { transform: translate(0, calc(var(--aur-dial-radius) * -0.6)) scale(0.84); }\n  .aur-dial-item[data-dir=\"east\"]  { transform: translate(calc(var(--aur-dial-radius) * 0.6), 0) scale(0.84); }\n  .aur-dial-item[data-dir=\"south\"] { transform: translate(0, calc(var(--aur-dial-radius) * 0.6)) scale(0.84); }\n  .aur-dial-item[data-dir=\"west\"]  { transform: translate(calc(var(--aur-dial-radius) * -0.6), 0) scale(0.84); }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item {\n    opacity: 1;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"north\"] {\n    transform: translate(0, calc(var(--aur-dial-radius) * -1)) scale(1);\n    transition-delay: 0.03s;\n  }\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"east\"] {\n    transform: translate(var(--aur-dial-radius), 0) scale(1);\n    transition-delay: 0.055s;\n  }\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"south\"] {\n    transform: translate(0, var(--aur-dial-radius)) scale(1);\n    transition-delay: 0.08s;\n  }\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"west\"] {\n    transform: translate(calc(var(--aur-dial-radius) * -1), 0) scale(1);\n    transition-delay: 0.105s;\n  }\n\n  .aur-dial-item:hover,\n  .aur-dial-item:focus-visible {\n    background: transparent;\n    border-color: transparent;\n    color: var(--aur-brass-bright);\n    text-shadow: 0 0 10px rgba(255, 224, 148, 0.72);\n  }\n\n  .aur-dial-item:focus-visible {\n    outline: 2px solid var(--aur-brass-bright);\n    outline-offset: 2px;\n  }\n\n  .aur-dial-icon-wrap {\n    position: relative;\n    width: 26px;\n    height: 26px;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-dial-icon {\n    width: 24px;\n    height: 24px;\n    display: block;\n    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));\n    transition: transform 0.16s ease, filter 0.16s ease;\n  }\n\n  .aur-dial-item:hover .aur-dial-icon,\n  .aur-dial-item:focus-visible .aur-dial-icon {\n    transform: scale(1.14);\n    filter: drop-shadow(0 0 8px rgba(255, 215, 118, 0.72));\n  }\n\n  .aur-dial-label {\n    font-size: 11.5px;\n    font-weight: 700;\n    line-height: 1.15;\n    letter-spacing: 0.04em;\n    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);\n    white-space: nowrap;\n  }\n\n  .aur-bgm-dot {\n    position: absolute;\n    top: -1px;\n    right: -2px;\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: #69f0ae;\n    border: 1px solid #16221b;\n    box-shadow: 0 0 6px rgba(105, 240, 174, 0.85);\n    opacity: 0;\n    transform: scale(0.5);\n    transition: opacity 0.2s ease, transform 0.2s ease;\n  }\n\n  .aur-orb-layer[data-bgm=\"playing\"] .aur-bgm-dot {\n    opacity: 1;\n    transform: scale(1);\n  }\n\n  /* ===== 2. 悬浮球本体 & 靠边侧边栏（双态丝滑变形） ===== */\n  .aur-orb-btn {\n    position: absolute;\n    left: calc(var(--aur-orb-size) * -0.5);\n    top: calc(var(--aur-orb-size) * -0.5);\n    width: var(--aur-orb-size);\n    height: var(--aur-orb-size);\n    border-radius: 50%;\n    border: none;\n    padding: 0;\n    background: transparent;\n    cursor: grab;\n    pointer-events: auto;\n    touch-action: none;\n    user-select: none;\n    outline: none;\n    display: grid;\n    place-items: center;\n    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;\n  }\n\n  /* 扩大不可见触控热区，保证侧边栏形态下也 ≥ 44×78 CSS px 易点易拖 */\n  .aur-orb-btn::before {\n    content: \"\";\n    position: absolute;\n    inset: -8px;\n    border-radius: 50%;\n  }\n\n  .aur-orb-layer[data-dragging=\"true\"] .aur-orb-btn {\n    cursor: grabbing;\n    transform: scale(1.06);\n    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));\n  }\n\n  .aur-orb-layer[data-dragging=\"true\"][data-drag-edge=\"left\"] .aur-orb-btn,\n  .aur-orb-layer[data-dragging=\"true\"][data-drag-edge=\"right\"] .aur-orb-btn {\n    transform: scaleX(0.86) scaleY(1.08);\n  }\n\n  .aur-orb-btn:hover {\n    transform: scale(1.05);\n  }\n\n  .aur-orb-btn:focus-visible {\n    box-shadow: 0 0 0 3px rgba(255, 243, 204, 0.9), 0 0 18px rgba(242, 203, 122, 0.65);\n  }\n\n  /* 球体形态视觉层 */\n  .aur-orb-visual {\n    position: absolute;\n    inset: 0;\n    border-radius: 50%;\n    opacity: 1;\n    transform: scale(1);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;\n    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));\n  }\n\n  .aur-orb-svg {\n    width: 100%;\n    height: 100%;\n    display: block;\n    overflow: visible;\n  }\n\n  /* 靠边侧边栏形态（仅当靠边且未展开圆盘、未拖动时显形，完全贴紧屏幕边不挤占空间） */\n  .aur-side-tab {\n    position: absolute;\n    top: 50%;\n    width: var(--aur-tab-w);\n    height: var(--aur-tab-h);\n    margin-top: calc(var(--aur-tab-h) * -0.5);\n    opacity: 0;\n    pointer-events: none;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 5px;\n    background: linear-gradient(180deg, #2d190d 0%, #141c2f 50%, #2b170c 100%);\n    border: 1.5px solid rgba(242, 203, 122, 0.78);\n    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.72), inset 0 0 8px rgba(255, 224, 152, 0.16);\n    transform: scaleX(0.45);\n    transition:\n      opacity 0.2s ease,\n      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),\n      width 0.18s ease,\n      border-color 0.18s ease,\n      box-shadow 0.18s ease;\n  }\n\n  /* 右侧侧边栏：贴紧右边，左缘圆角雕边 */\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn {\n    left: calc(var(--aur-tab-w) * -1);\n    top: calc(var(--aur-tab-h) * -0.5);\n    width: var(--aur-tab-w);\n    height: var(--aur-tab-h);\n    border-radius: 13px 0 0 13px;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn::before {\n    inset: -6px 0 -6px -24px;\n    border-radius: 18px 0 0 18px;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-side-tab {\n    right: 0;\n    border-right: none;\n    border-radius: 13px 0 0 13px;\n    transform-origin: right center;\n  }\n\n  /* 左侧侧边栏：贴紧左边，右缘圆角雕边 */\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn {\n    left: 0;\n    top: calc(var(--aur-tab-h) * -0.5);\n    width: var(--aur-tab-w);\n    height: var(--aur-tab-h);\n    border-radius: 0 13px 13px 0;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn::before {\n    inset: -6px -24px -6px 0;\n    border-radius: 0 18px 18px 0;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-side-tab {\n    left: 0;\n    border-left: none;\n    border-radius: 0 13px 13px 0;\n    transform-origin: left center;\n  }\n\n  /* 处于靠边侧边栏态：隐藏圆球、展现纤薄魔导侧边栏 */\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-visual,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-visual {\n    opacity: 0;\n    transform: scale(0.42);\n    pointer-events: none;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-side-tab {\n    opacity: 1;\n    transform: scaleX(1);\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn:hover,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn:hover {\n    transform: none;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn:hover .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn:hover .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn:focus-visible .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn:focus-visible .aur-side-tab {\n    width: calc(var(--aur-tab-w) + 5px);\n    border-color: var(--aur-brass-bright);\n    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 0 12px rgba(242, 203, 122, 0.42);\n  }\n\n  /* 侧边栏内部精雕装饰：上下铆钉 + 魔晶竖纹 + 方向小箭 */\n  .aur-tab-rivet {\n    width: 4px;\n    height: 4px;\n    border-radius: 50%;\n    background: var(--aur-brass-hi);\n    box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);\n  }\n\n  .aur-tab-core {\n    width: 6px;\n    height: 22px;\n    border-radius: 99px;\n    background: linear-gradient(180deg, #5eb8ff 0%, #ffe69b 50%, #5eb8ff 100%);\n    box-shadow: 0 0 8px rgba(111, 211, 255, 0.55);\n    opacity: 0.88;\n  }\n\n  .aur-orb-layer[data-bgm=\"playing\"] .aur-tab-core {\n    animation: aurTabPulse 1.9s ease-in-out infinite;\n  }\n\n  .aur-tab-chevron {\n    width: 10px;\n    height: 10px;\n    display: block;\n    transition: transform 0.2s ease;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-tab-chevron {\n    transform: rotate(180deg);\n  }\n\n  /* 悬浮球外刻度环与内星结动画 */\n  .aur-orb-ring-outer {\n    transform-origin: 32px 32px;\n    animation: aurOrbSlowSpin 28s linear infinite;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-ring-outer {\n    animation-play-state: paused;\n  }\n\n  .aur-orb-star {\n    transform-origin: 32px 32px;\n    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;\n  }\n\n  .aur-orb-close-mark {\n    transform-origin: 32px 32px;\n    opacity: 0;\n    transform: scale(0.55) rotate(-45deg);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-star {\n    opacity: 0.18;\n    transform: rotate(45deg) scale(0.75);\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-close-mark {\n    opacity: 1;\n    transform: scale(1) rotate(0deg);\n  }\n\n  .aur-orb-core-pulse {\n    transform-origin: 32px 32px;\n    animation: aurCoreBreathe 3.6s ease-in-out infinite;\n  }\n\n  .aur-orb-bgm-ring {\n    transform-origin: 32px 32px;\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.25s ease;\n  }\n\n  .aur-orb-layer[data-bgm=\"playing\"][data-open=\"false\"][data-mode=\"orb\"] .aur-orb-bgm-ring {\n    opacity: 1;\n    animation: aurBgmWave 2.4s ease-out infinite;\n  }\n\n  /* ===== 3. 轻量命令回执条 ===== */\n  .aur-toast {\n    position: absolute;\n    left: 50%;\n    bottom: 72px;\n    transform: translate(-50%, 10px);\n    max-width: min(360px, calc(100% - 28px));\n    padding: 10px 14px;\n    border-radius: 6px;\n    background: linear-gradient(180deg, rgba(40, 23, 13, 0.96) 0%, rgba(22, 12, 7, 0.98) 100%);\n    border: 1px solid rgba(242, 203, 122, 0.62);\n    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(120, 76, 28, 0.45);\n    color: var(--aur-cream);\n    font-size: 12.5px;\n    line-height: 1.5;\n    opacity: 0;\n    pointer-events: none;\n    z-index: 820;\n    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-toast[data-show=\"true\"] {\n    opacity: 1;\n    transform: translate(-50%, 0);\n    pointer-events: auto;\n  }\n\n  .aur-toast-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    margin-bottom: 3px;\n  }\n\n  .aur-toast-title {\n    font-family: var(--aur-font);\n    font-weight: 700;\n    color: var(--aur-brass-hi);\n    font-size: 13px;\n  }\n\n  .aur-toast-close {\n    appearance: none;\n    border: none;\n    background: transparent;\n    color: var(--aur-cream-dim);\n    font-size: 14px;\n    cursor: pointer;\n    padding: 0 2px;\n    line-height: 1;\n  }\n\n  .aur-toast-close:hover {\n    color: var(--aur-brass-bright);\n  }\n\n  .aur-toast-desc {\n    color: var(--aur-cream-soft);\n    font-size: 12px;\n  }\n\n  @keyframes aurOrbSlowSpin {\n    from { transform: rotate(0deg); }\n    to   { transform: rotate(360deg); }\n  }\n\n  @keyframes aurCoreBreathe {\n    0%, 100% { opacity: 0.78; transform: scale(0.96); }\n    50%      { opacity: 1;    transform: scale(1.04); }\n  }\n\n  @keyframes aurBgmWave {\n    0%   { opacity: 0.72; transform: scale(1); }\n    100% { opacity: 0;    transform: scale(1.36); }\n  }\n\n  @keyframes aurTabPulse {\n    0%, 100% { opacity: 0.72; box-shadow: 0 0 6px rgba(111, 211, 255, 0.45); }\n    50%      { opacity: 1;    box-shadow: 0 0 12px rgba(255, 226, 140, 0.92); }\n  }\n\n  /* Reduced Motion */\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-ring-outer,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-core-pulse,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-bgm-ring,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-tab-core {\n    animation: none !important;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-anchor,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-dial,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-dial-item,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-dial-needle,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-btn,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-visual,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-side-tab,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-star,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-close-mark,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-backdrop {\n    transition-duration: 1ms !important;\n    transition-delay: 0ms !important;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .aur-orb-ring-outer,\n    .aur-orb-core-pulse,\n    .aur-orb-bgm-ring,\n    .aur-tab-core,\n    .aur-map-player-pulse,\n    .aur-map-fog-drift {\n      animation: none !important;\n    }\n    .aur-orb-anchor,\n    .aur-dial,\n    .aur-dial-item,\n    .aur-dial-needle,\n    .aur-orb-btn,\n    .aur-orb-visual,\n    .aur-side-tab,\n    .aur-orb-star,\n    .aur-orb-close-mark,\n    .aur-orb-backdrop,\n    .aur-map-overlay,\n    .aur-map-drawer,\n    .aur-map-marker {\n      transition-duration: 1ms !important;\n      transition-delay: 0ms !important;\n    }\n  }\n\n  /* =========================================================================\n     世界地图交互浮窗（古铜羊皮纸海图 + 矢量叠加层 + 双页签抽屉）\n     ========================================================================= */\n  .aur-map-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 780;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n    background: rgba(7, 5, 4, 0.78);\n    backdrop-filter: blur(4px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-map-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-map-overlay[hidden] {\n    display: none !important;\n  }\n\n  .aur-map-dialog {\n    position: relative;\n    width: 100%;\n    height: 100%;\n    max-width: 1240px;\n    max-height: 780px;\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n    border-radius: 10px;\n    background: linear-gradient(180deg, #1d120a 0%, #130b06 100%);\n    border: 1.5px solid rgba(214, 166, 86, 0.62);\n    box-shadow:\n      0 20px 56px rgba(0, 0, 0, 0.78),\n      inset 0 0 0 1px rgba(255, 240, 194, 0.14);\n  }\n\n  /* 顶部栏 */\n  .aur-map-header {\n    flex: 0 0 auto;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding: 9px 14px;\n    background: linear-gradient(180deg, #2a180d 0%, #1b0f08 100%);\n    border-bottom: 1px solid rgba(193, 141, 67, 0.36);\n    min-width: 0;\n  }\n\n  .aur-map-title-group {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-width: 0;\n  }\n\n  .aur-map-emblem {\n    width: 24px;\n    height: 24px;\n    flex: 0 0 auto;\n    display: grid;\n    place-items: center;\n    border-radius: 50%;\n    background: radial-gradient(circle at 38% 34%, #356799, #101f36);\n    border: 1.2px solid #e7ba66;\n  }\n\n  .aur-map-heading {\n    font-family: var(--aur-font);\n    font-size: 15px;\n    font-weight: 700;\n    color: var(--aur-brass-bright);\n    letter-spacing: 0.05em;\n    white-space: nowrap;\n  }\n\n  .aur-map-world-pill {\n    font-size: 12px;\n    color: var(--aur-cream-soft);\n    background: rgba(16, 26, 42, 0.75);\n    border: 1px solid rgba(193, 141, 67, 0.32);\n    border-radius: 999px;\n    padding: 3px 10px;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    max-width: 380px;\n  }\n\n  .aur-map-toolbar {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex-shrink: 0;\n  }\n\n  .aur-map-chip {\n    appearance: none;\n    border: 1px solid rgba(193, 141, 67, 0.42);\n    background: rgba(38, 22, 12, 0.9);\n    color: var(--aur-cream-soft);\n    font-size: 12px;\n    font-family: inherit;\n    padding: 4px 9px;\n    border-radius: 5px;\n    cursor: pointer;\n    white-space: nowrap;\n    transition: border-color 0.14s, background 0.14s, color 0.14s;\n  }\n\n  .aur-map-chip:hover {\n    border-color: var(--aur-brass-hi);\n    color: var(--aur-brass-bright);\n  }\n\n  .aur-map-chip[aria-pressed=\"true\"] {\n    background: linear-gradient(180deg, #6d471f 0%, #44280f 100%);\n    border-color: var(--aur-brass-bright);\n    color: #fff9ea;\n  }\n\n  .aur-map-close {\n    appearance: none;\n    width: 30px;\n    height: 30px;\n    border-radius: 6px;\n    border: 1px solid rgba(193, 141, 67, 0.48);\n    background: rgba(45, 24, 13, 0.95);\n    color: var(--aur-brass-hi);\n    font-size: 18px;\n    line-height: 1;\n    cursor: pointer;\n    display: grid;\n    place-items: center;\n    transition: background 0.14s, border-color 0.14s, color 0.14s;\n  }\n\n  .aur-map-close:hover {\n    background: #5c3217;\n    border-color: var(--aur-brass-bright);\n    color: #fff;\n  }\n\n  .aur-map-chip:focus-visible,\n  .aur-map-close:focus-visible,\n  .aur-map-ctrl-btn:focus-visible,\n  .aur-map-tab:focus-visible,\n  .aur-map-marker:focus-visible,\n  .aur-map-jump-btn:focus-visible {\n    outline: 2px solid #fff2c6;\n    outline-offset: 2px;\n  }\n\n  /* 主体分割：左图舞台 + 右侧双页签抽屉 */\n  .aur-map-body {\n    position: relative;\n    flex: 1 1 auto;\n    min-height: 0;\n    display: flex;\n    overflow: hidden;\n  }\n\n  .aur-map-viewport {\n    position: relative;\n    flex: 1 1 auto;\n    min-width: 0;\n    min-height: 0;\n    overflow: hidden;\n    background:\n      radial-gradient(circle at 50% 45%, #1d2c36 0%, #0e161d 72%, #090d11 100%);\n    touch-action: none;\n    user-select: none;\n    cursor: grab;\n  }\n\n  .aur-map-viewport[data-panning=\"true\"] {\n    cursor: grabbing;\n  }\n\n  .aur-map-stage {\n    position: absolute;\n    top: 0;\n    left: 0;\n    width: 1600px;\n    height: 900px;\n    transform-origin: 0 0;\n  }\n\n  .aur-map-img {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    display: block;\n    object-fit: fill;\n    pointer-events: none;\n    user-select: none;\n    -webkit-user-drag: none;\n  }\n\n  .aur-map-svg {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none;\n    overflow: hidden;\n  }\n\n  .aur-map-pin-overlay {\n    position: absolute;\n    inset: 0;\n    overflow: hidden;\n    pointer-events: none;\n    z-index: 15;\n  }\n\n  .aur-map-routes[data-visible=\"false\"] {\n    opacity: 0;\n  }\n\n  .aur-map-route-land {\n    fill: none;\n    stroke: rgba(255, 224, 150, 0.72);\n    stroke-width: 2.2;\n    stroke-dasharray: 8 6;\n    stroke-linecap: round;\n    filter: drop-shadow(0 1px 2px rgba(24, 12, 4, 0.75));\n  }\n\n  .aur-map-route-sea {\n    fill: none;\n    stroke: rgba(154, 232, 245, 0.74);\n    stroke-width: 2;\n    stroke-dasharray: 5 7;\n    stroke-linecap: round;\n    filter: drop-shadow(0 1px 2px rgba(6, 20, 30, 0.75));\n  }\n\n  .aur-map-route-hazard {\n    fill: none;\n    stroke: rgba(226, 118, 122, 0.72);\n    stroke-width: 2.1;\n    stroke-dasharray: 4 6;\n    stroke-linecap: round;\n  }\n\n  .aur-map-route-fog {\n    fill: none;\n    stroke: rgba(228, 238, 244, 0.52);\n    stroke-width: 1.8;\n    stroke-dasharray: 3 8;\n    stroke-linecap: round;\n  }\n\n  .aur-map-fog-drift {\n    animation: aurFogDrift 14s ease-in-out infinite alternate;\n    transform-origin: 1480px 792px;\n  }\n\n  @keyframes aurFogDrift {\n    0%   { opacity: 0.78; transform: translate(0px, 0px) scale(1); }\n    100% { opacity: 0.96; transform: translate(-8px, -5px) scale(1.04); }\n  }\n\n  @keyframes aurPlayerPulse {\n    0%   { transform: scale(0.95); opacity: 0.92; }\n    100% { transform: scale(1.85); opacity: 0; }\n  }\n\n  .aur-map-markers {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n  }\n\n  /* 通用标点基类（位于独立 1:1 屏幕坐标层，无任何 CSS scale，文字与头像像素级锐利） */\n  .aur-map-marker {\n    position: absolute;\n    pointer-events: auto;\n    appearance: none;\n    border: none;\n    background: none;\n    padding: 0;\n    font-family: var(--aur-font-ui);\n    cursor: pointer;\n    transform: translate(-50%, -50%);\n    transition: opacity 0.16s ease, filter 0.14s ease;\n  }\n\n  .aur-map-marker:hover {\n    z-index: 25 !important;\n    filter: brightness(1.12);\n  }\n\n  /* 第一级：10 大区古铜建筑徽章名牌 */\n  .aur-region-pin {\n    z-index: 8;\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 3px 10px 3px 4px;\n    border-radius: 6px;\n    background: linear-gradient(180deg, rgba(32, 20, 12, 0.92) 0%, rgba(18, 11, 7, 0.95) 100%);\n    border: 1.2px solid rgba(226, 182, 102, 0.78);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 200, 0.2);\n    color: #fbf0d9;\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 700;\n    letter-spacing: 0.06em;\n    white-space: nowrap;\n  }\n\n  .aur-region-crest {\n    width: 24px;\n    height: 24px;\n    flex: 0 0 auto;\n    object-fit: contain;\n    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));\n    pointer-events: none;\n  }\n\n  .aur-region-pin[data-selected=\"true\"] {\n    border-color: #fff2c6;\n    background: linear-gradient(180deg, rgba(84, 52, 22, 0.96) 0%, rgba(42, 24, 10, 0.98) 100%);\n    box-shadow: 0 0 0 2px rgba(255, 232, 165, 0.45), 0 5px 14px rgba(0, 0, 0, 0.75);\n  }\n\n  .aur-region-pin[data-dimmed=\"true\"] {\n    opacity: 0.28;\n    pointer-events: none;\n  }\n\n  .aur-region-badge {\n    font-family: var(--aur-font-ui);\n    font-size: 10px;\n    font-weight: 700;\n    padding: 1px 5px;\n    border-radius: 999px;\n    background: rgba(242, 203, 122, 0.2);\n    color: #ffe39c;\n    border: 1px solid rgba(242, 203, 122, 0.45);\n  }\n\n  /* 第二级：37 处 LOC- 手绘羊皮纸微缩建筑图章（彻底替代扁平圆底按钮） */\n  .aur-loc-pin {\n    z-index: 12;\n    display: inline-flex;\n    flex-direction: column;\n    align-items: center;\n    transform: translate(-50%, -62%);\n    transition: opacity 0.16s ease, filter 0.14s ease;\n  }\n\n  .aur-loc-pin[data-hidden=\"true\"] {\n    opacity: 0;\n    pointer-events: none;\n  }\n\n  .aur-loc-sprite-wrap {\n    position: relative;\n    width: 44px;\n    height: 44px;\n    display: grid;\n    place-items: end center;\n    transition: transform 0.15s ease, filter 0.15s ease;\n  }\n\n  .aur-loc-pin[data-kind=\"capital\"] .aur-loc-sprite-wrap {\n    width: 56px;\n    height: 56px;\n  }\n\n  .aur-loc-pin[data-loc-id=\"LOC-12a\"] .aur-loc-sprite-wrap {\n    width: 60px;\n    height: 60px;\n  }\n\n  .aur-loc-sprite {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    display: block;\n    pointer-events: none;\n    user-select: none;\n    -webkit-user-drag: none;\n    filter:\n      drop-shadow(0 3px 4px rgba(18, 10, 4, 0.72))\n      drop-shadow(0 0 1px rgba(255, 240, 204, 0.3));\n  }\n\n  .aur-loc-pin:hover .aur-loc-sprite-wrap {\n    transform: translateY(-2px) scale(1.06);\n  }\n\n  .aur-loc-pin:hover .aur-loc-sprite {\n    filter:\n      drop-shadow(0 0 8px rgba(255, 224, 134, 0.88))\n      drop-shadow(0 4px 6px rgba(18, 10, 4, 0.82));\n  }\n\n  .aur-loc-pin[data-selected=\"true\"] .aur-loc-sprite {\n    filter:\n      drop-shadow(0 0 10px rgba(255, 232, 152, 0.98))\n      drop-shadow(0 0 3px rgba(255, 247, 214, 0.9))\n      drop-shadow(0 4px 6px rgba(18, 10, 4, 0.85));\n  }\n\n  .aur-loc-label {\n    margin-top: -3px;\n    font-family: var(--aur-font);\n    font-size: 11.5px;\n    font-weight: 700;\n    letter-spacing: 0.04em;\n    color: #fdf2da;\n    background: linear-gradient(180deg, rgba(28, 17, 10, 0.9) 0%, rgba(16, 10, 6, 0.93) 100%);\n    border: 1px solid rgba(214, 168, 92, 0.56);\n    border-radius: 3px;\n    padding: 1px 6px;\n    white-space: nowrap;\n    text-shadow: 0 1px 2px #000;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);\n    line-height: 1.32;\n  }\n\n  .aur-loc-pin[data-kind=\"capital\"] .aur-loc-label {\n    border-color: rgba(245, 207, 126, 0.82);\n    color: #fff6dc;\n  }\n\n  .aur-loc-pin[data-selected=\"true\"] .aur-loc-label {\n    background: linear-gradient(180deg, rgba(92, 56, 20, 0.96) 0%, rgba(50, 29, 10, 0.98) 100%);\n    border-color: #fff2c6;\n    color: #fffaf0;\n  }\n\n  /* 东南雾海防剧透标 */\n  .aur-fog-pin {\n    z-index: 10;\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    padding: 4px 10px;\n    border-radius: 999px;\n    background: rgba(24, 34, 42, 0.78);\n    border: 1px dashed rgba(206, 226, 236, 0.62);\n    color: #dcebf2;\n    font-size: 12px;\n    letter-spacing: 0.06em;\n    white-space: nowrap;\n    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);\n  }\n\n  .aur-fog-pin[data-selected=\"true\"] {\n    border-style: solid;\n    border-color: #fff2c6;\n    background: rgba(34, 48, 60, 0.92);\n  }\n\n  /* 实时实体标：玩家 / 角色头像 / 名下产业 */\n  .aur-live-layer[data-visible=\"false\"] {\n    display: none;\n  }\n\n  .aur-player-pin {\n    z-index: 22;\n    width: 34px;\n    height: 34px;\n    display: grid;\n    place-items: center;\n    transform: translate(-50%, -155%);\n  }\n\n  .aur-player-avatar svg,\n  .aur-npc-avatar svg {\n    shape-rendering: crispEdges;\n    image-rendering: pixelated;\n  }\n\n  .aur-player-pin::after {\n    content: \"\";\n    position: absolute;\n    left: 50%;\n    top: calc(100% + 1px);\n    transform: translateX(-50%);\n    width: 0;\n    height: 0;\n    border-left: 5px solid transparent;\n    border-right: 5px solid transparent;\n    border-top: 7px solid #fff2c6;\n    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));\n    pointer-events: none;\n  }\n\n  .aur-map-player-pulse {\n    position: absolute;\n    inset: -5px;\n    border-radius: 50%;\n    border: 2px solid #ffe08a;\n    animation: aurPlayerPulse 2.1s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;\n    pointer-events: none;\n  }\n\n  .aur-player-avatar {\n    position: relative;\n    width: 32px;\n    height: 32px;\n    border-radius: 50%;\n    overflow: hidden;\n    border: 2.2px solid #fff2c6;\n    background: #142238;\n    box-shadow: 0 0 12px rgba(255, 215, 108, 0.75), 0 3px 8px rgba(0, 0, 0, 0.8);\n  }\n\n  .aur-player-tag {\n    position: absolute;\n    bottom: calc(100% + 3px);\n    left: 50%;\n    transform: translateX(-50%);\n    padding: 0 5px;\n    border-radius: 3px;\n    background: linear-gradient(180deg, #9d6822, #5f390e);\n    border: 1px solid #fff1c2;\n    color: #fffaf0;\n    font-size: 10px;\n    font-weight: 700;\n    white-space: nowrap;\n    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);\n  }\n\n  .aur-npc-pin {\n    z-index: 18;\n    width: 26px;\n    height: 26px;\n    border-radius: 50%;\n    overflow: visible;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-npc-avatar {\n    width: 26px;\n    height: 26px;\n    border-radius: 50%;\n    overflow: hidden;\n    background: #1a120d;\n    border: 2px solid #c9a060;\n    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.78);\n  }\n\n  .aur-npc-pin[data-stance=\"同行\"] .aur-npc-avatar { border-color: #ffd978; }\n  .aur-npc-pin[data-stance=\"友方\"] .aur-npc-avatar { border-color: #79d89c; }\n  .aur-npc-pin[data-stance=\"中立\"] .aur-npc-avatar { border-color: #d6b685; }\n  .aur-npc-pin[data-stance=\"敌对\"] .aur-npc-avatar { border-color: #ef6a6a; }\n  .aur-npc-pin[data-stance=\"离场\"] .aur-npc-avatar { border-color: #9cb4c9; }\n\n  .aur-npc-count {\n    position: absolute;\n    right: -6px;\n    bottom: -4px;\n    min-width: 15px;\n    height: 15px;\n    padding: 0 3px;\n    border-radius: 999px;\n    background: #24130a;\n    border: 1px solid #f2cb7a;\n    color: #fff2c6;\n    font-size: 9px;\n    font-weight: 700;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-biz-pin {\n    z-index: 16;\n    width: 22px;\n    height: 22px;\n    border-radius: 5px;\n    display: grid;\n    place-items: center;\n    background: linear-gradient(180deg, #5c3a14 0%, #2c1808 100%);\n    border: 1.5px solid #f3ca78;\n    color: #fff2c6;\n    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.78);\n  }\n\n  .aur-biz-pin[data-finance=\"盈余\"] { border-color: #ffd978; color: #fff4cc; }\n  .aur-biz-pin[data-finance=\"持平\"] { border-color: #9dc6d8; color: #dff2fa; }\n  .aur-biz-pin[data-finance=\"吃紧\"] { border-color: #f0a456; color: #ffe0bd; }\n  .aur-biz-pin[data-finance=\"亏损\"] { border-color: #ec6d6d; color: #ffd4d4; }\n\n  /* 地图破图诊断兜底 */\n  .aur-map-error {\n    position: absolute;\n    inset: 16px;\n    z-index: 30;\n    display: none;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 10px;\n    padding: 20px;\n    text-align: center;\n    background: rgba(20, 12, 8, 0.94);\n    border: 1px solid rgba(230, 120, 100, 0.55);\n    border-radius: 8px;\n    color: var(--aur-cream);\n  }\n\n  .aur-map-error[data-show=\"true\"] {\n    display: flex;\n  }\n\n  /* 舞台左下角图例 & 右下角缩放控件 */\n  .aur-map-legend {\n    position: absolute;\n    left: 12px;\n    bottom: 12px;\n    z-index: 26;\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    padding: 5px 10px;\n    border-radius: 6px;\n    background: rgba(18, 11, 7, 0.86);\n    border: 1px solid rgba(193, 141, 67, 0.36);\n    font-size: 11px;\n    color: var(--aur-cream-soft);\n    pointer-events: none;\n  }\n\n  .aur-legend-item {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n  }\n\n  .aur-legend-dot {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    display: inline-block;\n  }\n\n  .aur-map-controls {\n    position: absolute;\n    right: 12px;\n    bottom: 12px;\n    z-index: 26;\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    padding: 4px;\n    border-radius: 8px;\n    background: rgba(18, 11, 7, 0.9);\n    border: 1px solid rgba(193, 141, 67, 0.45);\n    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);\n  }\n\n  .aur-map-zoom-val {\n    min-width: 44px;\n    text-align: center;\n    font-size: 11px;\n    color: var(--aur-brass-hi);\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-map-ctrl-btn {\n    appearance: none;\n    min-width: 32px;\n    height: 30px;\n    padding: 0 7px;\n    border-radius: 5px;\n    border: 1px solid rgba(193, 141, 67, 0.36);\n    background: rgba(45, 27, 15, 0.9);\n    color: var(--aur-cream);\n    font-size: 12px;\n    font-family: inherit;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    transition: border-color 0.14s, background 0.14s;\n  }\n\n  .aur-map-ctrl-btn:hover {\n    border-color: var(--aur-brass-bright);\n    background: #5b3719;\n    color: #fff;\n  }\n\n  /* 右侧双页签抽屉 */\n  .aur-map-drawer {\n    flex: 0 0 344px;\n    width: 344px;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    background: linear-gradient(180deg, #21130b 0%, #160c07 100%);\n    border-left: 1px solid rgba(193, 141, 67, 0.38);\n    overflow: hidden;\n    transition: width 0.2s ease, flex-basis 0.2s ease, transform 0.22s ease;\n  }\n\n  .aur-map-drawer[data-collapsed=\"true\"] {\n    flex-basis: 0;\n    width: 0;\n    border-left-width: 0;\n  }\n\n  .aur-drawer-head {\n    flex: 0 0 auto;\n    padding: 12px 14px 10px;\n    border-bottom: 1px solid rgba(193, 141, 67, 0.26);\n    background: rgba(34, 20, 11, 0.65);\n  }\n\n  .aur-drawer-crumb-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 4px;\n  }\n\n  .aur-drawer-crumb {\n    appearance: none;\n    border: none;\n    background: none;\n    padding: 0;\n    color: var(--aur-brass-hi);\n    font-size: 11px;\n    cursor: pointer;\n    font-family: inherit;\n  }\n\n  .aur-drawer-crumb:hover {\n    text-decoration: underline;\n  }\n\n  .aur-drawer-title-row {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n  }\n\n  .aur-drawer-crest {\n    width: 46px;\n    height: 46px;\n    flex: 0 0 auto;\n    object-fit: contain;\n    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));\n  }\n\n  .aur-drawer-crest[hidden] {\n    display: none !important;\n  }\n\n  .aur-drawer-title-col {\n    min-width: 0;\n    flex: 1 1 auto;\n  }\n\n  .aur-drawer-title {\n    font-family: var(--aur-font);\n    font-size: 17px;\n    font-weight: 700;\n    color: var(--aur-brass-bright);\n    line-height: 1.3;\n    min-width: 0;\n    word-break: break-word;\n  }\n\n  .aur-drawer-sub {\n    margin-top: 3px;\n    font-size: 12px;\n    color: var(--aur-cream-dim);\n  }\n\n  .aur-map-tabs {\n    flex: 0 0 auto;\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    border-bottom: 1px solid rgba(193, 141, 67, 0.28);\n    background: rgba(16, 9, 6, 0.65);\n  }\n\n  .aur-map-tab {\n    appearance: none;\n    border: none;\n    border-bottom: 2px solid transparent;\n    background: none;\n    padding: 9px 10px;\n    color: var(--aur-cream-dim);\n    font-size: 13px;\n    font-weight: 600;\n    font-family: inherit;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    transition: color 0.14s, border-color 0.14s, background 0.14s;\n  }\n\n  .aur-map-tab:hover {\n    color: var(--aur-cream);\n  }\n\n  .aur-map-tab[aria-selected=\"true\"] {\n    color: var(--aur-brass-bright);\n    border-bottom-color: var(--aur-brass-hi);\n    background: rgba(193, 141, 67, 0.12);\n  }\n\n  .aur-tab-badge {\n    font-size: 10px;\n    padding: 1px 6px;\n    border-radius: 999px;\n    background: rgba(242, 203, 122, 0.2);\n    color: #ffe39c;\n  }\n\n  .aur-drawer-body {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding: 12px 14px 16px;\n    display: flex;\n    flex-direction: column;\n    gap: 12px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(193, 141, 67, 0.45) transparent;\n  }\n\n  .aur-drawer-body[hidden] {\n    display: none !important;\n  }\n\n  .aur-drawer-tags {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n  }\n\n  .aur-drawer-tag {\n    font-size: 11px;\n    padding: 2px 8px;\n    border-radius: 4px;\n    background: rgba(193, 141, 67, 0.14);\n    border: 1px solid rgba(193, 141, 67, 0.34);\n    color: #f3dca8;\n  }\n\n  .aur-drawer-prose {\n    font-size: 13px;\n    line-height: 1.68;\n    color: var(--aur-cream);\n  }\n\n  .aur-drawer-meta-grid {\n    display: grid;\n    grid-template-columns: 1fr;\n    gap: 6px;\n    padding: 9px 10px;\n    border-radius: 6px;\n    background: rgba(12, 8, 5, 0.56);\n    border: 1px solid rgba(193, 141, 67, 0.24);\n    font-size: 12px;\n  }\n\n  .aur-drawer-meta-row {\n    display: flex;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .aur-drawer-meta-k {\n    color: var(--aur-cream-dim);\n    flex: 0 0 auto;\n  }\n\n  .aur-drawer-meta-v {\n    color: var(--aur-cream);\n    text-align: right;\n  }\n\n  .aur-drawer-sec-title {\n    font-size: 12px;\n    font-weight: 700;\n    color: var(--aur-brass-hi);\n    letter-spacing: 0.04em;\n    margin-bottom: 6px;\n  }\n\n  .aur-jump-list {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .aur-map-jump-btn {\n    appearance: none;\n    width: 100%;\n    text-align: left;\n    padding: 8px 10px;\n    border-radius: 6px;\n    border: 1px solid rgba(193, 141, 67, 0.28);\n    background: rgba(34, 21, 13, 0.72);\n    color: var(--aur-cream);\n    font-family: inherit;\n    font-size: 12px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    transition: border-color 0.14s, background 0.14s;\n  }\n\n  .aur-map-jump-btn:hover {\n    border-color: var(--aur-brass-hi);\n    background: rgba(62, 37, 18, 0.86);\n  }\n\n  .aur-jump-name {\n    font-weight: 600;\n    color: #fbf0d8;\n  }\n\n  .aur-jump-meta {\n    font-size: 11px;\n    color: var(--aur-cream-dim);\n    display: flex;\n    align-items: center;\n    gap: 5px;\n    flex-shrink: 0;\n  }\n\n  /* 地区动态卡片 */\n  .aur-live-banner {\n    padding: 9px 11px;\n    border-radius: 6px;\n    background: linear-gradient(135deg, rgba(114, 73, 24, 0.34), rgba(24, 42, 68, 0.42));\n    border: 1px solid rgba(242, 203, 122, 0.56);\n    font-size: 12px;\n    color: #fff2cf;\n    display: flex;\n    align-items: center;\n    gap: 9px;\n  }\n\n  .aur-live-card {\n    padding: 9px 10px;\n    border-radius: 7px;\n    background: rgba(15, 10, 7, 0.68);\n    border: 1px solid rgba(193, 141, 67, 0.28);\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .aur-live-card-top {\n    display: flex;\n    align-items: center;\n    gap: 9px;\n    min-width: 0;\n  }\n\n  .aur-live-card-avatar {\n    width: 36px;\n    height: 36px;\n    border-radius: 6px;\n    overflow: hidden;\n    flex: 0 0 auto;\n    border: 1.5px solid rgba(231, 186, 102, 0.65);\n    background: #140e0a;\n  }\n\n  .aur-live-card-info {\n    flex: 1 1 auto;\n    min-width: 0;\n  }\n\n  .aur-live-card-name-row {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex-wrap: wrap;\n  }\n\n  .aur-live-card-name {\n    font-size: 13px;\n    font-weight: 700;\n    color: var(--aur-brass-bright);\n  }\n\n  .aur-live-pill {\n    font-size: 10px;\n    padding: 1px 6px;\n    border-radius: 999px;\n    border: 1px solid rgba(193, 141, 67, 0.4);\n    background: rgba(48, 29, 15, 0.85);\n    color: #f3dca8;\n  }\n\n  .aur-live-pill[data-tone=\"good\"] { border-color: rgba(121, 216, 156, 0.6); color: #9ceab8; background: rgba(20, 52, 34, 0.72); }\n  .aur-live-pill[data-tone=\"warn\"] { border-color: rgba(240, 164, 86, 0.65); color: #ffd4a3; background: rgba(66, 36, 12, 0.72); }\n  .aur-live-pill[data-tone=\"bad\"]  { border-color: rgba(239, 106, 106, 0.65); color: #ffc6c6; background: rgba(68, 20, 20, 0.72); }\n\n  .aur-live-card-desc {\n    font-size: 12px;\n    line-height: 1.55;\n    color: var(--aur-cream-soft);\n  }\n\n  .aur-live-card-note {\n    font-size: 11px;\n    line-height: 1.5;\n    color: var(--aur-cream-dim);\n    border-top: 1px dashed rgba(193, 141, 67, 0.22);\n    padding-top: 5px;\n  }\n\n  .aur-rumor-list {\n    margin: 0;\n    padding-left: 16px;\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    font-size: 12px;\n    line-height: 1.55;\n    color: var(--aur-cream-soft);\n  }\n\n  .aur-empty-box {\n    padding: 12px;\n    border-radius: 6px;\n    border: 1px dashed rgba(193, 141, 67, 0.3);\n    background: rgba(12, 8, 5, 0.42);\n    font-size: 12px;\n    color: var(--aur-cream-dim);\n    text-align: center;\n    line-height: 1.6;\n  }\n\n  /* 窄栏 & 手机端适配：抽屉切换为底部可展开面板，避免挤占地图交互面积 */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-overlay,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-overlay {\n    padding: 6px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-dialog,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-dialog {\n    max-height: none;\n    border-radius: 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-header,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-header {\n    flex-wrap: wrap;\n    padding: 7px 10px;\n    gap: 6px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-world-pill {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-body,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-body {\n    flex-direction: column;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-drawer,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-drawer {\n    flex: 0 0 auto;\n    width: 100%;\n    height: 46%;\n    min-height: 210px;\n    border-left: none;\n    border-top: 1.5px solid rgba(214, 166, 86, 0.52);\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-drawer[data-collapsed=\"true\"],\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-drawer[data-collapsed=\"true\"] {\n    height: 0;\n    min-height: 0;\n    border-top-width: 0;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-legend {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-controls {\n    right: 8px;\n    bottom: 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-chip {\n    padding: 4px 7px;\n    font-size: 11px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-region-pin {\n    font-size: 10px;\n    padding: 2px 6px 2px 3px;\n    gap: 3px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-region-crest {\n    width: 16px;\n    height: 16px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-loc-sprite-wrap {\n    width: 36px;\n    height: 36px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-loc-pin[data-kind=\"capital\"] .aur-loc-sprite-wrap {\n    width: 44px;\n    height: 44px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-fog-pin {\n    font-size: 10px;\n    padding: 2px 6px;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-map-player-pulse,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-map-fog-drift {\n    animation: none !important;\n  }\n\n  /* =========================================================================\n     奥瑞利安异闻录 · 实体摊开羊皮纸古书 UI（人物录 + 奇异魔物志，挂载 codex.open）\n     ========================================================================= */\n  .aur-codex-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 785;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 36px 18px 14px;\n    background:\n      radial-gradient(circle at 50% 45%, rgba(28, 16, 9, 0.72) 0%, rgba(7, 4, 3, 0.9) 100%);\n    backdrop-filter: blur(5px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.22s ease;\n  }\n\n  .aur-codex-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-codex-overlay[hidden] {\n    display: none !important;\n  }\n\n  /* 桌面实体双页古书外壳：严格锁齐 book-spread.webp (1600x1044 -> 1.5326:1) */\n  .aur-codex-dialog {\n    --ink-main: #2a180d;\n    --ink-mid: #573b22;\n    --ink-muted: #7a5c3c;\n    --ink-crimson: #8b201b;\n    --ink-rule: rgba(114, 77, 36, 0.3);\n    --ink-rule-strong: rgba(114, 77, 36, 0.56);\n    position: relative;\n    width: min(1130px, calc(100% - 12px), calc((100% - 8px) * 1.5326));\n    max-height: calc(100% - 8px);\n    aspect-ratio: 1600 / 1044;\n    display: flex;\n    flex-direction: column;\n    overflow: visible;\n    filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.86));\n  }\n\n  .aur-book-spread-bg {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: fill;\n    pointer-events: none;\n    user-select: none;\n    -webkit-user-drag: none;\n    z-index: 1;\n  }\n\n  /* 书顶探出的实体丝带分卷页签 + 古铜锁扣工具条 */\n  .aur-codex-header {\n    position: absolute;\n    top: -31px;\n    left: 7%;\n    right: 7%;\n    height: 36px;\n    z-index: 4;\n    display: flex;\n    align-items: flex-end;\n    justify-content: space-between;\n    gap: 10px;\n    pointer-events: none;\n  }\n\n  .aur-codex-vol-tabs {\n    display: inline-flex;\n    align-items: flex-end;\n    gap: 8px;\n    pointer-events: auto;\n  }\n\n  .aur-codex-vol-btn {\n    appearance: none;\n    position: relative;\n    border: 1.2px solid rgba(232, 188, 108, 0.72);\n    border-bottom: none;\n    border-radius: 6px 6px 0 0;\n    padding: 6px 18px 8px;\n    font-family: var(--aur-font);\n    font-size: 13px;\n    font-weight: 700;\n    letter-spacing: 0.08em;\n    color: #ead3a6;\n    cursor: pointer;\n    box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.28);\n    transition: transform 0.16s ease, filter 0.15s ease, color 0.15s ease;\n    transform: translateY(4px);\n  }\n\n  .aur-codex-vol-btn[data-vol=\"characters\"] {\n    background: linear-gradient(180deg, #7d1e1b 0%, #4e110f 100%);\n  }\n\n  .aur-codex-vol-btn[data-vol=\"bestiary\"] {\n    background: linear-gradient(180deg, #2b4f34 0%, #193120 100%);\n  }\n\n  .aur-codex-vol-btn:hover {\n    filter: brightness(1.12);\n    color: #fff8e6;\n  }\n\n  .aur-codex-vol-btn[aria-selected=\"true\"] {\n    transform: translateY(0);\n    color: #fff8e2;\n    border-color: #fff0c2;\n    padding-bottom: 10px;\n    box-shadow: 0 -5px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 246, 214, 0.45);\n  }\n\n  .aur-codex-clasps {\n    display: inline-flex;\n    align-items: flex-end;\n    gap: 8px;\n    pointer-events: auto;\n  }\n\n  .aur-book-clasp-btn {\n    appearance: none;\n    border: 1.2px solid rgba(228, 182, 102, 0.78);\n    border-bottom: none;\n    border-radius: 6px 6px 0 0;\n    background: linear-gradient(180deg, #4b2d14 0%, #2a1709 100%);\n    color: #f3dba8;\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 700;\n    padding: 5px 13px 7px;\n    letter-spacing: 0.05em;\n    cursor: pointer;\n    box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 242, 200, 0.25);\n    transition: filter 0.14s, border-color 0.14s, color 0.14s;\n  }\n\n  .aur-book-clasp-btn:hover {\n    border-color: #fff2c6;\n    color: #fffaf0;\n    filter: brightness(1.12);\n  }\n\n  .aur-book-clasp-btn[aria-pressed=\"true\"] {\n    background: linear-gradient(180deg, #8e231e 0%, #571210 100%);\n    border-color: #ffe299;\n    color: #fff7e0;\n  }\n\n  .aur-codex-vol-btn:focus-visible,\n  .aur-book-clasp-btn:focus-visible,\n  .aur-codex-filter-btn:focus-visible,\n  .aur-codex-item:focus-visible,\n  .aur-codex-action-btn:focus-visible,\n  .aur-codex-mobile-back:focus-visible {\n    outline: 2px solid #8b201b;\n    outline-offset: 2px;\n  }\n\n  /* 摊开双页内部排版层（精确贴合 book-spread.webp 左右羊皮纸安全区内框） */\n  .aur-codex-body {\n    position: absolute;\n    inset: 0;\n    z-index: 3;\n    pointer-events: none;\n  }\n\n  .aur-codex-sidebar,\n  .aur-codex-detail {\n    position: absolute;\n    top: 7.4%;\n    bottom: 15.2%;\n    pointer-events: auto;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    min-height: 0;\n    color: var(--ink-main);\n    overflow: hidden;\n  }\n\n  .aur-codex-sidebar {\n    left: 9.0%;\n    width: 37.2%;\n    padding: 4px 8px 2px 6px;\n  }\n\n  .aur-codex-detail {\n    left: 53.8%;\n    width: 37.2%;\n    padding: 4px 8px 8px 10px;\n    overflow-y: auto;\n    gap: 10px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(122, 84, 38, 0.42) transparent;\n  }\n\n  /* 书页页眉（古典手抄卷名 + 细花体分隔线） */\n  .aur-book-page-head {\n    flex: 0 0 auto;\n    text-align: center;\n    padding-bottom: 4px;\n  }\n\n  .aur-book-vol-title {\n    font-family: var(--aur-font);\n    font-size: 18px;\n    font-weight: 700;\n    color: var(--ink-main);\n    letter-spacing: 0.14em;\n    line-height: 1.25;\n  }\n\n  .aur-codex-progress {\n    margin-top: 2px;\n    font-size: 11px;\n    color: var(--ink-muted);\n    letter-spacing: 0.04em;\n  }\n\n  .aur-book-divider {\n    display: block;\n    width: min(240px, 76%);\n    height: auto;\n    margin: 5px auto 4px;\n    opacity: 0.88;\n    pointer-events: none;\n    user-select: none;\n  }\n\n  .aur-book-folio-num {\n    flex: 0 0 auto;\n    margin-top: 4px;\n    text-align: center;\n    font-family: var(--aur-font);\n    font-size: 11px;\n    color: var(--ink-muted);\n    letter-spacing: 0.2em;\n    opacity: 0.82;\n  }\n\n  /* 左页墨水筛选栏（手写下划线风格，无暗色现代胶囊） */\n  .aur-codex-filters {\n    flex: 0 0 auto;\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: center;\n    gap: 4px 10px;\n    padding: 4px 4px 7px;\n    border-bottom: 1px solid var(--ink-rule);\n  }\n\n  .aur-codex-filter-btn {\n    appearance: none;\n    border: none;\n    border-bottom: 2px solid transparent;\n    background: transparent;\n    color: var(--ink-muted);\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 600;\n    padding: 2px 3px 3px;\n    cursor: pointer;\n    transition: color 0.14s, border-color 0.14s;\n  }\n\n  .aur-codex-filter-btn:hover {\n    color: var(--ink-main);\n  }\n\n  .aur-codex-filter-btn[aria-pressed=\"true\"] {\n    color: var(--ink-crimson);\n    border-bottom-color: var(--ink-crimson);\n    font-weight: 700;\n  }\n\n  /* 左页目录手抄条目列表 */\n  .aur-codex-list {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding: 4px 4px 6px 2px;\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(122, 84, 38, 0.4) transparent;\n  }\n\n  .aur-codex-item {\n    appearance: none;\n    position: relative;\n    width: 100%;\n    text-align: left;\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    padding: 7px 8px 7px 10px;\n    border: none;\n    border-bottom: 1px dashed var(--ink-rule);\n    border-radius: 4px;\n    background: transparent;\n    color: var(--ink-main);\n    font-family: inherit;\n    cursor: pointer;\n    transition: background 0.14s ease;\n  }\n\n  .aur-codex-item:hover {\n    background: rgba(138, 92, 36, 0.12);\n  }\n\n  .aur-codex-item[aria-current=\"true\"] {\n    background: linear-gradient(90deg, rgba(142, 35, 30, 0.14) 0%, rgba(182, 132, 54, 0.14) 70%, transparent 100%);\n    box-shadow: inset 3px 0 0 var(--ink-crimson);\n  }\n\n  .aur-codex-thumb {\n    position: relative;\n    width: 42px;\n    height: 42px;\n    border-radius: 4px;\n    overflow: hidden;\n    flex: 0 0 auto;\n    border: 1.3px solid rgba(114, 77, 36, 0.65);\n    background: rgba(94, 62, 28, 0.12);\n    display: grid;\n    place-items: center;\n    box-shadow: 0 1px 4px rgba(48, 28, 12, 0.25);\n  }\n\n  .aur-codex-thumb[data-bestiary=\"true\"] {\n    width: 54px;\n    height: 40px;\n    background: #ebdcc0;\n  }\n\n  .aur-codex-thumb img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n  }\n\n  .aur-codex-thumb svg {\n    shape-rendering: crispEdges;\n    image-rendering: pixelated;\n  }\n\n  .aur-codex-thumb[data-sealed=\"true\"] img:not(.aur-codex-seal-img),\n  .aur-codex-thumb[data-sealed=\"true\"] svg {\n    filter: brightness(0.18) sepia(0.7) contrast(1.25);\n  }\n\n  .aur-codex-seal-img {\n    position: absolute;\n    width: 30px !important;\n    height: 30px !important;\n    object-fit: contain !important;\n    top: 50%;\n    left: 50%;\n    transform: translate(-50%, -50%);\n    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));\n    pointer-events: none;\n  }\n\n  .aur-codex-seal-mark {\n    position: absolute;\n    inset: 0;\n    display: grid;\n    place-items: center;\n    font-family: var(--aur-font);\n    font-size: 16px;\n    font-weight: 700;\n    color: #f6e4bd;\n    background: rgba(58, 34, 18, 0.45);\n    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);\n  }\n\n  .aur-codex-item-main {\n    flex: 1 1 auto;\n    min-width: 0;\n  }\n\n  .aur-codex-item-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n  }\n\n  .aur-codex-item-name {\n    font-family: var(--aur-font);\n    font-size: 14px;\n    font-weight: 700;\n    color: var(--ink-main);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  .aur-codex-item-sub {\n    margin-top: 2px;\n    font-size: 11px;\n    color: var(--ink-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  /* 纸面印章标签（替代暗色药丸） */\n  .aur-ink-stamp {\n    font-family: var(--aur-font);\n    font-size: 10px;\n    font-weight: 700;\n    padding: 1px 6px;\n    border-radius: 3px;\n    border: 1px solid rgba(114, 77, 36, 0.5);\n    background: rgba(145, 98, 42, 0.11);\n    color: var(--ink-mid);\n    white-space: nowrap;\n    flex-shrink: 0;\n  }\n\n  .aur-ink-stamp[data-tone=\"good\"] {\n    border-color: rgba(45, 108, 66, 0.65);\n    background: rgba(45, 108, 66, 0.12);\n    color: #215734;\n  }\n\n  .aur-ink-stamp[data-tone=\"warn\"] {\n    border-color: rgba(148, 88, 22, 0.68);\n    background: rgba(182, 118, 36, 0.14);\n    color: #7c470c;\n  }\n\n  .aur-ink-stamp[data-tone=\"bad\"] {\n    border-color: rgba(142, 35, 30, 0.72);\n    background: rgba(142, 35, 30, 0.12);\n    color: var(--ink-crimson);\n  }\n\n  /* 右页详录手记排版 */\n  .aur-codex-mobile-back {\n    display: none;\n    appearance: none;\n    align-self: flex-start;\n    border: 1px solid var(--ink-rule-strong);\n    background: rgba(138, 92, 36, 0.12);\n    color: var(--ink-crimson);\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 700;\n    padding: 4px 10px;\n    border-radius: 4px;\n    cursor: pointer;\n    margin-bottom: 2px;\n  }\n\n  .aur-codex-hero {\n    flex: 0 0 auto;\n    display: flex;\n    align-items: flex-start;\n    gap: 14px;\n    padding: 2px 0 8px;\n    border-bottom: 1px solid var(--ink-rule);\n  }\n\n  /* 实体雕花肖像框（portrait-frame.webp 中空叠层，内窗 exact pct 19.6%/79.6%/15.8%/83.9%） */\n  .aur-codex-portrait-frame {\n    position: relative;\n    width: 102px;\n    height: 130px;\n    flex: 0 0 auto;\n    filter: drop-shadow(0 4px 7px rgba(42, 22, 8, 0.42));\n  }\n\n  .aur-codex-portrait-slot {\n    position: absolute;\n    left: 19%;\n    right: 19%;\n    top: 15.2%;\n    bottom: 15.5%;\n    overflow: hidden;\n    background: #23160d;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-codex-portrait-slot svg {\n    shape-rendering: crispEdges;\n    image-rendering: pixelated;\n  }\n\n  .aur-codex-portrait-slot[data-sealed=\"true\"] svg,\n  .aur-codex-portrait-slot[data-sealed=\"true\"] img {\n    filter: brightness(0.18) sepia(0.75) contrast(1.3);\n  }\n\n  .aur-codex-portrait-bezel {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: fill;\n    pointer-events: none;\n    user-select: none;\n    z-index: 2;\n  }\n\n  .aur-codex-portrait-seal {\n    position: absolute;\n    width: 54px;\n    height: 54px;\n    right: -10px;\n    bottom: -8px;\n    object-fit: contain;\n    z-index: 3;\n    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));\n    pointer-events: none;\n  }\n\n  .aur-codex-hero-info {\n    flex: 1 1 auto;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 5px;\n  }\n\n  .aur-codex-hero-title-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .aur-codex-hero-name {\n    font-family: var(--aur-font);\n    font-size: 20px;\n    font-weight: 700;\n    color: var(--ink-main);\n    letter-spacing: 0.06em;\n    line-height: 1.2;\n  }\n\n  .aur-codex-hero-sub {\n    font-family: var(--aur-font);\n    font-size: 12.5px;\n    font-weight: 600;\n    color: var(--ink-crimson);\n  }\n\n  .aur-codex-tags {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 5px;\n    margin-top: 2px;\n  }\n\n  .aur-codex-action-btn {\n    appearance: none;\n    border: 1.2px solid rgba(139, 32, 27, 0.72);\n    background: linear-gradient(180deg, rgba(142, 35, 30, 0.14) 0%, rgba(142, 35, 30, 0.24) 100%);\n    color: var(--ink-crimson);\n    font-family: var(--aur-font);\n    font-size: 11.5px;\n    font-weight: 700;\n    padding: 4px 10px;\n    border-radius: 4px;\n    cursor: pointer;\n    white-space: nowrap;\n    transition: background 0.14s, color 0.14s, border-color 0.14s;\n  }\n\n  .aur-codex-action-btn:hover {\n    background: var(--ink-crimson);\n    border-color: #6b1511;\n    color: #fff6e0;\n  }\n\n  .aur-codex-quote {\n    flex: 0 0 auto;\n    margin: 2px 0 0;\n    padding: 8px 12px;\n    border-left: 3px solid var(--ink-crimson);\n    background: rgba(139, 32, 27, 0.06);\n    border-radius: 0 4px 4px 0;\n    font-family: var(--aur-font);\n    font-size: 12.5px;\n    line-height: 1.65;\n    color: #422414;\n  }\n\n  .aur-codex-section {\n    flex: 0 0 auto;\n    padding: 6px 2px 8px;\n    border-bottom: 1px dashed var(--ink-rule);\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .aur-codex-section:last-child {\n    border-bottom: none;\n  }\n\n  .aur-codex-section-title {\n    font-family: var(--aur-font);\n    font-size: 13px;\n    font-weight: 700;\n    color: var(--ink-crimson);\n    letter-spacing: 0.08em;\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .aur-codex-section-title::before {\n    content: \"✦\";\n    font-size: 10px;\n    color: #9e6b27;\n  }\n\n  .aur-book-prose {\n    font-size: 12.5px;\n    line-height: 1.72;\n    color: var(--ink-main);\n  }\n\n  .aur-book-note {\n    font-size: 11.5px;\n    line-height: 1.6;\n    color: var(--ink-mid);\n  }\n\n  .aur-book-callout {\n    padding: 8px 10px;\n    border-radius: 4px;\n    border: 1px dashed var(--ink-rule-strong);\n    background: rgba(138, 92, 36, 0.08);\n    font-size: 12px;\n    line-height: 1.6;\n    color: var(--ink-mid);\n    text-align: center;\n  }\n\n  .aur-codex-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));\n    gap: 6px 14px;\n    font-size: 12px;\n  }\n\n  .aur-codex-kv {\n    display: flex;\n    justify-content: space-between;\n    align-items: baseline;\n    gap: 8px;\n    padding-bottom: 3px;\n    border-bottom: 1px dotted var(--ink-rule);\n  }\n\n  .aur-codex-k {\n    color: var(--ink-muted);\n    white-space: nowrap;\n    flex: 0 0 auto;\n  }\n\n  .aur-codex-v {\n    color: var(--ink-main);\n    font-weight: 600;\n    text-align: right;\n  }\n\n  .aur-codex-favor-bar {\n    height: 7px;\n    border-radius: 999px;\n    background: rgba(114, 77, 36, 0.18);\n    overflow: hidden;\n    border: 1px solid rgba(114, 77, 36, 0.45);\n  }\n\n  .aur-codex-favor-fill {\n    height: 100%;\n    background: linear-gradient(90deg, #9b2620 0%, #d49434 100%);\n  }\n\n  /* 博物手绘魔物图版：如手帖插画直接装订在右页羊皮纸上 */\n  .aur-bestiary-plate-box {\n    flex: 0 0 auto;\n    position: relative;\n    width: 100%;\n    max-width: 410px;\n    margin: 2px auto;\n    aspect-ratio: 4 / 3;\n    padding: 4px;\n    border-radius: 3px;\n    background: rgba(248, 239, 218, 0.72);\n    border: 1.2px solid rgba(114, 77, 36, 0.58);\n    box-shadow:\n      0 3px 10px rgba(48, 26, 10, 0.24),\n      inset 0 0 0 1px rgba(255, 250, 235, 0.7);\n  }\n\n  .aur-bestiary-plate-img {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    display: block;\n    border-radius: 2px;\n  }\n\n  .aur-bestiary-plate-fallback {\n    position: absolute;\n    inset: 4px;\n    display: none;\n    place-items: center;\n    padding: 16px;\n    text-align: center;\n    font-size: 12px;\n    color: var(--ink-mid);\n    background: rgba(235, 220, 186, 0.94);\n  }\n\n  .aur-bestiary-plate-fallback[data-show=\"true\"] {\n    display: grid;\n  }\n\n  /* 绝密星月火漆封缄整页 */\n  .aur-codex-sealed-card {\n    flex: 1 1 auto;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    padding: 20px 14px;\n    gap: 12px;\n    border: 1px double rgba(139, 32, 27, 0.35);\n    border-radius: 6px;\n    background: radial-gradient(circle at 50% 42%, rgba(142, 35, 30, 0.08), transparent 72%);\n  }\n\n  .aur-wax-seal-hero {\n    width: 104px;\n    height: 104px;\n    object-fit: contain;\n    filter: drop-shadow(0 6px 12px rgba(48, 16, 10, 0.42));\n    pointer-events: none;\n  }\n\n  /* 窄栏 700 & 手机 390：切换为单页古书手抄翻页视图（目录页 ↔ 详录页） */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-overlay,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-overlay {\n    padding: 36px 8px 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-dialog,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-dialog {\n    width: 100%;\n    height: 100%;\n    max-height: none;\n    aspect-ratio: auto;\n    border-radius: 8px;\n    border: 6px solid #3c2212;\n    box-shadow:\n      0 18px 42px rgba(0, 0, 0, 0.85),\n      inset 0 0 0 2px #c5964a,\n      inset 0 0 28px rgba(108, 72, 32, 0.28);\n    background:\n      radial-gradient(circle at 50% 30%, #f5ead0 0%, #ead8b2 65%, #dfc798 100%);\n    filter: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-book-spread-bg,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-book-spread-bg {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-header,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-header {\n    left: 6px;\n    right: 6px;\n    top: -32px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-header {\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-vol-tabs,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-clasps {\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-vol-btn {\n    padding: 5px 8px 7px;\n    font-size: 11px;\n    letter-spacing: 0.02em;\n    white-space: nowrap;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-book-clasp-btn {\n    padding: 5px 7px 7px;\n    font-size: 11px;\n    letter-spacing: 0.02em;\n    white-space: nowrap;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-sidebar,\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-detail,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-sidebar,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-detail {\n    inset: 10px 12px 10px;\n    width: auto;\n    padding: 4px 2px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-dialog[data-mobile-page=\"index\"] .aur-codex-detail,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-dialog[data-mobile-page=\"index\"] .aur-codex-detail {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-dialog[data-mobile-page=\"detail\"] .aur-codex-sidebar,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-dialog[data-mobile-page=\"detail\"] .aur-codex-sidebar {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-mobile-back,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-mobile-back {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-hero {\n    flex-direction: column;\n    align-items: center;\n    text-align: center;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-hero-title-row,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-tags {\n    justify-content: center;\n  }\n\n  /* =========================================================================\n     魔导留声匣 · BGM 宿主不断播播放器（Flow 胡桃木黄铜九宫格 + 旋转星盘唱碟 + 落针唱臂）\n     ========================================================================= */\n  .aur-bgm-dock {\n    position: absolute;\n    right: 22px;\n    bottom: 22px;\n    width: 404px;\n    max-width: calc(100% - 32px);\n    max-height: calc(100% - 76px);\n    z-index: 790;\n    display: flex;\n    flex-direction: column;\n    pointer-events: none;\n    opacity: 0;\n    transform: translateY(14px) scale(0.96);\n    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-bgm-dock[hidden] {\n    display: none !important;\n  }\n\n  .aur-bgm-dock[data-open=\"true\"] {\n    pointer-events: auto;\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n\n  .aur-bgm-dock[data-open=\"true\"] .aur-bgm-cabinet {\n    pointer-events: auto;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-dock {\n    transition: none;\n  }\n\n  .aur-bgm-crest {\n    position: relative;\n    z-index: 4;\n    width: 176px;\n    height: auto;\n    margin: 0 auto -22px;\n    display: block;\n    pointer-events: none;\n    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72));\n    user-select: none;\n  }\n\n  .aur-bgm-cabinet {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    max-height: calc(100% - 28px);\n    min-height: 0;\n    color: #efe1c4;\n    border: 16px solid transparent;\n    border-image: url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp\") 86 / 30px / 3px stretch;\n    padding: 10px 8px 8px;\n    background:\n      radial-gradient(ellipse at 24% 14%, rgba(108, 206, 240, 0.12), transparent 54%),\n      linear-gradient(180deg, rgba(22, 14, 10, 0.78), rgba(14, 9, 7, 0.9)),\n      url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/wood-tile.webp\") center / 176px 176px repeat;\n    box-shadow:\n      0 22px 48px rgba(0, 0, 0, 0.78),\n      inset 0 0 28px rgba(0, 0, 0, 0.72);\n    border-radius: 8px;\n    overflow: visible;\n  }\n\n  .aur-bgm-inner {\n    display: flex;\n    flex-direction: column;\n    min-height: 0;\n    max-height: 100%;\n    padding: 4px 2px 2px;\n    gap: 8px;\n  }\n\n  .aur-bgm-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 2px 4px 0;\n  }\n\n  .aur-bgm-scene-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    min-width: 0;\n    max-width: 220px;\n    padding: 3px 9px;\n    border-radius: 999px;\n    border: 1px solid rgba(214, 174, 102, 0.44);\n    background: rgba(16, 11, 8, 0.74);\n    font-size: 11px;\n    color: #edd7a8;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-scene-pill[data-kind=\"combat\"] {\n    border-color: rgba(235, 110, 90, 0.72);\n    background: rgba(68, 18, 16, 0.78);\n    color: #ffd0c4;\n  }\n\n  .aur-bgm-scene-pill[data-kind=\"manual\"] {\n    border-color: rgba(111, 211, 255, 0.56);\n    background: rgba(14, 34, 48, 0.76);\n    color: #c5eeff;\n  }\n\n  .aur-bgm-scene-dot {\n    width: 6px;\n    height: 6px;\n    border-radius: 50%;\n    flex: none;\n    background: #6fd3ff;\n    box-shadow: 0 0 8px rgba(111, 211, 255, 0.85);\n  }\n\n  .aur-bgm-scene-pill[data-kind=\"combat\"] .aur-bgm-scene-dot {\n    background: #ff7058;\n    box-shadow: 0 0 8px rgba(255, 112, 88, 0.9);\n  }\n\n  .aur-bgm-head-actions {\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    flex: none;\n  }\n\n  .aur-bgm-mini-btn {\n    border: 1px solid rgba(206, 166, 98, 0.45);\n    background: linear-gradient(180deg, rgba(56, 39, 25, 0.9), rgba(29, 20, 13, 0.92));\n    color: #e9d3a6;\n    border-radius: 6px;\n    padding: 3px 8px;\n    font-size: 11px;\n    line-height: 1.3;\n    cursor: pointer;\n    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;\n  }\n\n  .aur-bgm-mini-btn:hover {\n    border-color: rgba(242, 203, 122, 0.85);\n    color: #fff2cf;\n  }\n\n  .aur-bgm-mini-btn[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.82);\n    background: linear-gradient(180deg, rgba(24, 58, 78, 0.92), rgba(14, 34, 48, 0.94));\n    color: #d6f4ff;\n  }\n\n  .aur-bgm-close-btn {\n    width: 24px;\n    height: 24px;\n    border-radius: 6px;\n    border: 1px solid rgba(206, 166, 98, 0.45);\n    background: rgba(25, 16, 11, 0.88);\n    color: #dfbe84;\n    font-size: 15px;\n    line-height: 1;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n  }\n\n  .aur-bgm-close-btn:hover {\n    border-color: #f4cc7b;\n    color: #fff3d2;\n  }\n\n  /* 唱盘主舞台：左侧 Flow 星盘黑胶 + 落针唱臂，右侧曲目信息与音律 */\n  .aur-bgm-stage {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    padding: 4px 6px 2px;\n  }\n\n  .aur-bgm-turntable {\n    position: relative;\n    width: 112px;\n    height: 112px;\n    flex: none;\n    border-radius: 50%;\n    background: radial-gradient(circle at 50% 50%, rgba(12, 18, 28, 0.96) 55%, rgba(8, 5, 4, 0.98) 72%, rgba(214, 174, 102, 0.25) 100%);\n    box-shadow:\n      inset 0 3px 12px rgba(0, 0, 0, 0.9),\n      0 0 0 1px rgba(214, 174, 102, 0.34),\n      0 6px 18px rgba(0, 0, 0, 0.65);\n    overflow: visible;\n  }\n\n  .aur-bgm-disc-halo {\n    position: absolute;\n    inset: -5px;\n    border-radius: 50%;\n    background: radial-gradient(circle, rgba(111, 211, 255, 0.22) 0%, rgba(242, 203, 122, 0.08) 54%, transparent 72%);\n    opacity: 0;\n    transition: opacity 0.35s ease;\n    pointer-events: none;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-disc-halo {\n    opacity: 1;\n  }\n\n  .aur-bgm-disc {\n    position: relative;\n    z-index: 1;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    display: block;\n    user-select: none;\n    pointer-events: none;\n    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));\n    animation: aurBgmDiscSpin 16s linear infinite;\n    animation-play-state: paused;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-disc {\n    animation-play-state: running;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-disc {\n    animation: none;\n  }\n\n  @keyframes aurBgmDiscSpin {\n    from { transform: rotate(0deg); }\n    to   { transform: rotate(360deg); }\n  }\n\n  .aur-bgm-tonearm {\n    position: absolute;\n    z-index: 3;\n    top: -10px;\n    right: -13px;\n    width: 34px;\n    height: auto;\n    transform-origin: 48.8% 18.9%;\n    transform: rotate(-20deg);\n    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);\n    pointer-events: none;\n    user-select: none;\n    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.72));\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-tonearm {\n    transform: rotate(10deg);\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-tonearm {\n    transition: none;\n  }\n\n  .aur-bgm-meta {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .aur-bgm-title-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n  }\n\n  .aur-bgm-title {\n    margin: 0;\n    font-family: \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif;\n    font-size: 16px;\n    font-weight: 700;\n    color: #f8e2b2;\n    letter-spacing: 0.04em;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-eq {\n    display: inline-flex;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n    flex: none;\n  }\n\n  .aur-bgm-eq i {\n    display: block;\n    width: 2.5px;\n    height: 4px;\n    border-radius: 2px;\n    background: linear-gradient(180deg, #9be8ff, #f2cb7a);\n    opacity: 0.38;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i {\n    opacity: 1;\n    animation: aurBgmEqBounce 0.9s ease-in-out infinite alternate;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.72s; }\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(3) { animation-delay: 0.35s; animation-duration: 1.04s; }\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(4) { animation-delay: 0.12s; animation-duration: 0.84s; }\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(5) { animation-delay: 0.28s; animation-duration: 0.96s; }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i {\n    animation: none;\n    height: 9px;\n  }\n\n  @keyframes aurBgmEqBounce {\n    0%   { height: 3px; }\n    100% { height: 14px; }\n  }\n\n  .aur-bgm-sub {\n    font-size: 11.5px;\n    line-height: 1.45;\n    color: #c7b494;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n  }\n\n  .aur-bgm-status-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    align-self: flex-start;\n    margin-top: 2px;\n    padding: 2px 8px;\n    border-radius: 999px;\n    font-size: 10.5px;\n    border: 1px solid rgba(206, 166, 98, 0.34);\n    background: rgba(14, 10, 8, 0.65);\n    color: #d6be93;\n  }\n\n  .aur-bgm-status-badge[data-state=\"audio\"] {\n    border-color: rgba(114, 214, 152, 0.52);\n    color: #b7f0cb;\n  }\n\n  .aur-bgm-status-badge[data-state=\"synth\"] {\n    border-color: rgba(111, 211, 255, 0.56);\n    color: #bcecff;\n  }\n\n  .aur-bgm-status-badge[data-state=\"blocked\"] {\n    border-color: rgba(244, 186, 86, 0.72);\n    color: #ffe3a8;\n    cursor: pointer;\n  }\n\n  /* 播控与进度音量区 */\n  .aur-bgm-transport {\n    display: flex;\n    flex-direction: column;\n    gap: 7px;\n    padding: 4px 6px 0;\n  }\n\n  .aur-bgm-progress-row {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    font-size: 10.5px;\n    color: #bfa985;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-bgm-range {\n    -webkit-appearance: none;\n    appearance: none;\n    flex: 1;\n    min-width: 0;\n    width: 100%;\n    height: 4px;\n    border-radius: 999px;\n    background: linear-gradient(90deg, rgba(226, 182, 102, 0.36), rgba(111, 211, 255, 0.28));\n    outline: none;\n    cursor: pointer;\n  }\n\n  .aur-bgm-range::-webkit-slider-thumb {\n    -webkit-appearance: none;\n    appearance: none;\n    width: 12px;\n    height: 12px;\n    border-radius: 50%;\n    border: 1.5px solid #4e3113;\n    background: radial-gradient(circle at 35% 35%, #fff5d6, #d9a148);\n    box-shadow: 0 0 6px rgba(242, 203, 122, 0.65);\n  }\n\n  .aur-bgm-controls-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .aur-bgm-btn-group {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .aur-bgm-ctrl-btn {\n    width: 30px;\n    height: 30px;\n    border-radius: 50%;\n    border: 1px solid rgba(214, 174, 102, 0.52);\n    background: radial-gradient(circle at 35% 30%, rgba(68, 48, 28, 0.94), rgba(26, 17, 11, 0.96));\n    color: #f2d59b;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    font-size: 12px;\n    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;\n  }\n\n  .aur-bgm-ctrl-btn:hover {\n    border-color: #ffe29f;\n    color: #fff6dc;\n    transform: translateY(-1px);\n  }\n\n  .aur-bgm-play-btn {\n    width: 38px;\n    height: 38px;\n    font-size: 14px;\n    border-width: 1.5px;\n    border-color: rgba(242, 203, 122, 0.85);\n    background: radial-gradient(circle at 32% 28%, #527c9c 0%, #203b54 48%, #101b29 100%);\n    color: #fff3cf;\n    box-shadow: 0 0 12px rgba(111, 211, 255, 0.25), inset 0 0 8px rgba(242, 203, 122, 0.28);\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-play-btn {\n    border-color: #9ce7ff;\n    box-shadow: 0 0 16px rgba(111, 211, 255, 0.5), inset 0 0 10px rgba(111, 211, 255, 0.35);\n  }\n\n  .aur-bgm-vol-wrap {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex: 1;\n    min-width: 0;\n    max-width: 152px;\n  }\n\n  .aur-bgm-vol-pct {\n    width: 30px;\n    flex: none;\n    text-align: right;\n    font-size: 10.5px;\n    color: #cbb590;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-bgm-toggles {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n    padding: 0 6px;\n  }\n\n  .aur-bgm-chip-toggle {\n    flex: 1;\n    min-width: 120px;\n    border: 1px solid rgba(196, 156, 90, 0.34);\n    background: rgba(18, 12, 9, 0.72);\n    color: #cfb993;\n    border-radius: 6px;\n    padding: 4px 8px;\n    font-size: 11px;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 5px;\n    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;\n  }\n\n  .aur-bgm-chip-toggle[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.74);\n    background: rgba(18, 44, 62, 0.78);\n    color: #d6f3ff;\n  }\n\n  .aur-bgm-divider-img {\n    width: 100%;\n    height: auto;\n    max-height: 22px;\n    object-fit: contain;\n    display: block;\n    margin: 2px 0;\n    pointer-events: none;\n    user-select: none;\n    opacity: 0.94;\n  }\n\n  /* 底部双页签：曲目表 / 音源配置 */\n  .aur-bgm-tabs {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 6px;\n    padding: 0 4px;\n  }\n\n  .aur-bgm-tab-btn {\n    border: 1px solid rgba(196, 156, 90, 0.36);\n    background: rgba(20, 14, 10, 0.76);\n    color: #c8b28d;\n    border-radius: 6px;\n    padding: 5px 8px;\n    font-size: 12px;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.16s ease;\n  }\n\n  .aur-bgm-tab-btn[aria-selected=\"true\"] {\n    border-color: rgba(242, 203, 122, 0.82);\n    background: linear-gradient(180deg, rgba(66, 46, 26, 0.92), rgba(34, 23, 14, 0.94));\n    color: #fff0cb;\n  }\n\n  .aur-bgm-pane {\n    min-height: 0;\n    max-height: 215px;\n    overflow-y: auto;\n    padding: 2px 4px 4px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(206, 166, 98, 0.45) transparent;\n  }\n\n  .aur-bgm-pane[hidden] {\n    display: none;\n  }\n\n  .aur-bgm-group-title {\n    margin: 7px 2px 4px;\n    font-size: 10.5px;\n    letter-spacing: 0.08em;\n    color: #b79c73;\n    text-transform: uppercase;\n  }\n\n  .aur-bgm-group-title:first-child {\n    margin-top: 2px;\n  }\n\n  .aur-bgm-track-item {\n    width: 100%;\n    border: 1px solid rgba(188, 148, 86, 0.2);\n    background: rgba(16, 11, 8, 0.62);\n    color: #e9d9ba;\n    border-radius: 7px;\n    padding: 6px 8px;\n    margin-bottom: 5px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    cursor: pointer;\n    text-align: left;\n    transition: border-color 0.15s ease, background 0.15s ease;\n  }\n\n  .aur-bgm-track-item:hover {\n    border-color: rgba(235, 194, 118, 0.56);\n    background: rgba(34, 24, 16, 0.8);\n  }\n\n  .aur-bgm-track-item[data-active=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.78);\n    background: linear-gradient(90deg, rgba(20, 44, 60, 0.86), rgba(32, 23, 15, 0.84));\n  }\n\n  .aur-bgm-track-main {\n    min-width: 0;\n    flex: 1;\n  }\n\n  .aur-bgm-track-name {\n    font-size: 12.5px;\n    font-weight: 600;\n    color: #f4e2bd;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-track-desc {\n    font-size: 10.5px;\n    color: #b8a382;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-track-right {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    flex: none;\n  }\n\n  .aur-bgm-tag {\n    padding: 1px 6px;\n    border-radius: 999px;\n    font-size: 10px;\n    border: 1px solid rgba(206, 166, 98, 0.34);\n    color: #d6bd92;\n  }\n\n  .aur-bgm-src-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: rgba(176, 156, 128, 0.38);\n  }\n\n  .aur-bgm-src-dot[data-src=\"url\"] {\n    background: #68df9b;\n    box-shadow: 0 0 6px rgba(104, 223, 155, 0.75);\n  }\n\n  .aur-bgm-src-dot[data-src=\"synth\"] {\n    background: #6fd3ff;\n    box-shadow: 0 0 6px rgba(111, 211, 255, 0.7);\n  }\n\n  /* 音源直链配置页签 */\n  .aur-bgm-src-hint {\n    font-size: 11px;\n    line-height: 1.45;\n    color: #c2ae8b;\n    background: rgba(12, 9, 7, 0.65);\n    border: 1px solid rgba(196, 156, 90, 0.24);\n    border-radius: 6px;\n    padding: 6px 8px;\n    margin-bottom: 7px;\n  }\n\n  .aur-bgm-src-row {\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n    padding: 6px 7px;\n    margin-bottom: 6px;\n    border-radius: 6px;\n    border: 1px solid rgba(188, 148, 86, 0.22);\n    background: rgba(15, 10, 8, 0.66);\n  }\n\n  .aur-bgm-src-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n    font-size: 11.5px;\n    color: #ecd7ad;\n  }\n\n  .aur-bgm-src-id {\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 10px;\n    color: #9e8a6b;\n  }\n\n  .aur-bgm-src-input-row {\n    display: flex;\n    gap: 5px;\n    align-items: center;\n  }\n\n  .aur-bgm-src-input {\n    flex: 1;\n    min-width: 0;\n    border: 1px solid rgba(196, 156, 90, 0.36);\n    background: rgba(9, 7, 6, 0.86);\n    color: #f2e4c7;\n    border-radius: 5px;\n    padding: 4px 7px;\n    font-size: 11px;\n    outline: none;\n  }\n\n  .aur-bgm-src-input:focus {\n    border-color: #82dcff;\n  }\n\n  .aur-bgm-src-toolbar {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n    margin-top: 6px;\n    padding-top: 6px;\n    border-top: 1px solid rgba(196, 156, 90, 0.22);\n  }\n\n  .aur-bgm-import-box {\n    margin-top: 6px;\n    display: flex;\n    flex-direction: column;\n    gap: 5px;\n  }\n\n  .aur-bgm-import-box[hidden] {\n    display: none;\n  }\n\n  .aur-bgm-import-ta {\n    width: 100%;\n    min-height: 68px;\n    resize: vertical;\n    border: 1px solid rgba(196, 156, 90, 0.42);\n    background: rgba(8, 6, 5, 0.9);\n    color: #f0e1c4;\n    border-radius: 6px;\n    padding: 6px;\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 10.5px;\n  }\n\n  /* 窄栏 700 与 手机 390 响应式 */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-bgm-dock {\n    right: 12px;\n    bottom: 12px;\n    width: 372px;\n    max-height: calc(100% - 62px);\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-dock {\n    left: 6px;\n    right: 6px;\n    bottom: 6px;\n    width: auto;\n    max-width: none;\n    max-height: 82%;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-crest {\n    width: 142px;\n    margin-bottom: -18px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-cabinet {\n    border-width: 14px;\n    border-image-width: 24px;\n    padding: 8px 6px 6px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-vol-wrap {\n    max-width: 138px;\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-turntable {\n    width: 90px;\n    height: 90px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-tonearm {\n    width: 28px;\n    top: -8px;\n    right: -10px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-pane {\n    max-height: 170px;\n  }\n\n  /* =========================================================================\n     魔导总控台 · 总设置浮窗（复用胡桃木黄铜九宫格 + Flow 专属齿轮星盘顶饰与 3 枚模块圆徽）\n     ========================================================================= */\n  .aur-set-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 795;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 28px 16px 18px;\n    background: rgba(8, 5, 4, 0.52);\n    backdrop-filter: blur(2px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-set-overlay[hidden] {\n    display: none !important;\n  }\n\n  .aur-set-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-set-shell {\n    position: relative;\n    width: 504px;\n    max-width: 100%;\n    max-height: 100%;\n    display: flex;\n    flex-direction: column;\n    transform: translateY(10px) scale(0.97);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-set-overlay[data-open=\"true\"] .aur-set-shell {\n    transform: translateY(0) scale(1);\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-set-overlay,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-set-shell {\n    transition: none;\n  }\n\n  .aur-set-crest {\n    position: relative;\n    z-index: 4;\n    width: 204px;\n    height: auto;\n    margin: 0 auto -26px;\n    display: block;\n    pointer-events: none;\n    user-select: none;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));\n  }\n\n  .aur-set-cabinet {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-height: 0;\n    max-height: calc(100% - 30px);\n    color: #efe1c4;\n    border: 16px solid transparent;\n    border-image: url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp\") 86 / 30px / 3px stretch;\n    padding: 14px 12px 10px;\n    background:\n      radial-gradient(ellipse at 50% 6%, rgba(108, 206, 240, 0.12), transparent 52%),\n      linear-gradient(180deg, rgba(22, 14, 10, 0.8), rgba(13, 8, 6, 0.92)),\n      url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/wood-tile.webp\") center / 176px 176px repeat;\n    box-shadow:\n      0 26px 56px rgba(0, 0, 0, 0.82),\n      inset 0 0 32px rgba(0, 0, 0, 0.76);\n    border-radius: 8px;\n  }\n\n  .aur-set-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding: 2px 2px 8px;\n    border-bottom: 1px solid rgba(206, 166, 98, 0.24);\n  }\n\n  .aur-set-title-wrap {\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n    min-width: 0;\n  }\n\n  .aur-set-title {\n    margin: 0;\n    font-family: \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif;\n    font-size: 16px;\n    font-weight: 700;\n    letter-spacing: 0.06em;\n    color: #f8e2b2;\n  }\n\n  .aur-set-subtitle {\n    font-size: 11px;\n    color: #baa481;\n  }\n\n  .aur-set-scroll {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    padding: 10px 2px 4px;\n    display: flex;\n    flex-direction: column;\n    gap: 10px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(206, 166, 98, 0.45) transparent;\n  }\n\n  .aur-set-card {\n    border: 1px solid rgba(206, 166, 98, 0.28);\n    background: linear-gradient(180deg, rgba(18, 12, 9, 0.76), rgba(12, 8, 6, 0.84));\n    border-radius: 8px;\n    padding: 10px 11px;\n    display: flex;\n    flex-direction: column;\n    gap: 9px;\n    box-shadow: inset 0 1px 0 rgba(242, 203, 122, 0.08);\n  }\n\n  .aur-set-card-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n  }\n\n  .aur-set-card-id {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-width: 0;\n    flex: 1;\n  }\n\n  .aur-set-badge {\n    width: 38px;\n    height: 38px;\n    flex: none;\n    object-fit: contain;\n    display: block;\n    user-select: none;\n    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));\n  }\n\n  .aur-set-card-text {\n    min-width: 0;\n    flex: 1;\n  }\n\n  .aur-set-card-title {\n    font-size: 13.5px;\n    font-weight: 700;\n    color: #f6e1b5;\n    line-height: 1.3;\n  }\n\n  .aur-set-card-desc {\n    font-size: 11px;\n    color: #bfa987;\n    line-height: 1.4;\n    margin-top: 2px;\n  }\n\n  /* 古铜青蓝魔晶拨动开关 */\n  .aur-set-switch {\n    position: relative;\n    width: 48px;\n    height: 26px;\n    flex: none;\n    border-radius: 999px;\n    border: 1px solid rgba(206, 166, 98, 0.55);\n    background: rgba(14, 10, 8, 0.92);\n    cursor: pointer;\n    padding: 0;\n    transition: background 0.2s ease, border-color 0.2s ease;\n  }\n\n  .aur-set-switch::after {\n    content: \"\";\n    position: absolute;\n    top: 3px;\n    left: 3px;\n    width: 18px;\n    height: 18px;\n    border-radius: 50%;\n    background: radial-gradient(circle at 35% 30%, #f5dfb0, #a57736);\n    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);\n    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;\n  }\n\n  .aur-set-switch[aria-checked=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.85);\n    background: linear-gradient(90deg, rgba(20, 56, 78, 0.95), rgba(34, 88, 114, 0.95));\n  }\n\n  .aur-set-switch[aria-checked=\"true\"]::after {\n    transform: translateX(22px);\n    background: radial-gradient(circle at 35% 30%, #e8fbff, #6fd3ff);\n    box-shadow: 0 0 10px rgba(111, 211, 255, 0.8);\n  }\n\n  /* 分段切换钮（字体选择） */\n  .aur-set-seg {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 6px;\n  }\n\n  .aur-set-seg-btn {\n    border: 1px solid rgba(196, 156, 90, 0.36);\n    background: rgba(16, 11, 8, 0.78);\n    color: #cbb590;\n    border-radius: 6px;\n    padding: 6px 8px;\n    font-size: 12px;\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 2px;\n    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;\n  }\n\n  .aur-set-seg-btn small {\n    font-size: 10px;\n    opacity: 0.78;\n  }\n\n  .aur-set-seg-btn[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.82);\n    background: linear-gradient(180deg, rgba(22, 52, 72, 0.86), rgba(14, 30, 44, 0.92));\n    color: #e6f7ff;\n    box-shadow: inset 0 0 12px rgba(111, 211, 255, 0.18);\n  }\n\n  .aur-set-font-preview {\n    padding: 6px 9px;\n    border-radius: 6px;\n    border: 1px dashed rgba(206, 166, 98, 0.3);\n    background: rgba(9, 7, 6, 0.62);\n    font-size: 12px;\n    color: #e6d4b3;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .aur-set-font-tag {\n    font-size: 10px;\n    padding: 1px 6px;\n    border-radius: 999px;\n    border: 1px solid rgba(206, 166, 98, 0.36);\n    color: #d7be92;\n  }\n\n  /* 独立 API 表单区 */\n  .aur-set-api-body {\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    padding-top: 4px;\n    border-top: 1px solid rgba(206, 166, 98, 0.16);\n  }\n\n  .aur-set-api-body[data-disabled=\"true\"] {\n    opacity: 0.62;\n  }\n\n  .aur-set-field {\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .aur-set-label {\n    font-size: 11px;\n    color: #d8c29a;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n  }\n\n  .aur-set-label-hint {\n    font-size: 10px;\n    color: #9e8a6c;\n  }\n\n  .aur-set-input-row {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .aur-set-input {\n    flex: 1;\n    min-width: 0;\n    width: 100%;\n    border: 1px solid rgba(196, 156, 90, 0.38);\n    background: rgba(8, 6, 5, 0.88);\n    color: #f4e6ca;\n    border-radius: 6px;\n    padding: 6px 8px;\n    font-size: 12px;\n    outline: none;\n    transition: border-color 0.16s ease;\n  }\n\n  .aur-set-input:focus {\n    border-color: #7fd9ff;\n  }\n\n  .aur-set-grid-3 {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    gap: 7px;\n  }\n\n  .aur-set-scopes {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n  }\n\n  .aur-set-scope-chip {\n    flex: 1;\n    min-width: 150px;\n    border: 1px solid rgba(196, 156, 90, 0.34);\n    background: rgba(14, 10, 8, 0.78);\n    color: #cbb590;\n    border-radius: 6px;\n    padding: 5px 8px;\n    font-size: 11px;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n  }\n\n  .aur-set-scope-chip[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.74);\n    background: rgba(18, 44, 62, 0.78);\n    color: #d8f4ff;\n  }\n\n  .aur-set-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    padding-top: 2px;\n  }\n\n  .aur-set-btn {\n    border: 1px solid rgba(206, 166, 98, 0.5);\n    background: linear-gradient(180deg, rgba(58, 40, 24, 0.92), rgba(29, 20, 12, 0.96));\n    color: #f2dab0;\n    border-radius: 6px;\n    padding: 5px 10px;\n    font-size: 11.5px;\n    cursor: pointer;\n    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;\n  }\n\n  .aur-set-btn:hover {\n    border-color: #ffe19e;\n    color: #fff5d8;\n  }\n\n  .aur-set-btn.is-primary {\n    border-color: rgba(111, 211, 255, 0.78);\n    background: linear-gradient(180deg, rgba(28, 66, 90, 0.94), rgba(16, 38, 54, 0.96));\n    color: #e4f7ff;\n  }\n\n  .aur-set-btn:disabled {\n    opacity: 0.55;\n    cursor: wait;\n  }\n\n  .aur-set-api-status {\n    font-size: 11px;\n    line-height: 1.45;\n    padding: 6px 8px;\n    border-radius: 6px;\n    border: 1px solid rgba(196, 156, 90, 0.25);\n    background: rgba(10, 7, 6, 0.72);\n    color: #c5b08d;\n    word-break: break-word;\n  }\n\n  .aur-set-api-status[data-tone=\"ok\"] {\n    border-color: rgba(104, 223, 155, 0.56);\n    color: #bbf2d0;\n    background: rgba(12, 34, 22, 0.72);\n  }\n\n  .aur-set-api-status[data-tone=\"err\"] {\n    border-color: rgba(235, 110, 90, 0.6);\n    color: #ffd0c6;\n    background: rgba(46, 16, 14, 0.74);\n  }\n\n  /* 窄栏 700 与 手机 390 响应式 */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-set-shell {\n    width: 468px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-overlay {\n    padding: 18px 6px 8px;\n    align-items: flex-end;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-shell {\n    width: 100%;\n    max-height: 92%;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-crest {\n    width: 158px;\n    margin-bottom: -20px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-cabinet {\n    border-width: 14px;\n    border-image-width: 24px;\n    padding: 10px 8px 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-badge {\n    width: 32px;\n    height: 32px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-grid-3 {\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    gap: 5px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-scope-chip {\n    min-width: 0;\n  }\n\n  /* =========================================================================\n     开头前端素材预加载弹窗（复用胡桃木黄铜九宫格 + 齿轮星盘顶饰）\n     ========================================================================= */\n  .aur-pre-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 810;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 26px 14px 18px;\n    background: rgba(7, 5, 4, 0.58);\n    backdrop-filter: blur(2.5px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-pre-overlay[hidden] {\n    display: none !important;\n  }\n\n  .aur-pre-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-pre-shell {\n    position: relative;\n    width: 432px;\n    max-width: 100%;\n    display: flex;\n    flex-direction: column;\n    transform: translateY(10px) scale(0.96);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-pre-overlay[data-open=\"true\"] .aur-pre-shell {\n    transform: translateY(0) scale(1);\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-pre-overlay,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-pre-shell {\n    transition: none;\n  }\n\n  .aur-pre-crest {\n    position: relative;\n    z-index: 4;\n    width: 184px;\n    height: auto;\n    margin: 0 auto -24px;\n    display: block;\n    pointer-events: none;\n    user-select: none;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));\n  }\n\n  .aur-pre-cabinet {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    gap: 11px;\n    color: #efe1c4;\n    border: 16px solid transparent;\n    border-image: url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp\") 86 / 30px / 3px stretch;\n    padding: 16px 14px 12px;\n    background:\n      radial-gradient(ellipse at 50% 8%, rgba(108, 206, 240, 0.14), transparent 56%),\n      linear-gradient(180deg, rgba(22, 14, 10, 0.82), rgba(13, 8, 6, 0.94)),\n      url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/wood-tile.webp\") center / 176px 176px repeat;\n    box-shadow:\n      0 26px 56px rgba(0, 0, 0, 0.84),\n      inset 0 0 32px rgba(0, 0, 0, 0.76);\n    border-radius: 8px;\n  }\n\n  .aur-pre-head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .aur-pre-title {\n    margin: 0;\n    font-family: \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif;\n    font-size: 16px;\n    font-weight: 700;\n    letter-spacing: 0.06em;\n    color: #f8e2b2;\n  }\n\n  .aur-pre-desc {\n    margin: 0;\n    font-size: 12px;\n    line-height: 1.62;\n    color: #d6c2a0;\n  }\n\n  .aur-pre-progress-box {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    padding: 8px 10px;\n    border-radius: 7px;\n    border: 1px solid rgba(206, 166, 98, 0.3);\n    background: rgba(11, 8, 6, 0.72);\n  }\n\n  .aur-pre-progress-box[hidden] {\n    display: none;\n  }\n\n  .aur-pre-prog-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    font-size: 11px;\n    color: #d8c29a;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-pre-bar {\n    height: 7px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(206, 166, 98, 0.32);\n    overflow: hidden;\n  }\n\n  .aur-pre-bar-fill {\n    width: 0%;\n    height: 100%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, #c9923d 0%, #f2cb7a 45%, #7de0ff 100%);\n    box-shadow: 0 0 10px rgba(111, 211, 255, 0.55);\n    transition: width 0.16s ease;\n  }\n\n  .aur-pre-checks {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    padding: 2px 2px 0;\n  }\n\n  .aur-pre-check {\n    display: inline-flex;\n    align-items: center;\n    gap: 7px;\n    font-size: 11.5px;\n    color: #cab48f;\n    cursor: pointer;\n    user-select: none;\n  }\n\n  .aur-pre-check input {\n    accent-color: #6fd3ff;\n    width: 14px;\n    height: 14px;\n    cursor: pointer;\n  }\n\n  .aur-pre-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    padding-top: 2px;\n  }\n\n  .aur-pre-actions .aur-set-btn {\n    flex: 1;\n    min-width: 112px;\n    padding: 7px 10px;\n    font-size: 12.5px;\n    font-weight: 600;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-pre-overlay {\n    padding: 16px 8px 12px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-pre-crest {\n    width: 152px;\n    margin-bottom: -20px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-pre-cabinet {\n    border-width: 14px;\n    border-image-width: 24px;\n    padding: 12px 10px 10px;\n  }\n\n"
+    : "\n#aurFloatingOrbRoot {\n\n    --aur-wood-deepest: #120905;\n    --aur-wood-dark: #201209;\n    --aur-wood-mid: #321c10;\n    --aur-wood-warm: #4c2d18;\n    --aur-brass-bright: #fff3cc;\n    --aur-brass-hi: #f2cb7a;\n    --aur-brass-mid: #c18d43;\n    --aur-brass-low: #784c1c;\n    --aur-brass-dark: #38200a;\n    --aur-arcane-deep: #0b1322;\n    --aur-arcane-mid: #162844;\n    --aur-arcane-glow: #6fd3ff;\n    --aur-amber-glow: #ffcf6e;\n    --aur-cream: #f7e9ce;\n    --aur-cream-soft: #d7bc92;\n    --aur-cream-dim: #9a805a;\n    --aur-font: \"Noto Serif SC\", \"Source Han Serif SC\", \"Microsoft YaHei UI\", \"PingFang SC\", serif;\n    --aur-font-ui: \"Microsoft YaHei UI\", \"PingFang SC\", \"Noto Sans SC\", sans-serif;\n\n    /* 悬浮球、侧边栏与星盘几何真值（稳定布局尺寸，避免测动画缩放态 rect） */\n    --aur-orb-size: 58px;\n    --aur-tab-w: 22px;\n    --aur-tab-h: 78px;\n    --aur-dial-size: 236px;\n    --aur-dial-radius: 78px;\n    --aur-dial-btn-w: 66px;\n    --aur-dial-btn-h: 58px;\n  \n  position: fixed;\n  inset: 0;\n  pointer-events: none;\n  z-index: 9500;\n  overflow: hidden;\n  font-family: var(--aur-font-ui);\n  color: var(--aur-cream);\n  -webkit-font-smoothing: antialiased;\n}\n#aurFloatingOrbRoot *, #aurFloatingOrbRoot *::before, #aurFloatingOrbRoot *::after {\n  box-sizing: border-box;\n}\n#aurFloatingOrbRoot[data-vp=\"mobile\"] {\n  --aur-orb-size: 54px;\n    --aur-tab-w: 20px;\n    --aur-tab-h: 70px;\n    --aur-dial-size: 214px;\n    --aur-dial-radius: 70px;\n    --aur-dial-btn-w: 62px;\n    --aur-dial-btn-h: 54px;\n}\n  /* =========================================================================\n     奥瑞利安大陆 · 魔导星盘悬浮球（v1.1 自由停靠 + 靠边自动收缩侧边栏）\n     ========================================================================= */\n  .aur-orb-layer {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n    z-index: 650;\n    overflow: hidden;\n  }\n\n  /* 拖动进入左右靠边阈值时的微弱金光吸附预告条（仅提示「松手将缩为侧边栏」） */\n  .aur-edge-cue {\n    position: absolute;\n    top: 52px;\n    bottom: 66px;\n    width: 4px;\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.16s ease;\n    background: linear-gradient(180deg, transparent 0%, rgba(242, 203, 122, 0.72) 50%, transparent 100%);\n    box-shadow: 0 0 14px rgba(242, 203, 122, 0.55);\n  }\n\n  .aur-edge-cue[data-edge=\"left\"]  { left: 0; border-radius: 0 4px 4px 0; }\n  .aur-edge-cue[data-edge=\"right\"] { right: 0; border-radius: 4px 0 0 4px; }\n\n  .aur-orb-layer[data-drag-edge=\"left\"]  .aur-edge-cue[data-edge=\"left\"],\n  .aur-orb-layer[data-drag-edge=\"right\"] .aur-edge-cue[data-edge=\"right\"] {\n    opacity: 1;\n  }\n\n  /* 展开圆盘时的轻暗角点击收起层 */\n  .aur-orb-backdrop {\n    position: absolute;\n    inset: 0;\n    background: radial-gradient(circle at var(--aur-cx, 50%) var(--aur-cy, 50%), rgba(10, 14, 24, 0.14) 0%, rgba(8, 6, 5, 0.46) 65%);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-backdrop {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  /* 悬浮锚点（统一以中心点坐标定位） */\n  .aur-orb-anchor {\n    position: absolute;\n    left: 0;\n    top: 0;\n    width: 0;\n    height: 0;\n    pointer-events: none;\n    will-change: transform;\n    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-orb-layer[data-dragging=\"true\"] .aur-orb-anchor {\n    transition: none;\n  }\n\n  /* ===== 1. 展开星盘圆盘（360° 古铜四象限圆盘） ===== */\n  .aur-dial {\n    position: absolute;\n    left: calc(var(--aur-dial-size) * -0.5);\n    top: calc(var(--aur-dial-size) * -0.5);\n    width: var(--aur-dial-size);\n    height: var(--aur-dial-size);\n    border-radius: 50%;\n    pointer-events: none;\n    opacity: 0;\n    transform: scale(0.38) rotate(-32deg);\n    transition:\n      opacity 0.22s ease,\n      transform 0.28s cubic-bezier(0.22, 1.12, 0.36, 1);\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-dial {\n    opacity: 1;\n    transform: scale(1) rotate(0deg);\n    pointer-events: auto;\n  }\n\n  .aur-dial-plate {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none;\n    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.72));\n  }\n\n  .aur-dial-needle {\n    transform-origin: 120px 120px;\n    opacity: 0;\n    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;\n  }\n\n  .aur-dial[data-active-dir] .aur-dial-needle {\n    opacity: 1;\n  }\n\n  .aur-dial[data-active-dir=\"north\"] .aur-dial-needle { transform: rotate(0deg); }\n  .aur-dial[data-active-dir=\"east\"]  .aur-dial-needle { transform: rotate(90deg); }\n  .aur-dial[data-active-dir=\"south\"] .aur-dial-needle { transform: rotate(180deg); }\n  .aur-dial[data-active-dir=\"west\"]  .aur-dial-needle { transform: rotate(270deg); }\n\n  .aur-dial-sector-glow {\n    opacity: 0;\n    transition: opacity 0.16s ease;\n  }\n\n  .aur-dial[data-active-dir=\"north\"] .aur-dial-sector-glow[data-dir=\"north\"],\n  .aur-dial[data-active-dir=\"east\"]  .aur-dial-sector-glow[data-dir=\"east\"],\n  .aur-dial[data-active-dir=\"south\"] .aur-dial-sector-glow[data-dir=\"south\"],\n  .aur-dial[data-active-dir=\"west\"]  .aur-dial-sector-glow[data-dir=\"west\"] {\n    opacity: 1;\n  }\n\n  .aur-dial-item {\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    width: var(--aur-dial-btn-w);\n    height: var(--aur-dial-btn-h);\n    margin-left: calc(var(--aur-dial-btn-w) * -0.5);\n    margin-top: calc(var(--aur-dial-btn-h) * -0.5);\n    appearance: none;\n    border: 1px solid transparent;\n    border-radius: 14px;\n    background: transparent;\n    color: var(--aur-cream);\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 3px;\n    padding: 4px;\n    font-family: var(--aur-font);\n    outline: none;\n    opacity: 0;\n    transition:\n      opacity 0.18s ease,\n      transform 0.24s cubic-bezier(0.22, 1.1, 0.36, 1),\n      color 0.15s ease;\n  }\n\n  .aur-dial-item[data-dir=\"north\"] { transform: translate(0, calc(var(--aur-dial-radius) * -0.6)) scale(0.84); }\n  .aur-dial-item[data-dir=\"east\"]  { transform: translate(calc(var(--aur-dial-radius) * 0.6), 0) scale(0.84); }\n  .aur-dial-item[data-dir=\"south\"] { transform: translate(0, calc(var(--aur-dial-radius) * 0.6)) scale(0.84); }\n  .aur-dial-item[data-dir=\"west\"]  { transform: translate(calc(var(--aur-dial-radius) * -0.6), 0) scale(0.84); }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item {\n    opacity: 1;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"north\"] {\n    transform: translate(0, calc(var(--aur-dial-radius) * -1)) scale(1);\n    transition-delay: 0.03s;\n  }\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"east\"] {\n    transform: translate(var(--aur-dial-radius), 0) scale(1);\n    transition-delay: 0.055s;\n  }\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"south\"] {\n    transform: translate(0, var(--aur-dial-radius)) scale(1);\n    transition-delay: 0.08s;\n  }\n  .aur-orb-layer[data-open=\"true\"] .aur-dial-item[data-dir=\"west\"] {\n    transform: translate(calc(var(--aur-dial-radius) * -1), 0) scale(1);\n    transition-delay: 0.105s;\n  }\n\n  .aur-dial-item:hover,\n  .aur-dial-item:focus-visible {\n    background: transparent;\n    border-color: transparent;\n    color: var(--aur-brass-bright);\n    text-shadow: 0 0 10px rgba(255, 224, 148, 0.72);\n  }\n\n  .aur-dial-item:focus-visible {\n    outline: 2px solid var(--aur-brass-bright);\n    outline-offset: 2px;\n  }\n\n  .aur-dial-icon-wrap {\n    position: relative;\n    width: 26px;\n    height: 26px;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-dial-icon {\n    width: 24px;\n    height: 24px;\n    display: block;\n    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));\n    transition: transform 0.16s ease, filter 0.16s ease;\n  }\n\n  .aur-dial-item:hover .aur-dial-icon,\n  .aur-dial-item:focus-visible .aur-dial-icon {\n    transform: scale(1.14);\n    filter: drop-shadow(0 0 8px rgba(255, 215, 118, 0.72));\n  }\n\n  .aur-dial-label {\n    font-size: 11.5px;\n    font-weight: 700;\n    line-height: 1.15;\n    letter-spacing: 0.04em;\n    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);\n    white-space: nowrap;\n  }\n\n  .aur-bgm-dot {\n    position: absolute;\n    top: -1px;\n    right: -2px;\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: #69f0ae;\n    border: 1px solid #16221b;\n    box-shadow: 0 0 6px rgba(105, 240, 174, 0.85);\n    opacity: 0;\n    transform: scale(0.5);\n    transition: opacity 0.2s ease, transform 0.2s ease;\n  }\n\n  .aur-orb-layer[data-bgm=\"playing\"] .aur-bgm-dot {\n    opacity: 1;\n    transform: scale(1);\n  }\n\n  /* ===== 2. 悬浮球本体 & 靠边侧边栏（双态丝滑变形） ===== */\n  .aur-orb-btn {\n    position: absolute;\n    left: calc(var(--aur-orb-size) * -0.5);\n    top: calc(var(--aur-orb-size) * -0.5);\n    width: var(--aur-orb-size);\n    height: var(--aur-orb-size);\n    border-radius: 50%;\n    border: none;\n    padding: 0;\n    background: transparent;\n    cursor: grab;\n    pointer-events: auto;\n    touch-action: none;\n    user-select: none;\n    outline: none;\n    display: grid;\n    place-items: center;\n    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;\n  }\n\n  /* 扩大不可见触控热区，保证侧边栏形态下也 ≥ 44×78 CSS px 易点易拖 */\n  .aur-orb-btn::before {\n    content: \"\";\n    position: absolute;\n    inset: -8px;\n    border-radius: 50%;\n  }\n\n  .aur-orb-layer[data-dragging=\"true\"] .aur-orb-btn {\n    cursor: grabbing;\n    transform: scale(1.06);\n    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));\n  }\n\n  .aur-orb-layer[data-dragging=\"true\"][data-drag-edge=\"left\"] .aur-orb-btn,\n  .aur-orb-layer[data-dragging=\"true\"][data-drag-edge=\"right\"] .aur-orb-btn {\n    transform: scaleX(0.86) scaleY(1.08);\n  }\n\n  .aur-orb-btn:hover {\n    transform: scale(1.05);\n  }\n\n  .aur-orb-btn:focus-visible {\n    box-shadow: 0 0 0 3px rgba(255, 243, 204, 0.9), 0 0 18px rgba(242, 203, 122, 0.65);\n  }\n\n  /* 球体形态视觉层 */\n  .aur-orb-visual {\n    position: absolute;\n    inset: 0;\n    border-radius: 50%;\n    opacity: 1;\n    transform: scale(1);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;\n    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));\n  }\n\n  .aur-orb-svg {\n    width: 100%;\n    height: 100%;\n    display: block;\n    overflow: visible;\n  }\n\n  /* 靠边侧边栏形态（仅当靠边且未展开圆盘、未拖动时显形，完全贴紧屏幕边不挤占空间） */\n  .aur-side-tab {\n    position: absolute;\n    top: 50%;\n    width: var(--aur-tab-w);\n    height: var(--aur-tab-h);\n    margin-top: calc(var(--aur-tab-h) * -0.5);\n    opacity: 0;\n    pointer-events: none;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 5px;\n    background: linear-gradient(180deg, #2d190d 0%, #141c2f 50%, #2b170c 100%);\n    border: 1.5px solid rgba(242, 203, 122, 0.78);\n    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.72), inset 0 0 8px rgba(255, 224, 152, 0.16);\n    transform: scaleX(0.45);\n    transition:\n      opacity 0.2s ease,\n      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),\n      width 0.18s ease,\n      border-color 0.18s ease,\n      box-shadow 0.18s ease;\n  }\n\n  /* 右侧侧边栏：贴紧右边，左缘圆角雕边 */\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn {\n    left: calc(var(--aur-tab-w) * -1);\n    top: calc(var(--aur-tab-h) * -0.5);\n    width: var(--aur-tab-w);\n    height: var(--aur-tab-h);\n    border-radius: 13px 0 0 13px;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn::before {\n    inset: -6px 0 -6px -24px;\n    border-radius: 18px 0 0 18px;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-side-tab {\n    right: 0;\n    border-right: none;\n    border-radius: 13px 0 0 13px;\n    transform-origin: right center;\n  }\n\n  /* 左侧侧边栏：贴紧左边，右缘圆角雕边 */\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn {\n    left: 0;\n    top: calc(var(--aur-tab-h) * -0.5);\n    width: var(--aur-tab-w);\n    height: var(--aur-tab-h);\n    border-radius: 0 13px 13px 0;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn::before {\n    inset: -6px -24px -6px 0;\n    border-radius: 0 18px 18px 0;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-side-tab {\n    left: 0;\n    border-left: none;\n    border-radius: 0 13px 13px 0;\n    transform-origin: left center;\n  }\n\n  /* 处于靠边侧边栏态：隐藏圆球、展现纤薄魔导侧边栏 */\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-visual,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-visual {\n    opacity: 0;\n    transform: scale(0.42);\n    pointer-events: none;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-side-tab {\n    opacity: 1;\n    transform: scaleX(1);\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn:hover,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn:hover {\n    transform: none;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn:hover .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn:hover .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-right\"] .aur-orb-btn:focus-visible .aur-side-tab,\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-orb-btn:focus-visible .aur-side-tab {\n    width: calc(var(--aur-tab-w) + 5px);\n    border-color: var(--aur-brass-bright);\n    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 0 12px rgba(242, 203, 122, 0.42);\n  }\n\n  /* 侧边栏内部精雕装饰：上下铆钉 + 魔晶竖纹 + 方向小箭 */\n  .aur-tab-rivet {\n    width: 4px;\n    height: 4px;\n    border-radius: 50%;\n    background: var(--aur-brass-hi);\n    box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);\n  }\n\n  .aur-tab-core {\n    width: 6px;\n    height: 22px;\n    border-radius: 99px;\n    background: linear-gradient(180deg, #5eb8ff 0%, #ffe69b 50%, #5eb8ff 100%);\n    box-shadow: 0 0 8px rgba(111, 211, 255, 0.55);\n    opacity: 0.88;\n  }\n\n  .aur-orb-layer[data-bgm=\"playing\"] .aur-tab-core {\n    animation: aurTabPulse 1.9s ease-in-out infinite;\n  }\n\n  .aur-tab-chevron {\n    width: 10px;\n    height: 10px;\n    display: block;\n    transition: transform 0.2s ease;\n  }\n\n  .aur-orb-layer[data-mode=\"tab-left\"] .aur-tab-chevron {\n    transform: rotate(180deg);\n  }\n\n  /* 悬浮球外刻度环与内星结动画 */\n  .aur-orb-ring-outer {\n    transform-origin: 32px 32px;\n    animation: aurOrbSlowSpin 28s linear infinite;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-ring-outer {\n    animation-play-state: paused;\n  }\n\n  .aur-orb-star {\n    transform-origin: 32px 32px;\n    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;\n  }\n\n  .aur-orb-close-mark {\n    transform-origin: 32px 32px;\n    opacity: 0;\n    transform: scale(0.55) rotate(-45deg);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-star {\n    opacity: 0.18;\n    transform: rotate(45deg) scale(0.75);\n  }\n\n  .aur-orb-layer[data-open=\"true\"] .aur-orb-close-mark {\n    opacity: 1;\n    transform: scale(1) rotate(0deg);\n  }\n\n  .aur-orb-core-pulse {\n    transform-origin: 32px 32px;\n    animation: aurCoreBreathe 3.6s ease-in-out infinite;\n  }\n\n  .aur-orb-bgm-ring {\n    transform-origin: 32px 32px;\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.25s ease;\n  }\n\n  .aur-orb-layer[data-bgm=\"playing\"][data-open=\"false\"][data-mode=\"orb\"] .aur-orb-bgm-ring {\n    opacity: 1;\n    animation: aurBgmWave 2.4s ease-out infinite;\n  }\n\n  /* ===== 3. 轻量命令回执条 ===== */\n  .aur-toast {\n    position: absolute;\n    left: 50%;\n    bottom: 72px;\n    transform: translate(-50%, 10px);\n    max-width: min(360px, calc(100% - 28px));\n    padding: 10px 14px;\n    border-radius: 6px;\n    background: linear-gradient(180deg, rgba(40, 23, 13, 0.96) 0%, rgba(22, 12, 7, 0.98) 100%);\n    border: 1px solid rgba(242, 203, 122, 0.62);\n    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(120, 76, 28, 0.45);\n    color: var(--aur-cream);\n    font-size: 12.5px;\n    line-height: 1.5;\n    opacity: 0;\n    pointer-events: none;\n    z-index: 820;\n    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-toast[data-show=\"true\"] {\n    opacity: 1;\n    transform: translate(-50%, 0);\n    pointer-events: auto;\n  }\n\n  .aur-toast-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    margin-bottom: 3px;\n  }\n\n  .aur-toast-title {\n    font-family: var(--aur-font);\n    font-weight: 700;\n    color: var(--aur-brass-hi);\n    font-size: 13px;\n  }\n\n  .aur-toast-close {\n    appearance: none;\n    border: none;\n    background: transparent;\n    color: var(--aur-cream-dim);\n    font-size: 14px;\n    cursor: pointer;\n    padding: 0 2px;\n    line-height: 1;\n  }\n\n  .aur-toast-close:hover {\n    color: var(--aur-brass-bright);\n  }\n\n  .aur-toast-desc {\n    color: var(--aur-cream-soft);\n    font-size: 12px;\n  }\n\n  @keyframes aurOrbSlowSpin {\n    from { transform: rotate(0deg); }\n    to   { transform: rotate(360deg); }\n  }\n\n  @keyframes aurCoreBreathe {\n    0%, 100% { opacity: 0.78; transform: scale(0.96); }\n    50%      { opacity: 1;    transform: scale(1.04); }\n  }\n\n  @keyframes aurBgmWave {\n    0%   { opacity: 0.72; transform: scale(1); }\n    100% { opacity: 0;    transform: scale(1.36); }\n  }\n\n  @keyframes aurTabPulse {\n    0%, 100% { opacity: 0.72; box-shadow: 0 0 6px rgba(111, 211, 255, 0.45); }\n    50%      { opacity: 1;    box-shadow: 0 0 12px rgba(255, 226, 140, 0.92); }\n  }\n\n  /* Reduced Motion */\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-ring-outer,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-core-pulse,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-bgm-ring,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-tab-core {\n    animation: none !important;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-anchor,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-dial,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-dial-item,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-dial-needle,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-btn,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-visual,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-side-tab,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-star,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-close-mark,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-orb-backdrop {\n    transition-duration: 1ms !important;\n    transition-delay: 0ms !important;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .aur-orb-ring-outer,\n    .aur-orb-core-pulse,\n    .aur-orb-bgm-ring,\n    .aur-tab-core,\n    .aur-map-player-pulse,\n    .aur-map-fog-drift {\n      animation: none !important;\n    }\n    .aur-orb-anchor,\n    .aur-dial,\n    .aur-dial-item,\n    .aur-dial-needle,\n    .aur-orb-btn,\n    .aur-orb-visual,\n    .aur-side-tab,\n    .aur-orb-star,\n    .aur-orb-close-mark,\n    .aur-orb-backdrop,\n    .aur-map-overlay,\n    .aur-map-drawer,\n    .aur-map-marker {\n      transition-duration: 1ms !important;\n      transition-delay: 0ms !important;\n    }\n  }\n\n  /* =========================================================================\n     世界地图交互浮窗（古铜羊皮纸海图 + 矢量叠加层 + 双页签抽屉）\n     ========================================================================= */\n  .aur-map-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 780;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n    background: rgba(7, 5, 4, 0.78);\n    backdrop-filter: blur(4px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-map-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-map-overlay[hidden] {\n    display: none !important;\n  }\n\n  .aur-map-dialog {\n    position: relative;\n    width: 100%;\n    height: 100%;\n    max-width: 1240px;\n    max-height: 780px;\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n    border-radius: 10px;\n    background: linear-gradient(180deg, #1d120a 0%, #130b06 100%);\n    border: 1.5px solid rgba(214, 166, 86, 0.62);\n    box-shadow:\n      0 20px 56px rgba(0, 0, 0, 0.78),\n      inset 0 0 0 1px rgba(255, 240, 194, 0.14);\n  }\n\n  /* 顶部栏 */\n  .aur-map-header {\n    flex: 0 0 auto;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding: 9px 14px;\n    background: linear-gradient(180deg, #2a180d 0%, #1b0f08 100%);\n    border-bottom: 1px solid rgba(193, 141, 67, 0.36);\n    min-width: 0;\n  }\n\n  .aur-map-title-group {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-width: 0;\n  }\n\n  .aur-map-emblem {\n    width: 24px;\n    height: 24px;\n    flex: 0 0 auto;\n    display: grid;\n    place-items: center;\n    border-radius: 50%;\n    background: radial-gradient(circle at 38% 34%, #356799, #101f36);\n    border: 1.2px solid #e7ba66;\n  }\n\n  .aur-map-heading {\n    font-family: var(--aur-font);\n    font-size: 15px;\n    font-weight: 700;\n    color: var(--aur-brass-bright);\n    letter-spacing: 0.05em;\n    white-space: nowrap;\n  }\n\n  .aur-map-world-pill {\n    font-size: 12px;\n    color: var(--aur-cream-soft);\n    background: rgba(16, 26, 42, 0.75);\n    border: 1px solid rgba(193, 141, 67, 0.32);\n    border-radius: 999px;\n    padding: 3px 10px;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    max-width: 380px;\n  }\n\n  .aur-map-toolbar {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex-shrink: 0;\n  }\n\n  .aur-map-chip {\n    appearance: none;\n    border: 1px solid rgba(193, 141, 67, 0.42);\n    background: rgba(38, 22, 12, 0.9);\n    color: var(--aur-cream-soft);\n    font-size: 12px;\n    font-family: inherit;\n    padding: 4px 9px;\n    border-radius: 5px;\n    cursor: pointer;\n    white-space: nowrap;\n    transition: border-color 0.14s, background 0.14s, color 0.14s;\n  }\n\n  .aur-map-chip:hover {\n    border-color: var(--aur-brass-hi);\n    color: var(--aur-brass-bright);\n  }\n\n  .aur-map-chip[aria-pressed=\"true\"] {\n    background: linear-gradient(180deg, #6d471f 0%, #44280f 100%);\n    border-color: var(--aur-brass-bright);\n    color: #fff9ea;\n  }\n\n  .aur-map-close {\n    appearance: none;\n    width: 30px;\n    height: 30px;\n    border-radius: 6px;\n    border: 1px solid rgba(193, 141, 67, 0.48);\n    background: rgba(45, 24, 13, 0.95);\n    color: var(--aur-brass-hi);\n    font-size: 18px;\n    line-height: 1;\n    cursor: pointer;\n    display: grid;\n    place-items: center;\n    transition: background 0.14s, border-color 0.14s, color 0.14s;\n  }\n\n  .aur-map-close:hover {\n    background: #5c3217;\n    border-color: var(--aur-brass-bright);\n    color: #fff;\n  }\n\n  .aur-map-chip:focus-visible,\n  .aur-map-close:focus-visible,\n  .aur-map-ctrl-btn:focus-visible,\n  .aur-map-tab:focus-visible,\n  .aur-map-marker:focus-visible,\n  .aur-map-jump-btn:focus-visible {\n    outline: 2px solid #fff2c6;\n    outline-offset: 2px;\n  }\n\n  /* 主体分割：左图舞台 + 右侧双页签抽屉 */\n  .aur-map-body {\n    position: relative;\n    flex: 1 1 auto;\n    min-height: 0;\n    display: flex;\n    overflow: hidden;\n  }\n\n  .aur-map-viewport {\n    position: relative;\n    flex: 1 1 auto;\n    min-width: 0;\n    min-height: 0;\n    overflow: hidden;\n    background:\n      radial-gradient(circle at 50% 45%, #1d2c36 0%, #0e161d 72%, #090d11 100%);\n    touch-action: none;\n    user-select: none;\n    cursor: grab;\n  }\n\n  .aur-map-viewport[data-panning=\"true\"] {\n    cursor: grabbing;\n  }\n\n  .aur-map-stage {\n    position: absolute;\n    top: 0;\n    left: 0;\n    width: 1600px;\n    height: 900px;\n    transform-origin: 0 0;\n  }\n\n  .aur-map-img {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    display: block;\n    object-fit: fill;\n    pointer-events: none;\n    user-select: none;\n    -webkit-user-drag: none;\n  }\n\n  .aur-map-svg {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none;\n    overflow: hidden;\n  }\n\n  .aur-map-pin-overlay {\n    position: absolute;\n    inset: 0;\n    overflow: hidden;\n    pointer-events: none;\n    z-index: 15;\n  }\n\n  .aur-map-routes[data-visible=\"false\"] {\n    opacity: 0;\n  }\n\n  .aur-map-route-land {\n    fill: none;\n    stroke: rgba(255, 224, 150, 0.72);\n    stroke-width: 2.2;\n    stroke-dasharray: 8 6;\n    stroke-linecap: round;\n    filter: drop-shadow(0 1px 2px rgba(24, 12, 4, 0.75));\n  }\n\n  .aur-map-route-sea {\n    fill: none;\n    stroke: rgba(154, 232, 245, 0.74);\n    stroke-width: 2;\n    stroke-dasharray: 5 7;\n    stroke-linecap: round;\n    filter: drop-shadow(0 1px 2px rgba(6, 20, 30, 0.75));\n  }\n\n  .aur-map-route-hazard {\n    fill: none;\n    stroke: rgba(226, 118, 122, 0.72);\n    stroke-width: 2.1;\n    stroke-dasharray: 4 6;\n    stroke-linecap: round;\n  }\n\n  .aur-map-route-fog {\n    fill: none;\n    stroke: rgba(228, 238, 244, 0.52);\n    stroke-width: 1.8;\n    stroke-dasharray: 3 8;\n    stroke-linecap: round;\n  }\n\n  .aur-map-fog-drift {\n    animation: aurFogDrift 14s ease-in-out infinite alternate;\n    transform-origin: 1480px 792px;\n  }\n\n  @keyframes aurFogDrift {\n    0%   { opacity: 0.78; transform: translate(0px, 0px) scale(1); }\n    100% { opacity: 0.96; transform: translate(-8px, -5px) scale(1.04); }\n  }\n\n  @keyframes aurPlayerPulse {\n    0%   { transform: scale(0.95); opacity: 0.92; }\n    100% { transform: scale(1.85); opacity: 0; }\n  }\n\n  .aur-map-markers {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n  }\n\n  /* 通用标点基类（位于独立 1:1 屏幕坐标层，无任何 CSS scale，文字与头像像素级锐利） */\n  .aur-map-marker {\n    position: absolute;\n    pointer-events: auto;\n    appearance: none;\n    border: none;\n    background: none;\n    padding: 0;\n    font-family: var(--aur-font-ui);\n    cursor: pointer;\n    transform: translate(-50%, -50%);\n    transition: opacity 0.16s ease, filter 0.14s ease;\n  }\n\n  .aur-map-marker:hover {\n    z-index: 25 !important;\n    filter: brightness(1.12);\n  }\n\n  /* 第一级：10 大区古铜建筑徽章名牌 */\n  .aur-region-pin {\n    z-index: 8;\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 3px 10px 3px 4px;\n    border-radius: 6px;\n    background: linear-gradient(180deg, rgba(32, 20, 12, 0.92) 0%, rgba(18, 11, 7, 0.95) 100%);\n    border: 1.2px solid rgba(226, 182, 102, 0.78);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 200, 0.2);\n    color: #fbf0d9;\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 700;\n    letter-spacing: 0.06em;\n    white-space: nowrap;\n  }\n\n  .aur-region-crest {\n    width: 24px;\n    height: 24px;\n    flex: 0 0 auto;\n    object-fit: contain;\n    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));\n    pointer-events: none;\n  }\n\n  .aur-region-pin[data-selected=\"true\"] {\n    border-color: #fff2c6;\n    background: linear-gradient(180deg, rgba(84, 52, 22, 0.96) 0%, rgba(42, 24, 10, 0.98) 100%);\n    box-shadow: 0 0 0 2px rgba(255, 232, 165, 0.45), 0 5px 14px rgba(0, 0, 0, 0.75);\n  }\n\n  .aur-region-pin[data-dimmed=\"true\"] {\n    opacity: 0.28;\n    pointer-events: none;\n  }\n\n  .aur-region-badge {\n    font-family: var(--aur-font-ui);\n    font-size: 10px;\n    font-weight: 700;\n    padding: 1px 5px;\n    border-radius: 999px;\n    background: rgba(242, 203, 122, 0.2);\n    color: #ffe39c;\n    border: 1px solid rgba(242, 203, 122, 0.45);\n  }\n\n  /* 第二级：37 处 LOC- 手绘羊皮纸微缩建筑图章（彻底替代扁平圆底按钮） */\n  .aur-loc-pin {\n    z-index: 12;\n    display: inline-flex;\n    flex-direction: column;\n    align-items: center;\n    transform: translate(-50%, -62%);\n    transition: opacity 0.16s ease, filter 0.14s ease;\n  }\n\n  .aur-loc-pin[data-hidden=\"true\"] {\n    opacity: 0;\n    pointer-events: none;\n  }\n\n  .aur-loc-sprite-wrap {\n    position: relative;\n    width: 44px;\n    height: 44px;\n    display: grid;\n    place-items: end center;\n    transition: transform 0.15s ease, filter 0.15s ease;\n  }\n\n  .aur-loc-pin[data-kind=\"capital\"] .aur-loc-sprite-wrap {\n    width: 56px;\n    height: 56px;\n  }\n\n  .aur-loc-pin[data-loc-id=\"LOC-12a\"] .aur-loc-sprite-wrap {\n    width: 60px;\n    height: 60px;\n  }\n\n  .aur-loc-sprite {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    display: block;\n    pointer-events: none;\n    user-select: none;\n    -webkit-user-drag: none;\n    filter:\n      drop-shadow(0 3px 4px rgba(18, 10, 4, 0.72))\n      drop-shadow(0 0 1px rgba(255, 240, 204, 0.3));\n  }\n\n  .aur-loc-pin:hover .aur-loc-sprite-wrap {\n    transform: translateY(-2px) scale(1.06);\n  }\n\n  .aur-loc-pin:hover .aur-loc-sprite {\n    filter:\n      drop-shadow(0 0 8px rgba(255, 224, 134, 0.88))\n      drop-shadow(0 4px 6px rgba(18, 10, 4, 0.82));\n  }\n\n  .aur-loc-pin[data-selected=\"true\"] .aur-loc-sprite {\n    filter:\n      drop-shadow(0 0 10px rgba(255, 232, 152, 0.98))\n      drop-shadow(0 0 3px rgba(255, 247, 214, 0.9))\n      drop-shadow(0 4px 6px rgba(18, 10, 4, 0.85));\n  }\n\n  .aur-loc-label {\n    margin-top: -3px;\n    font-family: var(--aur-font);\n    font-size: 11.5px;\n    font-weight: 700;\n    letter-spacing: 0.04em;\n    color: #fdf2da;\n    background: linear-gradient(180deg, rgba(28, 17, 10, 0.9) 0%, rgba(16, 10, 6, 0.93) 100%);\n    border: 1px solid rgba(214, 168, 92, 0.56);\n    border-radius: 3px;\n    padding: 1px 6px;\n    white-space: nowrap;\n    text-shadow: 0 1px 2px #000;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);\n    line-height: 1.32;\n  }\n\n  .aur-loc-pin[data-kind=\"capital\"] .aur-loc-label {\n    border-color: rgba(245, 207, 126, 0.82);\n    color: #fff6dc;\n  }\n\n  .aur-loc-pin[data-selected=\"true\"] .aur-loc-label {\n    background: linear-gradient(180deg, rgba(92, 56, 20, 0.96) 0%, rgba(50, 29, 10, 0.98) 100%);\n    border-color: #fff2c6;\n    color: #fffaf0;\n  }\n\n  /* 东南雾海防剧透标 */\n  .aur-fog-pin {\n    z-index: 10;\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    padding: 4px 10px;\n    border-radius: 999px;\n    background: rgba(24, 34, 42, 0.78);\n    border: 1px dashed rgba(206, 226, 236, 0.62);\n    color: #dcebf2;\n    font-size: 12px;\n    letter-spacing: 0.06em;\n    white-space: nowrap;\n    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);\n  }\n\n  .aur-fog-pin[data-selected=\"true\"] {\n    border-style: solid;\n    border-color: #fff2c6;\n    background: rgba(34, 48, 60, 0.92);\n  }\n\n  /* 实时实体标：玩家 / 角色头像 / 名下产业 */\n  .aur-live-layer[data-visible=\"false\"] {\n    display: none;\n  }\n\n  .aur-player-pin {\n    z-index: 22;\n    width: 34px;\n    height: 34px;\n    display: grid;\n    place-items: center;\n    transform: translate(-50%, -155%);\n  }\n\n  .aur-player-avatar svg,\n  .aur-npc-avatar svg {\n    shape-rendering: crispEdges;\n    image-rendering: pixelated;\n  }\n\n  .aur-player-pin::after {\n    content: \"\";\n    position: absolute;\n    left: 50%;\n    top: calc(100% + 1px);\n    transform: translateX(-50%);\n    width: 0;\n    height: 0;\n    border-left: 5px solid transparent;\n    border-right: 5px solid transparent;\n    border-top: 7px solid #fff2c6;\n    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));\n    pointer-events: none;\n  }\n\n  .aur-map-player-pulse {\n    position: absolute;\n    inset: -5px;\n    border-radius: 50%;\n    border: 2px solid #ffe08a;\n    animation: aurPlayerPulse 2.1s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;\n    pointer-events: none;\n  }\n\n  .aur-player-avatar {\n    position: relative;\n    width: 32px;\n    height: 32px;\n    border-radius: 50%;\n    overflow: hidden;\n    border: 2.2px solid #fff2c6;\n    background: #142238;\n    box-shadow: 0 0 12px rgba(255, 215, 108, 0.75), 0 3px 8px rgba(0, 0, 0, 0.8);\n  }\n\n  .aur-player-tag {\n    position: absolute;\n    bottom: calc(100% + 3px);\n    left: 50%;\n    transform: translateX(-50%);\n    padding: 0 5px;\n    border-radius: 3px;\n    background: linear-gradient(180deg, #9d6822, #5f390e);\n    border: 1px solid #fff1c2;\n    color: #fffaf0;\n    font-size: 10px;\n    font-weight: 700;\n    white-space: nowrap;\n    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);\n  }\n\n  .aur-npc-pin {\n    z-index: 18;\n    width: 26px;\n    height: 26px;\n    border-radius: 50%;\n    overflow: visible;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-npc-avatar {\n    width: 26px;\n    height: 26px;\n    border-radius: 50%;\n    overflow: hidden;\n    background: #1a120d;\n    border: 2px solid #c9a060;\n    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.78);\n  }\n\n  .aur-npc-pin[data-stance=\"同行\"] .aur-npc-avatar { border-color: #ffd978; }\n  .aur-npc-pin[data-stance=\"友方\"] .aur-npc-avatar { border-color: #79d89c; }\n  .aur-npc-pin[data-stance=\"中立\"] .aur-npc-avatar { border-color: #d6b685; }\n  .aur-npc-pin[data-stance=\"敌对\"] .aur-npc-avatar { border-color: #ef6a6a; }\n  .aur-npc-pin[data-stance=\"离场\"] .aur-npc-avatar { border-color: #9cb4c9; }\n\n  .aur-npc-count {\n    position: absolute;\n    right: -6px;\n    bottom: -4px;\n    min-width: 15px;\n    height: 15px;\n    padding: 0 3px;\n    border-radius: 999px;\n    background: #24130a;\n    border: 1px solid #f2cb7a;\n    color: #fff2c6;\n    font-size: 9px;\n    font-weight: 700;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-biz-pin {\n    z-index: 16;\n    width: 22px;\n    height: 22px;\n    border-radius: 5px;\n    display: grid;\n    place-items: center;\n    background: linear-gradient(180deg, #5c3a14 0%, #2c1808 100%);\n    border: 1.5px solid #f3ca78;\n    color: #fff2c6;\n    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.78);\n  }\n\n  .aur-biz-pin[data-finance=\"盈余\"] { border-color: #ffd978; color: #fff4cc; }\n  .aur-biz-pin[data-finance=\"持平\"] { border-color: #9dc6d8; color: #dff2fa; }\n  .aur-biz-pin[data-finance=\"吃紧\"] { border-color: #f0a456; color: #ffe0bd; }\n  .aur-biz-pin[data-finance=\"亏损\"] { border-color: #ec6d6d; color: #ffd4d4; }\n\n  /* 地图破图诊断兜底 */\n  .aur-map-error {\n    position: absolute;\n    inset: 16px;\n    z-index: 30;\n    display: none;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 10px;\n    padding: 20px;\n    text-align: center;\n    background: rgba(20, 12, 8, 0.94);\n    border: 1px solid rgba(230, 120, 100, 0.55);\n    border-radius: 8px;\n    color: var(--aur-cream);\n  }\n\n  .aur-map-error[data-show=\"true\"] {\n    display: flex;\n  }\n\n  /* 舞台左下角图例 & 右下角缩放控件 */\n  .aur-map-legend {\n    position: absolute;\n    left: 12px;\n    bottom: 12px;\n    z-index: 26;\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    padding: 5px 10px;\n    border-radius: 6px;\n    background: rgba(18, 11, 7, 0.86);\n    border: 1px solid rgba(193, 141, 67, 0.36);\n    font-size: 11px;\n    color: var(--aur-cream-soft);\n    pointer-events: none;\n  }\n\n  .aur-legend-item {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n  }\n\n  .aur-legend-dot {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    display: inline-block;\n  }\n\n  .aur-map-controls {\n    position: absolute;\n    right: 12px;\n    bottom: 12px;\n    z-index: 26;\n    display: flex;\n    align-items: center;\n    gap: 4px;\n    padding: 4px;\n    border-radius: 8px;\n    background: rgba(18, 11, 7, 0.9);\n    border: 1px solid rgba(193, 141, 67, 0.45);\n    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);\n  }\n\n  .aur-map-zoom-val {\n    min-width: 44px;\n    text-align: center;\n    font-size: 11px;\n    color: var(--aur-brass-hi);\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-map-ctrl-btn {\n    appearance: none;\n    min-width: 32px;\n    height: 30px;\n    padding: 0 7px;\n    border-radius: 5px;\n    border: 1px solid rgba(193, 141, 67, 0.36);\n    background: rgba(45, 27, 15, 0.9);\n    color: var(--aur-cream);\n    font-size: 12px;\n    font-family: inherit;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    transition: border-color 0.14s, background 0.14s;\n  }\n\n  .aur-map-ctrl-btn:hover {\n    border-color: var(--aur-brass-bright);\n    background: #5b3719;\n    color: #fff;\n  }\n\n  /* 右侧双页签抽屉 */\n  .aur-map-drawer {\n    flex: 0 0 344px;\n    width: 344px;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    background: linear-gradient(180deg, #21130b 0%, #160c07 100%);\n    border-left: 1px solid rgba(193, 141, 67, 0.38);\n    overflow: hidden;\n    transition: width 0.2s ease, flex-basis 0.2s ease, transform 0.22s ease;\n  }\n\n  .aur-map-drawer[data-collapsed=\"true\"] {\n    flex-basis: 0;\n    width: 0;\n    border-left-width: 0;\n  }\n\n  .aur-drawer-head {\n    flex: 0 0 auto;\n    padding: 12px 14px 10px;\n    border-bottom: 1px solid rgba(193, 141, 67, 0.26);\n    background: rgba(34, 20, 11, 0.65);\n  }\n\n  .aur-drawer-crumb-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    margin-bottom: 4px;\n  }\n\n  .aur-drawer-crumb {\n    appearance: none;\n    border: none;\n    background: none;\n    padding: 0;\n    color: var(--aur-brass-hi);\n    font-size: 11px;\n    cursor: pointer;\n    font-family: inherit;\n  }\n\n  .aur-drawer-crumb:hover {\n    text-decoration: underline;\n  }\n\n  .aur-drawer-title-row {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n  }\n\n  .aur-drawer-crest {\n    width: 46px;\n    height: 46px;\n    flex: 0 0 auto;\n    object-fit: contain;\n    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));\n  }\n\n  .aur-drawer-crest[hidden] {\n    display: none !important;\n  }\n\n  .aur-drawer-title-col {\n    min-width: 0;\n    flex: 1 1 auto;\n  }\n\n  .aur-drawer-title {\n    font-family: var(--aur-font);\n    font-size: 17px;\n    font-weight: 700;\n    color: var(--aur-brass-bright);\n    line-height: 1.3;\n    min-width: 0;\n    word-break: break-word;\n  }\n\n  .aur-drawer-sub {\n    margin-top: 3px;\n    font-size: 12px;\n    color: var(--aur-cream-dim);\n  }\n\n  .aur-map-tabs {\n    flex: 0 0 auto;\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    border-bottom: 1px solid rgba(193, 141, 67, 0.28);\n    background: rgba(16, 9, 6, 0.65);\n  }\n\n  .aur-map-tab {\n    appearance: none;\n    border: none;\n    border-bottom: 2px solid transparent;\n    background: none;\n    padding: 9px 10px;\n    color: var(--aur-cream-dim);\n    font-size: 13px;\n    font-weight: 600;\n    font-family: inherit;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n    transition: color 0.14s, border-color 0.14s, background 0.14s;\n  }\n\n  .aur-map-tab:hover {\n    color: var(--aur-cream);\n  }\n\n  .aur-map-tab[aria-selected=\"true\"] {\n    color: var(--aur-brass-bright);\n    border-bottom-color: var(--aur-brass-hi);\n    background: rgba(193, 141, 67, 0.12);\n  }\n\n  .aur-tab-badge {\n    font-size: 10px;\n    padding: 1px 6px;\n    border-radius: 999px;\n    background: rgba(242, 203, 122, 0.2);\n    color: #ffe39c;\n  }\n\n  .aur-drawer-body {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding: 12px 14px 16px;\n    display: flex;\n    flex-direction: column;\n    gap: 12px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(193, 141, 67, 0.45) transparent;\n  }\n\n  .aur-drawer-body[hidden] {\n    display: none !important;\n  }\n\n  .aur-drawer-tags {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n  }\n\n  .aur-drawer-tag {\n    font-size: 11px;\n    padding: 2px 8px;\n    border-radius: 4px;\n    background: rgba(193, 141, 67, 0.14);\n    border: 1px solid rgba(193, 141, 67, 0.34);\n    color: #f3dca8;\n  }\n\n  .aur-drawer-prose {\n    font-size: 13px;\n    line-height: 1.68;\n    color: var(--aur-cream);\n  }\n\n  .aur-drawer-meta-grid {\n    display: grid;\n    grid-template-columns: 1fr;\n    gap: 6px;\n    padding: 9px 10px;\n    border-radius: 6px;\n    background: rgba(12, 8, 5, 0.56);\n    border: 1px solid rgba(193, 141, 67, 0.24);\n    font-size: 12px;\n  }\n\n  .aur-drawer-meta-row {\n    display: flex;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .aur-drawer-meta-k {\n    color: var(--aur-cream-dim);\n    flex: 0 0 auto;\n  }\n\n  .aur-drawer-meta-v {\n    color: var(--aur-cream);\n    text-align: right;\n  }\n\n  .aur-drawer-sec-title {\n    font-size: 12px;\n    font-weight: 700;\n    color: var(--aur-brass-hi);\n    letter-spacing: 0.04em;\n    margin-bottom: 6px;\n  }\n\n  .aur-jump-list {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .aur-map-jump-btn {\n    appearance: none;\n    width: 100%;\n    text-align: left;\n    padding: 8px 10px;\n    border-radius: 6px;\n    border: 1px solid rgba(193, 141, 67, 0.28);\n    background: rgba(34, 21, 13, 0.72);\n    color: var(--aur-cream);\n    font-family: inherit;\n    font-size: 12px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    transition: border-color 0.14s, background 0.14s;\n  }\n\n  .aur-map-jump-btn:hover {\n    border-color: var(--aur-brass-hi);\n    background: rgba(62, 37, 18, 0.86);\n  }\n\n  .aur-jump-name {\n    font-weight: 600;\n    color: #fbf0d8;\n  }\n\n  .aur-jump-meta {\n    font-size: 11px;\n    color: var(--aur-cream-dim);\n    display: flex;\n    align-items: center;\n    gap: 5px;\n    flex-shrink: 0;\n  }\n\n  /* 地区动态卡片 */\n  .aur-live-banner {\n    padding: 9px 11px;\n    border-radius: 6px;\n    background: linear-gradient(135deg, rgba(114, 73, 24, 0.34), rgba(24, 42, 68, 0.42));\n    border: 1px solid rgba(242, 203, 122, 0.56);\n    font-size: 12px;\n    color: #fff2cf;\n    display: flex;\n    align-items: center;\n    gap: 9px;\n  }\n\n  .aur-live-card {\n    padding: 9px 10px;\n    border-radius: 7px;\n    background: rgba(15, 10, 7, 0.68);\n    border: 1px solid rgba(193, 141, 67, 0.28);\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .aur-live-card-top {\n    display: flex;\n    align-items: center;\n    gap: 9px;\n    min-width: 0;\n  }\n\n  .aur-live-card-avatar {\n    width: 36px;\n    height: 36px;\n    border-radius: 6px;\n    overflow: hidden;\n    flex: 0 0 auto;\n    border: 1.5px solid rgba(231, 186, 102, 0.65);\n    background: #140e0a;\n  }\n\n  .aur-live-card-info {\n    flex: 1 1 auto;\n    min-width: 0;\n  }\n\n  .aur-live-card-name-row {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex-wrap: wrap;\n  }\n\n  .aur-live-card-name {\n    font-size: 13px;\n    font-weight: 700;\n    color: var(--aur-brass-bright);\n  }\n\n  .aur-live-pill {\n    font-size: 10px;\n    padding: 1px 6px;\n    border-radius: 999px;\n    border: 1px solid rgba(193, 141, 67, 0.4);\n    background: rgba(48, 29, 15, 0.85);\n    color: #f3dca8;\n  }\n\n  .aur-live-pill[data-tone=\"good\"] { border-color: rgba(121, 216, 156, 0.6); color: #9ceab8; background: rgba(20, 52, 34, 0.72); }\n  .aur-live-pill[data-tone=\"warn\"] { border-color: rgba(240, 164, 86, 0.65); color: #ffd4a3; background: rgba(66, 36, 12, 0.72); }\n  .aur-live-pill[data-tone=\"bad\"]  { border-color: rgba(239, 106, 106, 0.65); color: #ffc6c6; background: rgba(68, 20, 20, 0.72); }\n\n  .aur-live-card-desc {\n    font-size: 12px;\n    line-height: 1.55;\n    color: var(--aur-cream-soft);\n  }\n\n  .aur-live-card-note {\n    font-size: 11px;\n    line-height: 1.5;\n    color: var(--aur-cream-dim);\n    border-top: 1px dashed rgba(193, 141, 67, 0.22);\n    padding-top: 5px;\n  }\n\n  .aur-rumor-list {\n    margin: 0;\n    padding-left: 16px;\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    font-size: 12px;\n    line-height: 1.55;\n    color: var(--aur-cream-soft);\n  }\n\n  .aur-empty-box {\n    padding: 12px;\n    border-radius: 6px;\n    border: 1px dashed rgba(193, 141, 67, 0.3);\n    background: rgba(12, 8, 5, 0.42);\n    font-size: 12px;\n    color: var(--aur-cream-dim);\n    text-align: center;\n    line-height: 1.6;\n  }\n\n  /* 窄栏 & 手机端适配：抽屉切换为底部可展开面板，避免挤占地图交互面积 */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-overlay,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-overlay {\n    padding: 6px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-dialog,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-dialog {\n    max-height: none;\n    border-radius: 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-header,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-header {\n    flex-wrap: wrap;\n    padding: 7px 10px;\n    gap: 6px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-world-pill {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-body,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-body {\n    flex-direction: column;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-drawer,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-drawer {\n    flex: 0 0 auto;\n    width: 100%;\n    height: 46%;\n    min-height: 210px;\n    border-left: none;\n    border-top: 1.5px solid rgba(214, 166, 86, 0.52);\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-map-drawer[data-collapsed=\"true\"],\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-drawer[data-collapsed=\"true\"] {\n    height: 0;\n    min-height: 0;\n    border-top-width: 0;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-legend {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-controls {\n    right: 8px;\n    bottom: 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-map-chip {\n    padding: 4px 7px;\n    font-size: 11px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-region-pin {\n    font-size: 10px;\n    padding: 2px 6px 2px 3px;\n    gap: 3px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-region-crest {\n    width: 16px;\n    height: 16px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-loc-sprite-wrap {\n    width: 36px;\n    height: 36px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-loc-pin[data-kind=\"capital\"] .aur-loc-sprite-wrap {\n    width: 44px;\n    height: 44px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-fog-pin {\n    font-size: 10px;\n    padding: 2px 6px;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-map-player-pulse,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-map-fog-drift {\n    animation: none !important;\n  }\n\n  /* =========================================================================\n     奥瑞利安异闻录 · 实体摊开羊皮纸古书 UI（人物录 + 奇异魔物志，挂载 codex.open）\n     ========================================================================= */\n  .aur-codex-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 785;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 36px 18px 14px;\n    background:\n      radial-gradient(circle at 50% 45%, rgba(28, 16, 9, 0.72) 0%, rgba(7, 4, 3, 0.9) 100%);\n    backdrop-filter: blur(5px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.22s ease;\n  }\n\n  .aur-codex-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-codex-overlay[hidden] {\n    display: none !important;\n  }\n\n  /* 桌面实体双页古书外壳：严格锁齐 book-spread.webp (1600x1044 -> 1.5326:1) */\n  .aur-codex-dialog {\n    --ink-main: #2a180d;\n    --ink-mid: #573b22;\n    --ink-muted: #7a5c3c;\n    --ink-crimson: #8b201b;\n    --ink-rule: rgba(114, 77, 36, 0.3);\n    --ink-rule-strong: rgba(114, 77, 36, 0.56);\n    position: relative;\n    width: min(1130px, calc(100% - 12px), calc((100% - 8px) * 1.5326));\n    max-height: calc(100% - 8px);\n    aspect-ratio: 1600 / 1044;\n    display: flex;\n    flex-direction: column;\n    overflow: visible;\n    filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.86));\n  }\n\n  .aur-book-spread-bg {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: fill;\n    pointer-events: none;\n    user-select: none;\n    -webkit-user-drag: none;\n    z-index: 1;\n  }\n\n  /* 书顶探出的实体丝带分卷页签 + 古铜锁扣工具条 */\n  .aur-codex-header {\n    position: absolute;\n    top: -31px;\n    left: 7%;\n    right: 7%;\n    height: 36px;\n    z-index: 4;\n    display: flex;\n    align-items: flex-end;\n    justify-content: space-between;\n    gap: 10px;\n    pointer-events: none;\n  }\n\n  .aur-codex-vol-tabs {\n    display: inline-flex;\n    align-items: flex-end;\n    gap: 8px;\n    pointer-events: auto;\n  }\n\n  .aur-codex-vol-btn {\n    appearance: none;\n    position: relative;\n    border: 1.2px solid rgba(232, 188, 108, 0.72);\n    border-bottom: none;\n    border-radius: 6px 6px 0 0;\n    padding: 6px 18px 8px;\n    font-family: var(--aur-font);\n    font-size: 13px;\n    font-weight: 700;\n    letter-spacing: 0.08em;\n    color: #ead3a6;\n    cursor: pointer;\n    box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.28);\n    transition: transform 0.16s ease, filter 0.15s ease, color 0.15s ease;\n    transform: translateY(4px);\n  }\n\n  .aur-codex-vol-btn[data-vol=\"characters\"] {\n    background: linear-gradient(180deg, #7d1e1b 0%, #4e110f 100%);\n  }\n\n  .aur-codex-vol-btn[data-vol=\"bestiary\"] {\n    background: linear-gradient(180deg, #2b4f34 0%, #193120 100%);\n  }\n\n  .aur-codex-vol-btn:hover {\n    filter: brightness(1.12);\n    color: #fff8e6;\n  }\n\n  .aur-codex-vol-btn[aria-selected=\"true\"] {\n    transform: translateY(0);\n    color: #fff8e2;\n    border-color: #fff0c2;\n    padding-bottom: 10px;\n    box-shadow: 0 -5px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 246, 214, 0.45);\n  }\n\n  .aur-codex-clasps {\n    display: inline-flex;\n    align-items: flex-end;\n    gap: 8px;\n    pointer-events: auto;\n  }\n\n  .aur-book-clasp-btn {\n    appearance: none;\n    border: 1.2px solid rgba(228, 182, 102, 0.78);\n    border-bottom: none;\n    border-radius: 6px 6px 0 0;\n    background: linear-gradient(180deg, #4b2d14 0%, #2a1709 100%);\n    color: #f3dba8;\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 700;\n    padding: 5px 13px 7px;\n    letter-spacing: 0.05em;\n    cursor: pointer;\n    box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 242, 200, 0.25);\n    transition: filter 0.14s, border-color 0.14s, color 0.14s;\n  }\n\n  .aur-book-clasp-btn:hover {\n    border-color: #fff2c6;\n    color: #fffaf0;\n    filter: brightness(1.12);\n  }\n\n  .aur-book-clasp-btn[aria-pressed=\"true\"] {\n    background: linear-gradient(180deg, #8e231e 0%, #571210 100%);\n    border-color: #ffe299;\n    color: #fff7e0;\n  }\n\n  .aur-codex-vol-btn:focus-visible,\n  .aur-book-clasp-btn:focus-visible,\n  .aur-codex-filter-btn:focus-visible,\n  .aur-codex-item:focus-visible,\n  .aur-codex-action-btn:focus-visible,\n  .aur-codex-mobile-back:focus-visible {\n    outline: 2px solid #8b201b;\n    outline-offset: 2px;\n  }\n\n  /* 摊开双页内部排版层（精确贴合 book-spread.webp 左右羊皮纸安全区内框） */\n  .aur-codex-body {\n    position: absolute;\n    inset: 0;\n    z-index: 3;\n    pointer-events: none;\n  }\n\n  .aur-codex-sidebar,\n  .aur-codex-detail {\n    position: absolute;\n    top: 7.4%;\n    bottom: 15.2%;\n    pointer-events: auto;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    min-height: 0;\n    color: var(--ink-main);\n    overflow: hidden;\n  }\n\n  .aur-codex-sidebar {\n    left: 9.0%;\n    width: 37.2%;\n    padding: 4px 8px 2px 6px;\n  }\n\n  .aur-codex-detail {\n    left: 53.8%;\n    width: 37.2%;\n    padding: 4px 8px 8px 10px;\n    overflow-y: auto;\n    gap: 10px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(122, 84, 38, 0.42) transparent;\n  }\n\n  /* 书页页眉（古典手抄卷名 + 细花体分隔线） */\n  .aur-book-page-head {\n    flex: 0 0 auto;\n    text-align: center;\n    padding-bottom: 4px;\n  }\n\n  .aur-book-vol-title {\n    font-family: var(--aur-font);\n    font-size: 18px;\n    font-weight: 700;\n    color: var(--ink-main);\n    letter-spacing: 0.14em;\n    line-height: 1.25;\n  }\n\n  .aur-codex-progress {\n    margin-top: 2px;\n    font-size: 11px;\n    color: var(--ink-muted);\n    letter-spacing: 0.04em;\n  }\n\n  .aur-book-divider {\n    display: block;\n    width: min(240px, 76%);\n    height: auto;\n    margin: 5px auto 4px;\n    opacity: 0.88;\n    pointer-events: none;\n    user-select: none;\n  }\n\n  .aur-book-folio-num {\n    flex: 0 0 auto;\n    margin-top: 4px;\n    text-align: center;\n    font-family: var(--aur-font);\n    font-size: 11px;\n    color: var(--ink-muted);\n    letter-spacing: 0.2em;\n    opacity: 0.82;\n  }\n\n  /* 左页墨水筛选栏（手写下划线风格，无暗色现代胶囊） */\n  .aur-codex-filters {\n    flex: 0 0 auto;\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: center;\n    gap: 4px 10px;\n    padding: 4px 4px 7px;\n    border-bottom: 1px solid var(--ink-rule);\n  }\n\n  .aur-codex-filter-btn {\n    appearance: none;\n    border: none;\n    border-bottom: 2px solid transparent;\n    background: transparent;\n    color: var(--ink-muted);\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 600;\n    padding: 2px 3px 3px;\n    cursor: pointer;\n    transition: color 0.14s, border-color 0.14s;\n  }\n\n  .aur-codex-filter-btn:hover {\n    color: var(--ink-main);\n  }\n\n  .aur-codex-filter-btn[aria-pressed=\"true\"] {\n    color: var(--ink-crimson);\n    border-bottom-color: var(--ink-crimson);\n    font-weight: 700;\n  }\n\n  /* 左页目录手抄条目列表 */\n  .aur-codex-list {\n    flex: 1 1 auto;\n    min-height: 0;\n    overflow-y: auto;\n    padding: 4px 4px 6px 2px;\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(122, 84, 38, 0.4) transparent;\n  }\n\n  .aur-codex-item {\n    appearance: none;\n    position: relative;\n    width: 100%;\n    text-align: left;\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    padding: 7px 8px 7px 10px;\n    border: none;\n    border-bottom: 1px dashed var(--ink-rule);\n    border-radius: 4px;\n    background: transparent;\n    color: var(--ink-main);\n    font-family: inherit;\n    cursor: pointer;\n    transition: background 0.14s ease;\n  }\n\n  .aur-codex-item:hover {\n    background: rgba(138, 92, 36, 0.12);\n  }\n\n  .aur-codex-item[aria-current=\"true\"] {\n    background: linear-gradient(90deg, rgba(142, 35, 30, 0.14) 0%, rgba(182, 132, 54, 0.14) 70%, transparent 100%);\n    box-shadow: inset 3px 0 0 var(--ink-crimson);\n  }\n\n  .aur-codex-thumb {\n    position: relative;\n    width: 42px;\n    height: 42px;\n    border-radius: 4px;\n    overflow: hidden;\n    flex: 0 0 auto;\n    border: 1.3px solid rgba(114, 77, 36, 0.65);\n    background: rgba(94, 62, 28, 0.12);\n    display: grid;\n    place-items: center;\n    box-shadow: 0 1px 4px rgba(48, 28, 12, 0.25);\n  }\n\n  .aur-codex-thumb[data-bestiary=\"true\"] {\n    width: 54px;\n    height: 40px;\n    background: #ebdcc0;\n  }\n\n  .aur-codex-thumb img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n  }\n\n  .aur-codex-thumb svg {\n    shape-rendering: crispEdges;\n    image-rendering: pixelated;\n  }\n\n  .aur-codex-thumb[data-sealed=\"true\"] img:not(.aur-codex-seal-img),\n  .aur-codex-thumb[data-sealed=\"true\"] svg {\n    filter: brightness(0.18) sepia(0.7) contrast(1.25);\n  }\n\n  .aur-codex-seal-img {\n    position: absolute;\n    width: 30px !important;\n    height: 30px !important;\n    object-fit: contain !important;\n    top: 50%;\n    left: 50%;\n    transform: translate(-50%, -50%);\n    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));\n    pointer-events: none;\n  }\n\n  .aur-codex-seal-mark {\n    position: absolute;\n    inset: 0;\n    display: grid;\n    place-items: center;\n    font-family: var(--aur-font);\n    font-size: 16px;\n    font-weight: 700;\n    color: #f6e4bd;\n    background: rgba(58, 34, 18, 0.45);\n    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);\n  }\n\n  .aur-codex-item-main {\n    flex: 1 1 auto;\n    min-width: 0;\n  }\n\n  .aur-codex-item-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n  }\n\n  .aur-codex-item-name {\n    font-family: var(--aur-font);\n    font-size: 14px;\n    font-weight: 700;\n    color: var(--ink-main);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  .aur-codex-item-sub {\n    margin-top: 2px;\n    font-size: 11px;\n    color: var(--ink-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  /* 纸面印章标签（替代暗色药丸） */\n  .aur-ink-stamp {\n    font-family: var(--aur-font);\n    font-size: 10px;\n    font-weight: 700;\n    padding: 1px 6px;\n    border-radius: 3px;\n    border: 1px solid rgba(114, 77, 36, 0.5);\n    background: rgba(145, 98, 42, 0.11);\n    color: var(--ink-mid);\n    white-space: nowrap;\n    flex-shrink: 0;\n  }\n\n  .aur-ink-stamp[data-tone=\"good\"] {\n    border-color: rgba(45, 108, 66, 0.65);\n    background: rgba(45, 108, 66, 0.12);\n    color: #215734;\n  }\n\n  .aur-ink-stamp[data-tone=\"warn\"] {\n    border-color: rgba(148, 88, 22, 0.68);\n    background: rgba(182, 118, 36, 0.14);\n    color: #7c470c;\n  }\n\n  .aur-ink-stamp[data-tone=\"bad\"] {\n    border-color: rgba(142, 35, 30, 0.72);\n    background: rgba(142, 35, 30, 0.12);\n    color: var(--ink-crimson);\n  }\n\n  /* 右页详录手记排版 */\n  .aur-codex-mobile-back {\n    display: none;\n    appearance: none;\n    align-self: flex-start;\n    border: 1px solid var(--ink-rule-strong);\n    background: rgba(138, 92, 36, 0.12);\n    color: var(--ink-crimson);\n    font-family: var(--aur-font);\n    font-size: 12px;\n    font-weight: 700;\n    padding: 4px 10px;\n    border-radius: 4px;\n    cursor: pointer;\n    margin-bottom: 2px;\n  }\n\n  .aur-codex-hero {\n    flex: 0 0 auto;\n    display: flex;\n    align-items: flex-start;\n    gap: 14px;\n    padding: 2px 0 8px;\n    border-bottom: 1px solid var(--ink-rule);\n  }\n\n  /* 实体雕花肖像框（portrait-frame.webp 中空叠层，内窗 exact pct 19.6%/79.6%/15.8%/83.9%） */\n  .aur-codex-portrait-frame {\n    position: relative;\n    width: 102px;\n    height: 130px;\n    flex: 0 0 auto;\n    filter: drop-shadow(0 4px 7px rgba(42, 22, 8, 0.42));\n  }\n\n  .aur-codex-portrait-slot {\n    position: absolute;\n    left: 19%;\n    right: 19%;\n    top: 15.2%;\n    bottom: 15.5%;\n    overflow: hidden;\n    background: #23160d;\n    display: grid;\n    place-items: center;\n  }\n\n  .aur-codex-portrait-slot svg {\n    shape-rendering: crispEdges;\n    image-rendering: pixelated;\n  }\n\n  .aur-codex-portrait-slot[data-sealed=\"true\"] svg,\n  .aur-codex-portrait-slot[data-sealed=\"true\"] img {\n    filter: brightness(0.18) sepia(0.75) contrast(1.3);\n  }\n\n  .aur-codex-portrait-bezel {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: fill;\n    pointer-events: none;\n    user-select: none;\n    z-index: 2;\n  }\n\n  .aur-codex-portrait-seal {\n    position: absolute;\n    width: 54px;\n    height: 54px;\n    right: -10px;\n    bottom: -8px;\n    object-fit: contain;\n    z-index: 3;\n    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));\n    pointer-events: none;\n  }\n\n  .aur-codex-hero-info {\n    flex: 1 1 auto;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 5px;\n  }\n\n  .aur-codex-hero-title-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .aur-codex-hero-name {\n    font-family: var(--aur-font);\n    font-size: 20px;\n    font-weight: 700;\n    color: var(--ink-main);\n    letter-spacing: 0.06em;\n    line-height: 1.2;\n  }\n\n  .aur-codex-hero-sub {\n    font-family: var(--aur-font);\n    font-size: 12.5px;\n    font-weight: 600;\n    color: var(--ink-crimson);\n  }\n\n  .aur-codex-tags {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 5px;\n    margin-top: 2px;\n  }\n\n  .aur-codex-action-btn {\n    appearance: none;\n    border: 1.2px solid rgba(139, 32, 27, 0.72);\n    background: linear-gradient(180deg, rgba(142, 35, 30, 0.14) 0%, rgba(142, 35, 30, 0.24) 100%);\n    color: var(--ink-crimson);\n    font-family: var(--aur-font);\n    font-size: 11.5px;\n    font-weight: 700;\n    padding: 4px 10px;\n    border-radius: 4px;\n    cursor: pointer;\n    white-space: nowrap;\n    transition: background 0.14s, color 0.14s, border-color 0.14s;\n  }\n\n  .aur-codex-action-btn:hover {\n    background: var(--ink-crimson);\n    border-color: #6b1511;\n    color: #fff6e0;\n  }\n\n  .aur-codex-quote {\n    flex: 0 0 auto;\n    margin: 2px 0 0;\n    padding: 8px 12px;\n    border-left: 3px solid var(--ink-crimson);\n    background: rgba(139, 32, 27, 0.06);\n    border-radius: 0 4px 4px 0;\n    font-family: var(--aur-font);\n    font-size: 12.5px;\n    line-height: 1.65;\n    color: #422414;\n  }\n\n  .aur-codex-section {\n    flex: 0 0 auto;\n    padding: 6px 2px 8px;\n    border-bottom: 1px dashed var(--ink-rule);\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .aur-codex-section:last-child {\n    border-bottom: none;\n  }\n\n  .aur-codex-section-title {\n    font-family: var(--aur-font);\n    font-size: 13px;\n    font-weight: 700;\n    color: var(--ink-crimson);\n    letter-spacing: 0.08em;\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .aur-codex-section-title::before {\n    content: \"✦\";\n    font-size: 10px;\n    color: #9e6b27;\n  }\n\n  .aur-book-prose {\n    font-size: 12.5px;\n    line-height: 1.72;\n    color: var(--ink-main);\n  }\n\n  .aur-book-note {\n    font-size: 11.5px;\n    line-height: 1.6;\n    color: var(--ink-mid);\n  }\n\n  .aur-book-callout {\n    padding: 8px 10px;\n    border-radius: 4px;\n    border: 1px dashed var(--ink-rule-strong);\n    background: rgba(138, 92, 36, 0.08);\n    font-size: 12px;\n    line-height: 1.6;\n    color: var(--ink-mid);\n    text-align: center;\n  }\n\n  .aur-codex-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));\n    gap: 6px 14px;\n    font-size: 12px;\n  }\n\n  .aur-codex-kv {\n    display: flex;\n    justify-content: space-between;\n    align-items: baseline;\n    gap: 8px;\n    padding-bottom: 3px;\n    border-bottom: 1px dotted var(--ink-rule);\n  }\n\n  .aur-codex-k {\n    color: var(--ink-muted);\n    white-space: nowrap;\n    flex: 0 0 auto;\n  }\n\n  .aur-codex-v {\n    color: var(--ink-main);\n    font-weight: 600;\n    text-align: right;\n  }\n\n  .aur-codex-favor-bar {\n    height: 7px;\n    border-radius: 999px;\n    background: rgba(114, 77, 36, 0.18);\n    overflow: hidden;\n    border: 1px solid rgba(114, 77, 36, 0.45);\n  }\n\n  .aur-codex-favor-fill {\n    height: 100%;\n    background: linear-gradient(90deg, #9b2620 0%, #d49434 100%);\n  }\n\n  /* 博物手绘魔物图版：如手帖插画直接装订在右页羊皮纸上 */\n  .aur-bestiary-plate-box {\n    flex: 0 0 auto;\n    position: relative;\n    width: 100%;\n    max-width: 410px;\n    margin: 2px auto;\n    aspect-ratio: 4 / 3;\n    padding: 4px;\n    border-radius: 3px;\n    background: rgba(248, 239, 218, 0.72);\n    border: 1.2px solid rgba(114, 77, 36, 0.58);\n    box-shadow:\n      0 3px 10px rgba(48, 26, 10, 0.24),\n      inset 0 0 0 1px rgba(255, 250, 235, 0.7);\n  }\n\n  .aur-bestiary-plate-img {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    display: block;\n    border-radius: 2px;\n  }\n\n  .aur-bestiary-plate-fallback {\n    position: absolute;\n    inset: 4px;\n    display: none;\n    place-items: center;\n    padding: 16px;\n    text-align: center;\n    font-size: 12px;\n    color: var(--ink-mid);\n    background: rgba(235, 220, 186, 0.94);\n  }\n\n  .aur-bestiary-plate-fallback[data-show=\"true\"] {\n    display: grid;\n  }\n\n  /* 绝密星月火漆封缄整页 */\n  .aur-codex-sealed-card {\n    flex: 1 1 auto;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    padding: 20px 14px;\n    gap: 12px;\n    border: 1px double rgba(139, 32, 27, 0.35);\n    border-radius: 6px;\n    background: radial-gradient(circle at 50% 42%, rgba(142, 35, 30, 0.08), transparent 72%);\n  }\n\n  .aur-wax-seal-hero {\n    width: 104px;\n    height: 104px;\n    object-fit: contain;\n    filter: drop-shadow(0 6px 12px rgba(48, 16, 10, 0.42));\n    pointer-events: none;\n  }\n\n  /* 窄栏 700 & 手机 390：切换为单页古书手抄翻页视图（目录页 ↔ 详录页） */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-overlay,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-overlay {\n    padding: 36px 8px 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-dialog,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-dialog {\n    width: 100%;\n    height: 100%;\n    max-height: none;\n    aspect-ratio: auto;\n    border-radius: 8px;\n    border: 6px solid #3c2212;\n    box-shadow:\n      0 18px 42px rgba(0, 0, 0, 0.85),\n      inset 0 0 0 2px #c5964a,\n      inset 0 0 28px rgba(108, 72, 32, 0.28);\n    background:\n      radial-gradient(circle at 50% 30%, #f5ead0 0%, #ead8b2 65%, #dfc798 100%);\n    filter: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-book-spread-bg,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-book-spread-bg {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-header,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-header {\n    left: 6px;\n    right: 6px;\n    top: -32px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-header {\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-vol-tabs,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-clasps {\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-vol-btn {\n    padding: 5px 8px 7px;\n    font-size: 11px;\n    letter-spacing: 0.02em;\n    white-space: nowrap;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-book-clasp-btn {\n    padding: 5px 7px 7px;\n    font-size: 11px;\n    letter-spacing: 0.02em;\n    white-space: nowrap;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-sidebar,\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-detail,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-sidebar,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-detail {\n    inset: 10px 12px 10px;\n    width: auto;\n    padding: 4px 2px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-dialog[data-mobile-page=\"index\"] .aur-codex-detail,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-dialog[data-mobile-page=\"index\"] .aur-codex-detail {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-dialog[data-mobile-page=\"detail\"] .aur-codex-sidebar,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-dialog[data-mobile-page=\"detail\"] .aur-codex-sidebar {\n    display: none;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-codex-mobile-back,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-mobile-back {\n    display: inline-flex;\n    align-items: center;\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-hero {\n    flex-direction: column;\n    align-items: center;\n    text-align: center;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-hero-title-row,\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-codex-tags {\n    justify-content: center;\n  }\n\n  /* =========================================================================\n     魔导留声匣 · BGM 宿主不断播播放器（Flow 胡桃木黄铜九宫格 + 旋转星盘唱碟 + 落针唱臂）\n     ========================================================================= */\n  .aur-bgm-dock {\n    position: absolute;\n    right: 22px;\n    bottom: 22px;\n    width: 404px;\n    max-width: calc(100% - 32px);\n    max-height: calc(100% - 76px);\n    z-index: 790;\n    display: flex;\n    flex-direction: column;\n    pointer-events: none;\n    opacity: 0;\n    transform: translateY(14px) scale(0.96);\n    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-bgm-dock[hidden] {\n    display: none !important;\n  }\n\n  .aur-bgm-dock[data-open=\"true\"] {\n    pointer-events: auto;\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n\n  .aur-bgm-dock[data-open=\"true\"] .aur-bgm-cabinet {\n    pointer-events: auto;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-dock {\n    transition: none;\n  }\n\n  .aur-bgm-crest {\n    position: relative;\n    z-index: 4;\n    width: 176px;\n    height: auto;\n    margin: 0 auto -22px;\n    display: block;\n    pointer-events: none;\n    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72));\n    user-select: none;\n  }\n\n  .aur-bgm-cabinet {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    max-height: calc(100% - 28px);\n    min-height: 0;\n    color: #efe1c4;\n    border: 16px solid transparent;\n    border-image: url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp\") 86 / 30px / 3px stretch;\n    padding: 10px 8px 8px;\n    background:\n      radial-gradient(ellipse at 24% 14%, rgba(108, 206, 240, 0.12), transparent 54%),\n      linear-gradient(180deg, rgba(22, 14, 10, 0.78), rgba(14, 9, 7, 0.9)),\n      url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/wood-tile.webp\") center / 176px 176px repeat;\n    box-shadow:\n      0 22px 48px rgba(0, 0, 0, 0.78),\n      inset 0 0 28px rgba(0, 0, 0, 0.72);\n    border-radius: 8px;\n    overflow: visible;\n  }\n\n  .aur-bgm-inner {\n    display: flex;\n    flex-direction: column;\n    min-height: 0;\n    max-height: 100%;\n    padding: 4px 2px 2px;\n    gap: 8px;\n  }\n\n  .aur-bgm-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 2px 4px 0;\n  }\n\n  .aur-bgm-scene-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    min-width: 0;\n    max-width: 220px;\n    padding: 3px 9px;\n    border-radius: 999px;\n    border: 1px solid rgba(214, 174, 102, 0.44);\n    background: rgba(16, 11, 8, 0.74);\n    font-size: 11px;\n    color: #edd7a8;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-scene-pill[data-kind=\"combat\"] {\n    border-color: rgba(235, 110, 90, 0.72);\n    background: rgba(68, 18, 16, 0.78);\n    color: #ffd0c4;\n  }\n\n  .aur-bgm-scene-pill[data-kind=\"manual\"] {\n    border-color: rgba(111, 211, 255, 0.56);\n    background: rgba(14, 34, 48, 0.76);\n    color: #c5eeff;\n  }\n\n  .aur-bgm-scene-dot {\n    width: 6px;\n    height: 6px;\n    border-radius: 50%;\n    flex: none;\n    background: #6fd3ff;\n    box-shadow: 0 0 8px rgba(111, 211, 255, 0.85);\n  }\n\n  .aur-bgm-scene-pill[data-kind=\"combat\"] .aur-bgm-scene-dot {\n    background: #ff7058;\n    box-shadow: 0 0 8px rgba(255, 112, 88, 0.9);\n  }\n\n  .aur-bgm-head-actions {\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    flex: none;\n  }\n\n  .aur-bgm-mini-btn {\n    border: 1px solid rgba(206, 166, 98, 0.45);\n    background: linear-gradient(180deg, rgba(56, 39, 25, 0.9), rgba(29, 20, 13, 0.92));\n    color: #e9d3a6;\n    border-radius: 6px;\n    padding: 3px 8px;\n    font-size: 11px;\n    line-height: 1.3;\n    cursor: pointer;\n    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;\n  }\n\n  .aur-bgm-mini-btn:hover {\n    border-color: rgba(242, 203, 122, 0.85);\n    color: #fff2cf;\n  }\n\n  .aur-bgm-mini-btn[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.82);\n    background: linear-gradient(180deg, rgba(24, 58, 78, 0.92), rgba(14, 34, 48, 0.94));\n    color: #d6f4ff;\n  }\n\n  .aur-bgm-close-btn {\n    width: 24px;\n    height: 24px;\n    border-radius: 6px;\n    border: 1px solid rgba(206, 166, 98, 0.45);\n    background: rgba(25, 16, 11, 0.88);\n    color: #dfbe84;\n    font-size: 15px;\n    line-height: 1;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n  }\n\n  .aur-bgm-close-btn:hover {\n    border-color: #f4cc7b;\n    color: #fff3d2;\n  }\n\n  /* 唱盘主舞台：左侧 Flow 星盘黑胶 + 落针唱臂，右侧曲目信息与音律 */\n  .aur-bgm-stage {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    padding: 4px 6px 2px;\n  }\n\n  .aur-bgm-turntable {\n    position: relative;\n    width: 112px;\n    height: 112px;\n    flex: none;\n    border-radius: 50%;\n    background: radial-gradient(circle at 50% 50%, rgba(12, 18, 28, 0.96) 55%, rgba(8, 5, 4, 0.98) 72%, rgba(214, 174, 102, 0.25) 100%);\n    box-shadow:\n      inset 0 3px 12px rgba(0, 0, 0, 0.9),\n      0 0 0 1px rgba(214, 174, 102, 0.34),\n      0 6px 18px rgba(0, 0, 0, 0.65);\n    overflow: visible;\n  }\n\n  .aur-bgm-disc-halo {\n    position: absolute;\n    inset: -5px;\n    border-radius: 50%;\n    background: radial-gradient(circle, rgba(111, 211, 255, 0.22) 0%, rgba(242, 203, 122, 0.08) 54%, transparent 72%);\n    opacity: 0;\n    transition: opacity 0.35s ease;\n    pointer-events: none;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-disc-halo {\n    opacity: 1;\n  }\n\n  .aur-bgm-disc {\n    position: relative;\n    z-index: 1;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    display: block;\n    user-select: none;\n    pointer-events: none;\n    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));\n    animation: aurBgmDiscSpin 16s linear infinite;\n    animation-play-state: paused;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-disc {\n    animation-play-state: running;\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-disc {\n    animation: none;\n  }\n\n  @keyframes aurBgmDiscSpin {\n    from { transform: rotate(0deg); }\n    to   { transform: rotate(360deg); }\n  }\n\n  .aur-bgm-tonearm {\n    position: absolute;\n    z-index: 3;\n    top: -10px;\n    right: -13px;\n    width: 34px;\n    height: auto;\n    transform-origin: 48.8% 18.9%;\n    transform: rotate(-20deg);\n    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);\n    pointer-events: none;\n    user-select: none;\n    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.72));\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-tonearm {\n    transform: rotate(10deg);\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-tonearm {\n    transition: none;\n  }\n\n  .aur-bgm-meta {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .aur-bgm-title-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n  }\n\n  .aur-bgm-title {\n    margin: 0;\n    font-family: \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif;\n    font-size: 16px;\n    font-weight: 700;\n    color: #f8e2b2;\n    letter-spacing: 0.04em;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-eq {\n    display: inline-flex;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n    flex: none;\n  }\n\n  .aur-bgm-eq i {\n    display: block;\n    width: 2.5px;\n    height: 4px;\n    border-radius: 2px;\n    background: linear-gradient(180deg, #9be8ff, #f2cb7a);\n    opacity: 0.38;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i {\n    opacity: 1;\n    animation: aurBgmEqBounce 0.9s ease-in-out infinite alternate;\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.72s; }\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(3) { animation-delay: 0.35s; animation-duration: 1.04s; }\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(4) { animation-delay: 0.12s; animation-duration: 0.84s; }\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i:nth-child(5) { animation-delay: 0.28s; animation-duration: 0.96s; }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-eq i {\n    animation: none;\n    height: 9px;\n  }\n\n  @keyframes aurBgmEqBounce {\n    0%   { height: 3px; }\n    100% { height: 14px; }\n  }\n\n  .aur-bgm-sub {\n    font-size: 11.5px;\n    line-height: 1.45;\n    color: #c7b494;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n  }\n\n  .aur-bgm-status-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: 5px;\n    align-self: flex-start;\n    margin-top: 2px;\n    padding: 2px 8px;\n    border-radius: 999px;\n    font-size: 10.5px;\n    border: 1px solid rgba(206, 166, 98, 0.34);\n    background: rgba(14, 10, 8, 0.65);\n    color: #d6be93;\n  }\n\n  .aur-bgm-status-badge[data-state=\"audio\"] {\n    border-color: rgba(114, 214, 152, 0.52);\n    color: #b7f0cb;\n  }\n\n  .aur-bgm-status-badge[data-state=\"synth\"] {\n    border-color: rgba(111, 211, 255, 0.56);\n    color: #bcecff;\n  }\n\n  .aur-bgm-status-badge[data-state=\"blocked\"] {\n    border-color: rgba(244, 186, 86, 0.72);\n    color: #ffe3a8;\n    cursor: pointer;\n  }\n\n  /* 播控与进度音量区 */\n  .aur-bgm-transport {\n    display: flex;\n    flex-direction: column;\n    gap: 7px;\n    padding: 4px 6px 0;\n  }\n\n  .aur-bgm-progress-row {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    font-size: 10.5px;\n    color: #bfa985;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-bgm-range {\n    -webkit-appearance: none;\n    appearance: none;\n    flex: 1;\n    min-width: 0;\n    width: 100%;\n    height: 4px;\n    border-radius: 999px;\n    background: linear-gradient(90deg, rgba(226, 182, 102, 0.36), rgba(111, 211, 255, 0.28));\n    outline: none;\n    cursor: pointer;\n  }\n\n  .aur-bgm-range::-webkit-slider-thumb {\n    -webkit-appearance: none;\n    appearance: none;\n    width: 12px;\n    height: 12px;\n    border-radius: 50%;\n    border: 1.5px solid #4e3113;\n    background: radial-gradient(circle at 35% 35%, #fff5d6, #d9a148);\n    box-shadow: 0 0 6px rgba(242, 203, 122, 0.65);\n  }\n\n  .aur-bgm-controls-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .aur-bgm-btn-group {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .aur-bgm-ctrl-btn {\n    width: 30px;\n    height: 30px;\n    border-radius: 50%;\n    border: 1px solid rgba(214, 174, 102, 0.52);\n    background: radial-gradient(circle at 35% 30%, rgba(68, 48, 28, 0.94), rgba(26, 17, 11, 0.96));\n    color: #f2d59b;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    font-size: 12px;\n    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;\n  }\n\n  .aur-bgm-ctrl-btn:hover {\n    border-color: #ffe29f;\n    color: #fff6dc;\n    transform: translateY(-1px);\n  }\n\n  .aur-bgm-play-btn {\n    width: 38px;\n    height: 38px;\n    font-size: 14px;\n    border-width: 1.5px;\n    border-color: rgba(242, 203, 122, 0.85);\n    background: radial-gradient(circle at 32% 28%, #527c9c 0%, #203b54 48%, #101b29 100%);\n    color: #fff3cf;\n    box-shadow: 0 0 12px rgba(111, 211, 255, 0.25), inset 0 0 8px rgba(242, 203, 122, 0.28);\n  }\n\n  .aur-bgm-dock[data-playing=\"true\"] .aur-bgm-play-btn {\n    border-color: #9ce7ff;\n    box-shadow: 0 0 16px rgba(111, 211, 255, 0.5), inset 0 0 10px rgba(111, 211, 255, 0.35);\n  }\n\n  .aur-bgm-vol-wrap {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    flex: 1;\n    min-width: 0;\n    max-width: 152px;\n  }\n\n  .aur-bgm-vol-pct {\n    width: 30px;\n    flex: none;\n    text-align: right;\n    font-size: 10.5px;\n    color: #cbb590;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-bgm-toggles {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n    padding: 0 6px;\n  }\n\n  .aur-bgm-chip-toggle {\n    flex: 1;\n    min-width: 120px;\n    border: 1px solid rgba(196, 156, 90, 0.34);\n    background: rgba(18, 12, 9, 0.72);\n    color: #cfb993;\n    border-radius: 6px;\n    padding: 4px 8px;\n    font-size: 11px;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 5px;\n    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;\n  }\n\n  .aur-bgm-chip-toggle[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.74);\n    background: rgba(18, 44, 62, 0.78);\n    color: #d6f3ff;\n  }\n\n  .aur-bgm-divider-img {\n    width: 100%;\n    height: auto;\n    max-height: 22px;\n    object-fit: contain;\n    display: block;\n    margin: 2px 0;\n    pointer-events: none;\n    user-select: none;\n    opacity: 0.94;\n  }\n\n  /* 底部双页签：曲目表 / 音源配置 */\n  .aur-bgm-tabs {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 6px;\n    padding: 0 4px;\n  }\n\n  .aur-bgm-tab-btn {\n    border: 1px solid rgba(196, 156, 90, 0.36);\n    background: rgba(20, 14, 10, 0.76);\n    color: #c8b28d;\n    border-radius: 6px;\n    padding: 5px 8px;\n    font-size: 12px;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.16s ease;\n  }\n\n  .aur-bgm-tab-btn[aria-selected=\"true\"] {\n    border-color: rgba(242, 203, 122, 0.82);\n    background: linear-gradient(180deg, rgba(66, 46, 26, 0.92), rgba(34, 23, 14, 0.94));\n    color: #fff0cb;\n  }\n\n  .aur-bgm-pane {\n    min-height: 0;\n    max-height: 215px;\n    overflow-y: auto;\n    padding: 2px 4px 4px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(206, 166, 98, 0.45) transparent;\n  }\n\n  .aur-bgm-pane[hidden] {\n    display: none;\n  }\n\n  .aur-bgm-group-title {\n    margin: 7px 2px 4px;\n    font-size: 10.5px;\n    letter-spacing: 0.08em;\n    color: #b79c73;\n    text-transform: uppercase;\n  }\n\n  .aur-bgm-group-title:first-child {\n    margin-top: 2px;\n  }\n\n  .aur-bgm-track-item {\n    width: 100%;\n    border: 1px solid rgba(188, 148, 86, 0.2);\n    background: rgba(16, 11, 8, 0.62);\n    color: #e9d9ba;\n    border-radius: 7px;\n    padding: 6px 8px;\n    margin-bottom: 5px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    cursor: pointer;\n    text-align: left;\n    transition: border-color 0.15s ease, background 0.15s ease;\n  }\n\n  .aur-bgm-track-item:hover {\n    border-color: rgba(235, 194, 118, 0.56);\n    background: rgba(34, 24, 16, 0.8);\n  }\n\n  .aur-bgm-track-item[data-active=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.78);\n    background: linear-gradient(90deg, rgba(20, 44, 60, 0.86), rgba(32, 23, 15, 0.84));\n  }\n\n  .aur-bgm-track-main {\n    min-width: 0;\n    flex: 1;\n  }\n\n  .aur-bgm-track-name {\n    font-size: 12.5px;\n    font-weight: 600;\n    color: #f4e2bd;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-track-desc {\n    font-size: 10.5px;\n    color: #b8a382;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .aur-bgm-track-right {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    flex: none;\n  }\n\n  .aur-bgm-tag {\n    padding: 1px 6px;\n    border-radius: 999px;\n    font-size: 10px;\n    border: 1px solid rgba(206, 166, 98, 0.34);\n    color: #d6bd92;\n  }\n\n  .aur-bgm-src-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: rgba(176, 156, 128, 0.38);\n  }\n\n  .aur-bgm-src-dot[data-src=\"url\"] {\n    background: #68df9b;\n    box-shadow: 0 0 6px rgba(104, 223, 155, 0.75);\n  }\n\n  .aur-bgm-src-dot[data-src=\"synth\"] {\n    background: #6fd3ff;\n    box-shadow: 0 0 6px rgba(111, 211, 255, 0.7);\n  }\n\n  /* 音源直链配置页签 */\n  .aur-bgm-src-hint {\n    font-size: 11px;\n    line-height: 1.45;\n    color: #c2ae8b;\n    background: rgba(12, 9, 7, 0.65);\n    border: 1px solid rgba(196, 156, 90, 0.24);\n    border-radius: 6px;\n    padding: 6px 8px;\n    margin-bottom: 7px;\n  }\n\n  .aur-bgm-src-row {\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n    padding: 6px 7px;\n    margin-bottom: 6px;\n    border-radius: 6px;\n    border: 1px solid rgba(188, 148, 86, 0.22);\n    background: rgba(15, 10, 8, 0.66);\n  }\n\n  .aur-bgm-src-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n    font-size: 11.5px;\n    color: #ecd7ad;\n  }\n\n  .aur-bgm-src-id {\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 10px;\n    color: #9e8a6b;\n  }\n\n  .aur-bgm-src-input-row {\n    display: flex;\n    gap: 5px;\n    align-items: center;\n  }\n\n  .aur-bgm-src-input {\n    flex: 1;\n    min-width: 0;\n    border: 1px solid rgba(196, 156, 90, 0.36);\n    background: rgba(9, 7, 6, 0.86);\n    color: #f2e4c7;\n    border-radius: 5px;\n    padding: 4px 7px;\n    font-size: 11px;\n    outline: none;\n  }\n\n  .aur-bgm-src-input:focus {\n    border-color: #82dcff;\n  }\n\n  .aur-bgm-src-toolbar {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n    margin-top: 6px;\n    padding-top: 6px;\n    border-top: 1px solid rgba(196, 156, 90, 0.22);\n  }\n\n  .aur-bgm-import-box {\n    margin-top: 6px;\n    display: flex;\n    flex-direction: column;\n    gap: 5px;\n  }\n\n  .aur-bgm-import-box[hidden] {\n    display: none;\n  }\n\n  .aur-bgm-import-ta {\n    width: 100%;\n    min-height: 68px;\n    resize: vertical;\n    border: 1px solid rgba(196, 156, 90, 0.42);\n    background: rgba(8, 6, 5, 0.9);\n    color: #f0e1c4;\n    border-radius: 6px;\n    padding: 6px;\n    font-family: ui-monospace, Consolas, monospace;\n    font-size: 10.5px;\n  }\n\n  /* 窄栏 700 与 手机 390 响应式 */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-bgm-dock {\n    right: 12px;\n    bottom: 12px;\n    width: 372px;\n    max-height: calc(100% - 62px);\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-dock {\n    left: 6px;\n    right: 6px;\n    bottom: 6px;\n    width: auto;\n    max-width: none;\n    max-height: 82%;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-crest {\n    width: 142px;\n    margin-bottom: -18px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-cabinet {\n    border-width: 14px;\n    border-image-width: 24px;\n    padding: 8px 6px 6px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-vol-wrap {\n    max-width: 138px;\n    gap: 4px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-turntable {\n    width: 90px;\n    height: 90px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-tonearm {\n    width: 28px;\n    top: -8px;\n    right: -10px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-bgm-pane {\n    max-height: 170px;\n  }\n\n  /* =========================================================================\n     魔导总控台 · 总设置浮窗（复用胡桃木黄铜九宫格 + Flow 专属齿轮星盘顶饰与 3 枚模块圆徽）\n     ========================================================================= */\n  .aur-set-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 795;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 28px 16px 18px;\n    background: rgba(8, 5, 4, 0.52);\n    backdrop-filter: blur(2px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-set-overlay[hidden] {\n    display: none !important;\n  }\n\n  .aur-set-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-set-shell {\n    position: relative;\n    width: 504px;\n    max-width: 100%;\n    max-height: 100%;\n    display: flex;\n    flex-direction: column;\n    transform: translateY(10px) scale(0.97);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-set-overlay[data-open=\"true\"] .aur-set-shell {\n    transform: translateY(0) scale(1);\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-set-overlay,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-set-shell {\n    transition: none;\n  }\n\n  .aur-set-crest {\n    position: relative;\n    z-index: 4;\n    width: 204px;\n    height: auto;\n    margin: 0 auto -26px;\n    display: block;\n    pointer-events: none;\n    user-select: none;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));\n  }\n\n  .aur-set-cabinet {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-height: 0;\n    max-height: calc(100% - 30px);\n    color: #efe1c4;\n    border: 16px solid transparent;\n    border-image: url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp\") 86 / 30px / 3px stretch;\n    padding: 14px 12px 10px;\n    background:\n      radial-gradient(ellipse at 50% 6%, rgba(108, 206, 240, 0.12), transparent 52%),\n      linear-gradient(180deg, rgba(22, 14, 10, 0.8), rgba(13, 8, 6, 0.92)),\n      url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/wood-tile.webp\") center / 176px 176px repeat;\n    box-shadow:\n      0 26px 56px rgba(0, 0, 0, 0.82),\n      inset 0 0 32px rgba(0, 0, 0, 0.76);\n    border-radius: 8px;\n  }\n\n  .aur-set-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding: 2px 2px 8px;\n    border-bottom: 1px solid rgba(206, 166, 98, 0.24);\n  }\n\n  .aur-set-title-wrap {\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n    min-width: 0;\n  }\n\n  .aur-set-title {\n    margin: 0;\n    font-family: \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif;\n    font-size: 16px;\n    font-weight: 700;\n    letter-spacing: 0.06em;\n    color: #f8e2b2;\n  }\n\n  .aur-set-subtitle {\n    font-size: 11px;\n    color: #baa481;\n  }\n\n  .aur-set-scroll {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    padding: 10px 2px 4px;\n    display: flex;\n    flex-direction: column;\n    gap: 10px;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(206, 166, 98, 0.45) transparent;\n  }\n\n  .aur-set-card {\n    border: 1px solid rgba(206, 166, 98, 0.28);\n    background: linear-gradient(180deg, rgba(18, 12, 9, 0.76), rgba(12, 8, 6, 0.84));\n    border-radius: 8px;\n    padding: 10px 11px;\n    display: flex;\n    flex-direction: column;\n    gap: 9px;\n    box-shadow: inset 0 1px 0 rgba(242, 203, 122, 0.08);\n  }\n\n  .aur-set-card-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n  }\n\n  .aur-set-card-id {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-width: 0;\n    flex: 1;\n  }\n\n  .aur-set-badge {\n    width: 38px;\n    height: 38px;\n    flex: none;\n    object-fit: contain;\n    display: block;\n    user-select: none;\n    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));\n  }\n\n  .aur-set-card-text {\n    min-width: 0;\n    flex: 1;\n  }\n\n  .aur-set-card-title {\n    font-size: 13.5px;\n    font-weight: 700;\n    color: #f6e1b5;\n    line-height: 1.3;\n  }\n\n  .aur-set-card-desc {\n    font-size: 11px;\n    color: #bfa987;\n    line-height: 1.4;\n    margin-top: 2px;\n  }\n\n  /* 古铜青蓝魔晶拨动开关 */\n  .aur-set-switch {\n    position: relative;\n    width: 48px;\n    height: 26px;\n    flex: none;\n    border-radius: 999px;\n    border: 1px solid rgba(206, 166, 98, 0.55);\n    background: rgba(14, 10, 8, 0.92);\n    cursor: pointer;\n    padding: 0;\n    transition: background 0.2s ease, border-color 0.2s ease;\n  }\n\n  .aur-set-switch::after {\n    content: \"\";\n    position: absolute;\n    top: 3px;\n    left: 3px;\n    width: 18px;\n    height: 18px;\n    border-radius: 50%;\n    background: radial-gradient(circle at 35% 30%, #f5dfb0, #a57736);\n    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);\n    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;\n  }\n\n  .aur-set-switch[aria-checked=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.85);\n    background: linear-gradient(90deg, rgba(20, 56, 78, 0.95), rgba(34, 88, 114, 0.95));\n  }\n\n  .aur-set-switch[aria-checked=\"true\"]::after {\n    transform: translateX(22px);\n    background: radial-gradient(circle at 35% 30%, #e8fbff, #6fd3ff);\n    box-shadow: 0 0 10px rgba(111, 211, 255, 0.8);\n  }\n\n  /* 分段切换钮（字体选择） */\n  .aur-set-seg {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 6px;\n  }\n\n  .aur-set-seg-btn {\n    border: 1px solid rgba(196, 156, 90, 0.36);\n    background: rgba(16, 11, 8, 0.78);\n    color: #cbb590;\n    border-radius: 6px;\n    padding: 6px 8px;\n    font-size: 12px;\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 2px;\n    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;\n  }\n\n  .aur-set-seg-btn small {\n    font-size: 10px;\n    opacity: 0.78;\n  }\n\n  .aur-set-seg-btn[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.82);\n    background: linear-gradient(180deg, rgba(22, 52, 72, 0.86), rgba(14, 30, 44, 0.92));\n    color: #e6f7ff;\n    box-shadow: inset 0 0 12px rgba(111, 211, 255, 0.18);\n  }\n\n  .aur-set-font-preview {\n    padding: 6px 9px;\n    border-radius: 6px;\n    border: 1px dashed rgba(206, 166, 98, 0.3);\n    background: rgba(9, 7, 6, 0.62);\n    font-size: 12px;\n    color: #e6d4b3;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .aur-set-font-tag {\n    font-size: 10px;\n    padding: 1px 6px;\n    border-radius: 999px;\n    border: 1px solid rgba(206, 166, 98, 0.36);\n    color: #d7be92;\n  }\n\n  /* 独立 API 表单区 */\n  .aur-set-api-body {\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    padding-top: 4px;\n    border-top: 1px solid rgba(206, 166, 98, 0.16);\n  }\n\n  .aur-set-api-body[data-disabled=\"true\"] {\n    opacity: 0.62;\n  }\n\n  .aur-set-field {\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .aur-set-label {\n    font-size: 11px;\n    color: #d8c29a;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 6px;\n  }\n\n  .aur-set-label-hint {\n    font-size: 10px;\n    color: #9e8a6c;\n  }\n\n  .aur-set-input-row {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .aur-set-input {\n    flex: 1;\n    min-width: 0;\n    width: 100%;\n    border: 1px solid rgba(196, 156, 90, 0.38);\n    background: rgba(8, 6, 5, 0.88);\n    color: #f4e6ca;\n    border-radius: 6px;\n    padding: 6px 8px;\n    font-size: 12px;\n    outline: none;\n    transition: border-color 0.16s ease;\n  }\n\n  .aur-set-input:focus {\n    border-color: #7fd9ff;\n  }\n\n  .aur-set-grid-3 {\n    display: grid;\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    gap: 7px;\n  }\n\n  .aur-set-scopes {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 6px;\n  }\n\n  .aur-set-scope-chip {\n    flex: 1;\n    min-width: 150px;\n    border: 1px solid rgba(196, 156, 90, 0.34);\n    background: rgba(14, 10, 8, 0.78);\n    color: #cbb590;\n    border-radius: 6px;\n    padding: 5px 8px;\n    font-size: 11px;\n    cursor: pointer;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 6px;\n  }\n\n  .aur-set-scope-chip[aria-pressed=\"true\"] {\n    border-color: rgba(111, 211, 255, 0.74);\n    background: rgba(18, 44, 62, 0.78);\n    color: #d8f4ff;\n  }\n\n  .aur-set-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 6px;\n    padding-top: 2px;\n  }\n\n  .aur-set-btn {\n    border: 1px solid rgba(206, 166, 98, 0.5);\n    background: linear-gradient(180deg, rgba(58, 40, 24, 0.92), rgba(29, 20, 12, 0.96));\n    color: #f2dab0;\n    border-radius: 6px;\n    padding: 5px 10px;\n    font-size: 11.5px;\n    cursor: pointer;\n    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;\n  }\n\n  .aur-set-btn:hover {\n    border-color: #ffe19e;\n    color: #fff5d8;\n  }\n\n  .aur-set-btn.is-primary {\n    border-color: rgba(111, 211, 255, 0.78);\n    background: linear-gradient(180deg, rgba(28, 66, 90, 0.94), rgba(16, 38, 54, 0.96));\n    color: #e4f7ff;\n  }\n\n  .aur-set-btn:disabled {\n    opacity: 0.55;\n    cursor: wait;\n  }\n\n  .aur-set-api-status {\n    font-size: 11px;\n    line-height: 1.45;\n    padding: 6px 8px;\n    border-radius: 6px;\n    border: 1px solid rgba(196, 156, 90, 0.25);\n    background: rgba(10, 7, 6, 0.72);\n    color: #c5b08d;\n    word-break: break-word;\n  }\n\n  .aur-set-api-status[data-tone=\"ok\"] {\n    border-color: rgba(104, 223, 155, 0.56);\n    color: #bbf2d0;\n    background: rgba(12, 34, 22, 0.72);\n  }\n\n  .aur-set-api-status[data-tone=\"err\"] {\n    border-color: rgba(235, 110, 90, 0.6);\n    color: #ffd0c6;\n    background: rgba(46, 16, 14, 0.74);\n  }\n\n  /* 窄栏 700 与 手机 390 响应式 */\n  #aurFloatingOrbRoot[data-vp=\"narrow\"] .aur-set-shell {\n    width: 468px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-overlay {\n    padding: 18px 6px 8px;\n    align-items: flex-end;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-shell {\n    width: 100%;\n    max-height: 92%;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-crest {\n    width: 158px;\n    margin-bottom: -20px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-cabinet {\n    border-width: 14px;\n    border-image-width: 24px;\n    padding: 10px 8px 8px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-badge {\n    width: 32px;\n    height: 32px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-grid-3 {\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n    gap: 5px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-set-scope-chip {\n    min-width: 0;\n  }\n\n  /* =========================================================================\n     开头前端素材预加载弹窗（复用胡桃木黄铜九宫格 + 齿轮星盘顶饰）\n     ========================================================================= */\n  .aur-pre-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 810;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 26px 14px 18px;\n    background: rgba(7, 5, 4, 0.58);\n    backdrop-filter: blur(2.5px);\n    opacity: 0;\n    pointer-events: none;\n    transition: opacity 0.2s ease;\n  }\n\n  .aur-pre-overlay[hidden] {\n    display: none !important;\n  }\n\n  .aur-pre-overlay[data-open=\"true\"] {\n    opacity: 1;\n    pointer-events: auto;\n  }\n\n  .aur-pre-shell {\n    position: relative;\n    width: 432px;\n    max-width: 100%;\n    display: flex;\n    flex-direction: column;\n    transform: translateY(10px) scale(0.96);\n    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);\n  }\n\n  .aur-pre-overlay[data-open=\"true\"] .aur-pre-shell {\n    transform: translateY(0) scale(1);\n  }\n\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-pre-overlay,\n  #aurFloatingOrbRoot[data-reduced-motion=\"true\"] .aur-pre-shell {\n    transition: none;\n  }\n\n  .aur-pre-crest {\n    position: relative;\n    z-index: 4;\n    width: 184px;\n    height: auto;\n    margin: 0 auto -24px;\n    display: block;\n    pointer-events: none;\n    user-select: none;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));\n  }\n\n  .aur-pre-cabinet {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    gap: 11px;\n    color: #efe1c4;\n    border: 16px solid transparent;\n    border-image: url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp\") 86 / 30px / 3px stretch;\n    padding: 16px 14px 12px;\n    background:\n      radial-gradient(ellipse at 50% 8%, rgba(108, 206, 240, 0.14), transparent 56%),\n      linear-gradient(180deg, rgba(22, 14, 10, 0.82), rgba(13, 8, 6, 0.94)),\n      url(\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/wood-tile.webp\") center / 176px 176px repeat;\n    box-shadow:\n      0 26px 56px rgba(0, 0, 0, 0.84),\n      inset 0 0 32px rgba(0, 0, 0, 0.76);\n    border-radius: 8px;\n  }\n\n  .aur-pre-head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .aur-pre-title {\n    margin: 0;\n    font-family: \"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif;\n    font-size: 16px;\n    font-weight: 700;\n    letter-spacing: 0.06em;\n    color: #f8e2b2;\n  }\n\n  .aur-pre-desc {\n    margin: 0;\n    font-size: 12px;\n    line-height: 1.62;\n    color: #d6c2a0;\n  }\n\n  .aur-pre-progress-box {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    padding: 8px 10px;\n    border-radius: 7px;\n    border: 1px solid rgba(206, 166, 98, 0.3);\n    background: rgba(11, 8, 6, 0.72);\n  }\n\n  .aur-pre-progress-box[hidden] {\n    display: none;\n  }\n\n  .aur-pre-prog-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    font-size: 11px;\n    color: #d8c29a;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .aur-pre-bar {\n    height: 7px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(206, 166, 98, 0.32);\n    overflow: hidden;\n  }\n\n  .aur-pre-bar-fill {\n    width: 0%;\n    height: 100%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, #c9923d 0%, #f2cb7a 45%, #7de0ff 100%);\n    box-shadow: 0 0 10px rgba(111, 211, 255, 0.55);\n    transition: width 0.16s ease;\n  }\n\n  .aur-pre-checks {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    padding: 2px 2px 0;\n  }\n\n  .aur-pre-check {\n    display: inline-flex;\n    align-items: center;\n    gap: 7px;\n    font-size: 11.5px;\n    color: #cab48f;\n    cursor: pointer;\n    user-select: none;\n  }\n\n  .aur-pre-check input {\n    accent-color: #6fd3ff;\n    width: 14px;\n    height: 14px;\n    cursor: pointer;\n  }\n\n  .aur-pre-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n    padding-top: 2px;\n  }\n\n  .aur-pre-actions .aur-set-btn {\n    flex: 1;\n    min-width: 112px;\n    padding: 7px 10px;\n    font-size: 12.5px;\n    font-weight: 600;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-pre-overlay {\n    padding: 16px 8px 12px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-pre-crest {\n    width: 152px;\n    margin-bottom: -20px;\n  }\n\n  #aurFloatingOrbRoot[data-vp=\"mobile\"] .aur-pre-cabinet {\n    border-width: 14px;\n    border-image-width: 24px;\n    padding: 12px 10px 10px;\n  }\n\n".split(PRIMARY_CDN).join(ACTIVE_CDN);
+  const ORB_HTML = ACTIVE_CDN === PRIMARY_CDN
+    ? "<!-- ===== 悬浮球宿主层 ===== -->\n      <div class=\"aur-orb-layer\" id=\"aurOrbLayer\" data-open=\"false\" data-dragging=\"false\" data-mode=\"orb\" data-drag-edge=\"none\" data-bgm=\"idle\">\n        <div class=\"aur-edge-cue\" data-edge=\"left\" aria-hidden=\"true\"></div>\n        <div class=\"aur-edge-cue\" data-edge=\"right\" aria-hidden=\"true\"></div>\n        <div class=\"aur-orb-backdrop\" id=\"aurOrbBackdrop\" aria-hidden=\"true\"></div>\n\n        <div class=\"aur-orb-anchor\" id=\"aurOrbAnchor\">\n          <!-- 展开圆盘（4 按钮：世界地图 / BGM / 图鉴 / 总设置） -->\n          <div class=\"aur-dial\" id=\"aurDialMenu\" role=\"menu\" aria-label=\"奥瑞利安功能圆盘\" hidden>\n            <svg class=\"aur-dial-plate\" viewBox=\"0 0 240 240\" aria-hidden=\"true\">\n              <defs>\n                <radialGradient id=\"aurDialBg\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                  <stop offset=\"0%\"   stop-color=\"#0d1729\" stop-opacity=\"0.96\" />\n                  <stop offset=\"52%\"  stop-color=\"#191314\" stop-opacity=\"0.95\" />\n                  <stop offset=\"86%\"  stop-color=\"#29170c\" stop-opacity=\"0.97\" />\n                  <stop offset=\"100%\" stop-color=\"#180c06\" stop-opacity=\"0.99\" />\n                </radialGradient>\n                <linearGradient id=\"aurBrassStroke\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n                  <stop offset=\"0%\"   stop-color=\"#fff0c2\" />\n                  <stop offset=\"35%\"  stop-color=\"#e7ba66\" />\n                  <stop offset=\"70%\"  stop-color=\"#a8722d\" />\n                  <stop offset=\"100%\" stop-color=\"#f3ca78\" />\n                </linearGradient>\n                <radialGradient id=\"aurSectorHighlight\" cx=\"50%\" cy=\"50%\" r=\"52%\">\n                  <stop offset=\"34%\"  stop-color=\"#ffd57a\" stop-opacity=\"0.06\" />\n                  <stop offset=\"72%\"  stop-color=\"#f2cb7a\" stop-opacity=\"0.28\" />\n                  <stop offset=\"100%\" stop-color=\"#fff0c2\" stop-opacity=\"0.44\" />\n                </radialGradient>\n              </defs>\n\n              <circle cx=\"120\" cy=\"120\" r=\"114\" fill=\"url(#aurDialBg)\" stroke=\"url(#aurBrassStroke)\" stroke-width=\"3\" />\n              <circle cx=\"120\" cy=\"120\" r=\"108\" fill=\"none\" stroke=\"rgba(242,203,122,0.34)\" stroke-width=\"1\" stroke-dasharray=\"3 5\" />\n              <circle cx=\"120\" cy=\"120\" r=\"44\"  fill=\"rgba(10,16,28,0.88)\" stroke=\"url(#aurBrassStroke)\" stroke-width=\"1.8\" />\n              <circle cx=\"120\" cy=\"120\" r=\"39\"  fill=\"none\" stroke=\"rgba(111,211,255,0.28)\" stroke-width=\"0.9\" />\n\n              <path class=\"aur-dial-sector-glow\" data-dir=\"north\" d=\"M 120 120 L 42 42 A 110 110 0 0 1 198 42 Z\" fill=\"url(#aurSectorHighlight)\" />\n              <path class=\"aur-dial-sector-glow\" data-dir=\"east\"  d=\"M 120 120 L 198 42 A 110 110 0 0 1 198 198 Z\" fill=\"url(#aurSectorHighlight)\" />\n              <path class=\"aur-dial-sector-glow\" data-dir=\"south\" d=\"M 120 120 L 198 198 A 110 110 0 0 1 42 198 Z\" fill=\"url(#aurSectorHighlight)\" />\n              <path class=\"aur-dial-sector-glow\" data-dir=\"west\"  d=\"M 120 120 L 42 198 A 110 110 0 0 1 42 42 Z\" fill=\"url(#aurSectorHighlight)\" />\n\n              <g stroke=\"rgba(231,186,102,0.36)\" stroke-width=\"1.2\">\n                <line x1=\"89\" y1=\"89\" x2=\"43\" y2=\"43\" />\n                <line x1=\"151\" y1=\"89\" x2=\"197\" y2=\"43\" />\n                <line x1=\"151\" y1=\"151\" x2=\"197\" y2=\"197\" />\n                <line x1=\"89\" y1=\"151\" x2=\"43\" y2=\"197\" />\n              </g>\n\n              <g fill=\"#f2cb7a\" stroke=\"#45270b\" stroke-width=\"0.8\">\n                <circle cx=\"120\" cy=\"6\"   r=\"2.6\" />\n                <circle cx=\"234\" cy=\"120\" r=\"2.6\" />\n                <circle cx=\"120\" cy=\"234\" r=\"2.6\" />\n                <circle cx=\"6\"   cy=\"120\" r=\"2.6\" />\n                <polygon points=\"41,38 44,41 41,44 38,41\" />\n                <polygon points=\"199,38 202,41 199,44 196,41\" />\n                <polygon points=\"199,196 202,199 199,202 196,199\" />\n                <polygon points=\"41,196 44,199 41,202 38,199\" />\n              </g>\n\n              <g class=\"aur-dial-needle\">\n                <polygon points=\"120,69 125.5,79 120,76.2 114.5,79\" fill=\"#fff4cf\" stroke=\"#5b3511\" stroke-width=\"0.9\" />\n              </g>\n            </svg>\n\n            <!-- 北：世界地图 -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"north\" data-action=\"world.map\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M3.5 6.2L9 4L15 6.2L20.5 4V17.8L15 20L9 17.8L3.5 20V6.2Z\" fill=\"rgba(242,203,122,0.16)\" stroke=\"#f2cb7a\" stroke-width=\"1.6\" stroke-linejoin=\"round\" />\n                  <path d=\"M9 4V17.8M15 6.2V20\" stroke=\"#c18d43\" stroke-width=\"1.3\" />\n                  <circle cx=\"12\" cy=\"11.2\" r=\"2.1\" fill=\"#fff2c6\" stroke=\"#56320e\" stroke-width=\"0.9\" />\n                </svg>\n              </span>\n              <span class=\"aur-dial-label\">世界地图</span>\n            </button>\n\n            <!-- 东：BGM -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"east\" data-action=\"audio.bgm\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M9.5 17.5V6.6L19 4.5V15.4\" stroke=\"#f2cb7a\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n                  <path d=\"M9.5 10.2L19 8.1\" stroke=\"#c18d43\" stroke-width=\"1.3\" />\n                  <ellipse cx=\"7.2\" cy=\"17.8\" rx=\"2.6\" ry=\"2.1\" fill=\"rgba(242,203,122,0.28)\" stroke=\"#fff0c2\" stroke-width=\"1.5\" />\n                  <ellipse cx=\"16.7\" cy=\"15.8\" rx=\"2.6\" ry=\"2.1\" fill=\"rgba(242,203,122,0.28)\" stroke=\"#fff0c2\" stroke-width=\"1.5\" />\n                </svg>\n                <span class=\"aur-bgm-dot\" title=\"BGM 播放中\"></span>\n              </span>\n              <span class=\"aur-dial-label\">BGM</span>\n            </button>\n\n            <!-- 南：图鉴 -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"south\" data-action=\"codex.open\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M5 4.5H16.8C18 4.5 19 5.5 19 6.7V19.5H7.2C6 19.5 5 18.5 5 17.3V4.5Z\" fill=\"rgba(242,203,122,0.16)\" stroke=\"#f2cb7a\" stroke-width=\"1.6\" stroke-linejoin=\"round\" />\n                  <path d=\"M5 16.8C5 15.8 5.9 15 7 15H19\" stroke=\"#c18d43\" stroke-width=\"1.3\" />\n                  <path d=\"M12 7.2L12.8 9.2L14.8 10L12.8 10.8L12 12.8L11.2 10.8L9.2 10L11.2 9.2L12 7.2Z\" fill=\"#fff2c6\" />\n                </svg>\n              </span>\n              <span class=\"aur-dial-label\">图鉴</span>\n            </button>\n\n            <!-- 西：总设置 -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"west\" data-action=\"settings.open\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M12 8.6A3.4 3.4 0 1 0 12 15.4A3.4 3.4 0 1 0 12 8.6Z\" fill=\"rgba(242,203,122,0.22)\" stroke=\"#fff0c2\" stroke-width=\"1.5\" />\n                  <path d=\"M12 3.5V5.7M12 18.3V20.5M3.5 12H5.7M18.3 12H20.5M6 6L7.6 7.6M16.4 16.4L18 18M18 6L16.4 7.6M7.6 16.4L6 18\" stroke=\"#f2cb7a\" stroke-width=\"1.7\" stroke-linecap=\"round\" />\n                  <circle cx=\"12\" cy=\"12\" r=\"6.4\" stroke=\"rgba(193,141,67,0.72)\" stroke-width=\"1.2\" stroke-dasharray=\"2.4 2.4\" />\n                </svg>\n              </span>\n              <span class=\"aur-dial-label\">总设置</span>\n            </button>\n          </div>\n\n          <!-- 悬浮球 / 靠边侧边栏双态本体按钮 -->\n          <button\n            type=\"button\"\n            class=\"aur-orb-btn\"\n            id=\"aurOrbBtn\"\n            aria-label=\"打开奥瑞利安功能圆盘\"\n            aria-controls=\"aurDialMenu\"\n            aria-expanded=\"false\"\n            title=\"单击展开圆盘 · 自由拖动 · 推至左右边缘自动收缩为侧边栏\"\n          >\n            <!-- 形态 A：圆球星盘 -->\n            <span class=\"aur-orb-visual\" aria-hidden=\"true\">\n              <svg class=\"aur-orb-svg\" viewBox=\"0 0 64 64\">\n                <defs>\n                  <linearGradient id=\"aurOrbBrass\" x1=\"12%\" y1=\"8%\" x2=\"88%\" y2=\"92%\">\n                    <stop offset=\"0%\"   stop-color=\"#fff4cc\" />\n                    <stop offset=\"30%\"  stop-color=\"#ecc06c\" />\n                    <stop offset=\"68%\"  stop-color=\"#9e6926\" />\n                    <stop offset=\"100%\" stop-color=\"#f3c976\" />\n                  </linearGradient>\n                  <radialGradient id=\"aurOrbCore\" cx=\"38%\" cy=\"34%\" r=\"64%\">\n                    <stop offset=\"0%\"   stop-color=\"#356799\" />\n                    <stop offset=\"38%\"  stop-color=\"#193357\" />\n                    <stop offset=\"78%\"  stop-color=\"#0d182b\" />\n                    <stop offset=\"100%\" stop-color=\"#070c16\" />\n                  </radialGradient>\n                  <radialGradient id=\"aurOrbGoldGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                    <stop offset=\"0%\"   stop-color=\"#ffe7a3\" stop-opacity=\"0.52\" />\n                    <stop offset=\"60%\"  stop-color=\"#6fd3ff\" stop-opacity=\"0.16\" />\n                    <stop offset=\"100%\" stop-color=\"#6fd3ff\" stop-opacity=\"0\" />\n                  </radialGradient>\n                </defs>\n\n                <circle class=\"aur-orb-bgm-ring\" cx=\"32\" cy=\"32\" r=\"29\" fill=\"none\" stroke=\"#f2cb7a\" stroke-width=\"1.6\" />\n                <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1d1008\" stroke=\"url(#aurOrbBrass)\" stroke-width=\"2.6\" />\n\n                <g class=\"aur-orb-ring-outer\">\n                  <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"rgba(242,203,122,0.52)\" stroke-width=\"1.1\" stroke-dasharray=\"2.2 4.4\" />\n                  <polygon points=\"32,2.5 34,6.2 30,6.2\" fill=\"#fff2c6\" />\n                  <polygon points=\"61.5,32 57.8,34 57.8,30\" fill=\"#e7ba66\" />\n                  <polygon points=\"32,61.5 34,57.8 30,57.8\" fill=\"#e7ba66\" />\n                  <polygon points=\"2.5,32 6.2,34 6.2,30\" fill=\"#e7ba66\" />\n                </g>\n\n                <circle cx=\"32\" cy=\"32\" r=\"22.4\" fill=\"url(#aurOrbCore)\" stroke=\"url(#aurOrbBrass)\" stroke-width=\"1.6\" />\n                <circle class=\"aur-orb-core-pulse\" cx=\"32\" cy=\"32\" r=\"19\" fill=\"url(#aurOrbGoldGlow)\" />\n                <path d=\"M 19 23 A 15 15 0 0 1 39 14 A 18 14 0 0 0 19 23 Z\" fill=\"rgba(255,255,255,0.28)\" />\n\n                <g class=\"aur-orb-star\">\n                  <path d=\"M32 14.5 L34.8 27.6 L46 21.5 L36.4 30.8 L49.5 32 L36.4 33.2 L46 42.5 L34.8 36.4 L32 49.5 L29.2 36.4 L18 42.5 L27.6 33.2 L14.5 32 L27.6 30.8 L18 21.5 L29.2 27.6 Z\"\n                        fill=\"url(#aurOrbBrass)\" stroke=\"#3e2309\" stroke-width=\"0.7\" stroke-linejoin=\"round\" />\n                  <circle cx=\"32\" cy=\"32\" r=\"3.4\" fill=\"#fff7dc\" stroke=\"#6d4316\" stroke-width=\"1\" />\n                </g>\n\n                <g class=\"aur-orb-close-mark\" stroke=\"#fff2c6\" stroke-width=\"2.4\" stroke-linecap=\"round\">\n                  <line x1=\"25\" y1=\"25\" x2=\"39\" y2=\"39\" />\n                  <line x1=\"39\" y1=\"25\" x2=\"25\" y2=\"39\" />\n                </g>\n              </svg>\n            </span>\n\n            <!-- 形态 B：靠边自动收缩后的纤薄魔导侧边栏 -->\n            <span class=\"aur-side-tab\" aria-hidden=\"true\">\n              <span class=\"aur-tab-rivet\"></span>\n              <svg class=\"aur-tab-chevron\" viewBox=\"0 0 10 10\" fill=\"none\">\n                <path d=\"M6.8 1.6L3.2 5L6.8 8.4\" stroke=\"#fff0c2\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </svg>\n              <span class=\"aur-tab-core\"></span>\n              <span class=\"aur-tab-rivet\"></span>\n            </span>\n          </button>\n        </div>\n\n        <!-- 轻量命令路由反馈条 -->\n        <div class=\"aur-toast\" id=\"aurToast\" role=\"status\" aria-live=\"polite\" data-show=\"false\">\n          <div class=\"aur-toast-head\">\n            <span class=\"aur-toast-title\" id=\"aurToastTitle\">命令回执</span>\n            <button type=\"button\" class=\"aur-toast-close\" id=\"aurToastClose\" aria-label=\"关闭提示\">×</button>\n          </div>\n          <div class=\"aur-toast-desc\" id=\"aurToastDesc\"></div>\n        </div>\n      </div>\n\n      <!-- ===== 可交互世界地图浮窗（挂接 world.map 命令） ===== -->\n      <div class=\"aur-map-overlay\" id=\"aurMapOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-map-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurMapHeading\">\n          <header class=\"aur-map-header\">\n            <div class=\"aur-map-title-group\">\n              <span class=\"aur-map-emblem\" aria-hidden=\"true\">\n                <svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\">\n                  <path d=\"M12 3L14.3 9.7L21 12L14.3 14.3L12 21L9.7 14.3L3 12L9.7 9.7L12 3Z\" fill=\"#fff1c2\" />\n                </svg>\n              </span>\n              <h2 class=\"aur-map-heading\" id=\"aurMapHeading\">奥瑞利安大陆版图</h2>\n              <span class=\"aur-map-world-pill\" id=\"aurMapWorldPill\"></span>\n            </div>\n            <div class=\"aur-map-toolbar\">\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleRoutes\" aria-pressed=\"true\">商路</button>\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleAllLocs\" aria-pressed=\"false\">全地标</button>\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleLive\" aria-pressed=\"true\">人物/产业</button>\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleDrawer\" aria-pressed=\"true\">侧栏</button>\n              <button type=\"button\" class=\"aur-map-close\" id=\"aurMapCloseBtn\" aria-label=\"关闭世界地图\">×</button>\n            </div>\n          </header>\n\n          <div class=\"aur-map-body\">\n            <div class=\"aur-map-viewport\" id=\"aurMapViewport\" data-panning=\"false\" aria-label=\"奥瑞利安世界地图画布，支持拖拽平移与滚轮或双指缩放\">\n              <div class=\"aur-map-stage\" id=\"aurMapStage\">\n                <img class=\"aur-map-img\" id=\"aurMapImg\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp\" alt=\"奥瑞利安大陆无字手绘羊皮纸海图\" draggable=\"false\" />\n                <svg class=\"aur-map-svg\" id=\"aurMapSvg\" viewBox=\"0 0 1600 900\" aria-hidden=\"true\">\n                  <defs>\n                    <radialGradient id=\"aurSeFogGrad\" cx=\"62%\" cy=\"62%\" r=\"58%\">\n                      <stop offset=\"0%\" stop-color=\"#e9f1f4\" stop-opacity=\"0.88\" />\n                      <stop offset=\"48%\" stop-color=\"#d5e2e8\" stop-opacity=\"0.62\" />\n                      <stop offset=\"78%\" stop-color=\"#b8ccd6\" stop-opacity=\"0.22\" />\n                      <stop offset=\"100%\" stop-color=\"#b8ccd6\" stop-opacity=\"0\" />\n                    </radialGradient>\n                    <radialGradient id=\"aurSelectGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                      <stop offset=\"0%\" stop-color=\"#fff2c2\" stop-opacity=\"0.45\" />\n                      <stop offset=\"70%\" stop-color=\"#e7ba66\" stop-opacity=\"0.16\" />\n                      <stop offset=\"100%\" stop-color=\"#e7ba66\" stop-opacity=\"0\" />\n                    </radialGradient>\n                    <clipPath id=\"aurMapInnerClip\">\n                      <rect x=\"20\" y=\"20\" width=\"1560\" height=\"860\" rx=\"2\" />\n                    </clipPath>\n                  </defs>\n                  <g class=\"aur-map-routes\" id=\"aurMapRoutesGroup\" data-visible=\"true\" clip-path=\"url(#aurMapInnerClip)\"></g>\n                  <g clip-path=\"url(#aurMapInnerClip)\">\n                    <g class=\"aur-map-fog-drift\" id=\"aurMapFogGroup\">\n                      <ellipse cx=\"1488\" cy=\"804\" rx=\"185\" ry=\"132\" fill=\"url(#aurSeFogGrad)\" />\n                      <ellipse cx=\"1430\" cy=\"850\" rx=\"150\" ry=\"96\" fill=\"url(#aurSeFogGrad)\" opacity=\"0.72\" />\n                    </g>\n                  </g>\n                  <g id=\"aurMapSelectionGroup\" style=\"display:none\">\n                    <circle id=\"aurMapSelectionGlow\" cx=\"0\" cy=\"0\" r=\"36\" fill=\"url(#aurSelectGlow)\" />\n                    <circle id=\"aurMapSelectionRing\" cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"#fff0c2\" stroke-width=\"2\" stroke-dasharray=\"5 4\" />\n                  </g>\n                </svg>\n              </div>\n              <div class=\"aur-map-pin-overlay\" id=\"aurMapPinOverlay\">\n                <div class=\"aur-map-markers\" id=\"aurMapRegionMarkers\"></div>\n                <div class=\"aur-map-markers\" id=\"aurMapLocMarkers\"></div>\n                <div class=\"aur-map-markers aur-live-layer\" id=\"aurMapLiveMarkers\" data-visible=\"true\"></div>\n              </div>\n\n              <div class=\"aur-map-error\" id=\"aurMapError\" data-show=\"false\" role=\"alert\">\n                <div>地图底图加载失败，请检查 `assets/ui/world-map.webp` 或网络节点。</div>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapRetryImg\">重试加载底图</button>\n              </div>\n\n              <div class=\"aur-map-legend\" aria-hidden=\"true\">\n                <span class=\"aur-legend-item\"><span class=\"aur-legend-dot\" style=\"background:#ffe08a\"></span>你所在</span>\n                <span class=\"aur-legend-item\"><span class=\"aur-legend-dot\" style=\"background:#79d89c\"></span>已知角色</span>\n                <span class=\"aur-legend-item\"><span class=\"aur-legend-dot\" style=\"background:#f3ca78;border-radius:2px\"></span>名下产业</span>\n                <span class=\"aur-legend-item\">放大可显 37 处地标</span>\n              </div>\n\n              <div class=\"aur-map-controls\" role=\"group\" aria-label=\"地图缩放与定位控件\">\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapZoomOut\" aria-label=\"缩小地图\">−</button>\n                <span class=\"aur-map-zoom-val\" id=\"aurMapZoomVal\">100%</span>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapZoomIn\" aria-label=\"放大地图\">+</button>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapResetBtn\" title=\"重置为全大陆总览\">全图</button>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapLocateBtn\" title=\"飞镜定位到玩家当前位置\">定位</button>\n              </div>\n            </div>\n\n            <aside class=\"aur-map-drawer\" id=\"aurMapDrawer\" data-collapsed=\"false\" aria-label=\"地标风貌与地区动态抽屉\">\n              <div class=\"aur-drawer-head\">\n                <div class=\"aur-drawer-crumb-row\">\n                  <button type=\"button\" class=\"aur-drawer-crumb\" id=\"aurDrawerCrumb\" hidden></button>\n                  <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurDrawerFlyBtn\" style=\"height:24px;font-size:11px;padding:0 7px\">聚焦此处</button>\n                </div>\n                <div class=\"aur-drawer-title-row\">\n                  <img class=\"aur-drawer-crest\" id=\"aurDrawerCrest\" alt=\"\" hidden />\n                  <div class=\"aur-drawer-title-col\">\n                    <h3 class=\"aur-drawer-title\" id=\"aurDrawerTitle\">奥斯兰王国</h3>\n                    <div class=\"aur-drawer-sub\" id=\"aurDrawerSub\"></div>\n                  </div>\n                </div>\n              </div>\n\n              <div class=\"aur-map-tabs\" role=\"tablist\" aria-label=\"地标信息切换\">\n                <button type=\"button\" class=\"aur-map-tab\" id=\"aurTabLore\" role=\"tab\" aria-selected=\"true\" aria-controls=\"aurPanelLore\" data-tab=\"lore\">地标风貌</button>\n                <button type=\"button\" class=\"aur-map-tab\" id=\"aurTabLive\" role=\"tab\" aria-selected=\"false\" aria-controls=\"aurPanelLive\" data-tab=\"live\">\n                  <span>地区动态</span>\n                  <span class=\"aur-tab-badge\" id=\"aurLiveCountBadge\" hidden>0</span>\n                </button>\n              </div>\n\n              <div class=\"aur-drawer-body\" id=\"aurPanelLore\" role=\"tabpanel\" aria-labelledby=\"aurTabLore\"></div>\n              <div class=\"aur-drawer-body\" id=\"aurPanelLive\" role=\"tabpanel\" aria-labelledby=\"aurTabLive\" hidden></div>\n            </aside>\n          </div>\n        </div>\n      </div>\n\n      <!-- ===== 奥瑞利安异闻录 · 实体摊开古书 UI（人物录 + 魔物志，挂接 codex.open） ===== -->\n      <div class=\"aur-codex-overlay\" id=\"aurCodexOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-codex-dialog\" id=\"aurCodexDialog\" data-mobile-page=\"index\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurCodexHeading\">\n          <img class=\"aur-book-spread-bg\" id=\"aurBookSpreadBg\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/book-spread.webp\" alt=\"\" draggable=\"false\" />\n\n          <header class=\"aur-codex-header\">\n            <div class=\"aur-codex-vol-tabs\" role=\"tablist\" aria-label=\"异闻录分卷书签\">\n              <button type=\"button\" class=\"aur-codex-vol-btn\" id=\"aurCodexVolChars\" role=\"tab\" aria-selected=\"true\" data-vol=\"characters\">卷一 · 人物录</button>\n              <button type=\"button\" class=\"aur-codex-vol-btn\" id=\"aurCodexVolBestiary\" role=\"tab\" aria-selected=\"false\" data-vol=\"bestiary\">卷二 · 魔物志</button>\n            </div>\n            <div class=\"aur-codex-clasps\">\n              <button type=\"button\" class=\"aur-book-clasp-btn\" id=\"aurCodexRevealAll\" aria-pressed=\"false\" title=\"开启后破除全部防剧透星月火漆封缄\">图鉴全开</button>\n              <button type=\"button\" class=\"aur-book-clasp-btn\" id=\"aurCodexCloseBtn\" aria-label=\"合上异闻录\">合上典籍 ×</button>\n            </div>\n          </header>\n\n          <div class=\"aur-codex-body\">\n            <!-- 左页：目录页 -->\n            <aside class=\"aur-codex-sidebar\" aria-label=\"异闻录左页目录\">\n              <div class=\"aur-book-page-head\">\n                <h2 class=\"aur-book-vol-title\" id=\"aurCodexHeading\">奥瑞利安异闻录 · 人物录</h2>\n                <div class=\"aur-codex-progress\" id=\"aurCodexProgress\"></div>\n                <img class=\"aur-book-divider\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/ink-divider.webp\" alt=\"\" draggable=\"false\" />\n              </div>\n              <div class=\"aur-codex-filters\" id=\"aurCodexFilters\"></div>\n              <div class=\"aur-codex-list\" id=\"aurCodexList\"></div>\n              <div class=\"aur-book-folio-num\" id=\"aurBookLeftNum\">— Ⅰ —</div>\n            </aside>\n\n            <!-- 右页：详录手记页 -->\n            <section class=\"aur-codex-detail\" id=\"aurCodexDetail\" aria-label=\"异闻录右页详录\"></section>\n          </div>\n        </div>\n      </div>\n\n      <!-- ===== 奥瑞利安魔导留声匣 · BGM 宿主不断播浮窗（挂接 audio.bgm） ===== -->\n      <aside\n        class=\"aur-bgm-dock\"\n        id=\"aurBgmDock\"\n        data-open=\"false\"\n        data-playing=\"false\"\n        role=\"dialog\"\n        aria-label=\"奥瑞利安魔导留声匣 BGM 播放器\"\n        hidden\n      >\n        <img class=\"aur-bgm-crest\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/crest-top.webp\" alt=\"\" draggable=\"false\" />\n        <div class=\"aur-bgm-cabinet\">\n          <div class=\"aur-bgm-inner\">\n            <header class=\"aur-bgm-head\">\n              <div class=\"aur-bgm-scene-pill\" id=\"aurBgmScenePill\" data-kind=\"region\" title=\"当前自动跟随的场景上下文\">\n                <span class=\"aur-bgm-scene-dot\" aria-hidden=\"true\"></span>\n                <span id=\"aurBgmSceneText\">奥斯兰王国 · 清晨</span>\n              </div>\n              <div class=\"aur-bgm-head-actions\">\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmFollowBtn\" aria-pressed=\"true\" title=\"自动按大区 / 昼夜 / 战斗切歌\">跟随剧情</button>\n                <button type=\"button\" class=\"aur-bgm-close-btn\" id=\"aurBgmCloseBtn\" aria-label=\"收起 BGM 留声匣\" title=\"收起面板（不断播）\">×</button>\n              </div>\n            </header>\n\n            <section class=\"aur-bgm-stage\" aria-label=\"当前播放曲目\">\n              <div class=\"aur-bgm-turntable\" aria-hidden=\"true\">\n                <span class=\"aur-bgm-disc-halo\"></span>\n                <img class=\"aur-bgm-disc\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/disc.webp\" alt=\"\" draggable=\"false\" />\n                <img class=\"aur-bgm-tonearm\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/tonearm.webp\" alt=\"\" draggable=\"false\" />\n              </div>\n              <div class=\"aur-bgm-meta\">\n                <div class=\"aur-bgm-title-row\">\n                  <h3 class=\"aur-bgm-title\" id=\"aurBgmTitle\">麦浪与银盾</h3>\n                  <span class=\"aur-bgm-eq\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i></span>\n                </div>\n                <div class=\"aur-bgm-sub\" id=\"aurBgmSub\">奥斯兰王国 · 暖风平原与白石城邦号角</div>\n                <button type=\"button\" class=\"aur-bgm-status-badge\" id=\"aurBgmStatusBadge\" data-state=\"silent\">\n                  静默待命 · 未配置音源\n                </button>\n              </div>\n            </section>\n\n            <section class=\"aur-bgm-transport\" aria-label=\"播放与音量控制\">\n              <div class=\"aur-bgm-progress-row\">\n                <span id=\"aurBgmTimeCur\">0:00</span>\n                <input type=\"range\" class=\"aur-bgm-range\" id=\"aurBgmSeek\" min=\"0\" max=\"100\" value=\"0\" aria-label=\"播放进度\" />\n                <span id=\"aurBgmTimeDur\">--:--</span>\n              </div>\n              <div class=\"aur-bgm-controls-row\">\n                <div class=\"aur-bgm-btn-group\">\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn\" id=\"aurBgmPrevBtn\" title=\"上一曲\" aria-label=\"上一曲\">⏮</button>\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn aur-bgm-play-btn\" id=\"aurBgmPlayBtn\" title=\"播放 / 暂停\" aria-label=\"播放或暂停\">▶</button>\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn\" id=\"aurBgmNextBtn\" title=\"下一曲\" aria-label=\"下一曲\">⏭</button>\n                </div>\n                <div class=\"aur-bgm-vol-wrap\">\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn\" id=\"aurBgmMuteBtn\" title=\"静音切换\" aria-label=\"静音切换\">🔊</button>\n                  <input type=\"range\" class=\"aur-bgm-range\" id=\"aurBgmVolRange\" min=\"0\" max=\"100\" value=\"68\" aria-label=\"音量\" />\n                  <span class=\"aur-bgm-vol-pct\" id=\"aurBgmVolPct\">68%</span>\n                </div>\n              </div>\n            </section>\n\n            <div class=\"aur-bgm-toggles\">\n              <button type=\"button\" class=\"aur-bgm-chip-toggle\" id=\"aurBgmCrossfadeBtn\" aria-pressed=\"true\" title=\"切歌时 1.4 秒双轨平滑淡入淡出\">\n                淡入淡出：开\n              </button>\n              <button type=\"button\" class=\"aur-bgm-chip-toggle\" id=\"aurBgmSynthBtn\" aria-pressed=\"false\" title=\"无外部音频直链时启用极简 Web Audio 八音盒试听音（正式默认关闭）\">\n                离线八音盒试听：关\n              </button>\n            </div>\n\n            <img class=\"aur-bgm-divider-img\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/divider.webp\" alt=\"\" draggable=\"false\" />\n\n            <div class=\"aur-bgm-tabs\" role=\"tablist\" aria-label=\"留声匣分页\">\n              <button type=\"button\" class=\"aur-bgm-tab-btn\" id=\"aurBgmTabList\" role=\"tab\" aria-selected=\"true\" data-bgm-tab=\"playlist\">曲目表</button>\n              <button type=\"button\" class=\"aur-bgm-tab-btn\" id=\"aurBgmTabSrc\" role=\"tab\" aria-selected=\"false\" data-bgm-tab=\"sources\">音源配置</button>\n            </div>\n\n            <div class=\"aur-bgm-pane\" id=\"aurBgmPlaylistPane\" role=\"tabpanel\" aria-labelledby=\"aurBgmTabList\"></div>\n\n            <div class=\"aur-bgm-pane\" id=\"aurBgmSourcesPane\" role=\"tabpanel\" aria-labelledby=\"aurBgmTabSrc\" hidden>\n              <div class=\"aur-bgm-src-hint\">\n                填入任意外部 HTTPS 音频直链（.mp3 / .ogg / .m4a）即可即时试听并存于本机；留空自动按兜底链回退或静默待命。\n              </div>\n              <div id=\"aurBgmSourcesList\"></div>\n              <div class=\"aur-bgm-src-toolbar\">\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmCopyJsonBtn\">复制配置 JSON</button>\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmToggleImportBtn\">批量导入 JSON</button>\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmResetUrlsBtn\">恢复默认</button>\n              </div>\n              <div class=\"aur-bgm-import-box\" id=\"aurBgmImportBox\" hidden>\n                <textarea class=\"aur-bgm-import-ta\" id=\"aurBgmImportTa\" placeholder='粘贴 {\"region.WB-05\": \"https://...\"} 格式 JSON'></textarea>\n                <div class=\"aur-bgm-src-input-row\">\n                  <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmApplyImportBtn\">应用导入</button>\n                  <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmCancelImportBtn\">取消</button>\n                </div>\n              </div>\n            </div>\n          </div>\n        </div>\n      </aside>\n\n      <!-- ===== 奥瑞利安魔导总控台 · 总设置浮窗（挂接 settings.open） ===== -->\n      <div class=\"aur-set-overlay\" id=\"aurSetOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-set-shell\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurSetHeading\">\n          <img class=\"aur-set-crest\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/crest-settings.webp\" alt=\"\" draggable=\"false\" />\n          <div class=\"aur-set-cabinet\">\n            <header class=\"aur-set-head\">\n              <div class=\"aur-set-title-wrap\">\n                <h2 class=\"aur-set-title\" id=\"aurSetHeading\">奥瑞利安魔导总控台</h2>\n                <div class=\"aur-set-subtitle\">外观开关 · 字体切换 · 独立 API 总线（全部仅存本机）</div>\n              </div>\n              <button type=\"button\" class=\"aur-bgm-close-btn\" id=\"aurSetCloseBtn\" aria-label=\"关闭总设置\">×</button>\n            </header>\n\n            <div class=\"aur-set-scroll\">\n              <!-- 1. 对话框美化开关 -->\n              <section class=\"aur-set-card\" aria-label=\"对话框美化设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-id\">\n                    <img class=\"aur-set-badge\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/badge-dialogue.webp\" alt=\"\" draggable=\"false\" />\n                    <div class=\"aur-set-card-text\">\n                      <div class=\"aur-set-card-title\">正文对话框美化</div>\n                      <div class=\"aur-set-card-desc\">开启显示黑银哥特头像名牌框；关闭即时还原朴素纯正文排版</div>\n                    </div>\n                  </div>\n                  <button\n                    type=\"button\"\n                    class=\"aur-set-switch\"\n                    id=\"aurSetDialogueSwitch\"\n                    role=\"switch\"\n                    aria-checked=\"true\"\n                    aria-label=\"是否开启对话框美化\"\n                  ></button>\n                </div>\n              </section>\n\n              <!-- 2. 字体切换（预留像素字体） -->\n              <section class=\"aur-set-card\" aria-label=\"全局字体设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-id\">\n                    <img class=\"aur-set-badge\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/badge-font.webp\" alt=\"\" draggable=\"false\" />\n                    <div class=\"aur-set-card-text\">\n                      <div class=\"aur-set-card-title\">界面与正文字体</div>\n                      <div class=\"aur-set-card-desc\">已预留像素字体 @font-face 挂载槽，后续放入字体文件即全卡生效</div>\n                    </div>\n                  </div>\n                </div>\n                <div class=\"aur-set-seg\" role=\"group\" aria-label=\"字体方案切换\">\n                  <button type=\"button\" class=\"aur-set-seg-btn\" id=\"aurSetFontDefault\" data-font-opt=\"default\" aria-pressed=\"true\">\n                    <span>默认典籍体</span>\n                    <small>宋体 / 衬线混排</small>\n                  </button>\n                  <button type=\"button\" class=\"aur-set-seg-btn\" id=\"aurSetFontPixel\" data-font-opt=\"pixel\" aria-pressed=\"false\">\n                    <span>复古像素字体</span>\n                    <small>已预留像素体槽位</small>\n                  </button>\n                </div>\n                <div class=\"aur-set-font-preview\" id=\"aurSetFontPreview\">\n                  <span>灰麦镇酒馆 · HP 160 / MP 150 · 「欢迎来到奥瑞利安」</span>\n                  <span class=\"aur-set-font-tag\" id=\"aurSetFontTag\">当前：默认典籍体</span>\n                </div>\n              </section>\n\n              <img class=\"aur-bgm-divider-img\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/divider.webp\" alt=\"\" draggable=\"false\" />\n\n              <!-- 3. 独立 API 设置 -->\n              <section class=\"aur-set-card\" aria-label=\"独立 API 设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-id\">\n                    <img class=\"aur-set-badge\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/badge-api.webp\" alt=\"\" draggable=\"false\" />\n                    <div class=\"aur-set-card-text\">\n                      <div class=\"aur-set-card-title\">独立模型 API（OpenAI 兼容）</div>\n                      <div class=\"aur-set-card-desc\">供后续状态栏合成系统、地区动态推演等独立调用；密钥仅存本机</div>\n                    </div>\n                  </div>\n                  <button\n                    type=\"button\"\n                    class=\"aur-set-switch\"\n                    id=\"aurSetApiSwitch\"\n                    role=\"switch\"\n                    aria-checked=\"false\"\n                    aria-label=\"是否启用独立 API\"\n                  ></button>\n                </div>\n\n                <div class=\"aur-set-api-body\" id=\"aurSetApiBody\" data-disabled=\"true\">\n                  <div class=\"aur-set-field\">\n                    <label class=\"aur-set-label\" for=\"aurSetApiUrl\">\n                      <span>接口地址（Base URL）</span>\n                      <span class=\"aur-set-label-hint\">支持中转 / 本地 Ollama</span>\n                    </label>\n                    <input type=\"url\" class=\"aur-set-input\" id=\"aurSetApiUrl\" placeholder=\"https://api.openai.com/v1\" autocomplete=\"off\" />\n                  </div>\n\n                  <div class=\"aur-set-field\">\n                    <label class=\"aur-set-label\" for=\"aurSetApiKey\">\n                      <span>API Key</span>\n                      <span class=\"aur-set-label-hint\">仅存浏览器本地，绝不写入存档</span>\n                    </label>\n                    <div class=\"aur-set-input-row\">\n                      <input type=\"password\" class=\"aur-set-input\" id=\"aurSetApiKey\" placeholder=\"sk-...\" autocomplete=\"off\" />\n                      <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetToggleKeyBtn\" aria-pressed=\"false\">显示</button>\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-field\">\n                    <label class=\"aur-set-label\" for=\"aurSetApiModel\">\n                      <span>独立模型名称（Model ID）</span>\n                      <span class=\"aur-set-label-hint\">可手填或一键拉取</span>\n                    </label>\n                    <div class=\"aur-set-input-row\">\n                      <input type=\"text\" class=\"aur-set-input\" id=\"aurSetApiModel\" list=\"aurSetModelDatalist\" placeholder=\"如 gpt-4o-mini / deepseek-chat\" autocomplete=\"off\" />\n                      <datalist id=\"aurSetModelDatalist\"></datalist>\n                      <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetFetchModelsBtn\">拉取模型</button>\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-grid-3\">\n                    <div class=\"aur-set-field\">\n                      <label class=\"aur-set-label\" for=\"aurSetApiTemp\"><span>温度</span></label>\n                      <input type=\"number\" class=\"aur-set-input\" id=\"aurSetApiTemp\" min=\"0\" max=\"2\" step=\"0.1\" value=\"0.7\" />\n                    </div>\n                    <div class=\"aur-set-field\">\n                      <label class=\"aur-set-label\" for=\"aurSetApiMaxTok\"><span>Max Tokens</span></label>\n                      <input type=\"number\" class=\"aur-set-input\" id=\"aurSetApiMaxTok\" min=\"64\" max=\"16384\" step=\"64\" value=\"1024\" />\n                    </div>\n                    <div class=\"aur-set-field\">\n                      <label class=\"aur-set-label\" for=\"aurSetApiTimeout\"><span>超时(秒)</span></label>\n                      <input type=\"number\" class=\"aur-set-input\" id=\"aurSetApiTimeout\" min=\"5\" max=\"180\" step=\"5\" value=\"30\" />\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-field\">\n                    <div class=\"aur-set-label\">\n                      <span>预留调用场景分流</span>\n                      <span class=\"aur-set-label-hint\">供后续功能自动读取</span>\n                    </div>\n                    <div class=\"aur-set-scopes\">\n                      <button type=\"button\" class=\"aur-set-scope-chip\" id=\"aurSetScopeCraft\" aria-pressed=\"true\">✓ 状态栏合成系统</button>\n                      <button type=\"button\" class=\"aur-set-scope-chip\" id=\"aurSetScopeRegion\" aria-pressed=\"true\">✓ 地区动态推演</button>\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-actions\">\n                    <button type=\"button\" class=\"aur-set-btn is-primary\" id=\"aurSetSaveApiBtn\">保存配置</button>\n                    <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetTestApiBtn\">测试连通</button>\n                    <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetClearApiBtn\">清空配置</button>\n                  </div>\n\n                  <div class=\"aur-set-api-status\" id=\"aurSetApiStatus\" data-tone=\"idle\">\n                    独立 API 未启用。启用并保存后，可通过 <code>AurelianApiClient</code> 供合成系统与地区动态统一调用。\n                  </div>\n                </div>\n              </section>\n\n              <!-- 4. 前端素材预加载管理 -->\n              <section class=\"aur-set-card\" aria-label=\"前端素材预加载设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-text\">\n                    <div class=\"aur-set-card-title\">前端素材预加载</div>\n                    <div class=\"aur-set-card-desc\" id=\"aurSetPreloadDesc\">提前预热世界地图、异闻录、状态栏与战屏图片，减少首次展开等待</div>\n                  </div>\n                  <button\n                    type=\"button\"\n                    class=\"aur-set-switch\"\n                    id=\"aurSetAutoPreloadSwitch\"\n                    role=\"switch\"\n                    aria-checked=\"false\"\n                    aria-label=\"下次进卡自动后台预加载\"\n                  ></button>\n                </div>\n                <div class=\"aur-set-actions\">\n                  <button type=\"button\" class=\"aur-set-btn is-primary\" id=\"aurSetRunPreloadBtn\">立即预加载全部素材</button>\n                  <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetResetPromptBtn\">恢复开头提示弹窗</button>\n                </div>\n              </section>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <!-- ===== 开头前端素材预加载提示弹窗（宿主常驻后台运行，不随楼层重绘中断） ===== -->\n      <div class=\"aur-pre-overlay\" id=\"aurPreloadOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-pre-shell\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurPreloadHeading\">\n          <img class=\"aur-pre-crest\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/crest-settings.webp\" alt=\"\" draggable=\"false\" />\n          <div class=\"aur-pre-cabinet\">\n            <header class=\"aur-pre-head\">\n              <h2 class=\"aur-pre-title\" id=\"aurPreloadHeading\">奥瑞利安大陆 · 素材预加载</h2>\n              <button type=\"button\" class=\"aur-bgm-close-btn\" id=\"aurPreloadCloseBtn\" aria-label=\"关闭预加载提示\">×</button>\n            </header>\n\n            <p class=\"aur-pre-desc\" id=\"aurPreloadDesc\">\n              是否提前预加载全部前端素材（4K 世界地图、手绘建筑图章、异闻录古书、状态栏与战屏）？预热后展开各界面更流畅，可随时转入后台继续游玩。\n            </p>\n\n            <div class=\"aur-pre-progress-box\" id=\"aurPreloadProgBox\" hidden>\n              <div class=\"aur-pre-prog-meta\">\n                <span id=\"aurPreloadStage\">正在准备预加载…</span>\n                <span id=\"aurPreloadCount\">0 / 0</span>\n              </div>\n              <div class=\"aur-pre-bar\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"0\" id=\"aurPreloadBar\">\n                <div class=\"aur-pre-bar-fill\" id=\"aurPreloadBarFill\"></div>\n              </div>\n            </div>\n\n            <div class=\"aur-pre-checks\">\n              <label class=\"aur-pre-check\">\n                <input type=\"checkbox\" id=\"aurPreloadAutoChk\" />\n                <span>下次进入自动在后台静默预加载（免弹窗）</span>\n              </label>\n              <label class=\"aur-pre-check\">\n                <input type=\"checkbox\" id=\"aurPreloadDismissChk\" />\n                <span>以后不再弹出此提示（仍可在「总设置」手动触发）</span>\n              </label>\n            </div>\n\n            <div class=\"aur-pre-actions\">\n              <button type=\"button\" class=\"aur-set-btn is-primary\" id=\"aurPreloadStartBtn\">立即预加载（推荐）</button>\n              <button type=\"button\" class=\"aur-set-btn\" id=\"aurPreloadBgBtn\" hidden>转入后台继续</button>\n              <button type=\"button\" class=\"aur-set-btn\" id=\"aurPreloadSkipBtn\">暂不预加载</button>\n            </div>\n          </div>\n        </div>\n      </div>"
+    : "<!-- ===== 悬浮球宿主层 ===== -->\n      <div class=\"aur-orb-layer\" id=\"aurOrbLayer\" data-open=\"false\" data-dragging=\"false\" data-mode=\"orb\" data-drag-edge=\"none\" data-bgm=\"idle\">\n        <div class=\"aur-edge-cue\" data-edge=\"left\" aria-hidden=\"true\"></div>\n        <div class=\"aur-edge-cue\" data-edge=\"right\" aria-hidden=\"true\"></div>\n        <div class=\"aur-orb-backdrop\" id=\"aurOrbBackdrop\" aria-hidden=\"true\"></div>\n\n        <div class=\"aur-orb-anchor\" id=\"aurOrbAnchor\">\n          <!-- 展开圆盘（4 按钮：世界地图 / BGM / 图鉴 / 总设置） -->\n          <div class=\"aur-dial\" id=\"aurDialMenu\" role=\"menu\" aria-label=\"奥瑞利安功能圆盘\" hidden>\n            <svg class=\"aur-dial-plate\" viewBox=\"0 0 240 240\" aria-hidden=\"true\">\n              <defs>\n                <radialGradient id=\"aurDialBg\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                  <stop offset=\"0%\"   stop-color=\"#0d1729\" stop-opacity=\"0.96\" />\n                  <stop offset=\"52%\"  stop-color=\"#191314\" stop-opacity=\"0.95\" />\n                  <stop offset=\"86%\"  stop-color=\"#29170c\" stop-opacity=\"0.97\" />\n                  <stop offset=\"100%\" stop-color=\"#180c06\" stop-opacity=\"0.99\" />\n                </radialGradient>\n                <linearGradient id=\"aurBrassStroke\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n                  <stop offset=\"0%\"   stop-color=\"#fff0c2\" />\n                  <stop offset=\"35%\"  stop-color=\"#e7ba66\" />\n                  <stop offset=\"70%\"  stop-color=\"#a8722d\" />\n                  <stop offset=\"100%\" stop-color=\"#f3ca78\" />\n                </linearGradient>\n                <radialGradient id=\"aurSectorHighlight\" cx=\"50%\" cy=\"50%\" r=\"52%\">\n                  <stop offset=\"34%\"  stop-color=\"#ffd57a\" stop-opacity=\"0.06\" />\n                  <stop offset=\"72%\"  stop-color=\"#f2cb7a\" stop-opacity=\"0.28\" />\n                  <stop offset=\"100%\" stop-color=\"#fff0c2\" stop-opacity=\"0.44\" />\n                </radialGradient>\n              </defs>\n\n              <circle cx=\"120\" cy=\"120\" r=\"114\" fill=\"url(#aurDialBg)\" stroke=\"url(#aurBrassStroke)\" stroke-width=\"3\" />\n              <circle cx=\"120\" cy=\"120\" r=\"108\" fill=\"none\" stroke=\"rgba(242,203,122,0.34)\" stroke-width=\"1\" stroke-dasharray=\"3 5\" />\n              <circle cx=\"120\" cy=\"120\" r=\"44\"  fill=\"rgba(10,16,28,0.88)\" stroke=\"url(#aurBrassStroke)\" stroke-width=\"1.8\" />\n              <circle cx=\"120\" cy=\"120\" r=\"39\"  fill=\"none\" stroke=\"rgba(111,211,255,0.28)\" stroke-width=\"0.9\" />\n\n              <path class=\"aur-dial-sector-glow\" data-dir=\"north\" d=\"M 120 120 L 42 42 A 110 110 0 0 1 198 42 Z\" fill=\"url(#aurSectorHighlight)\" />\n              <path class=\"aur-dial-sector-glow\" data-dir=\"east\"  d=\"M 120 120 L 198 42 A 110 110 0 0 1 198 198 Z\" fill=\"url(#aurSectorHighlight)\" />\n              <path class=\"aur-dial-sector-glow\" data-dir=\"south\" d=\"M 120 120 L 198 198 A 110 110 0 0 1 42 198 Z\" fill=\"url(#aurSectorHighlight)\" />\n              <path class=\"aur-dial-sector-glow\" data-dir=\"west\"  d=\"M 120 120 L 42 198 A 110 110 0 0 1 42 42 Z\" fill=\"url(#aurSectorHighlight)\" />\n\n              <g stroke=\"rgba(231,186,102,0.36)\" stroke-width=\"1.2\">\n                <line x1=\"89\" y1=\"89\" x2=\"43\" y2=\"43\" />\n                <line x1=\"151\" y1=\"89\" x2=\"197\" y2=\"43\" />\n                <line x1=\"151\" y1=\"151\" x2=\"197\" y2=\"197\" />\n                <line x1=\"89\" y1=\"151\" x2=\"43\" y2=\"197\" />\n              </g>\n\n              <g fill=\"#f2cb7a\" stroke=\"#45270b\" stroke-width=\"0.8\">\n                <circle cx=\"120\" cy=\"6\"   r=\"2.6\" />\n                <circle cx=\"234\" cy=\"120\" r=\"2.6\" />\n                <circle cx=\"120\" cy=\"234\" r=\"2.6\" />\n                <circle cx=\"6\"   cy=\"120\" r=\"2.6\" />\n                <polygon points=\"41,38 44,41 41,44 38,41\" />\n                <polygon points=\"199,38 202,41 199,44 196,41\" />\n                <polygon points=\"199,196 202,199 199,202 196,199\" />\n                <polygon points=\"41,196 44,199 41,202 38,199\" />\n              </g>\n\n              <g class=\"aur-dial-needle\">\n                <polygon points=\"120,69 125.5,79 120,76.2 114.5,79\" fill=\"#fff4cf\" stroke=\"#5b3511\" stroke-width=\"0.9\" />\n              </g>\n            </svg>\n\n            <!-- 北：世界地图 -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"north\" data-action=\"world.map\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M3.5 6.2L9 4L15 6.2L20.5 4V17.8L15 20L9 17.8L3.5 20V6.2Z\" fill=\"rgba(242,203,122,0.16)\" stroke=\"#f2cb7a\" stroke-width=\"1.6\" stroke-linejoin=\"round\" />\n                  <path d=\"M9 4V17.8M15 6.2V20\" stroke=\"#c18d43\" stroke-width=\"1.3\" />\n                  <circle cx=\"12\" cy=\"11.2\" r=\"2.1\" fill=\"#fff2c6\" stroke=\"#56320e\" stroke-width=\"0.9\" />\n                </svg>\n              </span>\n              <span class=\"aur-dial-label\">世界地图</span>\n            </button>\n\n            <!-- 东：BGM -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"east\" data-action=\"audio.bgm\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M9.5 17.5V6.6L19 4.5V15.4\" stroke=\"#f2cb7a\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n                  <path d=\"M9.5 10.2L19 8.1\" stroke=\"#c18d43\" stroke-width=\"1.3\" />\n                  <ellipse cx=\"7.2\" cy=\"17.8\" rx=\"2.6\" ry=\"2.1\" fill=\"rgba(242,203,122,0.28)\" stroke=\"#fff0c2\" stroke-width=\"1.5\" />\n                  <ellipse cx=\"16.7\" cy=\"15.8\" rx=\"2.6\" ry=\"2.1\" fill=\"rgba(242,203,122,0.28)\" stroke=\"#fff0c2\" stroke-width=\"1.5\" />\n                </svg>\n                <span class=\"aur-bgm-dot\" title=\"BGM 播放中\"></span>\n              </span>\n              <span class=\"aur-dial-label\">BGM</span>\n            </button>\n\n            <!-- 南：图鉴 -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"south\" data-action=\"codex.open\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M5 4.5H16.8C18 4.5 19 5.5 19 6.7V19.5H7.2C6 19.5 5 18.5 5 17.3V4.5Z\" fill=\"rgba(242,203,122,0.16)\" stroke=\"#f2cb7a\" stroke-width=\"1.6\" stroke-linejoin=\"round\" />\n                  <path d=\"M5 16.8C5 15.8 5.9 15 7 15H19\" stroke=\"#c18d43\" stroke-width=\"1.3\" />\n                  <path d=\"M12 7.2L12.8 9.2L14.8 10L12.8 10.8L12 12.8L11.2 10.8L9.2 10L11.2 9.2L12 7.2Z\" fill=\"#fff2c6\" />\n                </svg>\n              </span>\n              <span class=\"aur-dial-label\">图鉴</span>\n            </button>\n\n            <!-- 西：总设置 -->\n            <button type=\"button\" class=\"aur-dial-item\" role=\"menuitem\" data-dir=\"west\" data-action=\"settings.open\">\n              <span class=\"aur-dial-icon-wrap\" aria-hidden=\"true\">\n                <svg class=\"aur-dial-icon\" viewBox=\"0 0 24 24\" fill=\"none\">\n                  <path d=\"M12 8.6A3.4 3.4 0 1 0 12 15.4A3.4 3.4 0 1 0 12 8.6Z\" fill=\"rgba(242,203,122,0.22)\" stroke=\"#fff0c2\" stroke-width=\"1.5\" />\n                  <path d=\"M12 3.5V5.7M12 18.3V20.5M3.5 12H5.7M18.3 12H20.5M6 6L7.6 7.6M16.4 16.4L18 18M18 6L16.4 7.6M7.6 16.4L6 18\" stroke=\"#f2cb7a\" stroke-width=\"1.7\" stroke-linecap=\"round\" />\n                  <circle cx=\"12\" cy=\"12\" r=\"6.4\" stroke=\"rgba(193,141,67,0.72)\" stroke-width=\"1.2\" stroke-dasharray=\"2.4 2.4\" />\n                </svg>\n              </span>\n              <span class=\"aur-dial-label\">总设置</span>\n            </button>\n          </div>\n\n          <!-- 悬浮球 / 靠边侧边栏双态本体按钮 -->\n          <button\n            type=\"button\"\n            class=\"aur-orb-btn\"\n            id=\"aurOrbBtn\"\n            aria-label=\"打开奥瑞利安功能圆盘\"\n            aria-controls=\"aurDialMenu\"\n            aria-expanded=\"false\"\n            title=\"单击展开圆盘 · 自由拖动 · 推至左右边缘自动收缩为侧边栏\"\n          >\n            <!-- 形态 A：圆球星盘 -->\n            <span class=\"aur-orb-visual\" aria-hidden=\"true\">\n              <svg class=\"aur-orb-svg\" viewBox=\"0 0 64 64\">\n                <defs>\n                  <linearGradient id=\"aurOrbBrass\" x1=\"12%\" y1=\"8%\" x2=\"88%\" y2=\"92%\">\n                    <stop offset=\"0%\"   stop-color=\"#fff4cc\" />\n                    <stop offset=\"30%\"  stop-color=\"#ecc06c\" />\n                    <stop offset=\"68%\"  stop-color=\"#9e6926\" />\n                    <stop offset=\"100%\" stop-color=\"#f3c976\" />\n                  </linearGradient>\n                  <radialGradient id=\"aurOrbCore\" cx=\"38%\" cy=\"34%\" r=\"64%\">\n                    <stop offset=\"0%\"   stop-color=\"#356799\" />\n                    <stop offset=\"38%\"  stop-color=\"#193357\" />\n                    <stop offset=\"78%\"  stop-color=\"#0d182b\" />\n                    <stop offset=\"100%\" stop-color=\"#070c16\" />\n                  </radialGradient>\n                  <radialGradient id=\"aurOrbGoldGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                    <stop offset=\"0%\"   stop-color=\"#ffe7a3\" stop-opacity=\"0.52\" />\n                    <stop offset=\"60%\"  stop-color=\"#6fd3ff\" stop-opacity=\"0.16\" />\n                    <stop offset=\"100%\" stop-color=\"#6fd3ff\" stop-opacity=\"0\" />\n                  </radialGradient>\n                </defs>\n\n                <circle class=\"aur-orb-bgm-ring\" cx=\"32\" cy=\"32\" r=\"29\" fill=\"none\" stroke=\"#f2cb7a\" stroke-width=\"1.6\" />\n                <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1d1008\" stroke=\"url(#aurOrbBrass)\" stroke-width=\"2.6\" />\n\n                <g class=\"aur-orb-ring-outer\">\n                  <circle cx=\"32\" cy=\"32\" r=\"26.5\" fill=\"none\" stroke=\"rgba(242,203,122,0.52)\" stroke-width=\"1.1\" stroke-dasharray=\"2.2 4.4\" />\n                  <polygon points=\"32,2.5 34,6.2 30,6.2\" fill=\"#fff2c6\" />\n                  <polygon points=\"61.5,32 57.8,34 57.8,30\" fill=\"#e7ba66\" />\n                  <polygon points=\"32,61.5 34,57.8 30,57.8\" fill=\"#e7ba66\" />\n                  <polygon points=\"2.5,32 6.2,34 6.2,30\" fill=\"#e7ba66\" />\n                </g>\n\n                <circle cx=\"32\" cy=\"32\" r=\"22.4\" fill=\"url(#aurOrbCore)\" stroke=\"url(#aurOrbBrass)\" stroke-width=\"1.6\" />\n                <circle class=\"aur-orb-core-pulse\" cx=\"32\" cy=\"32\" r=\"19\" fill=\"url(#aurOrbGoldGlow)\" />\n                <path d=\"M 19 23 A 15 15 0 0 1 39 14 A 18 14 0 0 0 19 23 Z\" fill=\"rgba(255,255,255,0.28)\" />\n\n                <g class=\"aur-orb-star\">\n                  <path d=\"M32 14.5 L34.8 27.6 L46 21.5 L36.4 30.8 L49.5 32 L36.4 33.2 L46 42.5 L34.8 36.4 L32 49.5 L29.2 36.4 L18 42.5 L27.6 33.2 L14.5 32 L27.6 30.8 L18 21.5 L29.2 27.6 Z\"\n                        fill=\"url(#aurOrbBrass)\" stroke=\"#3e2309\" stroke-width=\"0.7\" stroke-linejoin=\"round\" />\n                  <circle cx=\"32\" cy=\"32\" r=\"3.4\" fill=\"#fff7dc\" stroke=\"#6d4316\" stroke-width=\"1\" />\n                </g>\n\n                <g class=\"aur-orb-close-mark\" stroke=\"#fff2c6\" stroke-width=\"2.4\" stroke-linecap=\"round\">\n                  <line x1=\"25\" y1=\"25\" x2=\"39\" y2=\"39\" />\n                  <line x1=\"39\" y1=\"25\" x2=\"25\" y2=\"39\" />\n                </g>\n              </svg>\n            </span>\n\n            <!-- 形态 B：靠边自动收缩后的纤薄魔导侧边栏 -->\n            <span class=\"aur-side-tab\" aria-hidden=\"true\">\n              <span class=\"aur-tab-rivet\"></span>\n              <svg class=\"aur-tab-chevron\" viewBox=\"0 0 10 10\" fill=\"none\">\n                <path d=\"M6.8 1.6L3.2 5L6.8 8.4\" stroke=\"#fff0c2\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n              </svg>\n              <span class=\"aur-tab-core\"></span>\n              <span class=\"aur-tab-rivet\"></span>\n            </span>\n          </button>\n        </div>\n\n        <!-- 轻量命令路由反馈条 -->\n        <div class=\"aur-toast\" id=\"aurToast\" role=\"status\" aria-live=\"polite\" data-show=\"false\">\n          <div class=\"aur-toast-head\">\n            <span class=\"aur-toast-title\" id=\"aurToastTitle\">命令回执</span>\n            <button type=\"button\" class=\"aur-toast-close\" id=\"aurToastClose\" aria-label=\"关闭提示\">×</button>\n          </div>\n          <div class=\"aur-toast-desc\" id=\"aurToastDesc\"></div>\n        </div>\n      </div>\n\n      <!-- ===== 可交互世界地图浮窗（挂接 world.map 命令） ===== -->\n      <div class=\"aur-map-overlay\" id=\"aurMapOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-map-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurMapHeading\">\n          <header class=\"aur-map-header\">\n            <div class=\"aur-map-title-group\">\n              <span class=\"aur-map-emblem\" aria-hidden=\"true\">\n                <svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\">\n                  <path d=\"M12 3L14.3 9.7L21 12L14.3 14.3L12 21L9.7 14.3L3 12L9.7 9.7L12 3Z\" fill=\"#fff1c2\" />\n                </svg>\n              </span>\n              <h2 class=\"aur-map-heading\" id=\"aurMapHeading\">奥瑞利安大陆版图</h2>\n              <span class=\"aur-map-world-pill\" id=\"aurMapWorldPill\"></span>\n            </div>\n            <div class=\"aur-map-toolbar\">\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleRoutes\" aria-pressed=\"true\">商路</button>\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleAllLocs\" aria-pressed=\"false\">全地标</button>\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleLive\" aria-pressed=\"true\">人物/产业</button>\n              <button type=\"button\" class=\"aur-map-chip\" id=\"aurMapToggleDrawer\" aria-pressed=\"true\">侧栏</button>\n              <button type=\"button\" class=\"aur-map-close\" id=\"aurMapCloseBtn\" aria-label=\"关闭世界地图\">×</button>\n            </div>\n          </header>\n\n          <div class=\"aur-map-body\">\n            <div class=\"aur-map-viewport\" id=\"aurMapViewport\" data-panning=\"false\" aria-label=\"奥瑞利安世界地图画布，支持拖拽平移与滚轮或双指缩放\">\n              <div class=\"aur-map-stage\" id=\"aurMapStage\">\n                <img class=\"aur-map-img\" id=\"aurMapImg\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp\" alt=\"奥瑞利安大陆无字手绘羊皮纸海图\" draggable=\"false\" />\n                <svg class=\"aur-map-svg\" id=\"aurMapSvg\" viewBox=\"0 0 1600 900\" aria-hidden=\"true\">\n                  <defs>\n                    <radialGradient id=\"aurSeFogGrad\" cx=\"62%\" cy=\"62%\" r=\"58%\">\n                      <stop offset=\"0%\" stop-color=\"#e9f1f4\" stop-opacity=\"0.88\" />\n                      <stop offset=\"48%\" stop-color=\"#d5e2e8\" stop-opacity=\"0.62\" />\n                      <stop offset=\"78%\" stop-color=\"#b8ccd6\" stop-opacity=\"0.22\" />\n                      <stop offset=\"100%\" stop-color=\"#b8ccd6\" stop-opacity=\"0\" />\n                    </radialGradient>\n                    <radialGradient id=\"aurSelectGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                      <stop offset=\"0%\" stop-color=\"#fff2c2\" stop-opacity=\"0.45\" />\n                      <stop offset=\"70%\" stop-color=\"#e7ba66\" stop-opacity=\"0.16\" />\n                      <stop offset=\"100%\" stop-color=\"#e7ba66\" stop-opacity=\"0\" />\n                    </radialGradient>\n                    <clipPath id=\"aurMapInnerClip\">\n                      <rect x=\"20\" y=\"20\" width=\"1560\" height=\"860\" rx=\"2\" />\n                    </clipPath>\n                  </defs>\n                  <g class=\"aur-map-routes\" id=\"aurMapRoutesGroup\" data-visible=\"true\" clip-path=\"url(#aurMapInnerClip)\"></g>\n                  <g clip-path=\"url(#aurMapInnerClip)\">\n                    <g class=\"aur-map-fog-drift\" id=\"aurMapFogGroup\">\n                      <ellipse cx=\"1488\" cy=\"804\" rx=\"185\" ry=\"132\" fill=\"url(#aurSeFogGrad)\" />\n                      <ellipse cx=\"1430\" cy=\"850\" rx=\"150\" ry=\"96\" fill=\"url(#aurSeFogGrad)\" opacity=\"0.72\" />\n                    </g>\n                  </g>\n                  <g id=\"aurMapSelectionGroup\" style=\"display:none\">\n                    <circle id=\"aurMapSelectionGlow\" cx=\"0\" cy=\"0\" r=\"36\" fill=\"url(#aurSelectGlow)\" />\n                    <circle id=\"aurMapSelectionRing\" cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"#fff0c2\" stroke-width=\"2\" stroke-dasharray=\"5 4\" />\n                  </g>\n                </svg>\n              </div>\n              <div class=\"aur-map-pin-overlay\" id=\"aurMapPinOverlay\">\n                <div class=\"aur-map-markers\" id=\"aurMapRegionMarkers\"></div>\n                <div class=\"aur-map-markers\" id=\"aurMapLocMarkers\"></div>\n                <div class=\"aur-map-markers aur-live-layer\" id=\"aurMapLiveMarkers\" data-visible=\"true\"></div>\n              </div>\n\n              <div class=\"aur-map-error\" id=\"aurMapError\" data-show=\"false\" role=\"alert\">\n                <div>地图底图加载失败，请检查 `assets/ui/world-map.webp` 或网络节点。</div>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapRetryImg\">重试加载底图</button>\n              </div>\n\n              <div class=\"aur-map-legend\" aria-hidden=\"true\">\n                <span class=\"aur-legend-item\"><span class=\"aur-legend-dot\" style=\"background:#ffe08a\"></span>你所在</span>\n                <span class=\"aur-legend-item\"><span class=\"aur-legend-dot\" style=\"background:#79d89c\"></span>已知角色</span>\n                <span class=\"aur-legend-item\"><span class=\"aur-legend-dot\" style=\"background:#f3ca78;border-radius:2px\"></span>名下产业</span>\n                <span class=\"aur-legend-item\">放大可显 37 处地标</span>\n              </div>\n\n              <div class=\"aur-map-controls\" role=\"group\" aria-label=\"地图缩放与定位控件\">\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapZoomOut\" aria-label=\"缩小地图\">−</button>\n                <span class=\"aur-map-zoom-val\" id=\"aurMapZoomVal\">100%</span>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapZoomIn\" aria-label=\"放大地图\">+</button>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapResetBtn\" title=\"重置为全大陆总览\">全图</button>\n                <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurMapLocateBtn\" title=\"飞镜定位到玩家当前位置\">定位</button>\n              </div>\n            </div>\n\n            <aside class=\"aur-map-drawer\" id=\"aurMapDrawer\" data-collapsed=\"false\" aria-label=\"地标风貌与地区动态抽屉\">\n              <div class=\"aur-drawer-head\">\n                <div class=\"aur-drawer-crumb-row\">\n                  <button type=\"button\" class=\"aur-drawer-crumb\" id=\"aurDrawerCrumb\" hidden></button>\n                  <button type=\"button\" class=\"aur-map-ctrl-btn\" id=\"aurDrawerFlyBtn\" style=\"height:24px;font-size:11px;padding:0 7px\">聚焦此处</button>\n                </div>\n                <div class=\"aur-drawer-title-row\">\n                  <img class=\"aur-drawer-crest\" id=\"aurDrawerCrest\" alt=\"\" hidden />\n                  <div class=\"aur-drawer-title-col\">\n                    <h3 class=\"aur-drawer-title\" id=\"aurDrawerTitle\">奥斯兰王国</h3>\n                    <div class=\"aur-drawer-sub\" id=\"aurDrawerSub\"></div>\n                  </div>\n                </div>\n              </div>\n\n              <div class=\"aur-map-tabs\" role=\"tablist\" aria-label=\"地标信息切换\">\n                <button type=\"button\" class=\"aur-map-tab\" id=\"aurTabLore\" role=\"tab\" aria-selected=\"true\" aria-controls=\"aurPanelLore\" data-tab=\"lore\">地标风貌</button>\n                <button type=\"button\" class=\"aur-map-tab\" id=\"aurTabLive\" role=\"tab\" aria-selected=\"false\" aria-controls=\"aurPanelLive\" data-tab=\"live\">\n                  <span>地区动态</span>\n                  <span class=\"aur-tab-badge\" id=\"aurLiveCountBadge\" hidden>0</span>\n                </button>\n              </div>\n\n              <div class=\"aur-drawer-body\" id=\"aurPanelLore\" role=\"tabpanel\" aria-labelledby=\"aurTabLore\"></div>\n              <div class=\"aur-drawer-body\" id=\"aurPanelLive\" role=\"tabpanel\" aria-labelledby=\"aurTabLive\" hidden></div>\n            </aside>\n          </div>\n        </div>\n      </div>\n\n      <!-- ===== 奥瑞利安异闻录 · 实体摊开古书 UI（人物录 + 魔物志，挂接 codex.open） ===== -->\n      <div class=\"aur-codex-overlay\" id=\"aurCodexOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-codex-dialog\" id=\"aurCodexDialog\" data-mobile-page=\"index\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurCodexHeading\">\n          <img class=\"aur-book-spread-bg\" id=\"aurBookSpreadBg\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/book-spread.webp\" alt=\"\" draggable=\"false\" />\n\n          <header class=\"aur-codex-header\">\n            <div class=\"aur-codex-vol-tabs\" role=\"tablist\" aria-label=\"异闻录分卷书签\">\n              <button type=\"button\" class=\"aur-codex-vol-btn\" id=\"aurCodexVolChars\" role=\"tab\" aria-selected=\"true\" data-vol=\"characters\">卷一 · 人物录</button>\n              <button type=\"button\" class=\"aur-codex-vol-btn\" id=\"aurCodexVolBestiary\" role=\"tab\" aria-selected=\"false\" data-vol=\"bestiary\">卷二 · 魔物志</button>\n            </div>\n            <div class=\"aur-codex-clasps\">\n              <button type=\"button\" class=\"aur-book-clasp-btn\" id=\"aurCodexRevealAll\" aria-pressed=\"false\" title=\"开启后破除全部防剧透星月火漆封缄\">图鉴全开</button>\n              <button type=\"button\" class=\"aur-book-clasp-btn\" id=\"aurCodexCloseBtn\" aria-label=\"合上异闻录\">合上典籍 ×</button>\n            </div>\n          </header>\n\n          <div class=\"aur-codex-body\">\n            <!-- 左页：目录页 -->\n            <aside class=\"aur-codex-sidebar\" aria-label=\"异闻录左页目录\">\n              <div class=\"aur-book-page-head\">\n                <h2 class=\"aur-book-vol-title\" id=\"aurCodexHeading\">奥瑞利安异闻录 · 人物录</h2>\n                <div class=\"aur-codex-progress\" id=\"aurCodexProgress\"></div>\n                <img class=\"aur-book-divider\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/ink-divider.webp\" alt=\"\" draggable=\"false\" />\n              </div>\n              <div class=\"aur-codex-filters\" id=\"aurCodexFilters\"></div>\n              <div class=\"aur-codex-list\" id=\"aurCodexList\"></div>\n              <div class=\"aur-book-folio-num\" id=\"aurBookLeftNum\">— Ⅰ —</div>\n            </aside>\n\n            <!-- 右页：详录手记页 -->\n            <section class=\"aur-codex-detail\" id=\"aurCodexDetail\" aria-label=\"异闻录右页详录\"></section>\n          </div>\n        </div>\n      </div>\n\n      <!-- ===== 奥瑞利安魔导留声匣 · BGM 宿主不断播浮窗（挂接 audio.bgm） ===== -->\n      <aside\n        class=\"aur-bgm-dock\"\n        id=\"aurBgmDock\"\n        data-open=\"false\"\n        data-playing=\"false\"\n        role=\"dialog\"\n        aria-label=\"奥瑞利安魔导留声匣 BGM 播放器\"\n        hidden\n      >\n        <img class=\"aur-bgm-crest\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/crest-top.webp\" alt=\"\" draggable=\"false\" />\n        <div class=\"aur-bgm-cabinet\">\n          <div class=\"aur-bgm-inner\">\n            <header class=\"aur-bgm-head\">\n              <div class=\"aur-bgm-scene-pill\" id=\"aurBgmScenePill\" data-kind=\"region\" title=\"当前自动跟随的场景上下文\">\n                <span class=\"aur-bgm-scene-dot\" aria-hidden=\"true\"></span>\n                <span id=\"aurBgmSceneText\">奥斯兰王国 · 清晨</span>\n              </div>\n              <div class=\"aur-bgm-head-actions\">\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmFollowBtn\" aria-pressed=\"true\" title=\"自动按大区 / 昼夜 / 战斗切歌\">跟随剧情</button>\n                <button type=\"button\" class=\"aur-bgm-close-btn\" id=\"aurBgmCloseBtn\" aria-label=\"收起 BGM 留声匣\" title=\"收起面板（不断播）\">×</button>\n              </div>\n            </header>\n\n            <section class=\"aur-bgm-stage\" aria-label=\"当前播放曲目\">\n              <div class=\"aur-bgm-turntable\" aria-hidden=\"true\">\n                <span class=\"aur-bgm-disc-halo\"></span>\n                <img class=\"aur-bgm-disc\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/disc.webp\" alt=\"\" draggable=\"false\" />\n                <img class=\"aur-bgm-tonearm\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/tonearm.webp\" alt=\"\" draggable=\"false\" />\n              </div>\n              <div class=\"aur-bgm-meta\">\n                <div class=\"aur-bgm-title-row\">\n                  <h3 class=\"aur-bgm-title\" id=\"aurBgmTitle\">麦浪与银盾</h3>\n                  <span class=\"aur-bgm-eq\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i></span>\n                </div>\n                <div class=\"aur-bgm-sub\" id=\"aurBgmSub\">奥斯兰王国 · 暖风平原与白石城邦号角</div>\n                <button type=\"button\" class=\"aur-bgm-status-badge\" id=\"aurBgmStatusBadge\" data-state=\"silent\">\n                  静默待命 · 未配置音源\n                </button>\n              </div>\n            </section>\n\n            <section class=\"aur-bgm-transport\" aria-label=\"播放与音量控制\">\n              <div class=\"aur-bgm-progress-row\">\n                <span id=\"aurBgmTimeCur\">0:00</span>\n                <input type=\"range\" class=\"aur-bgm-range\" id=\"aurBgmSeek\" min=\"0\" max=\"100\" value=\"0\" aria-label=\"播放进度\" />\n                <span id=\"aurBgmTimeDur\">--:--</span>\n              </div>\n              <div class=\"aur-bgm-controls-row\">\n                <div class=\"aur-bgm-btn-group\">\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn\" id=\"aurBgmPrevBtn\" title=\"上一曲\" aria-label=\"上一曲\">⏮</button>\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn aur-bgm-play-btn\" id=\"aurBgmPlayBtn\" title=\"播放 / 暂停\" aria-label=\"播放或暂停\">▶</button>\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn\" id=\"aurBgmNextBtn\" title=\"下一曲\" aria-label=\"下一曲\">⏭</button>\n                </div>\n                <div class=\"aur-bgm-vol-wrap\">\n                  <button type=\"button\" class=\"aur-bgm-ctrl-btn\" id=\"aurBgmMuteBtn\" title=\"静音切换\" aria-label=\"静音切换\">🔊</button>\n                  <input type=\"range\" class=\"aur-bgm-range\" id=\"aurBgmVolRange\" min=\"0\" max=\"100\" value=\"68\" aria-label=\"音量\" />\n                  <span class=\"aur-bgm-vol-pct\" id=\"aurBgmVolPct\">68%</span>\n                </div>\n              </div>\n            </section>\n\n            <div class=\"aur-bgm-toggles\">\n              <button type=\"button\" class=\"aur-bgm-chip-toggle\" id=\"aurBgmCrossfadeBtn\" aria-pressed=\"true\" title=\"切歌时 1.4 秒双轨平滑淡入淡出\">\n                淡入淡出：开\n              </button>\n              <button type=\"button\" class=\"aur-bgm-chip-toggle\" id=\"aurBgmSynthBtn\" aria-pressed=\"false\" title=\"无外部音频直链时启用极简 Web Audio 八音盒试听音（正式默认关闭）\">\n                离线八音盒试听：关\n              </button>\n            </div>\n\n            <img class=\"aur-bgm-divider-img\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/divider.webp\" alt=\"\" draggable=\"false\" />\n\n            <div class=\"aur-bgm-tabs\" role=\"tablist\" aria-label=\"留声匣分页\">\n              <button type=\"button\" class=\"aur-bgm-tab-btn\" id=\"aurBgmTabList\" role=\"tab\" aria-selected=\"true\" data-bgm-tab=\"playlist\">曲目表</button>\n              <button type=\"button\" class=\"aur-bgm-tab-btn\" id=\"aurBgmTabSrc\" role=\"tab\" aria-selected=\"false\" data-bgm-tab=\"sources\">音源配置</button>\n            </div>\n\n            <div class=\"aur-bgm-pane\" id=\"aurBgmPlaylistPane\" role=\"tabpanel\" aria-labelledby=\"aurBgmTabList\"></div>\n\n            <div class=\"aur-bgm-pane\" id=\"aurBgmSourcesPane\" role=\"tabpanel\" aria-labelledby=\"aurBgmTabSrc\" hidden>\n              <div class=\"aur-bgm-src-hint\">\n                填入任意外部 HTTPS 音频直链（.mp3 / .ogg / .m4a）即可即时试听并存于本机；留空自动按兜底链回退或静默待命。\n              </div>\n              <div id=\"aurBgmSourcesList\"></div>\n              <div class=\"aur-bgm-src-toolbar\">\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmCopyJsonBtn\">复制配置 JSON</button>\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmToggleImportBtn\">批量导入 JSON</button>\n                <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmResetUrlsBtn\">恢复默认</button>\n              </div>\n              <div class=\"aur-bgm-import-box\" id=\"aurBgmImportBox\" hidden>\n                <textarea class=\"aur-bgm-import-ta\" id=\"aurBgmImportTa\" placeholder='粘贴 {\"region.WB-05\": \"https://...\"} 格式 JSON'></textarea>\n                <div class=\"aur-bgm-src-input-row\">\n                  <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmApplyImportBtn\">应用导入</button>\n                  <button type=\"button\" class=\"aur-bgm-mini-btn\" id=\"aurBgmCancelImportBtn\">取消</button>\n                </div>\n              </div>\n            </div>\n          </div>\n        </div>\n      </aside>\n\n      <!-- ===== 奥瑞利安魔导总控台 · 总设置浮窗（挂接 settings.open） ===== -->\n      <div class=\"aur-set-overlay\" id=\"aurSetOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-set-shell\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurSetHeading\">\n          <img class=\"aur-set-crest\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/crest-settings.webp\" alt=\"\" draggable=\"false\" />\n          <div class=\"aur-set-cabinet\">\n            <header class=\"aur-set-head\">\n              <div class=\"aur-set-title-wrap\">\n                <h2 class=\"aur-set-title\" id=\"aurSetHeading\">奥瑞利安魔导总控台</h2>\n                <div class=\"aur-set-subtitle\">外观开关 · 字体切换 · 独立 API 总线（全部仅存本机）</div>\n              </div>\n              <button type=\"button\" class=\"aur-bgm-close-btn\" id=\"aurSetCloseBtn\" aria-label=\"关闭总设置\">×</button>\n            </header>\n\n            <div class=\"aur-set-scroll\">\n              <!-- 1. 对话框美化开关 -->\n              <section class=\"aur-set-card\" aria-label=\"对话框美化设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-id\">\n                    <img class=\"aur-set-badge\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/badge-dialogue.webp\" alt=\"\" draggable=\"false\" />\n                    <div class=\"aur-set-card-text\">\n                      <div class=\"aur-set-card-title\">正文对话框美化</div>\n                      <div class=\"aur-set-card-desc\">开启显示黑银哥特头像名牌框；关闭即时还原朴素纯正文排版</div>\n                    </div>\n                  </div>\n                  <button\n                    type=\"button\"\n                    class=\"aur-set-switch\"\n                    id=\"aurSetDialogueSwitch\"\n                    role=\"switch\"\n                    aria-checked=\"true\"\n                    aria-label=\"是否开启对话框美化\"\n                  ></button>\n                </div>\n              </section>\n\n              <!-- 2. 字体切换（预留像素字体） -->\n              <section class=\"aur-set-card\" aria-label=\"全局字体设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-id\">\n                    <img class=\"aur-set-badge\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/badge-font.webp\" alt=\"\" draggable=\"false\" />\n                    <div class=\"aur-set-card-text\">\n                      <div class=\"aur-set-card-title\">界面与正文字体</div>\n                      <div class=\"aur-set-card-desc\">已预留像素字体 @font-face 挂载槽，后续放入字体文件即全卡生效</div>\n                    </div>\n                  </div>\n                </div>\n                <div class=\"aur-set-seg\" role=\"group\" aria-label=\"字体方案切换\">\n                  <button type=\"button\" class=\"aur-set-seg-btn\" id=\"aurSetFontDefault\" data-font-opt=\"default\" aria-pressed=\"true\">\n                    <span>默认典籍体</span>\n                    <small>宋体 / 衬线混排</small>\n                  </button>\n                  <button type=\"button\" class=\"aur-set-seg-btn\" id=\"aurSetFontPixel\" data-font-opt=\"pixel\" aria-pressed=\"false\">\n                    <span>复古像素字体</span>\n                    <small>已预留像素体槽位</small>\n                  </button>\n                </div>\n                <div class=\"aur-set-font-preview\" id=\"aurSetFontPreview\">\n                  <span>灰麦镇酒馆 · HP 160 / MP 150 · 「欢迎来到奥瑞利安」</span>\n                  <span class=\"aur-set-font-tag\" id=\"aurSetFontTag\">当前：默认典籍体</span>\n                </div>\n              </section>\n\n              <img class=\"aur-bgm-divider-img\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/divider.webp\" alt=\"\" draggable=\"false\" />\n\n              <!-- 3. 独立 API 设置 -->\n              <section class=\"aur-set-card\" aria-label=\"独立 API 设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-id\">\n                    <img class=\"aur-set-badge\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/badge-api.webp\" alt=\"\" draggable=\"false\" />\n                    <div class=\"aur-set-card-text\">\n                      <div class=\"aur-set-card-title\">独立模型 API（OpenAI 兼容）</div>\n                      <div class=\"aur-set-card-desc\">供后续状态栏合成系统、地区动态推演等独立调用；密钥仅存本机</div>\n                    </div>\n                  </div>\n                  <button\n                    type=\"button\"\n                    class=\"aur-set-switch\"\n                    id=\"aurSetApiSwitch\"\n                    role=\"switch\"\n                    aria-checked=\"false\"\n                    aria-label=\"是否启用独立 API\"\n                  ></button>\n                </div>\n\n                <div class=\"aur-set-api-body\" id=\"aurSetApiBody\" data-disabled=\"true\">\n                  <div class=\"aur-set-field\">\n                    <label class=\"aur-set-label\" for=\"aurSetApiUrl\">\n                      <span>接口地址（Base URL）</span>\n                      <span class=\"aur-set-label-hint\">支持中转 / 本地 Ollama</span>\n                    </label>\n                    <input type=\"url\" class=\"aur-set-input\" id=\"aurSetApiUrl\" placeholder=\"https://api.openai.com/v1\" autocomplete=\"off\" />\n                  </div>\n\n                  <div class=\"aur-set-field\">\n                    <label class=\"aur-set-label\" for=\"aurSetApiKey\">\n                      <span>API Key</span>\n                      <span class=\"aur-set-label-hint\">仅存浏览器本地，绝不写入存档</span>\n                    </label>\n                    <div class=\"aur-set-input-row\">\n                      <input type=\"password\" class=\"aur-set-input\" id=\"aurSetApiKey\" placeholder=\"sk-...\" autocomplete=\"off\" />\n                      <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetToggleKeyBtn\" aria-pressed=\"false\">显示</button>\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-field\">\n                    <label class=\"aur-set-label\" for=\"aurSetApiModel\">\n                      <span>独立模型名称（Model ID）</span>\n                      <span class=\"aur-set-label-hint\">可手填或一键拉取</span>\n                    </label>\n                    <div class=\"aur-set-input-row\">\n                      <input type=\"text\" class=\"aur-set-input\" id=\"aurSetApiModel\" list=\"aurSetModelDatalist\" placeholder=\"如 gpt-4o-mini / deepseek-chat\" autocomplete=\"off\" />\n                      <datalist id=\"aurSetModelDatalist\"></datalist>\n                      <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetFetchModelsBtn\">拉取模型</button>\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-grid-3\">\n                    <div class=\"aur-set-field\">\n                      <label class=\"aur-set-label\" for=\"aurSetApiTemp\"><span>温度</span></label>\n                      <input type=\"number\" class=\"aur-set-input\" id=\"aurSetApiTemp\" min=\"0\" max=\"2\" step=\"0.1\" value=\"0.7\" />\n                    </div>\n                    <div class=\"aur-set-field\">\n                      <label class=\"aur-set-label\" for=\"aurSetApiMaxTok\"><span>Max Tokens</span></label>\n                      <input type=\"number\" class=\"aur-set-input\" id=\"aurSetApiMaxTok\" min=\"64\" max=\"16384\" step=\"64\" value=\"1024\" />\n                    </div>\n                    <div class=\"aur-set-field\">\n                      <label class=\"aur-set-label\" for=\"aurSetApiTimeout\"><span>超时(秒)</span></label>\n                      <input type=\"number\" class=\"aur-set-input\" id=\"aurSetApiTimeout\" min=\"5\" max=\"180\" step=\"5\" value=\"30\" />\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-field\">\n                    <div class=\"aur-set-label\">\n                      <span>预留调用场景分流</span>\n                      <span class=\"aur-set-label-hint\">供后续功能自动读取</span>\n                    </div>\n                    <div class=\"aur-set-scopes\">\n                      <button type=\"button\" class=\"aur-set-scope-chip\" id=\"aurSetScopeCraft\" aria-pressed=\"true\">✓ 状态栏合成系统</button>\n                      <button type=\"button\" class=\"aur-set-scope-chip\" id=\"aurSetScopeRegion\" aria-pressed=\"true\">✓ 地区动态推演</button>\n                    </div>\n                  </div>\n\n                  <div class=\"aur-set-actions\">\n                    <button type=\"button\" class=\"aur-set-btn is-primary\" id=\"aurSetSaveApiBtn\">保存配置</button>\n                    <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetTestApiBtn\">测试连通</button>\n                    <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetClearApiBtn\">清空配置</button>\n                  </div>\n\n                  <div class=\"aur-set-api-status\" id=\"aurSetApiStatus\" data-tone=\"idle\">\n                    独立 API 未启用。启用并保存后，可通过 <code>AurelianApiClient</code> 供合成系统与地区动态统一调用。\n                  </div>\n                </div>\n              </section>\n\n              <!-- 4. 前端素材预加载管理 -->\n              <section class=\"aur-set-card\" aria-label=\"前端素材预加载设置\">\n                <div class=\"aur-set-card-head\">\n                  <div class=\"aur-set-card-text\">\n                    <div class=\"aur-set-card-title\">前端素材预加载</div>\n                    <div class=\"aur-set-card-desc\" id=\"aurSetPreloadDesc\">提前预热世界地图、异闻录、状态栏与战屏图片，减少首次展开等待</div>\n                  </div>\n                  <button\n                    type=\"button\"\n                    class=\"aur-set-switch\"\n                    id=\"aurSetAutoPreloadSwitch\"\n                    role=\"switch\"\n                    aria-checked=\"false\"\n                    aria-label=\"下次进卡自动后台预加载\"\n                  ></button>\n                </div>\n                <div class=\"aur-set-actions\">\n                  <button type=\"button\" class=\"aur-set-btn is-primary\" id=\"aurSetRunPreloadBtn\">立即预加载全部素材</button>\n                  <button type=\"button\" class=\"aur-set-btn\" id=\"aurSetResetPromptBtn\">恢复开头提示弹窗</button>\n                </div>\n              </section>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <!-- ===== 开头前端素材预加载提示弹窗（宿主常驻后台运行，不随楼层重绘中断） ===== -->\n      <div class=\"aur-pre-overlay\" id=\"aurPreloadOverlay\" data-open=\"false\" hidden>\n        <div class=\"aur-pre-shell\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"aurPreloadHeading\">\n          <img class=\"aur-pre-crest\" src=\"https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/settings/crest-settings.webp\" alt=\"\" draggable=\"false\" />\n          <div class=\"aur-pre-cabinet\">\n            <header class=\"aur-pre-head\">\n              <h2 class=\"aur-pre-title\" id=\"aurPreloadHeading\">奥瑞利安大陆 · 素材预加载</h2>\n              <button type=\"button\" class=\"aur-bgm-close-btn\" id=\"aurPreloadCloseBtn\" aria-label=\"关闭预加载提示\">×</button>\n            </header>\n\n            <p class=\"aur-pre-desc\" id=\"aurPreloadDesc\">\n              是否提前预加载全部前端素材（4K 世界地图、手绘建筑图章、异闻录古书、状态栏与战屏）？预热后展开各界面更流畅，可随时转入后台继续游玩。\n            </p>\n\n            <div class=\"aur-pre-progress-box\" id=\"aurPreloadProgBox\" hidden>\n              <div class=\"aur-pre-prog-meta\">\n                <span id=\"aurPreloadStage\">正在准备预加载…</span>\n                <span id=\"aurPreloadCount\">0 / 0</span>\n              </div>\n              <div class=\"aur-pre-bar\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"0\" id=\"aurPreloadBar\">\n                <div class=\"aur-pre-bar-fill\" id=\"aurPreloadBarFill\"></div>\n              </div>\n            </div>\n\n            <div class=\"aur-pre-checks\">\n              <label class=\"aur-pre-check\">\n                <input type=\"checkbox\" id=\"aurPreloadAutoChk\" />\n                <span>下次进入自动在后台静默预加载（免弹窗）</span>\n              </label>\n              <label class=\"aur-pre-check\">\n                <input type=\"checkbox\" id=\"aurPreloadDismissChk\" />\n                <span>以后不再弹出此提示（仍可在「总设置」手动触发）</span>\n              </label>\n            </div>\n\n            <div class=\"aur-pre-actions\">\n              <button type=\"button\" class=\"aur-set-btn is-primary\" id=\"aurPreloadStartBtn\">立即预加载（推荐）</button>\n              <button type=\"button\" class=\"aur-set-btn\" id=\"aurPreloadBgBtn\" hidden>转入后台继续</button>\n              <button type=\"button\" class=\"aur-set-btn\" id=\"aurPreloadSkipBtn\">暂不预加载</button>\n            </div>\n          </div>\n        </div>\n      </div>".split(PRIMARY_CDN).join(ACTIVE_CDN);
+  hw.__aurelianResolveOrbAsset = (relPath) => {
+    const s = String(relPath || '');
+    if (s.startsWith('../../assets/ui/')) {
+      return ACTIVE_CDN + '/assets/ui/' + s.slice('../../assets/ui/'.length);
+    }
+    return s;
+  };
+  hw.__aurelianPreloadManifest = {
+    mode: 'cdn',
+    primaryBase: PRIMARY_CDN,
+    items: [{"kind":"html","stage":"核心界面脚本","rel":"runtime/statusbar.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/opening.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/battle.html"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/disc.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/tonearm.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/wood-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-bg-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-caret.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-nameplate.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-bottom.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-modal-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-book-cover.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-wax-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-lantern.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-quill.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-tankard.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/rumor-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-api.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-dialogue.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-font.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/crest-settings.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/book-spread.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ink-divider.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/portrait-frame.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ribbon-tab.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/wax-seal.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-arcane-tower.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-cathedral.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dark-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dwarf-forge.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-floating-port.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-ice-dome.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-iron-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-mystic-landmark.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-oasis-palace.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-royal-castle.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-trade-town.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-world-tree.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/world-map.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/abyss-bell.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/aurora-whale.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/cinder-tortoise.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/glass-wyrm.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/spore-stag.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/void-moth.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-bandit.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-beast.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-demon.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-elemental.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-flyer.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-golem.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-knight.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-mage.webp"}],
+  };
+
+  // 挂载宿主样式与根节点
+  let styleEl = doc.getElementById(STYLE_ID);
+  if (!styleEl) {
+    styleEl = doc.createElement('style');
+    styleEl.id = STYLE_ID;
+    (doc.head || doc.documentElement).appendChild(styleEl);
+  }
+  styleEl.textContent = ORB_CSS;
+
+  let oldRoot = doc.getElementById(ROOT_ID);
+  if (oldRoot) oldRoot.remove();
+  const orbRoot = doc.createElement('div');
+  orbRoot.id = ROOT_ID;
+  orbRoot.dataset.vp = 'desktop';
+  orbRoot.dataset.reducedMotion = 'false';
+  orbRoot.innerHTML = ORB_HTML;
+  doc.body.appendChild(orbRoot);
+
+  // 在宿主 window / document 闭包中执行 5 份真相源与悬浮球主逻辑
+  ((window, document) => {
+    if (!window.AurelianAvatarEngine) {
+/**
+ * 奥瑞利安大陆 · 统一角色头像与立绘渲染引擎（单一真相源）
+ * 同时服务：状态栏（statusbar）、正文对话框宿主（dialogue_host）、正文 RPG 战斗前端（battle）
+ *
+ * 统一契约：
+ * 1. 解析优先级：stat_data 角色/玩家立绘 > CHAR_PORTRAIT_URLS > 宿主 localStorage['aurelian_custom_avatars_v1'] > v2 像素头像
+ * 2. 外貌融合顺序：真实 stat_data（玩家/角色）字段优先，缺失外貌时才用原典 CHAR-01~09 兜底表补全
+ * 3. 跨帧同步：统一读写宿主 window.parent.localStorage，并派发/监听 aurelian:avatars-updated 与 storage 事件
+ */
+(() => {
+  'use strict';
+
+  const CUSTOM_AVATAR_STORAGE_KEY = 'aurelian_custom_avatars_v1';
+  const AVATAR_SYNC_EVENT = 'aurelian:avatars-updated';
+
+  // 预留真实图床立绘映射接口（三端共享），例如：阿黛拉: 'https://your-cdn/adela.webp'
+  const CHAR_PORTRAIT_URLS = {};
+
+  // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
+  const KNOWN_ROLE_HINTS = {
+    蕾丝娜: {
+      身份势力: '洛伦圣城 · 白羽大圣堂修女',
+      外貌衣着: '淡金色长发及腰，天蓝色眼睛，戴白羽大圣堂修女头纱，穿白底金边长袖修女袍',
+    },
+    阿黛拉: {
+      身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
+      外貌衣着: '纯白色长发束成高马尾，琥珀金瞳，穿银白镶蓝边轻甲配修身骑士服',
+    },
+    赛琳: {
+      身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
+      外貌衣着: '雾蓝色长发垂至腰侧，浅绿眼眸，披深蓝金纹宽大导师袍',
+    },
+    可洛可: {
+      身份势力: '维斯塔法域 · 星穹总院高阶学徒',
+      外貌衣着: '乌黑短双马尾少女，金色眼眸，戴紫色尖顶法帽，穿紫色星纹法袍',
+    },
+    克劳迪娅: {
+      身份势力: '布兰德帝国 · 北境防务校官',
+      外貌衣着: '酒红色长发盘成低髻，灰蓝色眼眸，穿帝国深灰镶暗红滚边制式校官军服与厚重黑灰军大衣',
+    },
+    米蕾雅: {
+      身份势力: '苍穹古林 · 药圃精灵药师',
+      外貌衣着: '浅翠绿色长发，精灵尖耳，淡紫红色眼眸，穿浅绿米白藤蔓刺绣精灵长袍',
+    },
+    佩妮: {
+      身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜兼修理师',
+      外貌衣着: '浅栗棕色波波头短发，头顶猫耳，深红色猫眼，穿轻便商旅装与多袋工匠围裙',
+    },
+    卡莉丝塔: {
+      身份势力: '失魔裂谷 · 魔族唯一魔王',
+      外貌衣着: '漆黑长发，猩红竖瞳，头戴黑曜暗金尖刺王冠，穿曳地黑紫暗金魔纹长袍',
+    },
+    莉露米亚: {
+      身份势力: '天界 · 唯一创世主宰',
+      外貌衣着: '纯白色波波头短发，浅蓝色眼眸，穿纯白鎏金云纱短裙',
+    },
+    巴林: {
+      身份势力: '炉心山脊 · 矮人锻造大师',
+      外貌衣着: '红褐浓密大胡子，灰发短须，身着重型皮围裙与锻造铁护臂的大叔',
+    },
+    莱因哈特: {
+      身份势力: '奥斯兰王国 · 白狮王室国王',
+      外貌衣着: '银白色狮鬃短发与修剪齐整的银白短须，琥珀金瞳，戴白金狮徽战冠，披深蓝镶金边王室礼服长披风与银白重甲',
+    },
+    薇奥拉: {
+      身份势力: '维斯塔法域 · 七塔议会首席大魔导',
+      外貌衣着: '深蓝黑长发挑染银白，深靛蓝眼眸，右眼架黄铜单片星象镜片，披深海蓝鎏金星图法师长袍',
+    },
+    奥古斯都: {
+      身份势力: '洛伦圣城 · 诸神教会大教宗',
+      外貌衣着: '雪白长发，浅金色慈和眼眸，头戴白金羽翼礼冠，穿洁白绣金羽纹大教宗长袍',
+    },
+    索林: {
+      身份势力: '炉心山脊 · 矮人炉心王',
+      外貌衣着: '浓密赤铜色编辫长发与大胡子，琥珀褐眼，穿黑岩防爆皮围裙与黑钢火纹护肩',
+    },
+    凯撒琳: {
+      身份势力: '梅尔维自由同盟 · 冒险者总公会会长',
+      外貌衣着: '蜜金色长卷发，翡翠绿眼眸，戴缀有微型青铜风铃的酒红宽檐礼帽，穿酒红色暗金滚边长风衣',
+    },
+  };
+
+  const PIX_HAIR_RAMPS = {
+    brown:  { h0: '#3b1f14', h1: '#593120', h2: '#7a452d', h3: '#9e5d3e', h4: '#c47c54' },
+    black:  { h0: '#161621', h1: '#242536', h2: '#35384f', h3: '#4c516e', h4: '#6c7396' },
+    gold:   { h0: '#7a4917', h1: '#ab6f24', h2: '#de9f38', h3: '#f5ca62', h4: '#ffeda3' },
+    red:    { h0: '#4f151b', h1: '#7d2028', h2: '#b3343c', h3: '#d95559', h4: '#f58482' },
+    silver: { h0: '#555d70', h1: '#7d889e', h2: '#b0bbd0', h3: '#d6e0f0', h4: '#f4f8ff' },
+    blue:   { h0: '#182b4d', h1: '#27477a', h2: '#3c6eb0', h3: '#5e9ae0', h4: '#92c7ff' },
+    green:  { h0: '#193b27', h1: '#275c3c', h2: '#3c8556', h3: '#5cb076', h4: '#8fd9a3' },
+    purple: { h0: '#2a1842', h1: '#44276b', h2: '#653c99', h3: '#8a5cc2', h4: '#b588eb' },
+    gray:   { h0: '#323640', h1: '#4d5361', h2: '#727b8c', h3: '#9ba4b5', h4: '#cad2e0' },
+    pink:   { h0: '#6b2944', h1: '#9e4266', h2: '#cf698f', h3: '#eb96b5', h4: '#ffc9dd' },
+  };
+
+  const PIX_EYE_RAMPS = {
+    dark:   { e0: '#1d181e', e1: '#282127', e2: '#362c33' },
+    amber:  { e0: '#42200b', e1: '#b86c1b', e2: '#f5c249' },
+    blue:   { e0: '#16284f', e1: '#2b66bd', e2: '#73c7ff' },
+    green:  { e0: '#143b24', e1: '#2b8048', e2: '#6ce08e' },
+    red:    { e0: '#47121b', e1: '#a8283b', e2: '#f2687c' },
+    purple: { e0: '#2d164a', e1: '#6c38ad', e2: '#b882ff' },
+    gray:   { e0: '#252a36', e1: '#535e73', e2: '#8e9cb5' },
+  };
+
+  const PIX_OUTFIT_RAMPS = {
+    green:  { c0: '#1a4227', c1: '#28633b', c2: '#3c8a52', c3: '#59ad6c' },
+    navy:   { c0: '#19243d', c1: '#273a61', c2: '#3b568a', c3: '#5878b5' },
+    purple: { c0: '#26173d', c1: '#412869', c2: '#603e94', c3: '#835cc0' },
+    red:    { c0: '#4a151c', c1: '#75232e', c2: '#a63744', c3: '#cf5764' },
+    cream:  { c0: '#786958', c1: '#a69683', c2: '#d6c8b6', c3: '#f2eadc' },
+    steel:  { c0: '#353e4f', c1: '#55637a', c2: '#8293ad', c3: '#b4c4db' },
+    brown:  { c0: '#382113', c1: '#57351f', c2: '#7a4d2f', c3: '#9e6944' },
+    black:  { c0: '#171821', c1: '#262836', c2: '#393d52', c3: '#525873' },
+    teal:   { c0: '#143b42', c1: '#1e5c66', c2: '#2e8794', c3: '#4eb5c2' },
+  };
+
+  const PIX_TRIM_RAMPS = {
+    leather: { t0: '#361c10', t1: '#5c331d', t2: '#8a5232' },
+    gold:    { t0: '#6e4514', t1: '#b87d28', t2: '#f5cc5d' },
+    silver:  { t0: '#454f61', t1: '#7d8ba3', t2: '#d2ddef' },
+    crimson: { t0: '#54141e', t1: '#942435', t2: '#e04a60' },
+  };
+
+  const PIX_SKIN = {
+    s0: '#c2805e', s1: '#dea07c', s2: '#f7c5a1', s3: '#ffe0c4',
+    u0: '#a3917c', u1: '#f0e4cf', O: '#181621',
+  };
+
+  const PIX_HEAD_SLIM = [
+    '..111111111111..',
+    '..122222222221..',
+    '..223222223222..',
+    '1222222222222221',
+    '1022222222222201',
+    '1022222222222201',
+    '.12222222222221.',
+    '..222222222222..',
+    '..O1222222221O..',
+    '...O11222211O...',
+    '....OOOOOOOO....',
+  ];
+  const PIX_NECK_SLIM = ['O0000O', 'O1221O', '.2222.'];
+  const PIX_EYES_M = ['00....00', '00....00', '01....01', '12....12'];
+  const PIX_EYES_F = ['O00....00O', '.00....00.', '.01....01.', '.21....12.'];
+
+  const PIX_HAIRS = {
+    short_messy: {
+      backOx: 6, backOy: 15,
+      back: ['.00..............00.', '.01..............10.', '..01............10..', '..001..........100..', '...00..........00...', '....0..........0....'],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......222..222.......', '.....222222222222.....', '....22322122212222....', '...2222222222222222...',
+        '..223222222222223222..', '..234232422422432422..', '.22323223223222322222.', '2222222222222222222222',
+        '.12221222122122212221.', '.12111221122112211121.', '..11.121.1221.121.11..', '..10.11...11...11.01..',
+        '..00.0....0.....0.00..', '..0................0..',
+      ],
+    },
+    short_swept: {
+      backOx: 7, backOy: 15,
+      back: ['00..............00', '.01............10.', '..00..........00..', '...0..........0...'],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232222222.....', '....22222222322222....', '...2232222222222222...',
+        '..223322332233222222..', '..234432443244323222..', '.22223222222232222222.', '.22222222222222222221.',
+        '..122222222212222221..', '..122111222112222111..', '..111...1221.121..11..', '..10.....11...1....0..',
+        '..00...............0..',
+      ],
+    },
+    bob: {
+      backOx: 5, backOy: 12,
+      back: [
+        '..11..............11..', '.121..............121.', '.121..............121.', '.121..............121.',
+        '.121..............121.', '.1211............1121.', '..1221..........1221..', '..11221........12211..',
+        '...0111........1110...', '....00..........00....',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '.22................22.', '..21..............12..',
+        '..11..............11..', '...0..............0...',
+      ],
+    },
+    long_wave: {
+      backOx: 4, backOy: 11,
+      back: [
+        '...11..............11...', '..121..............121..', '..121..............121..', '..121..............121..',
+        '..121..............121..', '..121..............121..', '..1211............1121..', '...1211..........1121...',
+        '...12211........11221...', '...112211......112211...', '..11221111111111112211..', '..12211111111111111221..',
+        '.1221111111111111111221.', '.1211111111111111111121.', '.1211111111111111111121.', '.1111111111111111111111.',
+        '.0111111111111111111110.', '..01111111111111111110..', '..01101111111111110110..', '...00.011111111110.00...',
+        '......001111111100......', '.......0011111100.......', '........00011000........',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '.21................12.', '.22................22.',
+        '.22................22.', '..22..............22..', '..121............121..', '..121............121..',
+        '...21............12...', '...11............11...', '....1............1....',
+      ],
+    },
+    twin_tails: {
+      backOx: 3, backOy: 9,
+      back: [
+        '..12..................21..', '.1231................1321.', '.1221................1221.', '1221..................1221',
+        '1221..................1221', '1211..................1121', '1211..................1121', '1211..................1121',
+        '.121..................121.', '.121..................121.', '.111..................111.', '.110..................011.',
+        '..10..................01..', '..00..................00..', '...0..................0...',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '..1................1..',
+      ],
+    },
+    ponytail: {
+      backOx: 4, backOy: 6,
+      back: [
+        '....................122.', '...................12321', '....................1221', '....................1221',
+        '....................1211', '...................1211.', '...................1211.', '...................1210.',
+        '....................121.', '....................121.', '....................111.', '.....................11.',
+        '.....................10.', '......................0.',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '..1................1..',
+      ],
+    },
+  };
+
+  const PIX_OUTFITS = {
+    adventurer: [
+      '.........t1....1t.........', '.......TTt2t..t2tTT.......', '......t1t22tuut22t1t......', '.....d12222tUUt22221d.....',
+      '....1d2O222tddt222O2d1....', '....121O221tTUt122O121....', '...1231O222tddt222O1321...', '...1231O2222OO2222O1321...',
+      '..1231.O2222222222O.1321..', '..1221.O2222222222O.1221..', '..1221.O2111111112O.1221..', '.1221..Ot111TT111tO..1221.',
+      '.1121..Od000TT000dO..1211.', '.1121..O2222222222O..1211.', '.0110..O2222222222O..0110.', '..ss...O1222222221O...ss..',
+      '.......O1122222211O.......', '.......O0112222110O.......', '.......O0011111100O.......',
+    ],
+    mage: [
+      '.........u1....1u.........', '.......TTuuUuuUuuTT.......', '......t122uuRRuu221t......', '.....122221tRRt122221.....',
+      '....1231O11TttT11O1321....', '....1231O222TT222O1321....', '...1231.O232TT232O.1321...', '...1221.O222TT222O.1221...',
+      '..1221..O222TT222O..1221..', '..1221..O122TT221O..1221..', '..1121..OTTTTTTTTO..1211..', '.1121...Otd1TT1dtO...1211.',
+      '.1121...O222TT222O...1211.', '.0110..O2232TT2322O..0110.', '..ss...O2222TT2222O...ss..', '......O12222TT22221O......',
+      '......O11222TT22211O......', '.....O011222TT222110O.....', '.....O001111TT111100O.....',
+    ],
+    armor: [
+      '.........T1....1T.........', '.......TT22t..t22TT.......', '.....TT2322tRRt2232TT.....', '....t232222tRRt222232t....',
+      '....122O2322TT2232O221....', '...1231O2222TT2222O1321...', '...1221O2222TT2222O1221...', '..1221.O1222TT2221O.1221..',
+      '..1121.O1122TT2211O.1211..', '..1121.O1112TT2111O.1211..', '.1121..OTTTTTTTTTTO..1211.', '.1111..Od00tTTt00dO..1111.',
+      '.0110..O1222TT2221O..0110.', '.0010..O1222TT2221O..0100.', '..ss...O1122TT2211O...ss..', '.......O1122TT2211O.......',
+      '.......O0112TT2110O.......', '.......O0011TT1100O.......', '.......O0001TT1000O.......',
+    ],
+    cleric: [
+      '.........TT....TT.........', '.......uuTTuuuuTTuu.......', '......u222uTTTTu222u......', '.....122222uTTu222221.....',
+      '....1231O222TT222O1321....', '....1231O22TTTT22O1321....', '...1231.O222TT222O.1321...', '...1221.O222TT222O.1221...',
+      '..1221..O222TT222O..1221..', '..1221..O122TT221O..1221..', '..1121..OTTTTTTTTO..1211..', '.1121...O222TT222O...1211.',
+      '.1121...O222TT222O...1211.', '.0110..O2232TT2322O..0110.', '..ss...O2222TT2222O...ss..', '......O12222TT22221O......',
+      '......O11222TT22211O......', '.....O011222TT222110O.....', '.....O001111TT111100O.....',
+    ],
+  };
+
+  function isPlainObj(v) {
+    return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+  }
+
+  function hashNameStr(str) {
+    let h = 2166136261;
+    const s = String(str || 'traveler');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getHostWindow() {
+    try {
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window && window.parent.document) {
+        return window.parent;
+      }
+    } catch (_e) {}
+    return typeof window !== 'undefined' ? window : globalThis;
+  }
+
+  function getSharedStorage() {
+    const hw = getHostWindow();
+    try {
+      if (hw && hw.localStorage) return hw.localStorage;
+    } catch (_e) {}
+    try {
+      if (typeof localStorage !== 'undefined') return localStorage;
+    } catch (_e) {}
+    return null;
+  }
+
+  let memoryCustomAvatars = {};
+
+  function loadCustomAvatars() {
+    const st = getSharedStorage();
+    if (st) {
+      try {
+        const raw = st.getItem(CUSTOM_AVATAR_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (isPlainObj(parsed)) {
+            memoryCustomAvatars = { ...parsed };
+            return memoryCustomAvatars;
+          }
+        }
+        return {};
+      } catch (_e) {}
+    }
+    return { ...memoryCustomAvatars };
+  }
+
+  function notifyAvatarChanged() {
+    const hw = getHostWindow();
+    const targets = new Set();
+    if (typeof window !== 'undefined') targets.add(window);
+    if (hw) targets.add(hw);
+    targets.forEach((win) => {
+      try {
+        if (typeof win.CustomEvent === 'function' && typeof win.dispatchEvent === 'function') {
+          win.dispatchEvent(new win.CustomEvent(AVATAR_SYNC_EVENT, { detail: { ts: Date.now() } }));
+        }
+      } catch (_e) {}
+    });
+  }
+
+  function saveCustomAvatars(obj) {
+    const next = isPlainObj(obj) ? { ...obj } : {};
+    memoryCustomAvatars = next;
+    const st = getSharedStorage();
+    if (st) {
+      try {
+        st.setItem(CUSTOM_AVATAR_STORAGE_KEY, JSON.stringify(next));
+      } catch (_e) {}
+    }
+    notifyAvatarChanged();
+    return next;
+  }
+
+  function setCustomAvatar(name, dataUrl) {
+    const base = resolveBaseName(name);
+    const map = loadCustomAvatars();
+    if (dataUrl) {
+      map[base] = dataUrl;
+      if (name && name !== base) map[name] = dataUrl;
+    } else {
+      delete map[base];
+      if (name) delete map[name];
+    }
+    return saveCustomAvatars(map);
+  }
+
+  function clearCustomAvatars() {
+    return saveCustomAvatars({});
+  }
+
+  function subscribeAvatarUpdates(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const hw = getHostWindow();
+    const onCustom = () => {
+      try { callback(); } catch (_e) {}
+    };
+    const onStorage = (ev) => {
+      if (!ev || !ev.key || ev.key === CUSTOM_AVATAR_STORAGE_KEY) {
+        try { callback(); } catch (_e) {}
+      }
+    };
+    const cleanups = [];
+    const bindTarget = (win) => {
+      if (!win || typeof win.addEventListener !== 'function') return;
+      try {
+        win.addEventListener(AVATAR_SYNC_EVENT, onCustom);
+        win.addEventListener('storage', onStorage);
+        cleanups.push(() => {
+          try { win.removeEventListener(AVATAR_SYNC_EVENT, onCustom); } catch (_e) {}
+          try { win.removeEventListener('storage', onStorage); } catch (_e) {}
+        });
+      } catch (_e) {}
+    };
+    if (typeof window !== 'undefined') bindTarget(window);
+    if (hw && hw !== window) bindTarget(hw);
+    return () => {
+      while (cleanups.length) cleanups.pop()();
+    };
+  }
+
+  function resolveBaseName(rawName, statData) {
+    const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    if (statData?.玩家?.基础档案?.姓名 === clean) return clean;
+    if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[clean]) return clean;
+    if (KNOWN_ROLE_HINTS[clean]) return clean;
+    if (clean.includes('·')) {
+      const tail = clean.split('·').pop().trim();
+      if (tail) {
+        if (statData?.玩家?.基础档案?.姓名 === tail) return tail;
+        if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[tail]) return tail;
+        if (KNOWN_ROLE_HINTS[tail]) return tail;
+        return tail;
+      }
+    }
+    return clean;
+  }
+
+  function hasDescriptiveText(obj) {
+    if (!isPlainObj(obj)) return false;
+    return Boolean(
+      (typeof obj.外貌衣着 === 'string' && obj.外貌衣着.trim())
+      || (isPlainObj(obj.外观) && ((obj.外观.外貌简述 && String(obj.外观.外貌简述).trim()) || (obj.外观.当前穿着 && String(obj.外观.当前穿着).trim())))
+    );
+  }
+
+  function resolveHintAndStateUrl(rawName, explicitHint, statData) {
+    const clean = String(rawName || '').trim();
+    const baseName = resolveBaseName(clean, statData);
+    let fromStat = null;
+    let stateUrl = '';
+
+    if (isPlainObj(statData)) {
+      const playerName = String(statData.玩家?.基础档案?.姓名 || '').trim();
+      if (playerName && (clean === playerName || baseName === playerName)) {
+        fromStat = statData.玩家;
+        if (typeof statData.玩家?.外观?.立绘 === 'string') {
+          stateUrl = statData.玩家.外观.立绘.trim();
+        }
+      } else if (isPlainObj(statData.角色)) {
+        const ch = statData.角色[clean] || statData.角色[baseName] || null;
+        if (isPlainObj(ch)) {
+          fromStat = ch;
+          if (typeof ch.立绘 === 'string') stateUrl = ch.立绘.trim();
+        }
+      }
+    }
+
+    if (!stateUrl && isPlainObj(explicitHint)) {
+      if (typeof explicitHint.立绘 === 'string' && explicitHint.立绘.trim()) {
+        stateUrl = explicitHint.立绘.trim();
+      } else if (typeof explicitHint.外观?.立绘 === 'string' && explicitHint.外观.立绘.trim()) {
+        stateUrl = explicitHint.外观.立绘.trim();
+      }
+    }
+
+    const fallback = KNOWN_ROLE_HINTS[baseName] || null;
+    // 优先级：真实 stat_data > 显式传入 hint > 原典兜底表（不覆盖真实外貌）
+    let mergedHint = null;
+    if (fromStat && hasDescriptiveText(fromStat)) {
+      mergedHint = isPlainObj(explicitHint) ? { ...explicitHint, ...fromStat } : fromStat;
+    } else if (isPlainObj(explicitHint) && hasDescriptiveText(explicitHint)) {
+      mergedHint = fromStat ? { ...fromStat, ...explicitHint } : explicitHint;
+    } else if (fallback) {
+      mergedHint = {
+        ...fallback,
+        ...(isPlainObj(explicitHint) ? explicitHint : {}),
+        ...(fromStat || {}),
+        外貌衣着: (fromStat?.外貌衣着 && String(fromStat.外貌衣着).trim())
+          || (explicitHint?.外貌衣着 && String(explicitHint.外貌衣着).trim())
+          || fallback.外貌衣着,
+        身份势力: (fromStat?.身份势力 && String(fromStat.身份势力).trim())
+          || (explicitHint?.身份势力 && String(explicitHint.身份势力).trim())
+          || fallback.身份势力,
+      };
+    } else {
+      mergedHint = fromStat || (isPlainObj(explicitHint) ? explicitHint : null);
+    }
+
+    return { baseName, hintObj: mergedHint, stateUrl };
+  }
+
+  function parseAppearanceProfile(rawName, hintObj) {
+    const baseName = resolveBaseName(rawName);
+    const h = hashNameStr(baseName || rawName);
+    const bodyParts = [];
+    const hairFirstParts = [];
+    const outfitParts = [];
+
+    if (isPlainObj(hintObj)) {
+      if (isPlainObj(hintObj.基础档案)) {
+        bodyParts.push(hintObj.基础档案.性别, hintObj.基础档案.种族, hintObj.基础档案.身份头衔);
+      }
+      if (isPlainObj(hintObj.外观)) {
+        if (hintObj.外观.外貌简述) {
+          bodyParts.push(hintObj.外观.外貌简述);
+          hairFirstParts.push(hintObj.外观.外貌简述);
+        }
+        if (hintObj.外观.当前穿着) {
+          bodyParts.push(hintObj.外观.当前穿着);
+          outfitParts.push(hintObj.外观.当前穿着);
+        }
+      }
+      if (hintObj.外貌衣着) {
+        bodyParts.push(hintObj.外貌衣着);
+        hairFirstParts.push(hintObj.外貌衣着);
+        outfitParts.push(hintObj.外貌衣着);
+      }
+      if (hintObj.身份势力) bodyParts.push(hintObj.身份势力);
+      if (hintObj.职务) bodyParts.push(hintObj.职务);
+      if (hintObj.简评) bodyParts.push(hintObj.简评);
+    }
+
+    const text = [baseName, ...bodyParts].filter(Boolean).join(' ');
+    const hairText = hairFirstParts.filter(Boolean).join(' ') || text;
+    const outfitText = outfitParts.filter(Boolean).join(' ') || text;
+
+    // 1. 性别识别（显式词 > 西幻常见人名尾字倾向 > 名字哈希兜底）
+    let gender = (h % 2 === 0) ? 'male' : 'female';
+    const explicitGender = String(hintObj?.基础档案?.性别 || '').trim();
+    if (/女/.test(explicitGender)) {
+      gender = 'female';
+    } else if (/男/.test(explicitGender)) {
+      gender = 'male';
+    } else if (/[女妹姐娘姨]|少女|修女|魔女|双马尾|礼裙|长裙|短裙|窈窕|丰腴|姑娘|学姐|女官|王女|女王|老奶|老婆婆|老妪|祭司|校官|魔王|创世主宰/.test(text)) {
+      gender = 'female';
+    } else if (/[男叔哥兄汉]|青年|少年|大叔|胡子|短须|战酋|铁匠|管家|老爷|先生|公子|大爷|退休|老[A-Za-z\u4e00-\u9fa5]/.test(text)) {
+      gender = 'male';
+    } else if (/[拉娜琳娅妮特亚音莉薇芙梅莎雅黛洛可塔]$/.test(baseName)) {
+      gender = 'female';
+    } else if (/[林多姆宾文尔克斯雷恩格德]$/.test(baseName)) {
+      gender = 'male';
+    }
+
+    // 2. 发色识别（优先匹配明确发色表达，防止服装颜色污染发色）
+    const fallbackHairs = gender === 'male'
+      ? ['brown', 'black', 'gold', 'gray', 'silver', 'red']
+      : ['brown', 'black', 'gold', 'red', 'silver', 'blue', 'green', 'purple'];
+    let hairColor = fallbackHairs[h % fallbackHairs.length];
+    if (/黑紫(?:色)?(?:长|短|微卷|波波)?发|紫发/.test(hairText)) hairColor = 'purple';
+    else if (/漆黑(?:长|短)?发|乌黑(?:柔顺|短|长|利落)?(?:的)?(?:头发|短发|长发|双马尾|马尾)|黑发|乌发|墨发/.test(hairText)) hairColor = 'black';
+    else if (/纯白(?:色)?(?:波波头)?(?:短|长)?发|银白|银灰|银发|白发/.test(hairText)) hairColor = 'silver';
+    else if (/雾蓝|蓝发|海蓝(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'blue';
+    else if (/浅?翠绿(?:色)?(?:长|短)?发|银绿|绿发/.test(hairText)) hairColor = 'green';
+    else if (/淡金(?:色)?(?:长|短)?发|金发|亚麻(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'gold';
+    else if (/酒红(?:色)?(?:长|短)?发|红褐(?:双马尾|长发|短发|浓密)|红发|赤发|绯红(?:长|短)?发|绯发/.test(hairText)) hairColor = 'red';
+    else if (/粉发|樱发/.test(hairText)) hairColor = 'pink';
+    else if (/浅?栗棕|棕褐|棕发|栗发|褐发/.test(hairText)) hairColor = 'brown';
+    else if (/灰发|退休|老[A-Za-z\u4e00-\u9fa5]/.test(text)) hairColor = 'gray';
+
+    // 3. 瞳色识别（优先明确瞳/眼/眸修饰，防止服饰“暗金/深红”等误污染）
+    const eyeKeys = Object.keys(PIX_EYE_RAMPS);
+    let eyeColor = eyeKeys[(h >>> 4) % eyeKeys.length];
+    if (/琥珀|金瞳|金色眼眸|暗金(?:瞳|眼|眸)/.test(text)) eyeColor = 'amber';
+    else if (/灰蓝(?:色)?(?:眼|瞳|眸)|天蓝(?:色)?(?:眼|瞳|眸)?|浅蓝(?:色)?(?:眼|瞳|眸)|蓝瞳|蓝眼|碧瞳/.test(text)) eyeColor = 'blue';
+    else if (/淡紫红(?:色)?(?:眼|瞳|眸)|紫瞳|紫眼|紫眸/.test(text)) eyeColor = 'purple';
+    else if (/浅绿(?:色)?(?:眼|瞳|眸)|碧绿(?:大)?(?:眼|瞳|眸)|绿瞳|翠瞳|绿眼/.test(text)) eyeColor = 'green';
+    else if (/猩红(?:竖)?(?:瞳|眼|眸)?|深红(?:色)?(?:猫)?(?:眼|瞳|眸)|红瞳|红眸|绯瞳|赤瞳/.test(text)) eyeColor = 'red';
+    else if (/冷灰(?:眼|瞳|眸)|灰眸|冷眸|银眸/.test(text)) eyeColor = 'gray';
+    else if (/黑眸|黑瞳|棕瞳/.test(text)) eyeColor = 'dark';
+
+    // 4. 发型识别
+    let hairStyle = gender === 'female'
+      ? (['long_wave', 'bob', 'ponytail', 'twin_tails'][(h >>> 8) % 4])
+      : (['short_messy', 'short_swept'][(h >>> 8) % 2]);
+    if (/双马尾/.test(text)) hairStyle = 'twin_tails';
+    else if (/波波头|齐耳/.test(text)) hairStyle = 'bob';
+    else if (/马尾/.test(text)) hairStyle = 'ponytail';
+    else if (/长发|及腰|垂至腰|垂过|低髻/.test(text)) hairStyle = 'long_wave';
+    else if (/短发/.test(text)) hairStyle = gender === 'female' ? 'bob' : 'short_swept';
+
+    // 5. 服装与主色识别
+    let outfit = gender === 'female' ? 'mage' : 'adventurer';
+    if (/修女|圣堂|教会/.test(text)) outfit = 'cleric';
+    else if (/骑士|银甲|轻甲|校官|军官|军服|军团|铁甲|卫兵|战酋|重装/.test(text)) outfit = 'armor';
+    else if (/法师|法袍|魔导|导师|学徒|礼服|礼裙|短裙|云纱|长袍|紫袍|议会|祭司|魔王|创世/.test(text)) outfit = 'mage';
+    else if (/旅人|冒险|风衣|围裙|商旅|商贩|掌柜|老板|锻造|麻布|猎/.test(text)) outfit = 'adventurer';
+
+    const outfitKeys = Object.keys(PIX_OUTFIT_RAMPS);
+    let outfitColor = outfitKeys[(h >>> 12) % outfitKeys.length];
+    if (/黑紫|紫袍|紫色(?:星纹)?法袍|深紫|蓝紫/.test(outfitText)) outfitColor = 'purple';
+    else if (/深灰|白银|银白|银甲|铁甲|铁护/.test(outfitText)) outfitColor = 'steel';
+    else if (/白底|修女袍|纯白鎏金|云纱|轻纱|珍珠/.test(outfitText)) outfitColor = 'cream';
+    else if (/黑金|黑灰|深色|黑袍/.test(outfitText)) outfitColor = 'black';
+    else if (/深蓝|蓝袍|海蓝|藏灰|灰蓝/.test(outfitText)) outfitColor = 'navy';
+    else if (/浅绿米白|叶纹|绿袍|绿衣|巡林/.test(outfitText)) outfitColor = 'green';
+    else if (/红披风|红衣|深红马甲|暗红/.test(outfitText)) outfitColor = 'red';
+    else if (/皮围裙|工匠围裙|商旅|麻布|棕|酒馆/.test(outfitText)) outfitColor = 'brown';
+
+    let trimColor = 'leather';
+    if (/金边|金纹|鎏金|暗金|黑金|礼服|圣堂|修女|议会|魔导|法袍|导师袍/.test(text) || outfit === 'cleric' || outfit === 'mage') trimColor = 'gold';
+    else if (/银白|白银|银甲|骑士|秘银/.test(text) || outfit === 'armor') trimColor = 'silver';
+    else if (/红披风|暗红滚边/.test(text)) trimColor = 'crimson';
+
+    // 6. 种族与配件识别
+    const acc = {
+      elf: /精灵|尖耳/.test(text),
+      beastEars: /猫耳|狐耳|狼耳|兽人|亚人/.test(text),
+      horns: /魔王|魔族|双角|尖刺王冠/.test(text),
+      witchHat: /尖顶帽|尖顶法帽|法帽|紫帽|巫师帽|法师帽/.test(text),
+      veil: /修女|头纱/.test(text),
+      beard: /胡子|短须|大胡子/.test(text),
+      glasses: /眼镜/.test(text),
+      ribbon: gender === 'female' && !/修女|军官|校官|魔王|骑士/.test(text) && ((h >>> 16) % 3 === 0 || /少女|礼裙|缎带/.test(text)),
+    };
+
+    const bgByOutfit = {
+      purple: ['#2b203d', '#130e1e'],
+      navy:   ['#1c2a40', '#0e1522'],
+      green:  ['#1d3125', '#0e1a13'],
+      red:    ['#391d22', '#180c0f'],
+      steel:  ['#242b3a', '#10141e'],
+      cream:  ['#312a21', '#17130e'],
+      brown:  ['#312218', '#160f0a'],
+      black:  ['#242430', '#101018'],
+      teal:   ['#18303b', '#0b171d'],
+    };
+
+    return {
+      gender,
+      hairColor,
+      eyeColor,
+      hairStyle,
+      outfit,
+      outfitColor,
+      trimColor,
+      accentColor: outfitColor === 'red' ? 'gold' : 'crimson',
+      acc,
+      bgGrad: bgByOutfit[outfitColor] || ['#282320', '#13100e'],
+    };
+  }
+
+  const PIX_SVG_CACHE = new Map();
+
+  function renderPixelAvatarSvg(rawName, hintObj, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const gridH = Number(o.gridH) || 32;
+    const displayW = Number(o.displayW || o.size) || 70;
+    const displayH = Number(o.displayH || o.size) || displayW;
+    const par = o.preserveAspectRatio || 'xMidYMid slice';
+
+    const baseName = resolveBaseName(rawName);
+    const profile = parseAppearanceProfile(baseName, hintObj);
+    const cacheKey = `${baseName}|${gridH}|${displayW}|${displayH}|${par}|${JSON.stringify(profile)}`;
+    if (PIX_SVG_CACHE.has(cacheKey)) return PIX_SVG_CACHE.get(cacheKey);
+
+    const w = 32;
+    const h = gridH;
+    const grid = Array.from({ length: h }, () => Array(w).fill(null));
+    const paint = (ox, oy, rows, legend) => {
+      for (let y = 0; y < rows.length; y++) {
+        const line = rows[y];
+        for (let x = 0; x < line.length; x++) {
+          const ch = line[x];
+          if (ch === '.' || ch === ' ') continue;
+          const gx = ox + x;
+          const gy = oy + y;
+          if (gy >= 0 && gy < h && gx >= 0 && gx < w) grid[gy][gx] = legend[ch] || ch;
+        }
+      }
+    };
+
+    const H = PIX_HAIR_RAMPS[profile.hairColor] || PIX_HAIR_RAMPS.brown;
+    const E = PIX_EYE_RAMPS[profile.eyeColor] || PIX_EYE_RAMPS.dark;
+    const C = PIX_OUTFIT_RAMPS[profile.outfitColor] || PIX_OUTFIT_RAMPS.green;
+    const T = PIX_TRIM_RAMPS[profile.trimColor] || PIX_TRIM_RAMPS.leather;
+    const R = PIX_TRIM_RAMPS[profile.accentColor] || PIX_TRIM_RAMPS.crimson;
+
+    const hairMap = { '0': H.h0, '1': H.h1, '2': H.h2, '3': H.h3, '4': H.h4 };
+    const skinMap = { '0': PIX_SKIN.s0, '1': PIX_SKIN.s1, '2': PIX_SKIN.s2, '3': PIX_SKIN.s3, O: PIX_SKIN.O };
+    const eyeMap  = { '0': E.e0, '1': E.e1, '2': E.e2, O: PIX_SKIN.O };
+    const bodyMap = {
+      '0': C.c0, '1': C.c1, '2': C.c2, '3': C.c3,
+      d: T.t0, t: T.t1, T: T.t2, u: PIX_SKIN.u1, U: PIX_SKIN.u0, s: PIX_SKIN.s2, R: R.t2, O: PIX_SKIN.O,
+    };
+
+    const hairSpec = PIX_HAIRS[profile.hairStyle] || PIX_HAIRS.short_messy;
+
+    // 1. 修女头纱底层 / 后发层
+    if (profile.acc.veil) {
+      paint(5, 3, [
+        '.....111111111111.....', '....12222222222221....', '...1222222222222221...', '...122............221...',
+        '..122..............221..', '..121..............121..', '..121..............121..', '..121..............121..',
+        '..121..............121..', '..121..............121..', '..121..............121..', '..111..............111..',
+        '...11..............11...', '...11..............11...',
+      ], { '1': '#c7bba6', '2': '#f2eadc' });
+    }
+    paint(hairSpec.backOx, hairSpec.backOy, hairSpec.back, hairMap);
+
+    // 2. 纤细外展服饰层
+    paint(3, 23, PIX_OUTFITS[profile.outfit] || PIX_OUTFITS.adventurer, bodyMap);
+
+    // 3. 脖子与 12px 瘦鹅蛋脸
+    paint(13, 22, PIX_NECK_SLIM, skinMap);
+    paint(8, 11, PIX_HEAD_SLIM, skinMap);
+
+    // 精灵尖耳
+    if (profile.acc.elf) {
+      paint(6, 14, ['32................23', '21................12'], skinMap);
+    }
+
+    // 4. 眼睛（含单边眼镜与胡须）
+    if (profile.gender === 'female') {
+      paint(11, 14, PIX_EYES_F, eyeMap);
+    } else {
+      paint(12, 14, PIX_EYES_M, eyeMap);
+    }
+    if (profile.acc.glasses) {
+      paint(17, 13, ['TTT', 'T.T', 'T.T', 'TTT'], { T: PIX_TRIM_RAMPS.gold.t2 });
+    }
+    if (profile.acc.beard) {
+      paint(11, 18, ['..111111..', '.12222221.', '..011110..'], hairMap);
+    }
+
+    // 5. 前发与刘海
+    paint(hairSpec.frontOx, hairSpec.frontOy, hairSpec.front, hairMap);
+
+    // 6. 顶饰：兽耳 / 魔角 / 巫师帽 / 蝴蝶结
+    if (profile.acc.beastEars) {
+      paint(7, 2, ['12..............21', '12p............p21', '122p..........p221'], { '1': H.h1, '2': H.h2, p: '#e8a5a8' });
+    }
+    if (profile.acc.horns) {
+      paint(6, 1, ['2...............2', '21.............12', '.21...........12.', '..10.........01..'], { '0': '#7a685c', '1': '#b8a596', '2': '#e8dfd5' });
+    }
+    if (profile.acc.witchHat) {
+      paint(5, 0, [
+        '..........21..........', '.........221..........', '........22211.........', '.......2222111........',
+        '......222221111.......', '.....1TTTTTTTT11......', '..122222222222222221..',
+      ], { '1': C.c1, '2': C.c2, T: PIX_TRIM_RAMPS.gold.t2 });
+    } else if (profile.acc.ribbon) {
+      paint(18, 5, ['.22.22', '21T212', '.2112.', '..1.1.'], { '1': R.t1, '2': R.t2, T: PIX_TRIM_RAMPS.gold.t2 });
+    }
+
+    // 7. 自动 1px 外轮廓深描边
+    const toOutline = [];
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (grid[y][x] !== null) continue;
+        for (const [dx, dy] of dirs) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h && grid[ny][nx] !== null && grid[ny][nx] !== PIX_SKIN.O) {
+            toOutline.push([x, y]);
+            break;
+          }
+        }
+      }
+    }
+    for (const [x, y] of toOutline) grid[y][x] = PIX_SKIN.O;
+
+    const rects = [];
+    for (let y = 0; y < h; y++) {
+      let x = 0;
+      while (x < w) {
+        const c = grid[y][x];
+        if (!c) { x++; continue; }
+        let run = 1;
+        while (x + run < w && grid[y][x + run] === c) run++;
+        rects.push(`<rect x="${x}" y="${y}" width="${run}" height="1" fill="${c}"/>`);
+        x += run;
+      }
+    }
+
+    const gid = `aurpx_${hashNameStr(cacheKey).toString(36)}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="aur-pixel-svg" viewBox="0 0 ${w} ${h}" width="${displayW}" height="${displayH}" preserveAspectRatio="${par}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${profile.bgGrad[0]}"/><stop offset="100%" stop-color="${profile.bgGrad[1]}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${gid})"/>${rects.join('')}</svg>`;
+    if (PIX_SVG_CACHE.size > 200) PIX_SVG_CACHE.clear();
+    PIX_SVG_CACHE.set(cacheKey, svg);
+    return svg;
+  }
+
+  function isSafeImageUrl(url) {
+    if (typeof url !== 'string') return false;
+    const s = url.trim();
+    if (!s) return false;
+    return /^(?:https?:\/\/|data:image\/|\.{0,2}\/)/i.test(s);
+  }
+
+  function resolveAvatar(rawName, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const clean = String(rawName || '').trim();
+    const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
+
+    const presetUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
+      || (isSafeImageUrl(stateUrl) && stateUrl)
+      || (isSafeImageUrl(CHAR_PORTRAIT_URLS[clean]) && CHAR_PORTRAIT_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_PORTRAIT_URLS[baseName]) && CHAR_PORTRAIT_URLS[baseName].trim())
+      || '';
+
+    if (presetUrl) {
+      return { mode: 'portrait', url: presetUrl, isPreset: true, isCustom: false, baseName, hintObj };
+    }
+
+    const customMap = loadCustomAvatars();
+    const rawCustom = (typeof customMap[clean] === 'string' && customMap[clean].trim())
+      || (typeof customMap[baseName] === 'string' && customMap[baseName].trim())
+      || '';
+    if (isSafeImageUrl(rawCustom)) {
+      return { mode: 'custom', url: rawCustom, isPreset: false, isCustom: true, baseName, hintObj };
+    }
+
+    return { mode: 'pixel', url: '', isPreset: false, isCustom: false, baseName, hintObj };
+  }
+
+  function renderAvatarInto(container, rawName, opts) {
+    if (!container) return null;
+    const o = isPlainObj(opts) ? opts : {};
+    const doc = container.ownerDocument || document;
+    const info = resolveAvatar(rawName, o);
+    const svgOpts = {
+      gridH: o.gridH || 32,
+      displayW: o.displayW || o.size || 70,
+      displayH: o.displayH || o.size || 70,
+      preserveAspectRatio: o.preserveAspectRatio || 'xMidYMid slice',
+    };
+
+    container.textContent = '';
+    if (info.url) {
+      const img = doc.createElement('img');
+      img.decoding = 'sync';
+      img.src = info.url;
+      img.alt = o.alt || `${rawName || info.baseName}头像`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = 'center top';
+      img.style.display = 'block';
+      img.addEventListener('error', () => {
+        container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+      });
+      container.appendChild(img);
+    } else {
+      container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+    }
+    return info;
+  }
+
+  const engine = {
+    CUSTOM_AVATAR_STORAGE_KEY,
+    AVATAR_SYNC_EVENT,
+    CHAR_PORTRAIT_URLS,
+    KNOWN_ROLE_HINTS,
+    PIX_HAIR_RAMPS,
+    PIX_EYE_RAMPS,
+    PIX_OUTFIT_RAMPS,
+    PIX_TRIM_RAMPS,
+    getHostWindow,
+    hashNameStr,
+    resolveBaseName,
+    resolveHintAndStateUrl,
+    parseAppearanceProfile,
+    renderPixelAvatarSvg,
+    loadCustomAvatars,
+    saveCustomAvatars,
+    setCustomAvatar,
+    clearCustomAvatars,
+    subscribeAvatarUpdates,
+    resolveAvatar,
+    renderAvatarInto,
+  };
+
+  globalThis.AurelianAvatarEngine = engine;
+})();
+
+    }
+/**
+ * 奥瑞利安大陆 · 世界地图校准坐标与风貌真相源
+ *
+ * 坐标系：基于 2560x1440（16:9，4856x2732 4K+ 拼合原图等比压制）的百分比坐标（x: 0~100, y: 0~100）。
+ * 所有坐标均对照 cards/aurelian/assets/ui/world-map.webp 实图地形逐一校准。
+ * 严守防剧透红线：东南远海雾区默认不暴露遗忘灰雾岛真相，仅保留海员雾海传闻。
+ */
+(() => {
+  'use strict';
+
+  const REGIONS = [
+    {
+      id: 'WB-05',
+      name: '奥斯兰王国',
+      shortName: '奥斯兰',
+      direction: '中西部麦浪平原',
+      faction: '奥斯兰王室 / 银盾骑士团',
+      climate: '四季分明 · 地脉平稳',
+      x: 35.8,
+      y: 55.6,
+      zoom: 2.05,
+      accent: '#d8b464',
+      icon: 'royal-castle',
+      summary: '盘踞大陆中西部连片麦浪平原与丘陵带，地脉温和平稳，农耕兴盛，正面扼守西北失魔裂谷南下的陆路豁口。',
+      traits: ['麦浪沃土', '银盾防线', '纯魔农耕'],
+      aliases: ['奥斯兰', '奥斯兰平原'],
+    },
+    {
+      id: 'WB-06',
+      name: '布兰德帝国',
+      shortName: '布兰德',
+      direction: '中北部寒林高地',
+      faction: '布兰德帝国军政体系',
+      climate: '长冬苦寒 · 硬矿丰富',
+      x: 45.2,
+      y: 29.8,
+      zoom: 2.1,
+      accent: '#98a9b8',
+      icon: 'iron-citadel',
+      summary: '坐落北境高地与针叶冻土边缘，紧邻失魔裂谷东侧与霜冠冰原南缘。农产贫瘠而军工强盛，城镇普遍实行魔晶配给与军团合击体制。',
+      traits: ['军团合击', '魔晶配给', '寒林高地'],
+      aliases: ['布兰德', '布兰德高地', '北境高地'],
+    },
+    {
+      id: 'WB-07',
+      name: '维斯塔法域',
+      shortName: '维斯塔',
+      direction: '中东部镜湖丘陵',
+      faction: '七塔议会 / 星穹总院',
+      climate: '温润清朗 · 魔泉充沛',
+      x: 56.5,
+      y: 54.4,
+      zoom: 2.2,
+      accent: '#6cc4e8',
+      icon: 'arcane-tower',
+      summary: '环绕大陆中部偏东的澄澈大湖与缓丘展开，地脉丰沛清澈，是全大陆魔法理论、高阶法阵工艺与学院试验风气最盛之地。',
+      traits: ['七塔学阀', '镜湖魔泉', '法阵工艺'],
+      aliases: ['维斯塔', '维斯塔大湖', '镜湖'],
+    },
+    {
+      id: 'WB-08',
+      name: '洛伦圣城',
+      shortName: '洛伦圣城',
+      direction: '中交界白石高地',
+      faction: '诸神教会（独立中立圣城邦）',
+      climate: '清朗温和 · 光属性地脉',
+      x: 50.8,
+      y: 64.2,
+      zoom: 2.35,
+      accent: '#f4e3b8',
+      icon: 'cathedral',
+      summary: '坐落在奥斯兰、维斯塔与梅尔维交界的白石台地上，全城以洁白石材筑就，是诸神教会总部与低级神明最常降世示谕的圣地。',
+      traits: ['中立圣邦', '光脉祈灯', '朝圣枢纽'],
+      aliases: ['洛伦', '洛伦白石高地', '圣城'],
+    },
+    {
+      id: 'WB-09',
+      name: '梅尔维自由同盟',
+      shortName: '梅尔维 / 晶海',
+      direction: '中南河谷至西南荒漠',
+      faction: '自治城邦 / 商会 / 冒险者总公会',
+      climate: '北温南酷热 · 烈阳晶矿',
+      x: 37.2,
+      y: 77.2,
+      zoom: 1.95,
+      accent: '#e8a954',
+      icon: 'oasis-palace',
+      summary: '北起中南肥沃河谷商道、西南延伸至流金晶海荒漠，不设君主而以强制灵识契约共治。绿洲靠折光结界聚水，沙海深处蕴藏烈阳魔晶矿。',
+      traits: ['契约共治', '流金晶海', '冒险总公会'],
+      aliases: ['梅尔维', '流金晶海', '流金晶海荒漠', '晶海荒漠'],
+    },
+    {
+      id: 'WB-10',
+      name: '霜冠冰原',
+      shortName: '霜冠冰原',
+      direction: '极北永冬冰原',
+      faction: '极北兽人部族联盟',
+      climate: '极寒永冬 · 恒光极幕',
+      x: 52.2,
+      y: 13.4,
+      zoom: 2.0,
+      accent: '#a9e2f5',
+      icon: 'ice-dome',
+      summary: '铺展在大陆极北寒带，常年覆雪结冰，高空悬垂冰光魔力凝成的恒光极幕。兽人部族依火脉温泉与背风冰谷筑冰晶穹屋过冬。',
+      traits: ['恒光极幕', '火脉温泉', '兽人部族'],
+      aliases: ['极北冰原', '冰原'],
+    },
+    {
+      id: 'WB-11',
+      name: '炉心山脊',
+      shortName: '炉心山脊',
+      direction: '西部火山脊脉',
+      faction: '炉心矮人铸炉氏族',
+      climate: '表寒腹炽 · 火土活地脉',
+      x: 18.2,
+      y: 54.6,
+      zoom: 2.15,
+      accent: '#e07a47',
+      icon: 'dwarf-forge',
+      summary: '纵贯大陆西部的险峻火山山脉，山表风雪严寒，山腹贯通炽热火土双地脉。矮人沿溶洞筑起层叠地下熔炉城邦，精于兵器与阵核锻造。',
+      traits: ['地下熔炉', '火土双脉', '魔轨货运'],
+      aliases: ['炉心', '矮人山脉'],
+    },
+    {
+      id: 'WB-12',
+      name: '苍穹古林',
+      shortName: '苍穹古林',
+      direction: '东部万米巨树林海',
+      faction: '精灵长老议会 / 林栖亚人',
+      climate: '湿热多雾 · 生命魔力最浓',
+      x: 78.8,
+      y: 45.2,
+      zoom: 2.0,
+      accent: '#76c47e',
+      icon: 'world-tree',
+      summary: '覆满大陆东部温热带山地与雾谷，生命属性魔力全大陆居首。万米星冠巨树矗立林海中央，夜间林谷飘浮柔和蓝绿荧光魔孢。',
+      traits: ['万米巨树', '生命魔脉', '荧光魔孢'],
+      aliases: ['古林', '精灵森林'],
+    },
+    {
+      id: 'WB-13',
+      name: '汐歌海湾',
+      shortName: '汐歌海湾',
+      direction: '东南暖海群岛',
+      faction: '海邦同盟 / 海裔氏族',
+      climate: '暖海季风 · 周期魔力潮汐',
+      x: 74.5,
+      y: 78.6,
+      zoom: 2.1,
+      accent: '#59c7c2',
+      icon: 'floating-port',
+      summary: '分布于大陆东南暖海群岛与风暴海峡间，受海底地脉牵引形成周期性魔力潮汐。浮岛母港随潮升降，外缘深海蕴藏高品深海魔珠。',
+      traits: ['魔力潮汐', '随潮浮港', '深海魔珠'],
+      aliases: ['汐歌群岛', '东南群岛'],
+    },
+    {
+      id: 'WB-14',
+      name: '失魔裂谷',
+      shortName: '失魔裂谷',
+      direction: '西北绝境边疆',
+      faction: '魔族势力 / 黑曜王庭',
+      climate: '魔砂肆虐 · 游走枯魔死域',
+      x: 21.8,
+      y: 26.8,
+      zoom: 2.05,
+      accent: '#c0717a',
+      icon: 'dark-citadel',
+      summary: '横亘西北尽头的断裂灰暗峡谷，地脉扭曲破碎，无规律游走着抽空环境魔力的枯魔死域，是全大陆最凶险的绝境边疆。',
+      traits: ['枯魔死域', '魔族王庭', '极危边疆'],
+      aliases: ['裂谷', '魔族领地'],
+    },
+  ];
+
+  // 全部 37 处 LOC- 地标（对照 world-map.webp 实图地形逐一校准）
+  const LOCATIONS = [
+    // WB-05 奥斯兰王国 (4)
+    {
+      id: 'LOC-05a',
+      regionId: 'WB-05',
+      name: '白狮王城',
+      kind: 'capital',
+      x: 34.2,
+      y: 52.6,
+      tags: ['王都', '银盾总署', '商路枢纽'],
+      summary: '坐落在奥斯兰腹地平原中央的河路交汇处，外围筑有刻满守护铭纹的白石城墙。王宫与银盾骑士团总署居于城心高台，夜间全城以光晶柱照亮。',
+      neighbors: ['LOC-05c', 'LOC-05d', 'LOC-11b', 'LOC-08a', 'LOC-09a'],
+    },
+    {
+      id: 'LOC-05b',
+      regionId: 'WB-05',
+      name: '断矛要塞',
+      kind: 'fortress',
+      x: 29.8,
+      y: 40.2,
+      tags: ['北境关隘', '聚能炮阵', '战备戒严'],
+      summary: '扼守奥斯兰西北边境山口与失魔裂谷南下主豁口，城垛密布重型聚能炮阵与警戒结界，由驭能与炼构法师昼夜轮值守备。',
+      neighbors: ['LOC-05c', 'LOC-14a'],
+    },
+    {
+      id: 'LOC-05c',
+      regionId: 'WB-05',
+      name: '灰麦镇',
+      kind: 'trade',
+      x: 31.4,
+      y: 46.5,
+      tags: ['官道驿镇', '银灰魔麦', '民风朴实'],
+      summary: '位于白狮王城通往西北边境官道中段，四周铺设低阶丰饶法阵的平坦麦田抽穗时泛着淡银灰光，是旅人与北行商队常用的落脚驿镇。',
+      neighbors: ['LOC-05a', 'LOC-05b', 'LOC-05d'],
+    },
+    {
+      id: 'LOC-05d',
+      regionId: 'WB-05',
+      name: '旧盾公墓原',
+      kind: 'wild',
+      x: 37.8,
+      y: 46.2,
+      tags: ['古战场坡', '骑士陵原', '朔月银辉'],
+      summary: '绵延于白狮王城东北丘陵荒坡，埋葬历代抗魔阵亡的体魔骑士。残破附魔兵刃与体魔气息沉淀土石，阴雨朔月之夜常浮现微弱银白荧光。',
+      neighbors: ['LOC-05a', 'LOC-05c', 'LOC-07c'],
+    },
+
+    // WB-06 布兰德帝国 (4)
+    {
+      id: 'LOC-06a',
+      regionId: 'WB-06',
+      name: '铁棘帝都',
+      kind: 'capital',
+      x: 45.6,
+      y: 31.8,
+      tags: ['帝都', '阶梯要塞', '储能尖塔'],
+      summary: '沿中北部山地咽喉修筑的黑灰巨石阶梯都城，矗立多座军用储能晶石充能尖塔，街区规划方正严整，巡逻军团纪律森严。',
+      neighbors: ['LOC-06b', 'LOC-06c', 'LOC-06d', 'LOC-07d'],
+    },
+    {
+      id: 'LOC-06b',
+      regionId: 'WB-06',
+      name: '霜牙关',
+      kind: 'fortress',
+      x: 49.5,
+      y: 21.8,
+      tags: ['极北雄关', '冻石双墙', '合击基座'],
+      summary: '楔在布兰德极北山口、紧贴霜冠冰原南缘的双层冻石雄关。关墙终年覆雪，高塔燃有火脉晶炉驱寒，沿墙密布军团合击法阵导流基座。',
+      neighbors: ['LOC-06a', 'LOC-10d', 'LOC-10a'],
+    },
+    {
+      id: 'LOC-06c',
+      regionId: 'WB-06',
+      name: '熔钢堡',
+      kind: 'forge',
+      x: 39.2,
+      y: 32.8,
+      tags: ['军工重镇', '合击演训', '炼构工坊'],
+      summary: '盘踞铁棘帝都西侧冷风高原，汇聚帝国最大规模的标准化炼构工坊与合击法阵演训场，终日回荡操练号令与铭纹批量刻录轰鸣。',
+      neighbors: ['LOC-06a', 'LOC-06d'],
+    },
+    {
+      id: 'LOC-06d',
+      regionId: 'WB-06',
+      name: '灰桦配给镇',
+      kind: 'trade',
+      x: 42.4,
+      y: 24.4,
+      tags: ['林谷边镇', '配给钟塔', '伐木转运'],
+      summary: '深藏北境针叶与白桦林交错的山谷中，以伐木和魔晶转运为生。镇口立有魔晶配给钟塔，居民按月凭魔纹牌定额领取取暖晶石。',
+      neighbors: ['LOC-06a', 'LOC-06c', 'LOC-10d'],
+    },
+
+    // WB-07 维斯塔法域 (4)
+    {
+      id: 'LOC-07a',
+      regionId: 'WB-07',
+      name: '镜湖悬塔都',
+      kind: 'capital',
+      x: 56.4,
+      y: 47.7,
+      tags: ['法域首府', '七塔悬空', '魔泉喷涌'],
+      summary: '维斯塔法域首都。大湖中央充沛魔泉将七座学派白石高塔托离湖面，塔间由防风浮力石桥相连，入夜光晶灯影倒映如星沉镜湖。',
+      neighbors: ['LOC-07b', 'LOC-07c', 'LOC-07d'],
+    },
+    {
+      id: 'LOC-07b',
+      regionId: 'WB-07',
+      name: '星穹总院',
+      kind: 'arcane',
+      x: 61.9,
+      y: 47.4,
+      tags: ['最高学府', '炼金温室', '露天演法场'],
+      summary: '坐落镜湖东岸缓坡，是全大陆声誉最高的综合魔法学院。古典尖顶礼堂、环形炼金温室与演法场错落其间，兼收王公贵胄与寒门天才。',
+      neighbors: ['LOC-07a', 'LOC-12c', 'LOC-08d'],
+    },
+    {
+      id: 'LOC-07c',
+      regionId: 'WB-07',
+      name: '碎砖巷',
+      kind: 'trade',
+      x: 50.4,
+      y: 48.6,
+      tags: ['湖岸下城', '魔导杂货', '实验市井'],
+      summary: '沿镜湖西岸货运码头铺开的自由魔导杂货街区。早年炼金坊屡次炸毁路面、居民索性以碎魔石重铺巷道，窄巷上空悬满廉价光晶灯串。',
+      neighbors: ['LOC-07a', 'LOC-05d', 'LOC-08a'],
+    },
+    {
+      id: 'LOC-07d',
+      regionId: 'WB-07',
+      name: '静水观测所',
+      kind: 'arcane',
+      x: 55.6,
+      y: 39.2,
+      tags: ['灵识禁岛', '铜环石塔', '雾岸结界'],
+      summary: '孤悬镜湖北侧常年雾气弥漫的石岛，由灵识系元老直管。岛心立有嵌满铜质共鸣环的无窗圆石塔，湖岸常驻警戒结界隔绝闲杂渡船。',
+      neighbors: ['LOC-07a', 'LOC-06a'],
+    },
+
+    // WB-08 洛伦圣城 (4)
+    {
+      id: 'LOC-08a',
+      regionId: 'WB-08',
+      name: '白羽大圣堂',
+      kind: 'holy',
+      x: 48.2,
+      y: 62.6,
+      tags: ['教会中枢', '白晶羽穹', '神谕圣所'],
+      summary: '矗立洛伦最高白石坡顶，穹顶以半透明白晶拼成展翼羽纹，白日折射天光、入夜借光脉泛柔辉，是低级神明最常降谕之处。',
+      neighbors: ['LOC-08b', 'LOC-05a', 'LOC-07c'],
+    },
+    {
+      id: 'LOC-08b',
+      regionId: 'WB-08',
+      name: '神谕广场',
+      kind: 'holy',
+      x: 51.8,
+      y: 65.5,
+      tags: ['朝圣广场', '祈光喷泉', '使节云集'],
+      summary: '铺设在白羽大圣堂正下方阶梯前的开阔白石广场，环立诸神徽记喷泉与祈光柱，每日汇集各国朝圣者、使节车队与流浪治愈师。',
+      neighbors: ['LOC-08a', 'LOC-08c', 'LOC-08d'],
+    },
+    {
+      id: 'LOC-08c',
+      regionId: 'WB-08',
+      name: '慈光济世院',
+      kind: 'holy',
+      x: 53.8,
+      y: 71.2,
+      tags: ['生机疗愈', '魔药温室', '教会直辖'],
+      summary: '坐落圣城南区，是全大陆规模最大的生机疗愈中心。院内光晶回廊与大型魔药温室相连，汇集大批精于调理生命魔源的高阶生机法师。',
+      neighbors: ['LOC-08b', 'LOC-09d', 'LOC-13a'],
+    },
+    {
+      id: 'LOC-08d',
+      regionId: 'WB-08',
+      name: '晨钟修道院',
+      kind: 'holy',
+      x: 57.6,
+      y: 65.4,
+      tags: ['静修山谷', '聚光魔钟', '草药果园'],
+      summary: '隐于洛伦东侧草木葱郁的山谷中，藤蔓爬满旧白石墙与草药圃，远离大圣堂繁文缛节，每日仅于拂晓敲响一声清越聚光魔钟。',
+      neighbors: ['LOC-08b', 'LOC-07b', 'LOC-13a'],
+    },
+
+    // WB-09 梅尔维自由同盟 · 流金晶海 (4)
+    {
+      id: 'LOC-09a',
+      regionId: 'WB-09',
+      name: '百铃自由城',
+      kind: 'capital',
+      x: 35.8,
+      y: 62.8,
+      tags: ['河谷商都', '传讯铜铃', '冒险总公会'],
+      summary: '扼守梅尔维北部肥沃河谷水陆枢纽，街口高塔悬满刻有风魔与灵识传讯纹的青铜铃，整点报时与紧急通告随风传遍全城。',
+      neighbors: ['LOC-05a', 'LOC-09d', 'LOC-08a'],
+    },
+    {
+      id: 'LOC-09b',
+      regionId: 'WB-09',
+      name: '金沙蜃楼城',
+      kind: 'capital',
+      x: 41.8,
+      y: 84.2,
+      tags: ['晶海绿洲', '折光结界', '商队中转'],
+      summary: '坐落流金晶海中央天然绿洲，全城上空撑起巨大虹彩折光遮阳结界，远望如沙海热浪上的蜃楼，内有深层聚水阵维系清凉不夜城。',
+      neighbors: ['LOC-09d', 'LOC-09c'],
+    },
+    {
+      id: 'LOC-09c',
+      regionId: 'WB-09',
+      name: '赤井矿区',
+      kind: 'forge',
+      x: 30.2,
+      y: 82.2,
+      tags: ['烈阳晶矿', '赤岩峡谷', '高危采晶'],
+      summary: '深藏流金晶海赤红岩谷带，围绕成排直探地脉的烈阳魔晶采晶高塔长成大型荒漠矿镇。风沙夹带浓郁火魔力与晶尘，回报丰厚而风险极高。',
+      neighbors: ['LOC-09b'],
+    },
+    {
+      id: 'LOC-09d',
+      regionId: 'WB-09',
+      name: '骰子桥镇',
+      kind: 'trade',
+      x: 40.6,
+      y: 68.4,
+      tags: ['契约石桥', '灵识公证', '沙路门户'],
+      summary: '跨建在河谷商道入漠必经石桥两岸，桥头立着六面骰子形灵识公证碑。商旅纠纷与彩头只要当碑立契，即可依约在桥面决断履约。',
+      neighbors: ['LOC-09a', 'LOC-09b', 'LOC-08c'],
+    },
+
+    // WB-10 霜冠冰原 (4)
+    {
+      id: 'LOC-10a',
+      regionId: 'WB-10',
+      name: '热泉穹顶城',
+      kind: 'capital',
+      x: 53.8,
+      y: 14.8,
+      tags: ['冰原主城', '火脉温泉', '冰砖穹顶'],
+      summary: '建于霜冠冰原最大火脉温泉群上，是兽人部族冬日议事与物资集散核心。透明厚冰砖配聚温法阵连成穹顶，抬头即见高空恒光极幕。',
+      neighbors: ['LOC-10b', 'LOC-10c', 'LOC-10d', 'LOC-06b'],
+    },
+    {
+      id: 'LOC-10b',
+      regionId: 'WB-10',
+      name: '极光冰湖',
+      kind: 'wild',
+      x: 45.2,
+      y: 9.8,
+      tags: ['冰光奇观', '极光冰晶', '永冻镜湖'],
+      summary: '位于冰原北腹、恒光极幕垂落最低处的永冻镜面巨湖。极光爆发之夜，冰光魔力垂落湖面，在冰缝与湖底析出高纯天然极光冰晶。',
+      neighbors: ['LOC-10a'],
+    },
+    {
+      id: 'LOC-10c',
+      regionId: 'WB-10',
+      name: '风吼战坪',
+      kind: 'fortress',
+      x: 61.5,
+      y: 16.5,
+      tags: ['部族圣场', '体魔试炼', '风啸雪谷'],
+      summary: '冰原东侧被冰崖半围的宽阔雪谷，北风穿崖如群兽咆哮。此处是兽人各部族排定联盟席次、裁决恩怨与举行成年体魔试炼的圣场。',
+      neighbors: ['LOC-10a'],
+    },
+    {
+      id: 'LOC-10d',
+      regionId: 'WB-10',
+      name: '白毛皮集市',
+      kind: 'trade',
+      x: 42.2,
+      y: 18.2,
+      tags: ['北境边贸', '毛皮帐城', '灰市交换'],
+      summary: '设在冰原南缘、紧邻霜牙关的避风雪坡。风雪稍歇时数百顶白毛皮帐篷连片支起，成为兽人氏族与南方商队最活跃的灰色边贸市场。',
+      neighbors: ['LOC-10a', 'LOC-06b', 'LOC-06d'],
+    },
+
+    // WB-11 炉心山脊 (3)
+    {
+      id: 'LOC-11a',
+      regionId: 'WB-11',
+      name: '地心悬日熔炉',
+      kind: 'capital',
+      x: 17.6,
+      y: 54.0,
+      tags: ['矮人王都', '悬空光火晶', '百座铸坊'],
+      summary: '凿空主火山腹与火土活地脉建成的矮人地下王都。穹顶悬垂巨型光火魔晶散发明亮暖金光辉，照彻沿崖壁层叠排开的百座锻造工坊。',
+      neighbors: ['LOC-11b', 'LOC-11c'],
+    },
+    {
+      id: 'LOC-11b',
+      regionId: 'WB-11',
+      name: '千级魔轨栈道',
+      kind: 'trade',
+      x: 23.4,
+      y: 52.4,
+      tags: ['悬崖商道', '浮石升降', '货运咽喉'],
+      summary: '盘绕炉心山脊东侧绝壁的对外交通命脉，依托嵌壁浮石升降法阵与牵引石轨运转，满载兵器、矿石与矮人麦酒的石台在云雾崖间起落。',
+      neighbors: ['LOC-11a', 'LOC-05a'],
+    },
+    {
+      id: 'LOC-11c',
+      regionId: 'WB-11',
+      name: '黑锤试验坑',
+      kind: 'forge',
+      x: 20.6,
+      y: 63.4,
+      tags: ['高压地裂', '防爆试场', '超规阵核'],
+      summary: '深埋地下王都最底层火山高压裂谷中，四周砌有数丈吸魔黑岩防爆壁，专供铸炉氏族测试超规格城防阵核、攻城械与不稳定新铭纹。',
+      neighbors: ['LOC-11a'],
+    },
+
+    // WB-12 苍穹古林 (4)
+    {
+      id: 'LOC-12a',
+      regionId: 'WB-12',
+      name: '星冠巨树城',
+      kind: 'capital',
+      x: 78.2,
+      y: 44.5,
+      tags: ['精灵王城', '万米活树', '枝室藤桥'],
+      summary: '依附苍穹古林中央万米活体巨树生长而成的精灵王城。树干流淌液态生命魔力，层叠木质庭院、垂花露台与柔光藤桥如星冠悬于林海。',
+      neighbors: ['LOC-12b', 'LOC-12c', 'LOC-12d'],
+    },
+    {
+      id: 'LOC-12b',
+      regionId: 'WB-12',
+      name: '荧光浮孢谷',
+      kind: 'wild',
+      x: 75.8,
+      y: 56.4,
+      tags: ['雾林光海', '稀世灵药', '魔源修补'],
+      summary: '深藏古林南腹雾谷，生命魔力极为稠密。入夜巨蕈与灵植释放漫天蓝绿荧光魔孢，将幽谷化作温柔光海，孕育多种可补魔源的稀世药材。',
+      neighbors: ['LOC-12a', 'LOC-13a'],
+    },
+    {
+      id: 'LOC-12c',
+      regionId: 'WB-12',
+      name: '外客树桥镇',
+      kind: 'trade',
+      x: 68.8,
+      y: 48.2,
+      tags: ['边贸树桥', '巡林哨卡', '外族窗口'],
+      summary: '架在古林西缘界河巨榕枝干与藤桥之上，是精灵林域唯一准许外族商队常态通行的边贸口岸；无长老特许令者止步于树桥东端哨卡。',
+      neighbors: ['LOC-12a', 'LOC-07b'],
+    },
+    {
+      id: 'LOC-12d',
+      regionId: 'WB-12',
+      name: '枯根禁林',
+      kind: 'wild',
+      x: 82.6,
+      y: 29.5,
+      tags: ['生机衰败', '灰裂枯木', '异常禁带'],
+      summary: '位于古林东北边缘的异常衰败林带，古木干裂发灰、荧光魔孢绝迹，盘结气根冰凉干涩，生机魔力正缓慢而顽固地流失。',
+      neighbors: ['LOC-12a'],
+    },
+
+    // WB-13 汐歌海湾 (3)
+    {
+      id: 'LOC-13a',
+      regionId: 'WB-13',
+      name: '潮汐浮港',
+      kind: 'capital',
+      x: 73.2,
+      y: 77.6,
+      tags: ['海邦母港', '锁链浮礁', '远洋帆船'],
+      summary: '坐落汐歌海湾核心群岛间，数十块嵌有浮力稳流法阵的巨型浮礁以锁链相连，随魔力潮汐平稳升降，是海邦同盟最大的远洋母港。',
+      neighbors: ['LOC-13b', 'LOC-13c', 'LOC-08c', 'LOC-08d', 'LOC-12b'],
+    },
+    {
+      id: 'LOC-13b',
+      regionId: 'WB-13',
+      name: '沉渊明珠海沟',
+      kind: 'wild',
+      x: 66.2,
+      y: 85.4,
+      tags: ['水雷地裂', '深海魔珠', '海裔圣域'],
+      summary: '横亘海湾外缘深海的水雷双脉大裂谷，漆黑岩壁闪烁幽蓝电弧与冷冽珠光，盛产高品深海魔珠，也是海裔水下大氏族世代守护的外屏。',
+      neighbors: ['LOC-13a'],
+    },
+    {
+      id: 'LOC-13c',
+      regionId: 'WB-13',
+      name: '雾帆酒馆岛',
+      kind: 'trade',
+      x: 83.2,
+      y: 80.5,
+      tags: ['航线尽头', '倒扣船壳酒馆', '破雾灯塔'],
+      summary: '孤悬东南航线最外端，再往东南即是罗盘频频失灵的浓雾远海。岛上木屋环绕一座退役魔导帆船船壳改建的酒馆，灯塔昼夜燃着橙光晶火。',
+      neighbors: ['LOC-13a'],
+    },
+
+    // WB-14 失魔裂谷 (3)
+    {
+      id: 'LOC-14a',
+      regionId: 'WB-14',
+      name: '灰烬前哨',
+      kind: 'trade',
+      x: 28.4,
+      y: 34.4,
+      tags: ['三不管前沿', '探魔风标', '黑市营地'],
+      summary: '坐落裂谷东南外缘碎石坡、人族防线之外的法外营地，聚集亡命冒险者、战地探子与黑市商贩，外围插满预警枯魔死域漂移的探魔风标。',
+      neighbors: ['LOC-05b', 'LOC-14b'],
+    },
+    {
+      id: 'LOC-14b',
+      regionId: 'WB-14',
+      name: '碎晶荒原',
+      kind: 'wild',
+      x: 23.6,
+      y: 28.8,
+      tags: ['魔砂风暴', '变异晶脉', '古战残骸'],
+      summary: '横亘裂谷中段的紫黑魔砂荒原，干裂地表裸露畸变断裂晶脉，埋藏历代远征军与魔族留下的残旗、碎甲及高阶变异魔晶。',
+      neighbors: ['LOC-14a', 'LOC-14c'],
+    },
+    {
+      id: 'LOC-14c',
+      regionId: 'WB-14',
+      name: '黑曜王庭',
+      kind: 'capital',
+      x: 16.4,
+      y: 22.8,
+      tags: ['魔族中枢', '死脉之眼', '暗紫魔云'],
+      summary: '矗立裂谷最深处死脉之眼上的黑曜魔岩尖塔群，高空常年笼罩沉重暗紫魔云，剧烈魔压与枯魔环境令寻常法师连外围数十里都难以逼近。',
+      neighbors: ['LOC-14b'],
+    },
+  ];
+
+  // 东南远海防剧透浓雾区（绝不提及岛内真相）
+  const FOG_ZONE = {
+    id: 'FOG-SE',
+    name: '东南未知雾海',
+    subtitle: '罗盘失灵 · 浓雾封锁',
+    x: 91.2,
+    y: 88.2,
+    cx: 1480,
+    cy: 792,
+    summary: '越过雾帆酒馆岛向东南远海驶去，海面终年被浓稠白雾封锁。寻常商船靠近后罗盘魔纹纷纷失灵，往往在毫无察觉间被洋流与迷雾引回外海。',
+    rumor: '水手酒馆里流传着“雾墙尽头藏着一座无人禁忌孤岛”的旧闻，但迄今无人能带回确凿海图。',
+    traits: ['航图空白', '魔纹失灵', '传闻禁海'],
+  };
+
+  // 矢量商路与海航线（基于 1600x900 坐标系，二次贝塞尔控制点自然贴合实图河谷与海湾）
+  const ROUTES = [
+    // 西部至王城至中交界主商道
+    { from: 'LOC-11a', to: 'LOC-11b', type: 'land', ctrl: [20.5, 53.0] },
+    { from: 'LOC-11b', to: 'LOC-05a', type: 'land', ctrl: [28.8, 52.0] },
+    { from: 'LOC-05a', to: 'LOC-05c', type: 'land', ctrl: [32.6, 49.4] },
+    { from: 'LOC-05c', to: 'LOC-05b', type: 'land', ctrl: [30.2, 43.4] },
+    { from: 'LOC-05b', to: 'LOC-14a', type: 'hazard', ctrl: [29.2, 37.2] },
+    { from: 'LOC-14a', to: 'LOC-14b', type: 'hazard', ctrl: [26.0, 31.6] },
+    { from: 'LOC-14b', to: 'LOC-14c', type: 'hazard', ctrl: [19.8, 25.8] },
+    // 中部平原至镜湖、圣城、古林
+    { from: 'LOC-05a', to: 'LOC-07c', type: 'land', ctrl: [43.2, 51.4] },
+    { from: 'LOC-07c', to: 'LOC-07a', type: 'sea', ctrl: [53.4, 48.0] },
+    { from: 'LOC-07a', to: 'LOC-07b', type: 'sea', ctrl: [59.2, 47.4] },
+    { from: 'LOC-07b', to: 'LOC-12c', type: 'land', ctrl: [65.4, 46.8] },
+    { from: 'LOC-12c', to: 'LOC-12a', type: 'land', ctrl: [73.4, 46.2] },
+    { from: 'LOC-05a', to: 'LOC-08a', type: 'land', ctrl: [41.8, 58.2] },
+    { from: 'LOC-08a', to: 'LOC-08b', type: 'land', ctrl: [50.0, 64.0] },
+    { from: 'LOC-08b', to: 'LOC-08d', type: 'land', ctrl: [54.8, 65.8] },
+    { from: 'LOC-08d', to: 'LOC-07b', type: 'land', ctrl: [61.2, 56.6] },
+    // 南行商路至河谷与流金晶海
+    { from: 'LOC-05a', to: 'LOC-09a', type: 'land', ctrl: [34.6, 57.8] },
+    { from: 'LOC-09a', to: 'LOC-09d', type: 'land', ctrl: [38.2, 65.8] },
+    { from: 'LOC-09d', to: 'LOC-08c', type: 'land', ctrl: [47.2, 70.4] },
+    { from: 'LOC-09d', to: 'LOC-09b', type: 'land', ctrl: [42.6, 76.4] },
+    { from: 'LOC-09b', to: 'LOC-09c', type: 'land', ctrl: [36.0, 83.6] },
+    // 北行商道至布兰德帝国与霜冠冰原
+    { from: 'LOC-07d', to: 'LOC-06a', type: 'land', ctrl: [50.4, 35.6] },
+    { from: 'LOC-06a', to: 'LOC-06c', type: 'land', ctrl: [42.4, 32.0] },
+    { from: 'LOC-06a', to: 'LOC-06b', type: 'land', ctrl: [48.2, 26.8] },
+    { from: 'LOC-06b', to: 'LOC-10d', type: 'land', ctrl: [45.6, 19.6] },
+    { from: 'LOC-06b', to: 'LOC-10a', type: 'land', ctrl: [52.2, 18.0] },
+    // 东南海港与海航线
+    { from: 'LOC-08c', to: 'LOC-13a', type: 'land', ctrl: [63.5, 73.6] },
+    { from: 'LOC-13a', to: 'LOC-13b', type: 'sea', ctrl: [69.4, 81.8] },
+    { from: 'LOC-13a', to: 'LOC-13c', type: 'sea', ctrl: [78.4, 79.4] },
+    { from: 'LOC-13c', to: 'FOG-SE', type: 'fog', ctrl: [87.4, 84.4] },
+  ];
+
+  // 37 处 LOC- 专属手绘建筑图章映射（对应 assets/ui/map-icons/icon-<key>.webp）
+  const ICON_BASE = '../../assets/ui/map-icons/';
+  const LOC_ICON_MAP = {
+    'LOC-05a': 'royal-castle',
+    'LOC-05b': 'iron-citadel',
+    'LOC-05c': 'trade-town',
+    'LOC-05d': 'mystic-landmark',
+    'LOC-06a': 'iron-citadel',
+    'LOC-06b': 'iron-citadel',
+    'LOC-06c': 'dwarf-forge',
+    'LOC-06d': 'ice-dome',
+    'LOC-07a': 'arcane-tower',
+    'LOC-07b': 'arcane-tower',
+    'LOC-07c': 'trade-town',
+    'LOC-07d': 'arcane-tower',
+    'LOC-08a': 'cathedral',
+    'LOC-08b': 'cathedral',
+    'LOC-08c': 'cathedral',
+    'LOC-08d': 'cathedral',
+    'LOC-09a': 'trade-town',
+    'LOC-09b': 'oasis-palace',
+    'LOC-09c': 'dwarf-forge',
+    'LOC-09d': 'trade-town',
+    'LOC-10a': 'ice-dome',
+    'LOC-10b': 'mystic-landmark',
+    'LOC-10c': 'ice-dome',
+    'LOC-10d': 'trade-town',
+    'LOC-11a': 'dwarf-forge',
+    'LOC-11b': 'dwarf-forge',
+    'LOC-11c': 'dwarf-forge',
+    'LOC-12a': 'world-tree',
+    'LOC-12b': 'mystic-landmark',
+    'LOC-12c': 'trade-town',
+    'LOC-12d': 'mystic-landmark',
+    'LOC-13a': 'floating-port',
+    'LOC-13b': 'mystic-landmark',
+    'LOC-13c': 'floating-port',
+    'LOC-14a': 'dark-citadel',
+    'LOC-14b': 'mystic-landmark',
+    'LOC-14c': 'dark-citadel',
+  };
+
+  for (const loc of LOCATIONS) {
+    loc.icon = LOC_ICON_MAP[loc.id] || 'trade-town';
+  }
+
+  function resolveOrbAsset(relPath) {
+    if (typeof window !== 'undefined' && typeof window.__aurelianResolveOrbAsset === 'function') {
+      return window.__aurelianResolveOrbAsset(relPath);
+    }
+    return relPath;
+  }
+
+  function getIconUrl(iconKey) {
+    return resolveOrbAsset(`${ICON_BASE}icon-${iconKey || 'trade-town'}.webp`);
+  }
+
+  const regionById = new Map(REGIONS.map((r) => [r.id, r]));
+  const locationById = new Map(LOCATIONS.map((l) => [l.id, l]));
+
+  /**
+   * 将 MVU 自由文本地点字符串（如 "灰麦镇"、"维斯塔法域·星穹总院"、"流金晶海"）
+   * 确定性地解析到 37 处 LOC- 或 10 大区坐标。
+   */
+  function resolvePlace(placeText, regionHint) {
+    const text = String(placeText || '').trim();
+    const hint = String(regionHint || '').trim();
+
+    if (hint === '遗忘灰雾岛' || text.includes('遗忘灰雾岛') || hint === '远海旅途' || text.includes('未知雾海')) {
+      return {
+        type: 'fog',
+        id: FOG_ZONE.id,
+        regionId: null,
+        name: text || hint || FOG_ZONE.name,
+        x: FOG_ZONE.x,
+        y: FOG_ZONE.y,
+      };
+    }
+
+    // 1. 优先匹配 37 处精确 LOC- 名称（按名称长度降序避免短词误抢）
+    const sortedLocs = [...LOCATIONS].sort((a, b) => b.name.length - a.name.length);
+    for (const loc of sortedLocs) {
+      if (text && (text === loc.name || text.includes(loc.name))) {
+        return { type: 'loc', id: loc.id, regionId: loc.regionId, name: loc.name, x: loc.x, y: loc.y };
+      }
+    }
+
+    // 2. 次优匹配 10 大区名称或别名
+    for (const reg of REGIONS) {
+      const candidates = [reg.name, ...(reg.aliases || [])];
+      if (text && candidates.some((c) => text.includes(c))) {
+        return { type: 'region', id: reg.id, regionId: reg.id, name: reg.name, x: reg.x, y: reg.y };
+      }
+    }
+
+    // 3. 兜底匹配 regionHint
+    if (hint) {
+      for (const reg of REGIONS) {
+        const candidates = [reg.name, ...(reg.aliases || [])];
+        if (candidates.some((c) => hint.includes(c))) {
+          return { type: 'region', id: reg.id, regionId: reg.id, name: reg.name, x: reg.x, y: reg.y };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function getPointCoords(id) {
+    if (id === FOG_ZONE.id) return { x: FOG_ZONE.x, y: FOG_ZONE.y };
+    const loc = locationById.get(id);
+    if (loc) return { x: loc.x, y: loc.y };
+    const reg = regionById.get(id);
+    if (reg) return { x: reg.x, y: reg.y };
+    return null;
+  }
+
+  // 3 套对齐 zod_schema.js 真实结构的离线预览样例态（零虚构字段）
+  const PREVIEW_STATES = {
+    rich: {
+      label: '丰富游玩态（5人·2产业）',
+      世界: {
+        日期: '星历 742 年 4 月 12 日',
+        时段: '黄昏',
+        天气: '晴朗微风',
+        当前大区: '奥斯兰王国',
+        当前地点: '灰麦镇',
+        近期动向: [
+          '断矛要塞近旬截获两股自失魔裂谷外逸的游荡魔潮，北行商路盘查收紧。',
+          '星穹总院秋季新生魔源测验放榜，碎砖巷魔导耗材价格小幅上扬。',
+          '潮汐浮港迎来大魔潮商汛，来自百铃自由城的晶石商队陆续抵港。',
+        ],
+      },
+      玩家: {
+        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: '二阶驭能旅人', 声望: 145 },
+        外观: { 外貌简述: '深褐短发年轻旅人，琥珀眼眸', 当前穿着: '深棕镶金边风尘旅袍' },
+      },
+      角色: {
+        阿黛拉: {
+          在场: true,
+          现场立场: '同行',
+          身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
+          战力简档: { 魔力阶位: 3, 分支属性: '体魔 · 守御', 代表能力: ['银盾冲锋'] },
+          当前状态: '陪你在灰麦镇酒馆落脚，顺道打探北路军情',
+          所在地点: '灰麦镇',
+          关系定位: '挚友',
+          好感度: 76,
+          近况暗线: '手头压着一份关于断矛要塞补给延迟的密信',
+        },
+        赛琳: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
+          战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 水光', 代表能力: ['镜面缚阵'] },
+          当前状态: '正在星穹总院主持高阶铭纹复审',
+          所在地点: '星穹总院',
+          关系定位: '导师',
+          好感度: 62,
+          近况暗线: '留意到静水观测所近日频繁调动灵识共鸣环',
+        },
+        可洛可: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '维斯塔法域 · 星穹总院高阶学徒',
+          战力简档: { 魔力阶位: 2, 分支属性: '驭能 · 雷', 代表能力: ['星弧电矢'] },
+          当前状态: '在碎砖巷旧货摊淘二手稳流魔晶',
+          所在地点: '碎砖巷',
+          关系定位: '同门',
+          好感度: 54,
+          近况暗线: '想攒钱换一根二阶星纹短杖',
+        },
+        蕾丝娜: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '洛伦圣城 · 白羽大圣堂修女',
+          战力简档: { 魔力阶位: 3, 分支属性: '生机 · 光', 代表能力: ['白羽愈光'] },
+          当前状态: '于慈光济世院协助照护北境转送伤员',
+          所在地点: '慈光济世院',
+          关系定位: '旧识',
+          好感度: 58,
+          近况暗线: '在整理一批来自晨钟修道院的古药方',
+        },
+        佩妮: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜',
+          战力简档: { 魔力阶位: 2, 分支属性: '炼构 · 风', 代表能力: ['快修阵钳'] },
+          当前状态: '在百铃自由城清点新到的炉心矮人货箱',
+          所在地点: '百铃自由城',
+          关系定位: '盟友',
+          好感度: 68,
+          近况暗线: '正筹备一条经骰子桥镇通往金沙蜃楼城的晶砂快运线',
+        },
+      },
+      经营: {
+        灰麦星灯旅驿: {
+          行业类型: '商旅酒馆与魔晶驿站',
+          规模层级: 2,
+          规模进度: 64,
+          所在地: '灰麦镇',
+          定位简述: '承接王城至断矛要塞官道商队补给与住宿',
+          财务: {
+            账面资金: { 魔晶: 18, 金币: 42, 银币: 6, 铜币: 50 },
+            结算周期: '旬',
+            下次结算日: '星历 742 年 4 月 20 日',
+            周期净收益: { 魔晶: 3, 金币: 9, 银币: 4, 铜币: 0 },
+            收支状态: '盈余',
+          },
+          进行中项目: [{ 项目名: '扩建地窖聚温魔纹酒柜', 进度: 72, 备注: '待补两枚火晶' }],
+          隐患或机会: ['北路巡防加严，军需驿单可趁机承接'],
+        },
+        碎砖巷魔导修缮铺: {
+          行业类型: '炼构器物维修与寄售',
+          规模层级: 1,
+          规模进度: 38,
+          所在地: '碎砖巷',
+          定位简述: '专修学徒试验炸裂的低阶法杖与光晶灯具',
+          财务: {
+            账面资金: { 魔晶: 6, 金币: 15, 银币: 2, 铜币: 0 },
+            结算周期: '旬',
+            下次结算日: '星历 742 年 4 月 20 日',
+            周期净收益: { 魔晶: 0, 金币: 2, 银币: 8, 铜币: 0 },
+            收支状态: '持平',
+          },
+          进行中项目: [{ 项目名: '与星穹总院器材室签固定返修契', 进度: 45, 备注: '待赛琳牵线' }],
+          隐患或机会: ['巷内新开两家低价仿造铺，需稳住口碑'],
+        },
+      },
+    },
+
+    crowded: {
+      label: '长局压力态（9人·3产业）',
+      世界: {
+        日期: '星历 743 年 11 月 6 日',
+        时段: '夜晚',
+        天气: '微雨薄雾',
+        当前大区: '维斯塔法域',
+        当前地点: '镜湖悬塔都',
+        近期动向: [
+          '布兰德帝国霜牙关与白毛皮集市间因寒冬燃晶配额起争执，边贸暂缓。',
+          '苍穹古林东北枯根禁林范围略有外扩，长老议会正悬赏高阶生机药师。',
+          '黑曜王庭外围魔压异动，灰烬前哨探魔风标连续三日鸣警。',
+        ],
+      },
+      玩家: {
+        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: '四阶星纹大法师', 声望: 680 },
+        外观: { 外貌简述: '深褐短发青年法师，琥珀眼眸', 当前穿着: '深蓝鎏金星纹法袍' },
+      },
+      角色: {
+        阿黛拉: {
+          在场: true,
+          现场立场: '同行',
+          身份势力: '奥斯兰王国 · 银盾骑士团副团长',
+          战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 光', 代表能力: ['辉盾壁垒'] },
+          当前状态: '随你出使镜湖悬塔都，防备七塔议会夜谈生变',
+          所在地点: '镜湖悬塔都',
+          关系定位: '恋人',
+          好感度: 92,
+          近况暗线: '暗中核查旧盾公墓原近月魔力回涌迹象',
+        },
+        赛琳: {
+          在场: true,
+          现场立场: '友方',
+          身份势力: '维斯塔法域 · 星穹总院首席导师',
+          战力简档: { 魔力阶位: 5, 分支属性: '炼构 · 水', 代表能力: ['七曜镜牢'] },
+          当前状态: '正在悬塔议事厅外候你商议古林枯根协查令',
+          所在地点: '镜湖悬塔都',
+          关系定位: '挚友',
+          好感度: 84,
+          近况暗线: '手握静水观测所的最新灵识共振记录',
+        },
+        可洛可: {
+          在场: true,
+          现场立场: '友方',
+          身份势力: '维斯塔法域 · 星穹总院助教',
+          战力简档: { 魔力阶位: 3, 分支属性: '驭能 · 雷', 代表能力: ['穹雷连弧'] },
+          当前状态: '帮你们整理悬塔文献卷宗',
+          所在地点: '镜湖悬塔都',
+          关系定位: '师妹',
+          好感度: 78,
+          近况暗线: '悄悄打听碎砖巷最近流出的无名晶核',
+        },
+        克劳迪娅: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '布兰德帝国 · 北境防务上校',
+          战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 冰', 代表能力: ['霜棘枪阵'] },
+          当前状态: '坐镇霜牙关督办冬防合击演训',
+          所在地点: '霜牙关',
+          关系定位: '宿敌',
+          好感度: 42,
+          近况暗线: '警惕极北兽人部族借寒潮南压',
+        },
+        米蕾雅: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '苍穹古林 · 药圃精灵药师',
+          战力简档: { 魔力阶位: 3, 分支属性: '生机 · 木', 代表能力: ['浮孢清愈'] },
+          当前状态: '在荧光浮孢谷采集对抗枯根病的灵孢样本',
+          所在地点: '荧光浮孢谷',
+          关系定位: '盟友',
+          好感度: 71,
+          近况暗线: '准备请外客树桥镇代为转递求援信',
+        },
+        巴林: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '炉心山脊 · 矮人锻造大师',
+          战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 火土', 代表能力: ['悬日锻锤'] },
+          当前状态: '于地心悬日熔炉赶制一批防魔砂护甲',
+          所在地点: '地心悬日熔炉',
+          关系定位: '匠友',
+          好感度: 69,
+          近况暗线: '黑锤试验坑昨日试炸震裂了两段魔轨',
+        },
+        蕾丝娜: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '洛伦圣城 · 白羽大圣堂高阶修女',
+          战力简档: { 魔力阶位: 4, 分支属性: '生机 · 光', 代表能力: ['晨曦祈幕'] },
+          当前状态: '在白羽大圣堂主持秋末祈光大典',
+          所在地点: '白羽大圣堂',
+          关系定位: '挚友',
+          好感度: 81,
+          近况暗线: '听闻东南雾海近旬再度出现失联渔船',
+        },
+        佩妮: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '梅尔维自由同盟 · 晶海商会理事',
+          战力简档: { 魔力阶位: 3, 分支属性: '炼构 · 风', 代表能力: ['商契护盾'] },
+          当前状态: '亲赴金沙蜃楼城洽谈烈阳晶矿长约',
+          所在地点: '金沙蜃楼城',
+          关系定位: '合伙人',
+          好感度: 83,
+          近况暗线: '赤井矿区近期地脉震动频繁',
+        },
+        卡莉丝塔: {
+          在场: false,
+          现场立场: '敌对',
+          身份势力: '失魔裂谷 · 魔族魔王',
+          战力简档: { 魔力阶位: 6, 分支属性: '渊魔 · 极暗', 代表能力: ['死脉崩域'] },
+          当前状态: '深居黑曜王庭冷观各国动向',
+          所在地点: '黑曜王庭',
+          关系定位: '强敌',
+          好感度: 18,
+          近况暗线: '命麾下收拢碎晶荒原异变高阶魔源',
+        },
+      },
+      经营: {
+        镜湖星纹工坊: {
+          行业类型: '高阶法阵定制与魔导研发',
+          规模层级: 4,
+          规模进度: 55,
+          所在地: '镜湖悬塔都',
+          定位简述: '面向七塔与各国商团定制稳流阵核与通讯石',
+          财务: {
+            账面资金: { 魔晶: 96, 金币: 240, 银币: 5, 铜币: 0 },
+            结算周期: '月',
+            下次结算日: '星历 743 年 12 月 1 日',
+            周期净收益: { 魔晶: 18, 金币: 64, 银币: 0, 铜币: 0 },
+            收支状态: '盈余',
+          },
+          进行中项目: [{ 项目名: '研发便携抗枯魔护源徽章', 进度: 62, 备注: '需炉心火晶样品' }],
+          隐患或机会: ['七塔学阀有意参股，需防核心铭纹外泄'],
+        },
+        潮汐远洋商行: {
+          行业类型: '海陆魔晶转运与航运',
+          规模层级: 3,
+          规模进度: 40,
+          所在地: '潮汐浮港',
+          定位简述: '承接汐歌海湾与百铃自由城间魔珠与晶石海运',
+          财务: {
+            账面资金: { 魔晶: 44, 金币: 118, 银币: 0, 铜币: 0 },
+            结算周期: '月',
+            下次结算日: '星历 743 年 12 月 1 日',
+            周期净收益: { 魔晶: 4, 金币: 16, 银币: 5, 铜币: 0 },
+            收支状态: '吃紧',
+          },
+          进行中项目: [{ 项目名: '翻新两艘远洋帆船防蚀法阵', 进度: 34, 备注: '雾帆岛风浪偏大' }],
+          隐患或机会: ['魔潮雷暴季临近，需额外雇佣护航水系法师'],
+        },
+        灰麦星灯旅驿: {
+          行业类型: '商旅酒馆与魔晶驿站',
+          规模层级: 2,
+          规模进度: 88,
+          所在地: '灰麦镇',
+          定位简述: '北路官道老牌补给驿站，委托老掌柜代管',
+          财务: {
+            账面资金: { 魔晶: 24, 金币: 58, 银币: 4, 铜币: 0 },
+            结算周期: '旬',
+            下次结算日: '星历 743 年 11 月 10 日',
+            周期净收益: { 魔晶: -1, 金币: -3, 银币: 2, 铜币: 0 },
+            收支状态: '亏损',
+          },
+          进行中项目: [],
+          隐患或机会: ['冬季商队骤减，暂转接军驿暖炉维护单'],
+        },
+      },
+    },
+
+    empty: {
+      label: '开局初抵态（零产业）',
+      世界: {
+        日期: '星历 742 年 4 月 1 日',
+        时段: '清晨',
+        天气: '晴朗',
+        当前大区: '奥斯兰王国',
+        当前地点: '灰麦镇',
+        近期动向: ['春耕将至，灰麦镇田埂间的丰饶法阵刚由过路法师修补完毕。'],
+      },
+      玩家: {
+        基础档案: { 姓名: '旅人', 性别: '未定', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
+        外观: { 外貌简述: '寻常年轻旅人模样', 当前穿着: '朴素麻布旅人服' },
+      },
+      角色: {},
+      经营: {},
+    },
+  };
+
+  globalThis.AurelianWorldMapData = {
+    MAP_WIDTH: 1600,
+    MAP_HEIGHT: 900,
+    IMAGE_SRC: resolveOrbAsset('../../assets/ui/world-map.webp'),
+    ICON_BASE,
+    getIconUrl,
+    REGIONS,
+    LOCATIONS,
+    FOG_ZONE,
+    ROUTES,
+    regionById,
+    locationById,
+    resolvePlace,
+    getPointCoords,
+    PREVIEW_STATES,
+  };
+})();
+
+/**
+ * 奥瑞利安大陆 · 异闻录（图鉴）真相源
+ *
+ * 两卷结构（按作者定稿）：
+ * 1. 人物录：14 位原典人物固定席位（CHAR-01~CHAR-09 + 5 位位高权重人物 CHAR-10~CHAR-14）
+ *    + 动态读取 stat_data.角色 中其余旅途结识人物；
+ *    头像统一经 AurelianAvatarEngine 解析（兼容像素头像 / 自定义头像 / 未来 NovelAI 外部图床链接）。
+ * 2. 魔物志：6 种奥瑞利安特有高阶奇异魔物（对应 MISC-08_大陆奇异魔物志.md）；
+ *    立绘优先读取 BESTIARY_IMAGE_URLS 外部图床链接，未填或图床加载失败时自动回退本地 assets/ui/bestiary/*.webp。
+ */
+(() => {
+  'use strict';
+
+  // 预留外部图床直链映射（作者上传图床后直接填入对应链接即可全局生效，无需重新转 WebP）
+  const BESTIARY_IMAGE_URLS = {
+    'aurora-whale': '',
+    'spore-stag': '',
+    'glass-wyrm': '',
+    'abyss-bell': '',
+    'cinder-tortoise': '',
+    'void-moth': '',
+  };
+
+  const LOCAL_BESTIARY_BASE = '../../assets/ui/bestiary/';
+
+  /**
+   * sealLevel:
+   * - 'public-elite': 大陆家喻户晓的位高权重人物（未结识时可查看公开名号、主活动区与公开风声，隐藏私人关系/暗线与完整立绘）
+   * - 'light':        常规特殊人物（未结识时剪影封缄，仅露模糊出没大区与一句酒馆风声）
+   * - 'secret':       绝密剧透人物（未结识时显示「？？？」星月火漆重封，仅遭遇收录或开启「图鉴全开」破封）
+   */
+  const CANON_CHARACTERS = [
+    // ===== 位高权重 · 大陆权柄人物（CHAR-10 ~ CHAR-14）=====
+    {
+      id: 'CHAR-10',
+      name: '莱因哈特·白狮',
+      matchNames: ['莱因哈特·白狮', '莱因哈特'],
+      category: 'elite',
+      sealLevel: 'public-elite',
+      title: '奥斯兰王国国王 · 银盾大统领',
+      faction: '奥斯兰王国 · 白狮王室',
+      race: '人类',
+      tier: '五阶（大魔导）',
+      branch: '体魔系 · 光 / 土',
+      regionId: 'WB-05',
+      locId: 'LOC-05a',
+      homeLabel: '白狮王城',
+      rumor: '传闻这位曾亲守断矛要塞七昼夜的白发雄主，近来正为军饷拮据与贵族克扣前线魔晶而大动肝火。',
+      summary: '奥斯兰当代君主，白狮王族家主，统率银盾骑士团正面扼守西北失魔裂谷豁口。威严重义、厌恶空洞阿谀，私下仍记挂着未入谱系的白发血脉。',
+      tags: ['五阶体魔', '白狮王室', '北境抗魔'],
+      quote: '「奥斯兰不缺会念祝酒词的少爷，缺的是关键时候肯替身后百姓顶住缺口的人。」',
+    },
+    {
+      id: 'CHAR-11',
+      name: '薇奥拉·星枢',
+      matchNames: ['薇奥拉·星枢', '薇奥拉'],
+      category: 'elite',
+      sealLevel: 'public-elite',
+      title: '七塔议会首席大魔导',
+      faction: '维斯塔法域 · 七塔议会',
+      race: '人类',
+      tier: '五阶（大魔导巅峰）',
+      branch: '炼构 / 灵识 · 水 / 光',
+      regionId: 'WB-07',
+      locId: 'LOC-07a',
+      homeLabel: '镜湖悬塔都',
+      rumor: '镜湖悬塔顶层的星象塔主，批经费时苛刻得让老学阀头疼，可一听说罕见魔源样本就能彻夜点灯。',
+      summary: '维斯塔七塔议会现任首席，外观三十余岁而实龄逾百。精于大型复合结界与地脉频谱解析，正借静水观测所暗查大陆南北地脉失衡的源头。',
+      tags: ['五阶炼构', '七塔首席', '地脉观测'],
+      quote: '「把你的观测记录借我瞧瞧，作为交换，悬塔藏书阁第三层的借阅令归你了。」',
+    },
+    {
+      id: 'CHAR-12',
+      name: '奥古斯都·圣辉',
+      matchNames: ['奥古斯都·圣辉', '奥古斯都'],
+      category: 'elite',
+      sealLevel: 'public-elite',
+      title: '诸神教会大教宗',
+      faction: '洛伦圣城 · 诸神教会',
+      race: '人类',
+      tier: '五阶（大魔导）',
+      branch: '生机 / 驭能 · 光 / 木',
+      regionId: 'WB-08',
+      locId: 'LOC-08a',
+      homeLabel: '白羽大圣堂',
+      rumor: '自慈光济世院基层司祭一步步走上白羽圣座的老教宗，每周仍会脱下华袍去病房巡视。',
+      summary: '洛伦圣城最高领袖，表面慈祥温和、内里手腕极深。凭祝圣权柄维系圣城超然中立，既广施济世善政，也暗中压制强硬审判派借净化之名越权。',
+      tags: ['五阶生机', '白羽教宗', '中立圣邦'],
+      quote: '「诸神赐下光脉，是为了照亮迷途者的脚下，不是为了烧毁阴影里发抖的凡人。」',
+    },
+    {
+      id: 'CHAR-13',
+      name: '索林·赤砧',
+      matchNames: ['索林·赤砧', '索林'],
+      category: 'elite',
+      sealLevel: 'public-elite',
+      title: '炉心山脊矮人炉心王',
+      faction: '炉心山脊 · 矮人王国',
+      race: '矮人',
+      tier: '五阶（大魔导）',
+      branch: '炼构 / 体魔 · 火 / 土',
+      regionId: 'WB-11',
+      locId: 'LOC-11a',
+      homeLabel: '地心悬日熔炉',
+      rumor: '嗓门能震落矿洞岩灰的矮人铸炉王，捏着全大陆半数高阶城防阵核与魔导兵器的出口配额。',
+      summary: '曾亲手修补悬顶光火巨晶裂纹而获推举的炉心王。性情豪爽暴躁、极度看重匠艺与契约信誉，私下常给销往抗魔前线的城防阵核暗加保底防爆铭纹。',
+      tags: ['五阶炼构', '炉心矮人王', '军工命脉'],
+      quote: '「要能顶住五阶魔潮不炸膛的真家伙，按规矩排队付全款！」',
+    },
+    {
+      id: 'CHAR-14',
+      name: '凯撒琳·金铃',
+      matchNames: ['凯撒琳·金铃', '凯撒琳'],
+      category: 'elite',
+      sealLevel: 'public-elite',
+      title: '大陆冒险者总公会会长',
+      faction: '梅尔维自由同盟 · 冒险者总公会',
+      race: '人类',
+      tier: '四阶（魔导）',
+      branch: '灵识 / 驭能 · 风 / 光',
+      regionId: 'WB-09',
+      locId: 'LOC-09a',
+      homeLabel: '百铃自由城',
+      rumor: '帽檐缀着三枚青铜传讯风铃的商界女枭雄，靠遍布十方的冒险者委托榜掌握着全大陆最快的一手风声。',
+      summary: '百铃自由城商盟大执政兼冒险者总公会会长，早年在骰子桥镇连破大商会霸王契一战成名。精于灵识契约与商战情报，绝不容忍雇主隐瞒高阶风险坑害冒险者。',
+      tags: ['四阶灵识', '总公会会长', '契约情报网'],
+      quote: '「白纸黑字立灵识契，风险全写明在第三条。放心，我从不做一锤子买卖。」',
+    },
+
+    // ===== 原典特殊人物（CHAR-01 ~ CHAR-09）=====
+    {
+      id: 'CHAR-01',
+      name: '蕾丝娜',
+      matchNames: ['蕾丝娜'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '白羽大圣堂修女',
+      faction: '洛伦圣城 · 诸神教会',
+      race: '人类',
+      tier: '三阶（资深）',
+      branch: '生机系 · 光',
+      regionId: 'WB-08',
+      locId: 'LOC-08a',
+      homeLabel: '白羽大圣堂',
+      rumor: '洛伦圣城朝圣客间流传，白羽大圣堂有一位温和柔善的金发修女，常在慈光济世院免费替穷苦旅人疗伤。',
+      summary: '出身洛伦圣城白羽大圣堂的年轻修女，心思澄澈温柔、生机疗愈造诣扎实，却也在圣堂庄严表象下悄悄观察着世间冷暖。',
+      tags: ['三阶生机', '圣城修女', '温和疗愈'],
+      quote: '「不必急着道谢，先坐下来把伤口敷好吧，圣堂的灯火今晚一直亮着。」',
+    },
+    {
+      id: 'CHAR-02',
+      name: '阿黛拉',
+      matchNames: ['阿黛拉'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '银盾骑士团王城巡防骑士',
+      faction: '奥斯兰王国 · 银盾骑士团',
+      race: '人类',
+      tier: '三阶（资深）',
+      branch: '体魔系 · 风 / 光',
+      regionId: 'WB-05',
+      locId: 'LOC-05a',
+      homeLabel: '白狮王城',
+      rumor: '白狮王城街头常能见到一位束着白狮王族纯白高马尾的年轻女骑士，说话嘴硬傲气，背地里却总替落难百姓出头。',
+      summary: '凭自身实力考入银盾骑士团的三阶女骑士，顶着王室私生白发却绝不讨要施舍。对外端着大小姐架子，混熟后其实很软糯护短。',
+      tags: ['三阶体魔', '银盾骑士', '嘴硬心软'],
+      quote: '「少自作多情了，我出手只是因为这帮家伙挡在王城大道上太碍眼！」',
+    },
+    {
+      id: 'CHAR-03',
+      name: '赛琳',
+      matchNames: ['赛琳'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '星穹总院法阵实践课导师',
+      faction: '维斯塔法域 · 星穹总院',
+      race: '人类',
+      tier: '四阶（魔导）',
+      branch: '炼构系 · 水 / 光',
+      regionId: 'WB-07',
+      locId: 'LOC-07b',
+      homeLabel: '星穹总院',
+      rumor: '星穹总院学徒们私下既怕又敬的雾蓝长发女导师，课上扣分毫不含糊，课后却常帮穷学生垫付碎砖巷买材料的钱。',
+      summary: '七塔首席薇奥拉昔日亲传弟子，精于实用高阶法阵与稳流工艺。性格沉静克制而暗藏温柔，替学徒和恩师操碎了心。',
+      tags: ['四阶炼构', '总院导师', '精严沉静'],
+      quote: '「魔力回路差半寸，炸掉的就不只是试验台，还有你这个月的伙食费。」',
+    },
+    {
+      id: 'CHAR-04',
+      name: '可洛可',
+      matchNames: ['可洛可'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '星穹总院高阶学徒',
+      faction: '维斯塔法域 · 星穹总院',
+      race: '人类',
+      tier: '二阶（正式）',
+      branch: '驭能系 · 雷',
+      regionId: 'WB-07',
+      locId: 'LOC-07c',
+      homeLabel: '星穹总院 / 碎砖巷',
+      rumor: '碎砖巷旧货摊常能撞见一个戴紫色尖顶法帽的黑发双马尾少女，总在为实验材料费讨价还价。',
+      summary: '十六岁的星穹总院天赋学徒，专攻雷系驭能与稀缺魔导回路拆解，古灵精怪且精力充沛，是碎砖巷杂货铺的常客。',
+      tags: ['二阶驭能', '总院学徒', '雷系新秀'],
+      quote: '「老板再便宜两枚银币嘛！等我下周法阵考核拿了奖学金，一定来光顾你大单！」',
+    },
+    {
+      id: 'CHAR-05',
+      name: '克劳迪娅',
+      matchNames: ['克劳迪娅'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '布兰德帝国北境防务校官',
+      faction: '布兰德帝国 · 帝国军务署',
+      race: '人类',
+      tier: '四阶（魔导）',
+      branch: '驭能 / 炼构 · 冰 / 土',
+      regionId: 'WB-06',
+      locId: 'LOC-06b',
+      homeLabel: '霜牙关',
+      rumor: '布兰德北境霜牙关驻守着一位铁面无私的酒红盘发女校官，军纪严苛，从不给黑市掮客留半点情面。',
+      summary: '将门出身的四阶军阵指挥官，精于冰土合击法阵。表面冷硬铁腕，实则极看重部下性命，对帝都高层的贪腐扩张路线深怀倦意。',
+      tags: ['四阶军阵', '北境校官', '铁血克制'],
+      quote: '「霜牙关的通行令只盖在军务署核准的货单上，不盖在黑市回扣上。」',
+    },
+    {
+      id: 'CHAR-06',
+      name: '米蕾雅',
+      matchNames: ['米蕾雅'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '苍穹古林药圃精灵药师',
+      faction: '苍穹古林 · 精灵药圃',
+      race: '精灵',
+      tier: '三阶（资深）',
+      branch: '生机系 · 木 / 水',
+      regionId: 'WB-12',
+      locId: 'LOC-12b',
+      homeLabel: '荧光浮孢谷',
+      rumor: '外客树桥镇的药商偶有提起，林海深处有位翠发精灵女药师，偶尔会拿稀罕灵孢药膏换外界草药典籍。',
+      summary: '常驻荧光浮孢谷照料珍稀魔药的精灵药师，性情温润细腻、善解林木生机，正暗自忧心古林东北端枯根禁林的异常蔓延。',
+      tags: ['三阶生机', '精灵药师', '古林灵药'],
+      quote: '「进谷前先把火折子熄了吧，荧光魔孢怕呛烟，可它们能替你抚平魔源暗伤。」',
+    },
+    {
+      id: 'CHAR-07',
+      name: '佩妮',
+      matchNames: ['佩妮'],
+      category: 'companion',
+      sealLevel: 'light',
+      title: '百铃城魔导杂货铺掌柜',
+      faction: '梅尔维自由同盟 · 自由商户',
+      race: '兽人（猫裔）',
+      tier: '二阶（正式）',
+      branch: '炼构系 · 风',
+      regionId: 'WB-09',
+      locId: 'LOC-09a',
+      homeLabel: '百铃自由城',
+      rumor: '百铃自由城有家招牌亮堂的猫耳掌柜杂货铺，修魔导器手艺一流，但砍价时可得捂紧钱袋。',
+      summary: '机敏嘴快、精于修理各类低中阶魔导器的猫耳少女掌柜。号称「黑心老板娘」，实则讲信用、货真价实，人脉遍及河谷商路。',
+      tags: ['二阶炼构', '猫耳掌柜', '魔导快修'],
+      quote: '「看清楚啦，这根法杖的稳流环我可是用矮人铜丝重新缠过的，收你三枚银币绝对公道！」',
+    },
+    {
+      id: 'CHAR-08',
+      name: '卡莉丝塔',
+      matchNames: ['卡莉丝塔'],
+      category: 'secret',
+      sealLevel: 'secret',
+      title: '失魔裂谷唯一魔王',
+      faction: '失魔裂谷 · 黑曜王庭',
+      race: '魔族',
+      tier: '六阶（传奇巅峰）',
+      branch: '渊魔异质系 · 极暗',
+      regionId: 'WB-14',
+      locId: 'LOC-14c',
+      homeLabel: '黑曜王庭',
+      rumor: '西北死脉深处的禁忌名讳，凡间典籍仅留漆黑火漆封缄。',
+      summary: '坐镇黑曜王庭的唯一魔族顶点，以自身庞大异质魔源在死脉之眼强行撑起魔族生存穹域。城府深沉、威压沉重，冷酷残暴之下背负着族群延续的绝境。',
+      tags: ['六阶巅峰', '黑曜魔王', '绝密档案'],
+      quote: '「你们站在丰沛地脉上谈论慈悲，可曾听过枯魔死域里万籁俱寂的风声？」',
+    },
+    {
+      id: 'CHAR-09',
+      name: '莉露米亚',
+      matchNames: ['莉露米亚'],
+      category: 'secret',
+      sealLevel: 'secret',
+      title: '奥瑞利安至上神',
+      faction: '天界 · 创世主宰',
+      race: '至高神明',
+      tier: '超越六阶',
+      branch: '创世权柄',
+      regionId: 'WB-08',
+      locId: 'LOC-08a',
+      homeLabel: '天界（不可定位）',
+      rumor: '超越凡间诸神之上的古老谜影，此页已被星月火漆重重封缄。',
+      summary: '奥瑞利安世界幕后的唯一至上创世主宰，表面看似纯白波波头少女模样，实则以漫长岁月俯瞰凡尘因果与异界变数。',
+      tags: ['创世主宰', '天界顶点', '绝密档案'],
+      quote: '「既然你已经翻开了这一页，那就让我看看，你打算怎么写接下来的故事吧。」',
+    },
+  ];
+
+  // ===== 卷二 · 大陆奇异魔物志（6 种特有高阶奇异魔物，对应 MISC-08）=====
+  const BESTIARY = [
+    {
+      id: 'aurora-whale',
+      name: '极幕浮鲸',
+      latinTag: '霜冠冰原 · 冰光浮空巨兽',
+      kind: '本土高阶奇兽',
+      tier: '五阶',
+      element: '冰 · 光',
+      regionId: 'WB-10',
+      locId: 'LOC-10b',
+      habitat: '霜冠冰原 · 极光冰湖',
+      temperament: '淡漠中立（遭偷猎即暴怒）',
+      summary: '通体由半透明冰晶骨骼与银蓝流光薄翼构成的浮空巨兽，仅在恒光极幕低垂冰湖之夜借冰光地脉升空滑翔，腹腔如活体棱镜折射极光。',
+      behavior: '平日不主动袭击聚落，甚至偶尔为迷途雪橇映亮归途；但若偷猎者试图用雷火炮网捕捉，它会引动冻结百丈湖面的极光寒潮。',
+      counterplay: '严禁在冰湖开阔处与其正面硬拼范围冰光吐息；若不慎惊动，应立刻熄灭高能光源并退入火脉温泉岩洞避风。',
+      drops: ['自然脱落的极光棱晶', '高纯冰光魔核（极罕见）'],
+      taming: '不可驯化。极北兽人部族视其为恒光极幕的化身，违禁偷猎者会遭全冰原部族联手追杀。',
+    },
+    {
+      id: 'spore-stag',
+      name: '浮孢冠鹿',
+      latinTag: '苍穹古林 · 生机幻孢灵兽',
+      kind: '本土高阶奇兽',
+      tier: '四阶',
+      element: '木 · 灵识',
+      regionId: 'WB-12',
+      locId: 'LOC-12b',
+      habitat: '苍穹古林 · 荧光浮孢谷',
+      temperament: '警觉温和（护林拒敌）',
+      summary: '巨角化作盘根活木、枝杈间簇生蓝绿荧光灵蕈的高大林海灵兽，步履所过之处枯枝瞬时萌芽，被精灵长老视作林海生机枯荣的活体征兆。',
+      behavior: '白昼隐没于雾林深谷，入夜受惊时会剧烈抖动鹿角，释放漫天能令闯入者沉入往昔美梦的致幻荧光魔孢，借机悄然遁走。',
+      counterplay: '靠近浮孢谷须佩戴湿润防尘面巾或灵识清明护符；切忌挥火驱散孢雾，明火会瞬间激怒林中巡卫与鹿群。',
+      drops: ['褪落荧光灵蕈伞', '凝露生机角茸（自然脱落）'],
+      taming: '难以圈养，但极高亲和度的生机系精灵偶能获其主动亲近与引路。',
+    },
+    {
+      id: 'glass-wyrm',
+      name: '晶沙蜃龙',
+      latinTag: '流金晶海 · 烈阳潜沙亚龙',
+      kind: '本土高阶亚龙',
+      tier: '四至五阶',
+      element: '火 · 土 · 光',
+      regionId: 'WB-09',
+      locId: 'LOC-09c',
+      habitat: '流金晶海 · 赤井矿区外缘',
+      temperament: '狡诈掠食（高危）',
+      summary: '披覆高温烧结琥珀琉璃鳞片的巨型潜沙亚龙，潜行时将滚烫流沙熔成光滑玻璃暗道，正午常借体表折光魔力投射虚假绿洲幻象诱捕商队。',
+      behavior: '擅长伏击携带大量封魔晶石箱的矿区驼队，先以蜃楼幻象引偏路线，再从沙底破土喷吐夹杂碎玻璃晶砂的高温热息。',
+      counterplay: '穿越晶海须用灵识探阵分辨真假绿洲，遇袭时优先以水冰或震荡体魔击碎其喉下发光的烈阳晶核，避开正面熔沙喷吐。',
+      drops: ['琥珀琉璃龙鳞', '高能烈阳晶核（顶尖炼构燃料）'],
+      taming: '极度凶猛不可驯服，总公会长期对其在商道附近的出没挂有高额清剿赏金。',
+    },
+    {
+      id: 'abyss-bell',
+      name: '潮鸣铃母',
+      latinTag: '汐歌海湾 · 深渊雷潮巨母',
+      kind: '本土深海奇兽',
+      tier: '四阶',
+      element: '水 · 雷',
+      regionId: 'WB-13',
+      locId: 'LOC-13b',
+      habitat: '汐歌海湾 · 沉渊明珠海沟',
+      temperament: '领地守御（潮汐触发）',
+      summary: '伞盖如古青铜星盘与电蓝水晶共生的深海巨型水母，触须垂缀数十颗随魔力潮汐发出低沉铜钟共鸣的雷珠囊。',
+      behavior: '平时蛰伏于明珠海沟深渊岩壁间，大魔潮之夜随上升洋流浮近海面，以低频水雷共振震裂未刻稳流法阵的船壳与非法炸采矿船。',
+      counterplay: '船队听到海底闷响如铜钟时须立刻收帆开启稳流绝缘阵；对敌时忌用纯水系法术，应以土岩绝缘投射物或风系远程切断其共鸣触须。',
+      drops: ['深海雷鸣珠囊', '青铜纹星盘伞膜'],
+      taming: '无法为陆地人驯服，但海裔大氏族熟知其潮汐规律，常借其钟鸣预警外海风暴。',
+    },
+    {
+      id: 'cinder-tortoise',
+      name: '熔壳炉龟',
+      latinTag: '炉心山脊 · 活脉熔岩巨龟',
+      kind: '本土高阶奇兽',
+      tier: '四阶',
+      element: '火 · 土',
+      regionId: 'WB-11',
+      locId: 'LOC-11c',
+      habitat: '炉心山脊 · 黑锤试验坑深脉',
+      temperament: '迟缓固执（受扰即顶撞）',
+      summary: '背甲隆起如层叠黑岩火山口、甲缝流淌橘红活岩浆的巨型地脉魔兽，栖息于火山深层溶洞，专吞废矿渣与高纯火晶维生。',
+      behavior: '行进缓慢，寻常兵器难以在黑岩背甲上留下白痕；偶尔因贪吃高能火晶闯入矮人试验坑，一记缩壳震地就能掀翻半条矿轨。',
+      counterplay: '切勿在其背甲高热喷汽时强攻正背，矮人老矿工通常抛掷廉价硫矿块引其改道，或趁其散热换气时以冰水速冷甲缝限制行动。',
+      drops: ['自然蜕落的冷却黑岩甲片', '地脉熔心结晶'],
+      taming: '极少数矮人铸炉长老能以火晶投喂令其半栖于废渣坑充当活体熔炉，极难外带。',
+    },
+    {
+      id: 'void-moth',
+      name: '蚀脉灯蛾',
+      latinTag: '失魔裂谷 · 枯魔畸变巨蛾',
+      kind: '裂谷畸变魔物',
+      tier: '四至五阶',
+      element: '暗 · 枯魔异变',
+      regionId: 'WB-14',
+      locId: 'LOC-14b',
+      habitat: '失魔裂谷 · 碎晶荒原',
+      temperament: '嗜魔猎杀（极危）',
+      summary: '双翼宛若残破黑曜琉璃、翅眼嵌着苍白枯魔漩涡的巨大畸变飞蛾，专随游走的枯魔死域迁徙，靠汲取活体魔源与残破晶脉存活。',
+      behavior: '无声滑翔于紫黑魔砂风暴边缘，振翅洒下的灰白鳞粉可短暂抽空周遭十步内的游离魔力，令依赖环境魔力的常规法阵瞬间哑火。',
+      counterplay: '遭遇时切忌原地吟唱长读条大法阵，应立刻激活封闭式高纯便携魔晶护源，由体魔近战快速撕裂其脆弱躯干或以强光直射翅眼。',
+      drops: ['黑曜蚀魔翅鳞（高危禁材）', '异变枯魔粉尘'],
+      taming: '完全不可驯化，属于裂谷高危畸变种；七塔议会暗中重金收购其完整鳞粉样本用于抗枯魔研究。',
+    },
+  ];
+
+  function resolveOrbAsset(relPath) {
+    if (typeof window !== 'undefined' && typeof window.__aurelianResolveOrbAsset === 'function') {
+      return window.__aurelianResolveOrbAsset(relPath);
+    }
+    return relPath;
+  }
+
+  function getBestiaryImageUrl(id) {
+    const ext = BESTIARY_IMAGE_URLS[id];
+    if (typeof ext === 'string' && /^https?:\/\//i.test(ext.trim())) {
+      return ext.trim();
+    }
+    return resolveOrbAsset(`${LOCAL_BESTIARY_BASE}${id}.webp`);
+  }
+
+  function getBestiaryFallbackUrl(id) {
+    return resolveOrbAsset(`${LOCAL_BESTIARY_BASE}${id}.webp`);
+  }
+
+  /**
+   * 检查某位原典人物是否已被 stat_data.角色 收录，返回匹配到的实时档案（若有）。
+   */
+  function findRuntimeCharEntry(canonChar, statData) {
+    const roles = statData && statData.角色 && typeof statData.角色 === 'object' ? statData.角色 : {};
+    const names = canonChar.matchNames || [canonChar.name];
+    for (const key of Object.keys(roles)) {
+      if (names.some((n) => key === n || key.includes(n) || n.includes(key))) {
+        return { runtimeName: key, entry: roles[key] };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 收集 stat_data.角色 中不属于 14 位原典固定席位的「旅途结识」动态 NPC。
+   */
+  function collectTravelerCharacters(statData) {
+    const roles = statData && statData.角色 && typeof statData.角色 === 'object' ? statData.角色 : {};
+    const canonMatchers = CANON_CHARACTERS.flatMap((c) => c.matchNames || [c.name]);
+    const list = [];
+    for (const [name, entry] of Object.entries(roles)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const isCanon = canonMatchers.some((m) => name === m || name.includes(m) || m.includes(name));
+      if (!isCanon) {
+        list.push({ name, entry });
+      }
+    }
+    return list;
+  }
+
+  globalThis.AurelianCodexData = {
+    BESTIARY_IMAGE_URLS,
+    LOCAL_BESTIARY_BASE,
+    CANON_CHARACTERS,
+    BESTIARY,
+    getBestiaryImageUrl,
+    getBestiaryFallbackUrl,
+    findRuntimeCharEntry,
+    collectTravelerCharacters,
+  };
+})();
+
+/**
+ * 奥瑞利安大陆 · 魔导留声匣（BGM）曲库与自动切歌路由真相源
+ *
+ * 设计原则：
+ * 1. 零卡片体积膨胀：默认不在卡内塞入任何音频字节，所有正式音源走外部 HTTPS 音频直链（.mp3 / .ogg / .m4a）。
+ * 2. 15 槽实用起步 + 按需昼夜细化：10 大区 + 通用白昼/夜晚酒馆 + 普通战/强敌战 + 隐藏遗忘灰雾岛；
+ *    任意大区若想拆昼/夜，只需在 BGM_VARIANT_URLS 填入 `region.WB-05.day` / `.night` 即可自动优先命中，未填自动回退大区主槽。
+ * 3. 零额外 MVU 字段：100% 复用 stat_data.世界（当前大区 / 当前地点 / 时段）与 stat_data.角色（敌对在场与阶位）及战斗前端事件。
+ * 4. 优雅静默兜底：正式模式下未配直链时绝不报错，自动按兜底链回退至通用槽或静默待命；离线预览可手动启用极简 Web Audio 八音盒试听音验证淡入淡出与自动切歌。
+ */
+(() => {
+  'use strict';
+
+  /**
+   * 作者默认外部音频直链映射表（支持 .mp3 / .ogg / .m4a / .wav 直链）。
+   * 留空字符串时按兜底链自动回退通用曲或进入静默待命态。
+   */
+  const BGM_TRACK_URLS = {
+    // 通用与战斗（4 槽）
+    'theme.day': '',
+    'theme.night': '',
+    'battle.normal': '',
+    'battle.boss': '',
+
+    // 十大区常驻风貌（10 槽）
+    'region.WB-05': '', // 奥斯兰王国
+    'region.WB-06': '', // 布兰德帝国
+    'region.WB-07': '', // 维斯塔法域
+    'region.WB-08': '', // 洛伦圣城
+    'region.WB-09': '', // 梅尔维自由同盟
+    'region.WB-10': '', // 霜冠冰原
+    'region.WB-11': '', // 炉心山脊
+    'region.WB-12': '', // 苍穹古林
+    'region.WB-13': '', // 汐歌海湾
+    'region.WB-14': '', // 失魔裂谷
+
+    // 隐藏防剧透槽（1 槽）
+    'region.WB-16': '', // 遗忘灰雾岛
+  };
+
+  /**
+   * 按需昼夜细分直链扩展表（可选，如 'region.WB-05.day': 'https://...', 'region.WB-05.night': 'https://...'）。
+   * 未填写时自动回退至对应的 `region.WB-xx` 主槽。
+   */
+  const BGM_VARIANT_URLS = {};
+
+  const DAY_TIME_SLOTS = new Set(['清晨', '上午', '正午', '午后']);
+  const NIGHT_TIME_SLOTS = new Set(['黄昏', '夜晚', '深夜']);
+
+  const GROUPS = [
+    { id: 'ambient', label: '通用与旅途' },
+    { id: 'combat', label: '战斗乐章' },
+    { id: 'region', label: '十大区风貌' },
+    { id: 'secret', label: '秘境封缄' },
+  ];
+
+  const TRACKS = [
+    {
+      id: 'theme.day',
+      group: 'ambient',
+      title: '晨光行旅',
+      subtitle: '全大陆默认白昼 · 远道晴风与轻快行吟',
+      regionName: '远海旅途',
+      accent: '#f0ca78',
+      badge: '通用白昼',
+      synth: { tempo: 96, wave: 'triangle', notes: [261.63, 329.63, 392.0, 493.88, 523.25, 392.0, 329.63, 293.66], bass: 130.81, pulse: 0.42 },
+    },
+    {
+      id: 'theme.night',
+      group: 'ambient',
+      title: '炉火与星夜',
+      subtitle: '全大陆默认夜晚 / 酒馆 · 暖灯微醺与柔和夜曲',
+      regionName: '',
+      accent: '#99b8ef',
+      badge: '通用夜晚',
+      synth: { tempo: 72, wave: 'sine', notes: [220.0, 261.63, 329.63, 392.0, 329.63, 293.66, 246.94, 220.0], bass: 110.0, pulse: 0.34 },
+    },
+    {
+      id: 'battle.normal',
+      group: 'combat',
+      title: '剑鸣与魔涌',
+      subtitle: '常规遭遇战 · 明快紧凑的奇幻交锋战歌',
+      regionName: '',
+      accent: '#f08762',
+      badge: '普通战斗',
+      synth: { tempo: 146, wave: 'sawtooth', notes: [293.66, 349.23, 440.0, 466.16, 440.0, 349.23, 329.63, 293.66], bass: 146.83, pulse: 0.28, combat: true },
+    },
+    {
+      id: 'battle.boss',
+      group: 'combat',
+      title: '圣阶威压',
+      subtitle: '强敌与 Boss 战 · 厚重管弦压迫与终局战鼓',
+      regionName: '',
+      accent: '#e05858',
+      badge: '强敌决战',
+      synth: { tempo: 134, wave: 'sawtooth', notes: [220.0, 233.08, 293.66, 329.63, 311.13, 293.66, 233.08, 220.0], bass: 110.0, pulse: 0.3, combat: true, heavy: true },
+    },
+
+    // 十大区风貌（严格对齐 zod_schema.js REGIONS & world-map-data.js）
+    {
+      id: 'region.WB-05',
+      group: 'region',
+      title: '麦浪与银盾',
+      subtitle: '奥斯兰王国 · 暖风平原与白石城邦号角',
+      regionName: '奥斯兰王国',
+      accent: '#d8b464',
+      badge: '奥斯兰',
+      synth: { tempo: 92, wave: 'triangle', notes: [293.66, 369.99, 440.0, 587.33, 554.37, 440.0, 369.99, 329.63], bass: 146.83, pulse: 0.4 },
+    },
+    {
+      id: 'region.WB-06',
+      group: 'region',
+      title: '寒林铁幕',
+      subtitle: '布兰德帝国 · 北境长冬与冷峻军团节奏',
+      regionName: '布兰德帝国',
+      accent: '#98a9b8',
+      badge: '布兰德',
+      synth: { tempo: 84, wave: 'triangle', notes: [246.94, 293.66, 369.99, 329.63, 293.66, 246.94, 220.0, 185.0], bass: 123.47, pulse: 0.35 },
+    },
+    {
+      id: 'region.WB-07',
+      group: 'region',
+      title: '星穹镜湖',
+      subtitle: '维斯塔法域 · 七塔钟摆与清澈魔泉共振',
+      regionName: '维斯塔法域',
+      accent: '#6cc4e8',
+      badge: '维斯塔',
+      synth: { tempo: 88, wave: 'sine', notes: [329.63, 415.3, 493.88, 659.25, 587.33, 493.88, 415.3, 369.99], bass: 164.81, pulse: 0.45 },
+    },
+    {
+      id: 'region.WB-08',
+      group: 'region',
+      title: '白石圣辉',
+      subtitle: '洛伦圣城 · 光脉祈灯与庄严圣堂咏叹',
+      regionName: '洛伦圣城',
+      accent: '#f4e3b8',
+      badge: '洛伦圣城',
+      synth: { tempo: 68, wave: 'sine', notes: [261.63, 329.63, 392.0, 523.25, 440.0, 392.0, 329.63, 261.63], bass: 130.81, pulse: 0.55 },
+    },
+    {
+      id: 'region.WB-09',
+      group: 'region',
+      title: '流金驼铃',
+      subtitle: '梅尔维自由同盟 · 契约商道与烈阳沙海',
+      regionName: '梅尔维自由同盟',
+      accent: '#e8a954',
+      badge: '梅尔维',
+      synth: { tempo: 104, wave: 'triangle', notes: [293.66, 311.13, 369.99, 440.0, 466.16, 440.0, 369.99, 311.13], bass: 146.83, pulse: 0.32 },
+    },
+    {
+      id: 'region.WB-10',
+      group: 'region',
+      title: '恒光极幕',
+      subtitle: '霜冠冰原 · 永冬晶风与极北篝火霜笛',
+      regionName: '霜冠冰原',
+      accent: '#a9e2f5',
+      badge: '霜冠冰原',
+      synth: { tempo: 74, wave: 'sine', notes: [392.0, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0], bass: 196.0, pulse: 0.48 },
+    },
+    {
+      id: 'region.WB-11',
+      group: 'region',
+      title: '赤砧地脉',
+      subtitle: '炉心山脊 · 矮人熔炉锻铁与炽热山腹',
+      regionName: '炉心山脊',
+      accent: '#e07a47',
+      badge: '炉心山脊',
+      synth: { tempo: 98, wave: 'triangle', notes: [196.0, 220.0, 261.63, 293.66, 261.63, 220.0, 196.0, 146.83], bass: 98.0, pulse: 0.34 },
+    },
+    {
+      id: 'region.WB-12',
+      group: 'region',
+      title: '星冠林籁',
+      subtitle: '苍穹古林 · 万米巨树与蓝绿荧光魔孢',
+      regionName: '苍穹古林',
+      accent: '#76c47e',
+      badge: '苍穹古林',
+      synth: { tempo: 82, wave: 'sine', notes: [329.63, 392.0, 440.0, 587.33, 523.25, 440.0, 392.0, 329.63], bass: 164.81, pulse: 0.44 },
+    },
+    {
+      id: 'region.WB-13',
+      group: 'region',
+      title: '潮汐帆歌',
+      subtitle: '汐歌海湾 · 暖海群岛与随潮起落的浮港',
+      regionName: '汐歌海湾',
+      accent: '#59c7c2',
+      badge: '汐歌海湾',
+      synth: { tempo: 94, wave: 'triangle', notes: [261.63, 293.66, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63], bass: 130.81, pulse: 0.42 },
+    },
+    {
+      id: 'region.WB-14',
+      group: 'region',
+      title: '黑曜余烬',
+      subtitle: '失魔裂谷 · 寂灭边缘与深渊压迫低鸣',
+      regionName: '失魔裂谷',
+      accent: '#b478d8',
+      badge: '失魔裂谷',
+      synth: { tempo: 66, wave: 'triangle', notes: [185.0, 196.0, 220.0, 261.63, 233.08, 196.0, 185.0, 164.81], bass: 92.5, pulse: 0.46 },
+    },
+
+    // 隐藏防剧透槽
+    {
+      id: 'region.WB-16',
+      group: 'secret',
+      title: '雾海旧纪回响',
+      subtitle: '遗忘灰雾岛 · 浓雾孤岛与沉眠机械微鸣',
+      regionName: '遗忘灰雾岛',
+      accent: '#8cb3c7',
+      badge: '秘境',
+      hiddenUntilVisited: true,
+      synth: { tempo: 64, wave: 'sine', notes: [246.94, 329.63, 369.99, 493.88, 440.0, 369.99, 329.63, 246.94], bass: 123.47, pulse: 0.52 },
+    },
+  ];
+
+  const TRACK_BY_ID = new Map(TRACKS.map((t) => [t.id, t]));
+  const TRACK_BY_REGION = new Map(
+    TRACKS.filter((t) => t.regionName && t.id.startsWith('region.')).map((t) => [t.regionName, t])
+  );
+
+  function cleanUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    if (/^(https?:\/\/|blob:|data:audio\/|\.\.?\/|\/)/i.test(trimmed)) return trimmed;
+    return '';
+  }
+
+  function getDayPeriod(timeSlot) {
+    const slot = String(timeSlot || '').trim();
+    if (NIGHT_TIME_SLOTS.has(slot)) return 'night';
+    if (DAY_TIME_SLOTS.has(slot)) return 'day';
+    return 'day';
+  }
+
+  function detectHostileFromStat(statData) {
+    const chars = statData && typeof statData === 'object' ? statData.角色 : null;
+    if (!chars || typeof chars !== 'object') return { inCombat: false, isBoss: false, enemyNames: [] };
+    const enemyNames = [];
+    let maxRank = 0;
+    for (const [name, entry] of Object.entries(chars)) {
+      if (!entry || typeof entry !== 'object') continue;
+      if (entry.在场 === true && entry.现场立场 === '敌对') {
+        enemyNames.push(name);
+        const rank = Number(entry.战力简档?.魔力阶位 || 0);
+        if (Number.isFinite(rank) && rank > maxRank) maxRank = rank;
+      }
+    }
+    return {
+      inCombat: enemyNames.length > 0,
+      isBoss: maxRank >= 5,
+      enemyNames,
+    };
+  }
+
+  function isSecretUnlocked(track, statData, revealAll) {
+    if (!track || !track.hiddenUntilVisited) return true;
+    if (revealAll) return true;
+    const region = String(statData?.世界?.当前大区 || '').trim();
+    const loc = String(statData?.世界?.当前地点 || '').trim();
+    return region === '遗忘灰雾岛' || loc.includes('灰雾岛') || loc.includes('观测站');
+  }
+
+  function lookupConfiguredUrl(key, customUrls) {
+    if (customUrls && typeof customUrls === 'object' && Object.prototype.hasOwnProperty.call(customUrls, key)) {
+      return cleanUrl(customUrls[key]);
+    }
+    if (Object.prototype.hasOwnProperty.call(BGM_VARIANT_URLS, key)) {
+      const v = cleanUrl(BGM_VARIANT_URLS[key]);
+      if (v) return v;
+    }
+    if (Object.prototype.hasOwnProperty.call(BGM_TRACK_URLS, key)) {
+      return cleanUrl(BGM_TRACK_URLS[key]);
+    }
+    return '';
+  }
+
+  /**
+   * 依据 MVU 现状与手动覆盖，计算当前目标曲目、实际命中直链（含逐级兜底）与上下文摘要。
+   */
+  function resolveRoute(statData, options = {}) {
+    const {
+      manualLockId = '',
+      battleOverride = null, // null | 'normal' | 'boss' | false
+      customUrls = {},
+      revealAll = false,
+      synthFallback = false,
+    } = options;
+
+    const world = (statData && statData.世界) || {};
+    const region = String(world.当前大区 || '奥斯兰王国').trim();
+    const location = String(world.当前地点 || '').trim();
+    const timeSlot = String(world.时段 || '清晨').trim();
+    const period = getDayPeriod(timeSlot);
+    const periodLabel = period === 'night' ? '夜晚' : '白昼';
+
+    const hostile = detectHostileFromStat(statData);
+    const activeBattleKind =
+      battleOverride === 'boss'
+        ? 'boss'
+        : battleOverride === 'normal'
+          ? 'normal'
+          : battleOverride === false
+            ? ''
+            : hostile.inCombat
+              ? (hostile.isBoss ? 'boss' : 'normal')
+              : '';
+
+    let targetId = 'theme.day';
+    let contextKind = 'region';
+    let sceneLabel = `${region} · ${timeSlot || periodLabel}`;
+
+    if (manualLockId && TRACK_BY_ID.has(manualLockId)) {
+      targetId = manualLockId;
+      contextKind = 'manual';
+      sceneLabel = `手动锁定 · ${TRACK_BY_ID.get(manualLockId).title}`;
+    } else if (activeBattleKind) {
+      targetId = activeBattleKind === 'boss' ? 'battle.boss' : 'battle.normal';
+      contextKind = 'combat';
+      sceneLabel = activeBattleKind === 'boss'
+        ? `强敌决战 · ${location || region}`
+        : `遭遇战斗 · ${location || region}`;
+    } else {
+      const regionTrack = TRACK_BY_REGION.get(region);
+      if (regionTrack) {
+        targetId = regionTrack.id;
+        contextKind = 'region';
+        sceneLabel = `${region} · ${timeSlot || periodLabel}`;
+      } else {
+        targetId = period === 'night' ? 'theme.night' : 'theme.day';
+        contextKind = 'ambient';
+        sceneLabel = `${region || '旅途'} · ${timeSlot || periodLabel}`;
+      }
+    }
+
+    const targetTrack = TRACK_BY_ID.get(targetId) || TRACKS[0];
+
+    // 构建逐级兜底候选链：细分昼夜槽 -> 目标主槽 -> （若战斗强敌则退普通战斗）-> 通用白昼/夜晚槽
+    const chain = [];
+    if (targetId.startsWith('region.')) {
+      chain.push({ key: `${targetId}.${period}`, trackId: targetId, reason: `${targetTrack.badge}·${periodLabel}专属` });
+    }
+    chain.push({ key: targetId, trackId: targetId, reason: '当前目标槽' });
+    if (targetId === 'battle.boss') {
+      chain.push({ key: 'battle.normal', trackId: 'battle.normal', reason: '回退普通战斗曲' });
+    }
+    if (targetId !== 'theme.night' && period === 'night') {
+      chain.push({ key: 'theme.night', trackId: 'theme.night', reason: '回退通用夜晚曲' });
+    }
+    if (targetId !== 'theme.day') {
+      chain.push({ key: 'theme.day', trackId: 'theme.day', reason: '回退通用白昼曲' });
+    }
+
+    let matchedKey = '';
+    let matchedUrl = '';
+    let activeTrack = targetTrack;
+    let fallbackReason = '';
+
+    for (let i = 0; i < chain.length; i++) {
+      const cand = chain[i];
+      const url = lookupConfiguredUrl(cand.key, customUrls);
+      if (url) {
+        matchedKey = cand.key;
+        matchedUrl = url;
+        activeTrack = TRACK_BY_ID.get(cand.trackId) || targetTrack;
+        fallbackReason = i === 0 || cand.trackId === targetId ? '' : cand.reason;
+        break;
+      }
+    }
+
+    const playbackSource = matchedUrl ? 'audio' : (synthFallback ? 'synth' : 'silent');
+    const unlocked = isSecretUnlocked(activeTrack, statData, revealAll);
+
+    return {
+      targetTrack,
+      activeTrack,
+      matchedKey,
+      activeUrl: matchedUrl,
+      playbackSource, // 'audio' | 'synth' | 'silent'
+      fallbackReason,
+      contextKind, // 'manual' | 'combat' | 'region' | 'ambient'
+      period,
+      periodLabel,
+      region,
+      location,
+      timeSlot,
+      sceneLabel,
+      inCombat: Boolean(activeBattleKind),
+      unlocked,
+    };
+  }
+
+  function exportConfigJson(customUrls = {}) {
+    const out = {};
+    for (const track of TRACKS) {
+      out[track.id] = lookupConfiguredUrl(track.id, customUrls);
+    }
+    // 附带用户自定义的昼夜细槽（若非空）
+    if (customUrls && typeof customUrls === 'object') {
+      for (const [k, v] of Object.entries(customUrls)) {
+        if ((k.endsWith('.day') || k.endsWith('.night')) && cleanUrl(v)) {
+          out[k] = cleanUrl(v);
+        }
+      }
+    }
+    return JSON.stringify(out, null, 2);
+  }
+
+  window.AurelianBgmData = Object.freeze({
+    VERSION: '1.0.0',
+    BGM_TRACK_URLS,
+    BGM_VARIANT_URLS,
+    GROUPS,
+    TRACKS,
+    TRACK_BY_ID,
+    TRACK_BY_REGION,
+    cleanUrl,
+    getDayPeriod,
+    detectHostileFromStat,
+    isSecretUnlocked,
+    lookupConfiguredUrl,
+    resolveRoute,
+    exportConfigJson,
+  });
+})();
+
+/**
+ * 奥瑞利安大陆 · 总设置持久化与独立 API 客户端总线（单一真相源）
+ *
+ * 覆盖能力：
+ * 1. 对话框美化开关（dialogueBeautify）：通过宿主动态 CSS 无损切换黑银哥特对话框 ↔ 朴素纯正文排版，兼容 SillyTavern custom- 类前缀。
+ * 2. 字体切换（fontProfile: 'default' | 'pixel'）：预留像素字体 @font-face 槽位与全局 CSS 变量，后续放入像素字体即全卡生效。
+ * 3. 独立 OpenAI 兼容 API 客户端（window.AurelianApiClient）：密钥仅存本机 localStorage，绝不写入 MVU 或日志；
+ *    支持拉取模型列表、连通性测试及按场景分流（状态栏合成系统 / 地区动态推演）。
+ */
+(() => {
+  'use strict';
+
+  const SETTINGS_KEY = 'aurelian_settings_v1';
+  const API_KEY_STORAGE = 'aurelian_custom_api_v1';
+  const SETTINGS_SYNC_EVENT = 'aurelian:settings-updated';
+  const STYLE_TAG_ID = 'aurSettingsDynamicStyle';
+
+  /**
+   * 预留像素字体挂载槽位：后续确定像素字体文件后，填入 CDN/相对路径 .woff2 或 .ttf 即可全卡自动加载。
+   */
+  const PIXEL_FONT_CONFIG = {
+    family: 'AurelianPixel',
+    woff2Url: '', // 例：'../../assets/fonts/zpix.woff2' 或 CDN URL
+    fallbackStack: '"AurelianPixel", "Fusion Pixel 12px Proportional zh_hans", "Zpix", "BoutiqueBitmap9x9", "IPix", "Ark Pixel 12px proportional zh_cn", "Sarasa Mono SC", "Cascadia Mono", "Consolas", monospace',
+  };
+
+  const DEFAULT_SETTINGS = Object.freeze({
+    dialogueBeautify: true,
+    fontProfile: 'default', // 'default' | 'pixel'
+    autoPreload: false, // 进卡自动后台静默预加载
+    preloadPromptDismissed: false, // 是否不再弹出开头预加载提示
+  });
+
+  const DEFAULT_API_CONFIG = Object.freeze({
+    enabled: false,
+    baseUrl: '',
+    apiKey: '',
+    model: '',
+    temperature: 0.7,
+    maxTokens: 1024,
+    timeoutSec: 30,
+    scopes: {
+      crafting: true,
+      regionDynamics: true,
+    },
+  });
+
+  function getHostWindow() {
+    try {
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window && window.parent.localStorage) {
+        return window.parent;
+      }
+    } catch (_e) {}
+    return typeof window !== 'undefined' ? window : null;
+  }
+
+  function getSharedStorage() {
+    const hw = getHostWindow();
+    try {
+      if (hw && hw.localStorage) return hw.localStorage;
+    } catch (_e) {}
+    try {
+      if (typeof localStorage !== 'undefined') return localStorage;
+    } catch (_e) {}
+    return null;
+  }
+
+  function loadSettings() {
+    const st = getSharedStorage();
+    if (!st) return { ...DEFAULT_SETTINGS };
+    try {
+      const raw = st.getItem(SETTINGS_KEY);
+      if (!raw) return { ...DEFAULT_SETTINGS };
+      const parsed = JSON.parse(raw);
+      return {
+        dialogueBeautify: parsed.dialogueBeautify !== false,
+        fontProfile: parsed.fontProfile === 'pixel' ? 'pixel' : 'default',
+        autoPreload: Boolean(parsed.autoPreload),
+        preloadPromptDismissed: Boolean(parsed.preloadPromptDismissed),
+      };
+    } catch (_e) {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  function saveSettings(partial) {
+    const current = loadSettings();
+    const next = {
+      dialogueBeautify: partial.dialogueBeautify !== undefined ? Boolean(partial.dialogueBeautify) : current.dialogueBeautify,
+      fontProfile: partial.fontProfile === 'pixel' ? 'pixel' : (partial.fontProfile === 'default' ? 'default' : current.fontProfile),
+      autoPreload: partial.autoPreload !== undefined ? Boolean(partial.autoPreload) : current.autoPreload,
+      preloadPromptDismissed: partial.preloadPromptDismissed !== undefined ? Boolean(partial.preloadPromptDismissed) : current.preloadPromptDismissed,
+    };
+    const st = getSharedStorage();
+    if (st) {
+      try { st.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch (_e) {}
+    }
+    notifySettingsChanged(next);
+    return next;
+  }
+
+  function clampNum(v, min, max, fallback) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function loadApiConfig({ redactKey = false } = {}) {
+    const base = {
+      ...DEFAULT_API_CONFIG,
+      scopes: { ...DEFAULT_API_CONFIG.scopes },
+    };
+    const st = getSharedStorage();
+    if (st) {
+      try {
+        const raw = st.getItem(API_KEY_STORAGE);
+        if (raw) {
+          const p = JSON.parse(raw);
+          base.enabled = Boolean(p.enabled);
+          base.baseUrl = typeof p.baseUrl === 'string' ? p.baseUrl.trim() : '';
+          base.apiKey = typeof p.apiKey === 'string' ? p.apiKey.trim() : '';
+          base.model = typeof p.model === 'string' ? p.model.trim() : '';
+          base.temperature = clampNum(p.temperature, 0, 2, DEFAULT_API_CONFIG.temperature);
+          base.maxTokens = Math.round(clampNum(p.maxTokens, 64, 16384, DEFAULT_API_CONFIG.maxTokens));
+          base.timeoutSec = Math.round(clampNum(p.timeoutSec, 5, 180, DEFAULT_API_CONFIG.timeoutSec));
+          if (p.scopes && typeof p.scopes === 'object') {
+            base.scopes.crafting = p.scopes.crafting !== false;
+            base.scopes.regionDynamics = p.scopes.regionDynamics !== false;
+          }
+        }
+      } catch (_e) {}
+    }
+    if (redactKey && base.apiKey) {
+      base.apiKey = base.apiKey.length <= 8
+        ? '••••••••'
+        : `${base.apiKey.slice(0, 4)}••••${base.apiKey.slice(-4)}`;
+    }
+    return base;
+  }
+
+  function saveApiConfig(partial) {
+    const cur = loadApiConfig({ redactKey: false });
+    const next = {
+      enabled: partial.enabled !== undefined ? Boolean(partial.enabled) : cur.enabled,
+      baseUrl: partial.baseUrl !== undefined ? String(partial.baseUrl || '').trim() : cur.baseUrl,
+      apiKey: partial.apiKey !== undefined ? String(partial.apiKey || '').trim() : cur.apiKey,
+      model: partial.model !== undefined ? String(partial.model || '').trim() : cur.model,
+      temperature: partial.temperature !== undefined ? clampNum(partial.temperature, 0, 2, cur.temperature) : cur.temperature,
+      maxTokens: partial.maxTokens !== undefined ? Math.round(clampNum(partial.maxTokens, 64, 16384, cur.maxTokens)) : cur.maxTokens,
+      timeoutSec: partial.timeoutSec !== undefined ? Math.round(clampNum(partial.timeoutSec, 5, 180, cur.timeoutSec)) : cur.timeoutSec,
+      scopes: {
+        crafting: partial.scopes && partial.scopes.crafting !== undefined ? Boolean(partial.scopes.crafting) : cur.scopes.crafting,
+        regionDynamics: partial.scopes && partial.scopes.regionDynamics !== undefined ? Boolean(partial.scopes.regionDynamics) : cur.scopes.regionDynamics,
+      },
+    };
+    const st = getSharedStorage();
+    if (st) {
+      try { st.setItem(API_KEY_STORAGE, JSON.stringify(next)); } catch (_e) {}
+    }
+    notifySettingsChanged(loadSettings());
+    return next;
+  }
+
+  function clearApiConfig() {
+    const st = getSharedStorage();
+    if (st) {
+      try { st.removeItem(API_KEY_STORAGE); } catch (_e) {}
+    }
+    notifySettingsChanged(loadSettings());
+    return loadApiConfig({ redactKey: false });
+  }
+
+  function notifySettingsChanged(settings) {
+    const hw = getHostWindow();
+    const targets = new Set();
+    if (typeof window !== 'undefined') targets.add(window);
+    if (hw) targets.add(hw);
+    targets.forEach((win) => {
+      try {
+        if (typeof win.CustomEvent === 'function' && typeof win.dispatchEvent === 'function') {
+          win.dispatchEvent(new win.CustomEvent(SETTINGS_SYNC_EVENT, { detail: { settings, ts: Date.now() } }));
+        }
+      } catch (_e) {}
+    });
+  }
+
+  /**
+   * 根据当前设置生成宿主动态样式，实时生效于真实 SillyTavern 楼层与离线预览页。
+   */
+  function buildDynamicCss(settings) {
+    const chunks = [];
+
+    // 1. 对话框美化关闭态：无损回退为朴素纯正文对话行（兼容 ST custom- 前缀与离线预览页）
+    if (!settings.dialogueBeautify) {
+      chunks.push(`
+/* 奥瑞利安 · 对话框美化已关闭（纯正文阅读回退） */
+.aur-dlg-row, .custom-aur-dlg-row {
+  margin: 0.45em 0 !important;
+  padding: 0 !important;
+}
+.aur-dlg-card, .custom-aur-dlg-card {
+  display: block !important;
+  background: none !important;
+  border: none !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+.aur-dlg-avatar, .custom-aur-dlg-avatar,
+.aur-dlg-caret, .custom-aur-dlg-caret {
+  display: none !important;
+}
+.aur-dlg-plate, .custom-aur-dlg-plate {
+  position: static !important;
+  display: inline !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+.aur-dlg-name, .custom-aur-dlg-name {
+  font-weight: 700 !important;
+  color: inherit !important;
+  text-shadow: none !important;
+}
+.aur-dlg-name::after, .custom-aur-dlg-name::after {
+  content: "：" !important;
+}
+.aur-dlg-text, .custom-aur-dlg-text {
+  display: inline !important;
+  padding: 0 !important;
+  color: inherit !important;
+  text-shadow: none !important;
+}
+/* 离线预览模拟对话框同步降级演示 */
+.sim-dialogue {
+  border-left: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 !important;
+  gap: 0 !important;
+  align-items: baseline !important;
+}
+.sim-dialogue-who {
+  min-width: auto !important;
+  margin-right: 2px !important;
+  color: #e6d7bd !important;
+}
+.sim-dialogue-who::after {
+  content: "：" !important;
+}
+`);
+    }
+
+    // 2. 像素字体切换态（预留 @font-face 槽位 + 像素字体回退栈）
+    if (settings.fontProfile === 'pixel') {
+      if (PIXEL_FONT_CONFIG.woff2Url) {
+        chunks.push(`
+@font-face {
+  font-family: "${PIXEL_FONT_CONFIG.family}";
+  src: url("${PIXEL_FONT_CONFIG.woff2Url}") format("woff2");
+  font-display: swap;
+}
+`);
+      }
+      chunks.push(`
+:root, [data-aur-font="pixel"] {
+  --aur-font-body: ${PIXEL_FONT_CONFIG.fallbackStack};
+  --aur-font-heading: ${PIXEL_FONT_CONFIG.fallbackStack};
+}
+[data-aur-font="pixel"],
+[data-aur-font="pixel"] button,
+[data-aur-font="pixel"] input,
+[data-aur-font="pixel"] select,
+[data-aur-font="pixel"] textarea,
+[data-aur-font="pixel"] .sim-msg,
+[data-aur-font="pixel"] .aur-dlg-row,
+[data-aur-font="pixel"] .custom-aur-dlg-row,
+[data-aur-font="pixel"] .aur-bi-block,
+[data-aur-font="pixel"] .custom-aur-bi-block {
+  font-family: ${PIXEL_FONT_CONFIG.fallbackStack} !important;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+  letter-spacing: 0.02em;
+}
+`);
+    }
+
+    return chunks.join('\n').trim();
+  }
+
+  function applyVisualSettings(settingsArg, targetDoc, targetRoot) {
+    const settings = settingsArg || loadSettings();
+    const doc = targetDoc || (typeof document !== 'undefined' ? document : null);
+    if (!doc) return settings;
+    const root = targetRoot || doc.documentElement;
+    if (root && root.dataset) {
+      root.dataset.aurDialogueBeautify = String(settings.dialogueBeautify);
+      root.dataset.aurFont = settings.fontProfile;
+    }
+    let styleEl = doc.getElementById(STYLE_TAG_ID);
+    const css = buildDynamicCss(settings);
+    if (!css) {
+      if (styleEl) styleEl.remove();
+    } else {
+      if (!styleEl) {
+        styleEl = doc.createElement('style');
+        styleEl.id = STYLE_TAG_ID;
+        (doc.head || doc.documentElement).appendChild(styleEl);
+      }
+      if (styleEl.textContent !== css) {
+        styleEl.textContent = css;
+      }
+    }
+    return settings;
+  }
+
+  // ===== 独立 OpenAI 兼容 API 请求引擎 =====
+  function normalizeBaseUrl(rawUrl) {
+    let url = String(rawUrl || '').trim();
+    if (!url) return '';
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    url = url.replace(/\/+$/, '');
+    url = url.replace(/\/chat\/completions$/i, '');
+    url = url.replace(/\/models$/i, '');
+    return url;
+  }
+
+  function buildEndpoint(baseUrl, suffix) {
+    const clean = normalizeBaseUrl(baseUrl);
+    if (!clean) return '';
+    // 若用户只填了域名根且未含 /v1 或其他版本路径，自动补 /v1
+    if (/^https?:\/\/[^/]+$/i.test(clean)) {
+      return `${clean}/v1${suffix}`;
+    }
+    return `${clean}${suffix}`;
+  }
+
+  function classifyFetchError(err, status) {
+    if (err && err.name === 'AbortError') return '请求超时（可适当调大超时秒数或检查网络）';
+    if (status === 401 || status === 403) return `鉴权失败（HTTP ${status}，请核对 API Key 或接口权限）`;
+    if (status === 404) return '接口路径或模型不存在（HTTP 404，请检查 Base URL 是否需含 /v1）';
+    if (status === 429) return '请求触发限流或余额不足（HTTP 429）';
+    if (status >= 500) return `模型服务端异常（HTTP ${status}）`;
+    const msg = String(err && err.message ? err.message : err || '');
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+      return '网络请求被拦截或不可达（浏览器直连常见于目标接口未放行 CORS 跨域）';
+    }
+    return msg || '未知请求错误';
+  }
+
+  async function fetchModels(overrideCfg) {
+    const cfg = { ...loadApiConfig({ redactKey: false }), ...(overrideCfg || {}) };
+    const endpoint = buildEndpoint(cfg.baseUrl, '/models');
+    if (!endpoint) throw new Error('请先填写接口地址（Base URL）');
+
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ac ? setTimeout(() => ac.abort(), (cfg.timeoutSec || 20) * 1000) : 0;
+    const headers = { Accept: 'application/json' };
+    if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+
+    try {
+      const res = await fetch(endpoint, { method: 'GET', headers, signal: ac ? ac.signal : undefined });
+      if (!res.ok) throw new Error(classifyFetchError(null, res.status));
+      const data = await res.json();
+      const rawList = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : (Array.isArray(data) ? data : []));
+      const ids = rawList
+        .map((item) => (typeof item === 'string' ? item : String(item?.id || item?.name || '').trim()))
+        .filter(Boolean);
+      return Array.from(new Set(ids)).sort();
+    } catch (err) {
+      throw new Error(classifyFetchError(err, 0));
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function chat(messages, options = {}) {
+    const cfg = { ...loadApiConfig({ redactKey: false }), ...(options.overrideConfig || {}) };
+    if (!options.ignoreEnabled && !cfg.enabled) {
+      throw new Error('独立 API 未启用（请先在总设置中打开）');
+    }
+    if (options.scope && cfg.scopes && cfg.scopes[options.scope] === false) {
+      throw new Error(`独立 API 未对该场景启用（${options.scope}）`);
+    }
+    const endpoint = buildEndpoint(cfg.baseUrl, '/chat/completions');
+    if (!endpoint) throw new Error('未配置独立 API 接口地址（Base URL）');
+    if (!cfg.model) throw new Error('未填写独立模型名称（Model ID）');
+
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutMs = (options.timeoutSec || cfg.timeoutSec || 30) * 1000;
+    const tid = ac ? setTimeout(() => ac.abort(), timeoutMs) : 0;
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+
+    const body = {
+      model: options.model || cfg.model,
+      messages,
+      temperature: options.temperature !== undefined ? options.temperature : cfg.temperature,
+      max_tokens: options.maxTokens !== undefined ? options.maxTokens : cfg.maxTokens,
+      stream: false,
+    };
+    if (options.responseFormat) body.response_format = options.responseFormat;
+
+    const t0 = performance.now();
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal: ac ? ac.signal : undefined,
+      });
+      if (!res.ok) throw new Error(classifyFetchError(null, res.status));
+      const data = await res.json();
+      const content = data?.choices?.[0]?.message?.content ?? '';
+      return {
+        content: typeof content === 'string' ? content : JSON.stringify(content),
+        model: data?.model || body.model,
+        usage: data?.usage || null,
+        latencyMs: Math.round(performance.now() - t0),
+        raw: data,
+      };
+    } catch (err) {
+      throw new Error(classifyFetchError(err, 0));
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function testConnection(overrideCfg) {
+    const t0 = performance.now();
+    try {
+      const result = await chat(
+        [{ role: 'user', content: 'Reply with OK only.' }],
+        { overrideConfig: overrideCfg, ignoreEnabled: true, maxTokens: 8, temperature: 0, timeoutSec: 15 }
+      );
+      return {
+        ok: true,
+        latencyMs: result.latencyMs || Math.round(performance.now() - t0),
+        model: result.model,
+        replyPreview: String(result.content || '').trim().slice(0, 40),
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        latencyMs: Math.round(performance.now() - t0),
+        error: String(err && err.message ? err.message : err),
+      };
+    }
+  }
+
+  function isScopeReady(scopeName) {
+    const cfg = loadApiConfig({ redactKey: false });
+    if (!cfg.enabled || !cfg.baseUrl || !cfg.model) return false;
+    if (scopeName && cfg.scopes && cfg.scopes[scopeName] === false) return false;
+    return true;
+  }
+
+  // ===== 分层并发前端素材预加载引擎（支持 CDN 磁盘/内存缓存 + 离线解码预热） =====
+  const preloadState = {
+    status: 'idle', // 'idle' | 'running' | 'done'
+    total: 0,
+    loaded: 0,
+    failed: 0,
+    currentStage: '',
+    mode: 'inline', // 'cdn' | 'inline' | 'preview'
+    startedAt: 0,
+    elapsedMs: 0,
+  };
+  const preloadListeners = new Set();
+  let activePreloadPromise = null;
+
+  function emitPreloadState() {
+    const snap = { ...preloadState };
+    preloadListeners.forEach((fn) => {
+      try { fn(snap); } catch (_e) {}
+    });
+  }
+
+  function subscribePreload(fn) {
+    if (typeof fn !== 'function') return () => {};
+    preloadListeners.add(fn);
+    try { fn({ ...preloadState }); } catch (_e) {}
+    return () => preloadListeners.delete(fn);
+  }
+
+  function preloadOneImage(url, timeoutMs = 12000) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(tid);
+        resolve(ok);
+      };
+      const tid = setTimeout(() => finish(false), timeoutMs);
+      try {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => finish(true)).catch(() => finish(true));
+          } else {
+            finish(true);
+          }
+        };
+        img.onerror = () => finish(false);
+        img.src = url;
+      } catch (_e) {
+        finish(false);
+      }
+    });
+  }
+
+  async function preloadOneRuntimeHtml(base, relPath, primaryBase, timeoutMs = 10000) {
+    const hw = getHostWindow();
+    try {
+      if (hw && hw.__aurelianCdnCache && hw.__aurelianCdnCache[relPath]) {
+        return true;
+      }
+    } catch (_e) {}
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ac ? setTimeout(() => ac.abort(), timeoutMs) : 0;
+    try {
+      const res = await fetch(`${base}/${relPath}`, { mode: 'cors', cache: 'default', signal: ac ? ac.signal : undefined });
+      if (!res.ok) return false;
+      const raw = await res.text();
+      if (!raw || raw.length < 200) return false;
+      let html = primaryBase && base !== primaryBase ? raw.split(primaryBase).join(base) : raw;
+      if (html.includes('@main/') && !base.endsWith('@main')) {
+        html = html.replace(/https:\/\/[^/"'\s]+\/gh\/[^/"'\s]+@main(?=\/)/g, base);
+      }
+      try {
+        if (hw) {
+          if (!hw.__aurelianCdnCache) hw.__aurelianCdnCache = {};
+          hw.__aurelianCdnCache[relPath] = { base, html };
+        }
+      } catch (_e) {}
+      return true;
+    } catch (_e) {
+      return false;
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  function buildPreloadTasks() {
+    const hw = getHostWindow();
+    const manifest = (hw && hw.__aurelianPreloadManifest)
+      || (typeof window !== 'undefined' && window.__aurelianPreloadManifest)
+      || null;
+
+    if (manifest && manifest.mode === 'cdn' && Array.isArray(manifest.items) && manifest.items.length) {
+      const activeBase = (hw && typeof hw.__aurelianCdnBase === 'string' && hw.__aurelianCdnBase)
+        || (typeof globalThis.__aurelianCdnBase === 'string' && globalThis.__aurelianCdnBase)
+        || manifest.primaryBase
+        || '';
+      const tasks = manifest.items.map((item) => ({
+        kind: item.kind || 'image',
+        stage: item.stage || '前端素材',
+        rel: item.rel,
+        url: activeBase ? `${activeBase}/${item.rel}` : item.rel,
+        base: activeBase,
+        primaryBase: manifest.primaryBase || activeBase,
+      }));
+      return { mode: 'cdn', tasks };
+    }
+
+    // 离线全内嵌版或本地预览页：扫描已知内联资产与页面中已声明的关键大图做解码预热
+    const tasks = [];
+    const seen = new Set();
+    const addImg = (url, stage) => {
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      tasks.push({ kind: 'image', stage, url });
+    };
+
+    if (manifest && Array.isArray(manifest.inlineUrls)) {
+      manifest.inlineUrls.forEach((it) => addImg(it.url, it.stage || '核心界面解码'));
+    } else if (typeof document !== 'undefined') {
+      document.querySelectorAll('#aurFloatingOrbRoot img, #simHost img').forEach((img) => {
+        const src = img.getAttribute('src');
+        if (src) addImg(src, '界面图层解码');
+      });
+      if (typeof window !== 'undefined' && window.AurelianWorldMapData && Array.isArray(window.AurelianWorldMapData.REGIONS)) {
+        addImg(window.AurelianWorldMapData.IMAGE_SRC, '4K 世界地图');
+        window.AurelianWorldMapData.REGIONS.forEach((r) => {
+          if (r.icon) addImg(window.AurelianWorldMapData.getIconUrl(r.icon), '手绘建筑图章');
+        });
+      }
+      if (typeof window !== 'undefined' && window.AurelianCodexData && Array.isArray(window.AurelianCodexData.BESTIARY)) {
+        window.AurelianCodexData.BESTIARY.forEach((b) => {
+          addImg(window.AurelianCodexData.getBestiaryImageUrl(b.id), '异闻录魔物立绘');
+        });
+      }
+    }
+
+    return { mode: manifest && manifest.mode === 'inline' ? 'inline' : 'preview', tasks };
+  }
+
+  function startPreload({ concurrency = 4 } = {}) {
+    if (activePreloadPromise) return activePreloadPromise;
+    const { mode, tasks } = buildPreloadTasks();
+    preloadState.mode = mode;
+    preloadState.status = 'running';
+    preloadState.total = tasks.length;
+    preloadState.loaded = 0;
+    preloadState.failed = 0;
+    preloadState.currentStage = tasks[0] ? tasks[0].stage : '准备就绪';
+    preloadState.startedAt = performance.now();
+    preloadState.elapsedMs = 0;
+    emitPreloadState();
+
+    if (!tasks.length) {
+      preloadState.status = 'done';
+      preloadState.elapsedMs = 0;
+      emitPreloadState();
+      return Promise.resolve({ ...preloadState });
+    }
+
+    let cursor = 0;
+    const workerCount = Math.max(1, Math.min(concurrency, tasks.length));
+
+    const runWorker = async () => {
+      while (cursor < tasks.length) {
+        const idx = cursor++;
+        const task = tasks[idx];
+        preloadState.currentStage = task.stage;
+        emitPreloadState();
+
+        let ok = false;
+        if (task.kind === 'html') {
+          ok = await preloadOneRuntimeHtml(task.base, task.rel, task.primaryBase);
+        } else {
+          ok = await preloadOneImage(task.url);
+        }
+        preloadState.loaded += 1;
+        if (!ok) preloadState.failed += 1;
+        preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
+        emitPreloadState();
+      }
+    };
+
+    activePreloadPromise = Promise.all(Array.from({ length: workerCount }, () => runWorker()))
+      .then(() => {
+        preloadState.status = 'done';
+        preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
+        preloadState.currentStage = '全部素材已就绪';
+        emitPreloadState();
+        activePreloadPromise = null;
+        return { ...preloadState };
+      });
+
+    return activePreloadPromise;
+  }
+
+  window.AurelianAssetPreloader = Object.freeze({
+    getState: () => ({ ...preloadState }),
+    getManifestSummary: () => {
+      const { mode, tasks } = buildPreloadTasks();
+      return { mode, total: tasks.length };
+    },
+    subscribe: subscribePreload,
+    start: startPreload,
+  });
+
+  window.AurelianSettingsStore = Object.freeze({
+    VERSION: '1.0.0',
+    SETTINGS_KEY,
+    API_KEY_STORAGE,
+    SETTINGS_SYNC_EVENT,
+    PIXEL_FONT_CONFIG,
+    DEFAULT_SETTINGS,
+    DEFAULT_API_CONFIG,
+    loadSettings,
+    saveSettings,
+    loadApiConfig,
+    saveApiConfig,
+    clearApiConfig,
+    applyVisualSettings,
+    buildDynamicCss,
+  });
+
+  window.AurelianApiClient = Object.freeze({
+    VERSION: '1.0.0',
+    normalizeBaseUrl,
+    buildEndpoint,
+    getConfig: (opts) => loadApiConfig({ redactKey: true, ...(opts || {}) }),
+    isScopeReady,
+    fetchModels,
+    chat,
+    testConnection,
+  });
+})();
+
+
+
+
+  /* =========================================================================
+     1. 公共命令注册表（ST-C11 单一命令源）
+     ========================================================================= */
+  const commandRegistry = new Map();
+
+  function registerCommand(def) {
+    if (!def || !def.id || typeof def.handler !== 'function') {
+      throw new TypeError('command requires id and handler');
+    }
+    commandRegistry.set(def.id, {
+      id: def.id,
+      label: def.label || def.id,
+      available: typeof def.available === 'function' ? def.available : () => true,
+      handler: def.handler,
+    });
+    return () => commandRegistry.delete(def.id);
+  }
+
+  function dispatchCommand(id, context = {}) {
+    const cmd = commandRegistry.get(id);
+    if (!cmd) return { ok: false, reason: '未注册命令：' + id };
+    const avail = cmd.available(context);
+    if (avail !== true) {
+      return { ok: false, reason: typeof avail === 'string' ? avail : '当前功能暂不可用' };
+    }
+    return { ok: true, value: cmd.handler(context) };
+  }
+
+  /* =========================================================================
+     2. 宿主 DOM 与自由停靠/靠边侧边栏持久化
+     ========================================================================= */
+  const STORAGE_KEY = 'aurelian_orb_placement_v2';
+  const STORAGE_VERSION = 2;
+  const DRAG_THRESHOLD = 6;
+  const EDGE_MARGIN = 12;
+  // 中心距离左右安全边缘 <= 18px（约贴边）时，松手自动收缩为侧边栏；其余位置完全自由停靠不吸边
+  const EDGE_COLLAPSE_PAD = 18;
+
+  const simHost = document.getElementById('aurFloatingOrbRoot');
+  const simTopbar = document.getElementById('top-settings-holder');
+  const simInputbar = document.getElementById('send_form');
+  const layer = document.getElementById('aurOrbLayer');
+  const backdrop = document.getElementById('aurOrbBackdrop');
+  const anchor = document.getElementById('aurOrbAnchor');
+  const orbBtn = document.getElementById('aurOrbBtn');
+  const dialMenu = document.getElementById('aurDialMenu');
+  const dialItems = Array.from(dialMenu.querySelectorAll('.aur-dial-item'));
+  const toastEl = document.getElementById('aurToast');
+  const toastTitle = document.getElementById('aurToastTitle');
+  const toastDesc = document.getElementById('aurToastDesc');
+  const toastClose = document.getElementById('aurToastClose');
+  const coordReadout = null;
+
+  // 默认停在右侧偏内自由位，推近左右边缘自动收拢为侧边栏
+  const DEFAULT_STATE = {
+    version: STORAGE_VERSION,
+    fx: 0.90,
+    fy: 0.56,
+    edge: 'none', // 'none' | 'left' | 'right'
+  };
+
+  function clamp(v, min, max) {
+    if (max < min) return (min + max) / 2;
+    return Math.min(max, Math.max(min, v));
+  }
+
+  function loadPlacement() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_STATE };
+      const parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== STORAGE_VERSION) return { ...DEFAULT_STATE };
+      const edge = parsed.edge === 'left' || parsed.edge === 'right' ? parsed.edge : 'none';
+      return {
+        version: STORAGE_VERSION,
+        fx: Number.isFinite(Number(parsed.fx)) ? clamp(Number(parsed.fx), 0, 1) : DEFAULT_STATE.fx,
+        fy: Number.isFinite(Number(parsed.fy)) ? clamp(Number(parsed.fy), 0, 1) : DEFAULT_STATE.fy,
+        edge,
+      };
+    } catch (_e) {
+      return { ...DEFAULT_STATE };
+    }
+  }
+
+  function savePlacement() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: STORAGE_VERSION,
+        fx: Number(state.fx.toFixed(4)),
+        fy: Number(state.fy.toFixed(4)),
+        edge: state.edge,
+      }));
+    } catch (_e) {}
+  }
+
+  const state = {
+    ...loadPlacement(),
+    open: false,
+    bgmPlaying: false,
+    currentX: 0,
+    currentY: 0,
+  };
+
+  /* =========================================================================
+     3. 稳定几何测量与安全区夹取（不读动画缩放态 rect）
+     ========================================================================= */
+  function readCssPx(el, prop, fallback) {
+    const raw = getComputedStyle(el).getPropertyValue(prop).trim();
+    const num = parseFloat(raw);
+    return Number.isFinite(num) ? num : fallback;
+  }
+
+  function getMetrics() {
+    const w = layer.clientWidth || simHost.clientWidth || 390;
+    const h = layer.clientHeight || simHost.clientHeight || 640;
+    const orbSize = readCssPx(simHost, '--aur-orb-size', 58);
+    const tabW = readCssPx(simHost, '--aur-tab-w', 22);
+    const tabH = readCssPx(simHost, '--aur-tab-h', 78);
+    const dialSize = readCssPx(simHost, '--aur-dial-size', 236);
+    const topReserve = (simTopbar ? simTopbar.offsetHeight : 0) + 10;
+    const bottomReserve = (simInputbar ? simInputbar.offsetHeight : 0) + 10;
+    const halfOrb = orbSize / 2;
+    const halfTabH = tabH / 2;
+    const halfDial = dialSize / 2;
+    return {
+      w,
+      h,
+      orbSize,
+      tabW,
+      tabH,
+      dialSize,
+      halfOrb,
+      halfDial,
+      minX: EDGE_MARGIN + halfOrb,
+      maxX: w - EDGE_MARGIN - halfOrb,
+      minY: topReserve + Math.max(halfOrb, halfTabH),
+      maxY: h - bottomReserve - Math.max(halfOrb, halfTabH),
+      dialMinX: EDGE_MARGIN + halfDial,
+      dialMaxX: w - EDGE_MARGIN - halfDial,
+      dialMinY: topReserve + halfDial,
+      dialMaxY: h - bottomReserve - halfDial,
+    };
+  }
+
+  function detectEdgeZone(centerX, m) {
+    if (centerX <= m.minX + EDGE_COLLAPSE_PAD) return 'left';
+    if (centerX >= m.maxX - EDGE_COLLAPSE_PAD) return 'right';
+    return 'none';
+  }
+
+  function computeRestingAnchor(m) {
+    const y = clamp(state.fy * m.h, m.minY, m.maxY);
+    if (state.edge === 'left') return { x: 0, y };
+    if (state.edge === 'right') return { x: m.w, y };
+    const x = clamp(state.fx * m.w, m.minX, m.maxX);
+    return { x, y };
+  }
+
+  function computeOpenDialCenter(restX, restY, m) {
+    return {
+      x: clamp(restX, m.dialMinX, m.dialMaxX),
+      y: clamp(restY, m.dialMinY, m.dialMaxY),
+    };
+  }
+
+  function renderAnchor(x, y) {
+    state.currentX = x;
+    state.currentY = y;
+    anchor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    layer.style.setProperty('--aur-cx', `${Math.round(x)}px`);
+    layer.style.setProperty('--aur-cy', `${Math.round(y)}px`);
+  }
+
+  function syncLayout() {
+    const m = getMetrics();
+    const rest = computeRestingAnchor(m);
+    const target = state.open ? computeOpenDialCenter(rest.x, rest.y, m) : rest;
+    renderAnchor(target.x, target.y);
+
+    const visualMode = state.open
+      ? 'orb'
+      : state.edge === 'left'
+        ? 'tab-left'
+        : state.edge === 'right'
+          ? 'tab-right'
+          : 'orb';
+
+    layer.dataset.open = String(state.open);
+    layer.dataset.mode = visualMode;
+    layer.dataset.bgm = state.bgmPlaying ? 'playing' : 'idle';
+    orbBtn.setAttribute('aria-expanded', String(state.open));
+    orbBtn.setAttribute('aria-label', state.open ? '收起奥瑞利安功能圆盘' : '打开奥瑞利安功能圆盘');
+
+    if (state.open) {
+      dialMenu.hidden = false;
+    }
+
+    if (typeof syncPreviewToolbarState === 'function') syncPreviewToolbarState();
+  }
+
+  /* =========================================================================
+     4. 圆盘开关、焦点管理与命令回执
+     ========================================================================= */
+  let closeHideTimer = 0;
+  let toastTimer = 0;
+
+  function showToast(title, desc) {
+    clearTimeout(toastTimer);
+    toastTitle.textContent = title;
+    toastDesc.textContent = desc;
+    toastEl.dataset.show = 'true';
+    toastTimer = setTimeout(() => {
+      toastEl.dataset.show = 'false';
+    }, 3600);
+  }
+
+  toastClose.addEventListener('click', () => {
+    clearTimeout(toastTimer);
+    toastEl.dataset.show = 'false';
+  });
+
+  function openDial({ focusFirst = false } = {}) {
+    clearTimeout(closeHideTimer);
+    state.open = true;
+    dialMenu.hidden = false;
+    delete dialMenu.dataset.activeDir;
+    requestAnimationFrame(() => {
+      syncLayout();
+      if (focusFirst && dialItems[0]) {
+        dialItems[0].focus();
+        dialMenu.dataset.activeDir = dialItems[0].dataset.dir;
+      }
+    });
+  }
+
+  function closeDial({ returnFocus = false } = {}) {
+    if (!state.open) return;
+    state.open = false;
+    delete dialMenu.dataset.activeDir;
+    syncLayout();
+    clearTimeout(closeHideTimer);
+    const delay = simHost.dataset.reducedMotion === 'true' ? 10 : 230;
+    closeHideTimer = setTimeout(() => {
+      if (!state.open) dialMenu.hidden = true;
+    }, delay);
+    if (returnFocus) {
+      orbBtn.focus();
+    }
+  }
+
+  function toggleDial(opts) {
+    if (state.open) closeDial({ returnFocus: true });
+    else openDial(opts);
+  }
+
+  registerCommand({
+    id: 'world.map',
+    label: '世界地图',
+    handler: () => openWorldMap(),
+  });
+  registerCommand({
+    id: 'audio.bgm',
+    label: 'BGM',
+    handler: () => toggleBgmPanel(),
+  });
+  registerCommand({
+    id: 'codex.open',
+    label: '图鉴',
+    handler: () => openCodex(),
+  });
+  registerCommand({
+    id: 'settings.open',
+    label: '总设置',
+    handler: () => openSettingsPanel(),
+  });
+
+  /* =========================================================================
+     5. 统一 Pointer Events 自由拖动 + 靠边自动收缩侧边栏仲裁
+     ========================================================================= */
+  let gesture = null;
+
+  orbBtn.addEventListener('pointerdown', (ev) => {
+    if (!ev.isPrimary || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    if (gesture) return;
+    try { orbBtn.setPointerCapture(ev.pointerId); } catch (_e) {}
+
+    const m = getMetrics();
+    // 若当前处于侧边栏形态，记录其合理视觉中心作为拖动起点，拉出时手感自然跟手
+    const startCenterX =
+      state.edge === 'left' && !state.open
+        ? m.tabW / 2
+        : state.edge === 'right' && !state.open
+          ? m.w - m.tabW / 2
+          : state.currentX;
+
+    gesture = {
+      pointerId: ev.pointerId,
+      startClientX: ev.clientX,
+      startClientY: ev.clientY,
+      startCenterX,
+      startCenterY: state.currentY,
+      dragging: false,
+      metrics: m,
+    };
+  });
+
+  orbBtn.addEventListener('pointermove', (ev) => {
+    if (!gesture || ev.pointerId !== gesture.pointerId) return;
+    const dx = ev.clientX - gesture.startClientX;
+    const dy = ev.clientY - gesture.startClientY;
+    if (!gesture.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+      gesture.dragging = true;
+      if (state.open) {
+        state.open = false;
+        dialMenu.hidden = true;
+        layer.dataset.open = 'false';
+      }
+      // 拖动中立刻恢复圆球形态，直观看到位置与靠边预告
+      layer.dataset.mode = 'orb';
+      layer.dataset.dragging = 'true';
+    }
+    if (gesture.dragging) {
+      const m = gesture.metrics;
+      const nx = clamp(gesture.startCenterX + dx, m.minX, m.maxX);
+      const ny = clamp(gesture.startCenterY + dy, m.minY, m.maxY);
+      renderAnchor(nx, ny);
+      layer.dataset.dragEdge = detectEdgeZone(nx, m);
+    }
+  });
+
+  function finishGesture(ev, cancelled) {
+    if (!gesture || ev.pointerId !== gesture.pointerId) return;
+    const g = gesture;
+    gesture = null;
+    try { orbBtn.releasePointerCapture(ev.pointerId); } catch (_e) {}
+    layer.dataset.dragging = 'false';
+    layer.dataset.dragEdge = 'none';
+
+    if (cancelled) {
+      syncLayout();
+      return;
+    }
+
+    if (g.dragging) {
+      const m = getMetrics();
+      const edge = detectEdgeZone(state.currentX, m);
+      state.edge = edge;
+      state.fx = clamp(state.currentX / m.w, 0, 1);
+      state.fy = clamp(state.currentY / m.h, 0, 1);
+      savePlacement();
+      syncLayout();
+      return;
+    }
+
+    toggleDial({ focusFirst: false });
+  }
+
+  orbBtn.addEventListener('pointerup', (ev) => finishGesture(ev, false));
+  orbBtn.addEventListener('pointercancel', (ev) => finishGesture(ev, true));
+
+  orbBtn.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      toggleDial({ focusFirst: !state.open });
+    } else if (ev.key === 'Escape' && state.open) {
+      ev.preventDefault();
+      closeDial({ returnFocus: true });
+    }
+  });
+
+  /* =========================================================================
+     6. 圆盘 4 按钮交互、星针联动与键盘方向导航
+     ========================================================================= */
+  const DIR_ORDER = ['north', 'east', 'south', 'west'];
+
+  function focusDir(dir) {
+    const btn = dialMenu.querySelector(`.aur-dial-item[data-dir="${dir}"]`);
+    if (btn) {
+      btn.focus();
+      dialMenu.dataset.activeDir = dir;
+    }
+  }
+
+  for (const btn of dialItems) {
+    btn.addEventListener('pointerenter', () => {
+      dialMenu.dataset.activeDir = btn.dataset.dir;
+    });
+    btn.addEventListener('focus', () => {
+      dialMenu.dataset.activeDir = btn.dataset.dir;
+    });
+    btn.addEventListener('click', () => {
+      const actionId = btn.dataset.action;
+      closeDial({ returnFocus: true });
+      const res = dispatchCommand(actionId, { source: 'orb' });
+      if (!res.ok) showToast('无法执行操作', res.reason);
+    });
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeDial({ returnFocus: true });
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        focusDir('north');
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        focusDir('east');
+      } else if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        focusDir('south');
+      } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        focusDir('west');
+      } else if (ev.key === 'Tab') {
+        const idx = DIR_ORDER.indexOf(btn.dataset.dir);
+        if (!ev.shiftKey && idx === DIR_ORDER.length - 1) {
+          ev.preventDefault();
+          closeDial({ returnFocus: true });
+        }
+      }
+    });
+  }
+
+  dialMenu.addEventListener('pointerleave', () => {
+    if (!dialMenu.contains(document.activeElement)) {
+      delete dialMenu.dataset.activeDir;
+    }
+  });
+
+  backdrop.addEventListener('click', () => closeDial({ returnFocus: true }));
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      if (preloadUiState && preloadUiState.open) {
+        ev.preventDefault();
+        closePreloadDialog({ returnFocus: true });
+      } else if (settingsPanelState && settingsPanelState.open) {
+        ev.preventDefault();
+        closeSettingsPanel({ returnFocus: true });
+      } else if (bgmState && bgmState.open) {
+        ev.preventDefault();
+        closeBgmPanel({ returnFocus: true });
+      } else if (codexState.open) {
+        ev.preventDefault();
+        closeCodex({ returnFocus: true });
+      } else if (mapState.open) {
+        ev.preventDefault();
+        closeWorldMap({ returnFocus: true });
+      } else if (state.open) {
+        closeDial({ returnFocus: true });
+      }
+    } else if (mapState.open && !codexState.open && !(bgmState && bgmState.open) && !(settingsPanelState && settingsPanelState.open) && !(preloadUiState && preloadUiState.open) && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      if (ev.key === '+' || ev.key === '=') {
+        ev.preventDefault();
+        zoomByCenter(1.28);
+      } else if (ev.key === '-' || ev.key === '_') {
+        ev.preventDefault();
+        zoomByCenter(1 / 1.28);
+      } else if (ev.key === '0') {
+        ev.preventDefault();
+        resetMapView(true);
+      }
+    }
+  });
+
+  /* =========================================================================
+     6.5 可交互世界地图控制器（拖拽 / 缩放 / 两级地标 / MVU 实时叠标 / 双页签抽屉）
+     ========================================================================= */
+  const MapData = globalThis.AurelianWorldMapData;
+  const AvatarEngine = globalThis.AurelianAvatarEngine;
+  const LOC_ZOOM_THRESHOLD = 1.38;
+
+  const mapOverlay = document.getElementById('aurMapOverlay');
+  const mapViewport = document.getElementById('aurMapViewport');
+  const mapStage = document.getElementById('aurMapStage');
+  const mapImg = document.getElementById('aurMapImg');
+  const mapError = document.getElementById('aurMapError');
+  const mapRetryImg = document.getElementById('aurMapRetryImg');
+  const mapRoutesGroup = document.getElementById('aurMapRoutesGroup');
+  const mapSelectionGroup = document.getElementById('aurMapSelectionGroup');
+  const mapSelectionGlow = document.getElementById('aurMapSelectionGlow');
+  const mapSelectionRing = document.getElementById('aurMapSelectionRing');
+  const mapRegionMarkers = document.getElementById('aurMapRegionMarkers');
+  const mapLocMarkers = document.getElementById('aurMapLocMarkers');
+  const mapLiveMarkers = document.getElementById('aurMapLiveMarkers');
+  const mapWorldPill = document.getElementById('aurMapWorldPill');
+  const mapZoomVal = document.getElementById('aurMapZoomVal');
+  const mapDrawer = document.getElementById('aurMapDrawer');
+  const drawerCrumb = document.getElementById('aurDrawerCrumb');
+  const drawerFlyBtn = document.getElementById('aurDrawerFlyBtn');
+  const drawerCrest = document.getElementById('aurDrawerCrest');
+  const drawerTitle = document.getElementById('aurDrawerTitle');
+  const drawerSub = document.getElementById('aurDrawerSub');
+  const tabLore = document.getElementById('aurTabLore');
+  const tabLive = document.getElementById('aurTabLive');
+  const liveCountBadge = document.getElementById('aurLiveCountBadge');
+  const panelLore = document.getElementById('aurPanelLore');
+  const panelLive = document.getElementById('aurPanelLive');
+  const toggleRoutesBtn = document.getElementById('aurMapToggleRoutes');
+  const toggleAllLocsBtn = document.getElementById('aurMapToggleAllLocs');
+  const toggleLiveBtn = document.getElementById('aurMapToggleLive');
+  const toggleDrawerBtn = document.getElementById('aurMapToggleDrawer');
+  const mapCloseBtn = document.getElementById('aurMapCloseBtn');
+  const mapZoomInBtn = document.getElementById('aurMapZoomIn');
+  const mapZoomOutBtn = document.getElementById('aurMapZoomOut');
+  const mapResetBtn = document.getElementById('aurMapResetBtn');
+  const mapLocateBtn = document.getElementById('aurMapLocateBtn');
+
+  const mapState = {
+    open: false,
+    presetKey: 'rich',
+    statData: MapData.PREVIEW_STATES.rich,
+    scale: 1,
+    fitScale: 1,
+    tx: 0,
+    ty: 0,
+    showRoutes: true,
+    showAllLocs: false,
+    showLive: true,
+    drawerCollapsed: false,
+    activeTab: 'lore', // 'lore' | 'live'
+    selected: { type: 'region', id: 'WB-05' }, // { type: 'region'|'loc'|'fog', id }
+    animRaf: 0,
+    liveIndex: null,
+  };
+
+  function isReducedMotion() {
+    return simHost.dataset.reducedMotion === 'true'
+      || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function isCompactViewport() {
+    return simHost.dataset.vp === 'narrow' || simHost.dataset.vp === 'mobile';
+  }
+
+  function formatCurrencyText(cur) {
+    if (!cur || typeof cur !== 'object') return '无记录';
+    const parts = [];
+    if (Number(cur.魔晶)) parts.push(`${cur.魔晶} 魔晶`);
+    if (Number(cur.金币)) parts.push(`${cur.金币} 金`);
+    if (Number(cur.银币)) parts.push(`${cur.银币} 银`);
+    if (Number(cur.铜币)) parts.push(`${cur.铜币} 铜`);
+    return parts.length ? parts.join(' · ') : '0 币';
+  }
+
+  function buildRoutesSvg() {
+    mapRoutesGroup.textContent = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    for (const r of MapData.ROUTES) {
+      const a = MapData.getPointCoords(r.from);
+      const b = MapData.getPointCoords(r.to);
+      if (!a || !b) continue;
+      const x1 = (a.x / 100) * MapData.MAP_WIDTH;
+      const y1 = (a.y / 100) * MapData.MAP_HEIGHT;
+      const x2 = (b.x / 100) * MapData.MAP_WIDTH;
+      const y2 = (b.y / 100) * MapData.MAP_HEIGHT;
+      const cx = ((r.ctrl ? r.ctrl[0] : (a.x + b.x) / 2) / 100) * MapData.MAP_WIDTH;
+      const cy = ((r.ctrl ? r.ctrl[1] : (a.y + b.y) / 2) / 100) * MapData.MAP_HEIGHT;
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      path.setAttribute('class', `aur-map-route-${r.type || 'land'}`);
+      mapRoutesGroup.appendChild(path);
+    }
+  }
+
+  function buildLiveIndex(stat) {
+    const world = stat && stat.世界 ? stat.世界 : {};
+    const playerPlace = MapData.resolvePlace(world.当前地点, world.当前大区) || {
+      type: 'loc',
+      id: 'LOC-05c',
+      regionId: 'WB-05',
+      name: world.当前地点 || '灰麦镇',
+      x: 31.4,
+      y: 46.5,
+    };
+
+    const npcs = [];
+    const npcSource = stat && stat.角色 && typeof stat.角色 === 'object' ? stat.角色 : {};
+    for (const [name, entry] of Object.entries(npcSource)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const resolved = MapData.resolvePlace(entry.所在地点, entry.在场 ? world.当前大区 : '')
+        || (entry.在场 ? playerPlace : null);
+      if (!resolved) continue;
+      npcs.push({ name, entry, place: resolved });
+    }
+
+    const businesses = [];
+    const bizSource = stat && stat.经营 && typeof stat.经营 === 'object' ? stat.经营 : {};
+    for (const [name, entry] of Object.entries(bizSource)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const resolved = MapData.resolvePlace(entry.所在地, '');
+      if (!resolved) continue;
+      businesses.push({ name, entry, place: resolved });
+    }
+
+    return { world, playerPlace, npcs, businesses };
+  }
+
+  function countLiveForTarget(type, id) {
+    const idx = mapState.liveIndex;
+    if (!idx) return { playerHere: false, npcs: [], businesses: [] };
+    if (type === 'region') {
+      const playerHere = idx.playerPlace.regionId === id;
+      const npcs = idx.npcs.filter((n) => n.place.regionId === id);
+      const businesses = idx.businesses.filter((b) => b.place.regionId === id);
+      return { playerHere, npcs, businesses };
+    }
+    if (type === 'loc') {
+      const playerHere = idx.playerPlace.id === id;
+      const npcs = idx.npcs.filter((n) => n.place.id === id);
+      const businesses = idx.businesses.filter((b) => b.place.id === id);
+      return { playerHere, npcs, businesses };
+    }
+    const playerHere = idx.playerPlace.type === 'fog';
+    const npcs = idx.npcs.filter((n) => n.place.type === 'fog');
+    const businesses = idx.businesses.filter((b) => b.place.type === 'fog');
+    return { playerHere, npcs, businesses };
+  }
+
+  function buildStaticMarkers() {
+    mapRegionMarkers.textContent = '';
+    mapLocMarkers.textContent = '';
+
+    // 10 大区手绘建筑徽章名牌
+    for (const reg of MapData.REGIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aur-map-marker aur-region-pin';
+      btn.dataset.tier = 'region';
+      btn.dataset.regionId = reg.id;
+      btn.dataset.mx = String(reg.x);
+      btn.dataset.my = String(reg.y);
+      btn.setAttribute('aria-label', `${reg.name}（${reg.direction}）`);
+
+      const crest = document.createElement('img');
+      crest.className = 'aur-region-crest';
+      crest.src = MapData.getIconUrl(reg.icon);
+      crest.alt = '';
+      crest.draggable = false;
+      btn.appendChild(crest);
+
+      const label = document.createElement('span');
+      label.textContent = reg.name;
+      btn.appendChild(label);
+
+      const badge = document.createElement('span');
+      badge.className = 'aur-region-badge';
+      badge.hidden = true;
+      btn.appendChild(badge);
+
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectTarget('region', reg.id, { fly: true, zoom: reg.zoom });
+      });
+      mapRegionMarkers.appendChild(btn);
+    }
+
+    // 东南雾海防剧透标
+    const fogBtn = document.createElement('button');
+    fogBtn.type = 'button';
+    fogBtn.className = 'aur-map-marker aur-fog-pin';
+    fogBtn.dataset.fogId = MapData.FOG_ZONE.id;
+    fogBtn.dataset.mx = String(MapData.FOG_ZONE.x);
+    fogBtn.dataset.my = String(MapData.FOG_ZONE.y);
+    fogBtn.textContent = '未知雾海';
+    fogBtn.setAttribute('aria-label', '东南未知雾海（罗盘失灵）');
+    fogBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      selectTarget('fog', MapData.FOG_ZONE.id, { fly: true, zoom: 1.9 });
+    });
+    mapRegionMarkers.appendChild(fogBtn);
+
+    // 37 处 LOC- 手绘建筑微缩图章
+    for (const loc of MapData.LOCATIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aur-map-marker aur-loc-pin';
+      btn.dataset.tier = 'loc';
+      btn.dataset.locId = loc.id;
+      btn.dataset.kind = loc.kind;
+      btn.dataset.mx = String(loc.x);
+      btn.dataset.my = String(loc.y);
+      btn.setAttribute('aria-label', `${loc.name}（地标）`);
+
+      const wrap = document.createElement('span');
+      wrap.className = 'aur-loc-sprite-wrap';
+      wrap.setAttribute('aria-hidden', 'true');
+      const sprite = document.createElement('img');
+      sprite.className = 'aur-loc-sprite';
+      sprite.src = MapData.getIconUrl(loc.icon);
+      sprite.alt = '';
+      sprite.draggable = false;
+      wrap.appendChild(sprite);
+      btn.appendChild(wrap);
+
+      const lbl = document.createElement('span');
+      lbl.className = 'aur-loc-label';
+      lbl.textContent = loc.name;
+      btn.appendChild(lbl);
+
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectTarget('loc', loc.id, { fly: true, zoom: Math.max(getRelZoom(), 2.25) });
+      });
+      mapLocMarkers.appendChild(btn);
+    }
+  }
+
+  function renderLiveMarkers() {
+    mapLiveMarkers.textContent = '';
+    const idx = mapState.liveIndex;
+    if (!idx) return;
+
+    // 1. 玩家实时定位标
+    const pp = idx.playerPlace;
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'aur-map-marker aur-player-pin';
+    pBtn.dataset.mx = String(pp.x);
+    pBtn.dataset.my = String(pp.y);
+    pBtn.setAttribute('aria-label', `当前位置：${pp.name}`);
+
+    const pulse = document.createElement('span');
+    pulse.className = 'aur-map-player-pulse';
+    pulse.setAttribute('aria-hidden', 'true');
+    pBtn.appendChild(pulse);
+
+    const pAv = document.createElement('span');
+    pAv.className = 'aur-player-avatar';
+    const playerName = (mapState.statData && mapState.statData.玩家 && mapState.statData.玩家.基础档案 && mapState.statData.玩家.基础档案.姓名) || '旅人';
+    if (AvatarEngine && typeof AvatarEngine.renderAvatarInto === 'function') {
+      AvatarEngine.renderAvatarInto(pAv, playerName, { state: mapState.statData, isPlayer: true, size: 32 });
+    } else {
+      pAv.textContent = playerName.slice(0, 1);
+    }
+    pBtn.appendChild(pAv);
+
+    const pTag = document.createElement('span');
+    pTag.className = 'aur-player-tag';
+    pTag.textContent = '你在此';
+    pBtn.appendChild(pTag);
+
+    pBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      setActiveTab('live');
+      selectTarget(pp.type, pp.id, { fly: true, zoom: Math.max(getRelZoom(), 2.15), openDrawer: true });
+    });
+    mapLiveMarkers.appendChild(pBtn);
+
+    // 2. 按地点分组渲染角色头像标（同地多名角色聚合 +N 防重叠糊成一团）
+    const npcGroups = new Map();
+    for (const item of idx.npcs) {
+      const key = `${item.place.type}:${item.place.id}`;
+      if (!npcGroups.has(key)) npcGroups.set(key, { place: item.place, list: [] });
+      npcGroups.get(key).list.push(item);
+    }
+
+    for (const group of npcGroups.values()) {
+      const { place, list } = group;
+      // 在场角色优先
+      list.sort((a, b) => Number(Boolean(b.entry.在场)) - Number(Boolean(a.entry.在场)));
+      const lead = list[0];
+      const sameAsPlayer = place.id === pp.id;
+      const oxPx = sameAsPlayer ? 34 : 30;
+      const oyPx = sameAsPlayer ? -20 : -16;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aur-map-marker aur-npc-pin';
+      btn.dataset.stance = lead.entry.现场立场 || '离场';
+      btn.dataset.mx = String(place.x);
+      btn.dataset.my = String(place.y);
+      btn.dataset.ox = String(oxPx);
+      btn.dataset.oy = String(oyPx);
+      const namesText = list.map((x) => x.name).join('、');
+      btn.title = `${place.name}：${namesText}`;
+      btn.setAttribute('aria-label', `${place.name} 的角色：${namesText}`);
+
+      const av = document.createElement('span');
+      av.className = 'aur-npc-avatar';
+      if (AvatarEngine && typeof AvatarEngine.renderAvatarInto === 'function') {
+        AvatarEngine.renderAvatarInto(av, lead.name, { state: mapState.statData, size: 26 });
+      } else {
+        av.textContent = lead.name.slice(0, 1);
+      }
+      btn.appendChild(av);
+
+      if (list.length > 1) {
+        const cnt = document.createElement('span');
+        cnt.className = 'aur-npc-count';
+        cnt.textContent = `+${list.length - 1}`;
+        btn.appendChild(cnt);
+      }
+
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        setActiveTab('live');
+        selectTarget(place.type, place.id, { fly: true, zoom: Math.max(getRelZoom(), 2.2), openDrawer: true });
+      });
+      mapLiveMarkers.appendChild(btn);
+    }
+
+    // 3. 按地点渲染名下产业标
+    const bizGroups = new Map();
+    for (const item of idx.businesses) {
+      const key = `${item.place.type}:${item.place.id}`;
+      if (!bizGroups.has(key)) bizGroups.set(key, { place: item.place, list: [] });
+      bizGroups.get(key).list.push(item);
+    }
+
+    for (const group of bizGroups.values()) {
+      const { place, list } = group;
+      const lead = list[0];
+      const fin = (lead.entry.财务 && lead.entry.财务.收支状态) || '持平';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aur-map-marker aur-biz-pin';
+      btn.dataset.finance = fin;
+      btn.dataset.mx = String(place.x);
+      btn.dataset.my = String(place.y);
+      btn.dataset.ox = '-30';
+      btn.dataset.oy = '-16';
+      const bNames = list.map((x) => x.name).join('、');
+      btn.title = `${place.name} 产业：${bNames}（${fin}）`;
+      btn.setAttribute('aria-label', `${place.name} 的名下产业：${bNames}`);
+      btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none"><path d="M2.5 6.5L4 3.5H12L13.5 6.5V12.5H2.5V6.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 12.5V9H10V12.5" stroke="currentColor" stroke-width="1.2"/></svg>';
+
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        setActiveTab('live');
+        selectTarget(place.type, place.id, { fly: true, zoom: Math.max(getRelZoom(), 2.2), openDrawer: true });
+      });
+      mapLiveMarkers.appendChild(btn);
+    }
+
+    // 同步 10 大区名牌上的实时角标
+    for (const btn of mapRegionMarkers.querySelectorAll('.aur-region-pin')) {
+      const rid = btn.dataset.regionId;
+      const c = countLiveForTarget('region', rid);
+      const total = c.npcs.length + c.businesses.length + (c.playerHere ? 1 : 0);
+      const badge = btn.querySelector('.aur-region-badge');
+      if (badge) {
+        if (total > 0) {
+          badge.hidden = false;
+          badge.textContent = c.playerHere ? '在途' : `${c.npcs.length + c.businesses.length}`;
+        } else {
+          badge.hidden = true;
+        }
+      }
+    }
+  }
+
+  function computeFitScale() {
+    const vw = mapViewport.clientWidth || 800;
+    const vh = mapViewport.clientHeight || 500;
+    return Math.min((vw - 12) / MapData.MAP_WIDTH, (vh - 12) / MapData.MAP_HEIGHT);
+  }
+
+  function getRelZoom() {
+    return mapState.fitScale > 0 ? mapState.scale / mapState.fitScale : 1;
+  }
+
+  function clampTransform(tx, ty, scale) {
+    const vw = mapViewport.clientWidth || 800;
+    const vh = mapViewport.clientHeight || 500;
+    const sw = MapData.MAP_WIDTH * scale;
+    const sh = MapData.MAP_HEIGHT * scale;
+    let nx = tx;
+    let ny = ty;
+    if (sw <= vw) {
+      nx = (vw - sw) / 2;
+    } else {
+      const pad = 48;
+      nx = clamp(tx, vw - sw - pad, pad);
+    }
+    if (sh <= vh) {
+      ny = (vh - sh) / 2;
+    } else {
+      const pad = 48;
+      ny = clamp(ty, vh - sh - pad, pad);
+    }
+    return { tx: nx, ty: ny };
+  }
+
+  function positionScreenMarkers(dispW, dispH) {
+    const pins = document.querySelectorAll('#aurMapPinOverlay .aur-map-marker');
+    for (const pin of pins) {
+      const mx = Number(pin.dataset.mx);
+      const my = Number(pin.dataset.my);
+      if (!Number.isFinite(mx) || !Number.isFinite(my)) continue;
+      const ox = Number(pin.dataset.ox) || 0;
+      const oy = Number(pin.dataset.oy) || 0;
+      const sx = Math.round(mapState.tx + (mx / 100) * dispW + ox);
+      const sy = Math.round(mapState.ty + (my / 100) * dispH + oy);
+      pin.style.left = `${sx}px`;
+      pin.style.top = `${sy}px`;
+    }
+  }
+
+  function applyMapTransform() {
+    const clamped = clampTransform(mapState.tx, mapState.ty, mapState.scale);
+    mapState.tx = clamped.tx;
+    mapState.ty = clamped.ty;
+    const dispW = MapData.MAP_WIDTH * mapState.scale;
+    const dispH = MapData.MAP_HEIGHT * mapState.scale;
+    mapStage.style.width = `${Math.round(dispW)}px`;
+    mapStage.style.height = `${Math.round(dispH)}px`;
+    mapStage.style.transform = `translate3d(${Math.round(mapState.tx)}px, ${Math.round(mapState.ty)}px, 0)`;
+
+    positionScreenMarkers(dispW, dispH);
+
+    const rel = getRelZoom();
+    mapZoomVal.textContent = `${Math.round(rel * 100)}%`;
+
+    syncTierVisibility();
+  }
+
+  function syncTierVisibility() {
+    const rel = getRelZoom();
+    const showLocTier = mapState.showAllLocs || rel >= LOC_ZOOM_THRESHOLD;
+    const dimRegions = showLocTier && rel >= 1.55;
+
+    for (const btn of mapRegionMarkers.querySelectorAll('.aur-region-pin')) {
+      btn.dataset.dimmed = String(dimRegions);
+      btn.dataset.selected = String(mapState.selected.type === 'region' && mapState.selected.id === btn.dataset.regionId);
+    }
+    const fogBtn = mapRegionMarkers.querySelector('.aur-fog-pin');
+    if (fogBtn) {
+      fogBtn.dataset.selected = String(mapState.selected.type === 'fog');
+    }
+    for (const btn of mapLocMarkers.querySelectorAll('.aur-loc-pin')) {
+      const isSelected = mapState.selected.type === 'loc' && mapState.selected.id === btn.dataset.locId;
+      btn.dataset.selected = String(isSelected);
+      btn.dataset.hidden = String(!showLocTier && !isSelected);
+    }
+
+    // 同步选中光环
+    const coords = MapData.getPointCoords(mapState.selected.id);
+    if (coords) {
+      const sx = (coords.x / 100) * MapData.MAP_WIDTH;
+      const sy = (coords.y / 100) * MapData.MAP_HEIGHT;
+      mapSelectionGroup.style.display = '';
+      mapSelectionGlow.setAttribute('cx', sx.toFixed(1));
+      mapSelectionGlow.setAttribute('cy', sy.toFixed(1));
+      mapSelectionRing.setAttribute('cx', sx.toFixed(1));
+      mapSelectionRing.setAttribute('cy', sy.toFixed(1));
+    } else {
+      mapSelectionGroup.style.display = 'none';
+    }
+  }
+
+  function cancelMapAnim() {
+    if (mapState.animRaf) {
+      cancelAnimationFrame(mapState.animRaf);
+      mapState.animRaf = 0;
+    }
+  }
+
+  function animateToTransform(targetTx, targetTy, targetScale, animate = true) {
+    cancelMapAnim();
+    const minS = mapState.fitScale * 0.92;
+    const maxS = Math.max(mapState.fitScale * 4.2, 2.8);
+    const endScale = clamp(targetScale, minS, maxS);
+    const endClamped = clampTransform(targetTx, targetTy, endScale);
+
+    if (!animate || isReducedMotion()) {
+      mapState.scale = endScale;
+      mapState.tx = endClamped.tx;
+      mapState.ty = endClamped.ty;
+      applyMapTransform();
+      return;
+    }
+
+    const startTx = mapState.tx;
+    const startTy = mapState.ty;
+    const startScale = mapState.scale;
+    const startTime = performance.now();
+    const duration = 280;
+
+    function step(now) {
+      const t = clamp((now - startTime) / duration, 0, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      mapState.scale = startScale + (endScale - startScale) * ease;
+      mapState.tx = startTx + (endClamped.tx - startTx) * ease;
+      mapState.ty = startTy + (endClamped.ty - startTy) * ease;
+      applyMapTransform();
+      if (t < 1) {
+        mapState.animRaf = requestAnimationFrame(step);
+      } else {
+        mapState.animRaf = 0;
+      }
+    }
+    mapState.animRaf = requestAnimationFrame(step);
+  }
+
+  function flyToPercent(xPct, yPct, targetRelZoom, animate = true) {
+    const vw = mapViewport.clientWidth || 800;
+    const vh = mapViewport.clientHeight || 500;
+    const targetScale = mapState.fitScale * targetRelZoom;
+    const px = (xPct / 100) * MapData.MAP_WIDTH;
+    const py = (yPct / 100) * MapData.MAP_HEIGHT;
+    const targetTx = vw / 2 - px * targetScale;
+    const targetTy = vh / 2 - py * targetScale;
+    animateToTransform(targetTx, targetTy, targetScale, animate);
+  }
+
+  function resetMapView(animate = true) {
+    mapState.fitScale = computeFitScale();
+    const vw = mapViewport.clientWidth || 800;
+    const vh = mapViewport.clientHeight || 500;
+    const targetTx = (vw - MapData.MAP_WIDTH * mapState.fitScale) / 2;
+    const targetTy = (vh - MapData.MAP_HEIGHT * mapState.fitScale) / 2;
+    animateToTransform(targetTx, targetTy, mapState.fitScale, animate);
+  }
+
+  function zoomAroundClientPoint(clientX, clientY, factor) {
+    cancelMapAnim();
+    const rect = mapViewport.getBoundingClientRect();
+    const vx = clientX - rect.left;
+    const vy = clientY - rect.top;
+    const minS = mapState.fitScale * 0.92;
+    const maxS = Math.max(mapState.fitScale * 4.2, 2.8);
+    const nextScale = clamp(mapState.scale * factor, minS, maxS);
+    const ratio = nextScale / mapState.scale;
+    mapState.tx = vx - (vx - mapState.tx) * ratio;
+    mapState.ty = vy - (vy - mapState.ty) * ratio;
+    mapState.scale = nextScale;
+    applyMapTransform();
+  }
+
+  function zoomByCenter(factor) {
+    const rect = mapViewport.getBoundingClientRect();
+    zoomAroundClientPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, factor);
+  }
+
+  function setDrawerCollapsed(collapsed) {
+    mapState.drawerCollapsed = Boolean(collapsed);
+    mapDrawer.dataset.collapsed = String(mapState.drawerCollapsed);
+    toggleDrawerBtn.setAttribute('aria-pressed', String(!mapState.drawerCollapsed));
+    // 等待抽屉过渡后重算视口贴合，保持画布居中自然
+    setTimeout(() => {
+      if (!mapState.open) return;
+      const oldFit = mapState.fitScale;
+      const rel = getRelZoom();
+      mapState.fitScale = computeFitScale();
+      if (rel <= 1.05 && oldFit > 0) {
+        resetMapView(false);
+      } else {
+        applyMapTransform();
+      }
+    }, isReducedMotion() ? 10 : 220);
+  }
+
+  function setActiveTab(tab) {
+    mapState.activeTab = tab === 'live' ? 'live' : 'lore';
+    const isLore = mapState.activeTab === 'lore';
+    tabLore.setAttribute('aria-selected', String(isLore));
+    tabLive.setAttribute('aria-selected', String(!isLore));
+    panelLore.hidden = !isLore;
+    panelLive.hidden = isLore;
+  }
+
+  function selectTarget(type, id, { fly = false, zoom = null, openDrawer = false } = {}) {
+    mapState.selected = { type, id };
+    if (openDrawer && mapState.drawerCollapsed) {
+      setDrawerCollapsed(false);
+    }
+    renderDrawer();
+    syncTierVisibility();
+    if (fly) {
+      const coords = MapData.getPointCoords(id);
+      if (coords) {
+        flyToPercent(coords.x, coords.y, zoom || (type === 'loc' ? 2.25 : 2.0), true);
+      }
+    }
+  }
+
+  function renderDrawer() {
+    const { type, id } = mapState.selected;
+    const live = countLiveForTarget(type, id);
+    const liveTotal = live.npcs.length + live.businesses.length + (live.playerHere ? 1 : 0);
+    liveCountBadge.hidden = liveTotal === 0;
+    liveCountBadge.textContent = String(liveTotal);
+
+    panelLore.textContent = '';
+    panelLive.textContent = '';
+
+    // 1. 标题与地标风貌页签
+    if (type === 'region') {
+      const reg = MapData.regionById.get(id) || MapData.REGIONS[0];
+      drawerCrumb.hidden = true;
+      drawerCrest.hidden = false;
+      drawerCrest.src = MapData.getIconUrl(reg.icon);
+      drawerTitle.textContent = reg.name;
+      drawerSub.textContent = `${reg.direction} · ${reg.climate}`;
+
+      const tags = document.createElement('div');
+      tags.className = 'aur-drawer-tags';
+      for (const t of reg.traits) {
+        const sp = document.createElement('span');
+        sp.className = 'aur-drawer-tag';
+        sp.textContent = t;
+        tags.appendChild(sp);
+      }
+      panelLore.appendChild(tags);
+
+      const prose = document.createElement('p');
+      prose.className = 'aur-drawer-prose';
+      prose.textContent = reg.summary;
+      panelLore.appendChild(prose);
+
+      const meta = document.createElement('div');
+      meta.className = 'aur-drawer-meta-grid';
+      const rows = [
+        ['主导势力', reg.faction],
+        ['地理方位', reg.direction],
+        ['气候地脉', reg.climate],
+      ];
+      for (const [k, v] of rows) {
+        const r = document.createElement('div');
+        r.className = 'aur-drawer-meta-row';
+        const ke = document.createElement('span');
+        ke.className = 'aur-drawer-meta-k';
+        ke.textContent = k;
+        const ve = document.createElement('span');
+        ve.className = 'aur-drawer-meta-v';
+        ve.textContent = v;
+        r.append(ke, ve);
+        meta.appendChild(r);
+      }
+      panelLore.appendChild(meta);
+
+      const childLocs = MapData.LOCATIONS.filter((l) => l.regionId === reg.id);
+      const sec = document.createElement('div');
+      const secTitle = document.createElement('div');
+      secTitle.className = 'aur-drawer-sec-title';
+      secTitle.textContent = `下属地标（${childLocs.length} 处）`;
+      sec.appendChild(secTitle);
+
+      const list = document.createElement('div');
+      list.className = 'aur-jump-list';
+      for (const loc of childLocs) {
+        const c = countLiveForTarget('loc', loc.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'aur-map-jump-btn';
+
+        const left = document.createElement('span');
+        left.className = 'aur-jump-name';
+        left.textContent = loc.name;
+        btn.appendChild(left);
+
+        const right = document.createElement('span');
+        right.className = 'aur-jump-meta';
+        const hints = [];
+        if (c.playerHere) hints.push('你在此');
+        if (c.npcs.length) hints.push(`${c.npcs.length}人`);
+        if (c.businesses.length) hints.push(`${c.businesses.length}业`);
+        right.textContent = hints.length ? hints.join(' · ') : loc.tags[0];
+        btn.appendChild(right);
+
+        btn.addEventListener('click', () => {
+          selectTarget('loc', loc.id, { fly: true, zoom: 2.35 });
+        });
+        list.appendChild(btn);
+      }
+      sec.appendChild(list);
+      panelLore.appendChild(sec);
+    } else if (type === 'loc') {
+      const loc = MapData.locationById.get(id) || MapData.LOCATIONS[0];
+      const reg = MapData.regionById.get(loc.regionId);
+      drawerCrumb.hidden = false;
+      drawerCrumb.textContent = `← 返回 ${reg ? reg.name : '大区'}`;
+      drawerCrumb.onclick = () => {
+        if (reg) selectTarget('region', reg.id, { fly: true, zoom: reg.zoom });
+      };
+      drawerCrest.hidden = false;
+      drawerCrest.src = MapData.getIconUrl(loc.icon);
+      drawerTitle.textContent = loc.name;
+      drawerSub.textContent = reg ? `${reg.name} · ${reg.direction}` : '';
+
+      const tags = document.createElement('div');
+      tags.className = 'aur-drawer-tags';
+      for (const t of loc.tags) {
+        const sp = document.createElement('span');
+        sp.className = 'aur-drawer-tag';
+        sp.textContent = t;
+        tags.appendChild(sp);
+      }
+      panelLore.appendChild(tags);
+
+      const prose = document.createElement('p');
+      prose.className = 'aur-drawer-prose';
+      prose.textContent = loc.summary;
+      panelLore.appendChild(prose);
+
+      if (Array.isArray(loc.neighbors) && loc.neighbors.length) {
+        const sec = document.createElement('div');
+        const secTitle = document.createElement('div');
+        secTitle.className = 'aur-drawer-sec-title';
+        secTitle.textContent = '连通商路与邻近地标';
+        sec.appendChild(secTitle);
+
+        const list = document.createElement('div');
+        list.className = 'aur-jump-list';
+        for (const nid of loc.neighbors) {
+          const nb = MapData.locationById.get(nid);
+          if (!nb) continue;
+          const nbReg = MapData.regionById.get(nb.regionId);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'aur-map-jump-btn';
+
+          const left = document.createElement('span');
+          left.className = 'aur-jump-name';
+          left.textContent = nb.name;
+          btn.appendChild(left);
+
+          const right = document.createElement('span');
+          right.className = 'aur-jump-meta';
+          right.textContent = nbReg ? nbReg.shortName : '';
+          btn.appendChild(right);
+
+          btn.addEventListener('click', () => {
+            selectTarget('loc', nb.id, { fly: true, zoom: Math.max(getRelZoom(), 2.25) });
+          });
+          list.appendChild(btn);
+        }
+        sec.appendChild(list);
+        panelLore.appendChild(sec);
+      }
+    } else {
+      // 东南未知雾海（严格防剧透）
+      const fog = MapData.FOG_ZONE;
+      drawerCrumb.hidden = true;
+      drawerCrest.hidden = true;
+      drawerTitle.textContent = fog.name;
+      drawerSub.textContent = fog.subtitle;
+
+      const tags = document.createElement('div');
+      tags.className = 'aur-drawer-tags';
+      for (const t of fog.traits) {
+        const sp = document.createElement('span');
+        sp.className = 'aur-drawer-tag';
+        sp.textContent = t;
+        tags.appendChild(sp);
+      }
+      panelLore.appendChild(tags);
+
+      const p1 = document.createElement('p');
+      p1.className = 'aur-drawer-prose';
+      p1.textContent = fog.summary;
+      panelLore.appendChild(p1);
+
+      const p2 = document.createElement('p');
+      p2.className = 'aur-drawer-prose';
+      p2.style.color = 'var(--aur-cream-soft)';
+      p2.textContent = fog.rumor;
+      panelLore.appendChild(p2);
+    }
+
+    // 2. 地区动态页签（完全基于真实 MVU stat_data，零额外字段）
+    const world = (mapState.liveIndex && mapState.liveIndex.world) || {};
+    const playerProfile = (mapState.statData && mapState.statData.玩家 && mapState.statData.玩家.基础档案) || {};
+
+    if (live.playerHere) {
+      const banner = document.createElement('div');
+      banner.className = 'aur-live-banner';
+      const pAv = document.createElement('div');
+      pAv.className = 'aur-live-card-avatar';
+      const pName = playerProfile.姓名 || '旅人';
+      if (AvatarEngine && typeof AvatarEngine.renderAvatarInto === 'function') {
+        AvatarEngine.renderAvatarInto(pAv, pName, { state: mapState.statData, isPlayer: true, size: 36 });
+      }
+      banner.appendChild(pAv);
+
+      const txt = document.createElement('div');
+      const strong = document.createElement('div');
+      strong.style.fontWeight = '700';
+      strong.textContent = `${pName} · 当前正位于此`;
+      const sub = document.createElement('div');
+      sub.style.fontSize = '11px';
+      sub.style.color = '#e3cea0';
+      sub.textContent = `${world.当前地点 || ''} · ${world.时段 || ''} · ${world.天气 || ''}`;
+      txt.append(strong, sub);
+      banner.appendChild(txt);
+      panelLive.appendChild(banner);
+    }
+
+    // 驻留 / 同行角色列表
+    if (live.npcs.length) {
+      const sec = document.createElement('div');
+      const st = document.createElement('div');
+      st.className = 'aur-drawer-sec-title';
+      st.textContent = `此地已知角色（${live.npcs.length} 人）`;
+      sec.appendChild(st);
+
+      const list = document.createElement('div');
+      list.style.display = 'flex';
+      list.style.flexDirection = 'column';
+      list.style.gap = '8px';
+
+      for (const { name, entry, place } of live.npcs) {
+        const card = document.createElement('div');
+        card.className = 'aur-live-card';
+
+        const top = document.createElement('div');
+        top.className = 'aur-live-card-top';
+
+        const av = document.createElement('div');
+        av.className = 'aur-live-card-avatar';
+        if (AvatarEngine && typeof AvatarEngine.renderAvatarInto === 'function') {
+          AvatarEngine.renderAvatarInto(av, name, { state: mapState.statData, size: 36 });
+        }
+        top.appendChild(av);
+
+        const info = document.createElement('div');
+        info.className = 'aur-live-card-info';
+        const nr = document.createElement('div');
+        nr.className = 'aur-live-card-name-row';
+
+        const nm = document.createElement('span');
+        nm.className = 'aur-live-card-name';
+        nm.textContent = name;
+        nr.appendChild(nm);
+
+        if (entry.关系定位) {
+          const relPill = document.createElement('span');
+          relPill.className = 'aur-live-pill';
+          relPill.textContent = entry.关系定位;
+          nr.appendChild(relPill);
+        }
+
+        const stPill = document.createElement('span');
+        stPill.className = 'aur-live-pill';
+        stPill.dataset.tone = entry.现场立场 === '敌对' ? 'bad' : (entry.在场 ? 'good' : '');
+        stPill.textContent = entry.在场 ? `在场·${entry.现场立场}` : `驻留·${place.name}`;
+        nr.appendChild(stPill);
+
+        info.appendChild(nr);
+
+        const metaLine = document.createElement('div');
+        metaLine.style.fontSize = '11px';
+        metaLine.style.color = 'var(--aur-cream-dim)';
+        const tier = entry.战力简档 && entry.战力简档.魔力阶位 ? `${entry.战力简档.魔力阶位}阶` : '';
+        metaLine.textContent = [entry.身份势力, tier].filter(Boolean).join(' · ');
+        info.appendChild(metaLine);
+
+        top.appendChild(info);
+        card.appendChild(top);
+
+        if (entry.当前状态) {
+          const desc = document.createElement('div');
+          desc.className = 'aur-live-card-desc';
+          desc.textContent = entry.当前状态;
+          card.appendChild(desc);
+        }
+
+        if (entry.近况暗线) {
+          const note = document.createElement('div');
+          note.className = 'aur-live-card-note';
+          note.textContent = `近况：${entry.近况暗线}`;
+          card.appendChild(note);
+        }
+
+        list.appendChild(card);
+      }
+      sec.appendChild(list);
+      panelLive.appendChild(sec);
+    }
+
+    // 名下产业列表
+    if (live.businesses.length) {
+      const sec = document.createElement('div');
+      const st = document.createElement('div');
+      st.className = 'aur-drawer-sec-title';
+      st.textContent = `名下产业（${live.businesses.length} 处）`;
+      sec.appendChild(st);
+
+      const list = document.createElement('div');
+      list.style.display = 'flex';
+      list.style.flexDirection = 'column';
+      list.style.gap = '8px';
+
+      for (const { name, entry, place } of live.businesses) {
+        const card = document.createElement('div');
+        card.className = 'aur-live-card';
+
+        const fin = entry.财务 || {};
+        const finState = fin.收支状态 || '持平';
+        const nr = document.createElement('div');
+        nr.className = 'aur-live-card-name-row';
+
+        const nm = document.createElement('span');
+        nm.className = 'aur-live-card-name';
+        nm.textContent = name;
+        nr.appendChild(nm);
+
+        const lv = document.createElement('span');
+        lv.className = 'aur-live-pill';
+        lv.textContent = `${entry.规模层级 || 1}级 · ${place.name}`;
+        nr.appendChild(lv);
+
+        const fp = document.createElement('span');
+        fp.className = 'aur-live-pill';
+        fp.dataset.tone = finState === '盈余' ? 'good' : finState === '吃紧' ? 'warn' : finState === '亏损' ? 'bad' : '';
+        fp.textContent = finState;
+        nr.appendChild(fp);
+
+        card.appendChild(nr);
+
+        const desc = document.createElement('div');
+        desc.className = 'aur-live-card-desc';
+        desc.textContent = `${entry.行业类型 || ''}｜周期净收益（每${fin.结算周期 || '旬'}）：${formatCurrencyText(fin.周期净收益)}`;
+        card.appendChild(desc);
+
+        if (Array.isArray(entry.进行中项目) && entry.进行中项目.length) {
+          const p0 = entry.进行中项目[0];
+          const proj = document.createElement('div');
+          proj.className = 'aur-live-card-note';
+          proj.textContent = `在建项目：${p0.项目名}（${p0.进度 || 0}%）`;
+          card.appendChild(proj);
+        }
+
+        if (Array.isArray(entry.隐患或机会) && entry.隐患或机会.length) {
+          const hint = document.createElement('div');
+          hint.className = 'aur-live-card-note';
+          hint.textContent = `风声：${entry.隐患或机会[0]}`;
+          card.appendChild(hint);
+        }
+
+        list.appendChild(card);
+      }
+      sec.appendChild(list);
+      panelLive.appendChild(sec);
+    }
+
+    if (!live.playerHere && !live.npcs.length && !live.businesses.length) {
+      const empty = document.createElement('div');
+      empty.className = 'aur-empty-box';
+      empty.textContent = '此地当前未记录你在场、已知角色或名下产业。';
+      panelLive.appendChild(empty);
+    }
+
+    // 世界近期动向（始终提供大陆级风声，便于结合地理查阅）
+    const rumors = Array.isArray(world.近期动向) ? world.近期动向.filter(Boolean) : [];
+    const rSec = document.createElement('div');
+    const rTitle = document.createElement('div');
+    rTitle.className = 'aur-drawer-sec-title';
+    rTitle.textContent = '大陆近期风声';
+    rSec.appendChild(rTitle);
+    if (rumors.length) {
+      const ul = document.createElement('ul');
+      ul.className = 'aur-rumor-list';
+      for (const r of rumors) {
+        const li = document.createElement('li');
+        li.textContent = r;
+        ul.appendChild(li);
+      }
+      rSec.appendChild(ul);
+    } else {
+      const emptyR = document.createElement('div');
+      emptyR.className = 'aur-empty-box';
+      emptyR.textContent = '暂无最新风声记录。';
+      rSec.appendChild(emptyR);
+    }
+    panelLive.appendChild(rSec);
+  }
+
+  function syncWorldHeaderPill() {
+    const w = (mapState.liveIndex && mapState.liveIndex.world) || {};
+    mapWorldPill.textContent = [w.日期, w.时段, w.天气, w.当前地点 || w.当前大区].filter(Boolean).join(' · ');
+    const simPill = document.querySelector('.sim-st-pill');
+    if (simPill && (w.当前地点 || w.当前大区)) {
+      simPill.textContent = `奥瑞利安大陆 · ${w.当前地点 || w.当前大区}`;
+    }
+  }
+
+  function applyMapStatData(stat) {
+    mapState.statData = stat;
+    mapState.liveIndex = buildLiveIndex(stat);
+    syncWorldHeaderPill();
+    renderLiveMarkers();
+    if (mapState.open) {
+      renderDrawer();
+      applyMapTransform();
+    }
+    if (typeof renderCodex === 'function' && codexOverlay && codexOverlay.dataset.open === 'true') {
+      renderCodex();
+    }
+    if (typeof syncBgmWithContext === 'function') {
+      syncBgmWithContext({ triggerCrossfade: true });
+    }
+  }
+
+  function openWorldMap() {
+    mapState.open = true;
+    mapOverlay.hidden = false;
+    // 默认展开桌面侧栏，窄屏/手机默认先收起抽屉留出全图视野（点地标或点侧栏钮立即弹出）
+    if (isCompactViewport()) {
+      mapState.drawerCollapsed = true;
+      mapDrawer.dataset.collapsed = 'true';
+      toggleDrawerBtn.setAttribute('aria-pressed', 'false');
+    } else {
+      mapState.drawerCollapsed = false;
+      mapDrawer.dataset.collapsed = 'false';
+      toggleDrawerBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    // 默认选中玩家当前所在大区（总览态清爽不额外多冒 1 枚孤立 LOC 钉）
+    const pp = mapState.liveIndex && mapState.liveIndex.playerPlace;
+    if (pp) {
+      mapState.selected = pp.regionId
+        ? { type: 'region', id: pp.regionId }
+        : { type: pp.type, id: pp.id };
+    }
+    setActiveTab('lore');
+    renderDrawer();
+
+    requestAnimationFrame(() => {
+      mapOverlay.dataset.open = 'true';
+      resetMapView(false);
+      mapCloseBtn.focus();
+    });
+  }
+
+  function closeWorldMap({ returnFocus = false } = {}) {
+    if (!mapState.open) return;
+    cancelMapAnim();
+    mapState.open = false;
+    mapOverlay.dataset.open = 'false';
+    const delay = isReducedMotion() ? 10 : 200;
+    setTimeout(() => {
+      if (!mapState.open) mapOverlay.hidden = true;
+    }, delay);
+    if (returnFocus) {
+      orbBtn.focus();
+    }
+  }
+
+  // 图层与按钮事件绑定
+  toggleRoutesBtn.addEventListener('click', () => {
+    mapState.showRoutes = !mapState.showRoutes;
+    toggleRoutesBtn.setAttribute('aria-pressed', String(mapState.showRoutes));
+    mapRoutesGroup.dataset.visible = String(mapState.showRoutes);
+  });
+
+  toggleAllLocsBtn.addEventListener('click', () => {
+    mapState.showAllLocs = !mapState.showAllLocs;
+    toggleAllLocsBtn.setAttribute('aria-pressed', String(mapState.showAllLocs));
+    syncTierVisibility();
+  });
+
+  toggleLiveBtn.addEventListener('click', () => {
+    mapState.showLive = !mapState.showLive;
+    toggleLiveBtn.setAttribute('aria-pressed', String(mapState.showLive));
+    mapLiveMarkers.dataset.visible = String(mapState.showLive);
+  });
+
+  toggleDrawerBtn.addEventListener('click', () => {
+    setDrawerCollapsed(!mapState.drawerCollapsed);
+  });
+
+  mapCloseBtn.addEventListener('click', () => closeWorldMap({ returnFocus: true }));
+  mapOverlay.addEventListener('click', (ev) => {
+    if (ev.target === mapOverlay) closeWorldMap({ returnFocus: true });
+  });
+
+  mapZoomInBtn.addEventListener('click', () => zoomByCenter(1.32));
+  mapZoomOutBtn.addEventListener('click', () => zoomByCenter(1 / 1.32));
+  mapResetBtn.addEventListener('click', () => resetMapView(true));
+  mapLocateBtn.addEventListener('click', () => {
+    const pp = mapState.liveIndex && mapState.liveIndex.playerPlace;
+    if (!pp) return;
+    setActiveTab('live');
+    selectTarget(pp.type, pp.id, { fly: true, zoom: 2.25, openDrawer: true });
+  });
+
+  drawerFlyBtn.addEventListener('click', () => {
+    const { type, id } = mapState.selected;
+    const coords = MapData.getPointCoords(id);
+    if (coords) flyToPercent(coords.x, coords.y, type === 'loc' ? 2.4 : 2.05, true);
+  });
+
+  tabLore.addEventListener('click', () => setActiveTab('lore'));
+  tabLive.addEventListener('click', () => setActiveTab('live'));
+
+  // 底图加载与失败兜底
+  mapImg.addEventListener('load', () => {
+    mapError.dataset.show = 'false';
+  });
+  mapImg.addEventListener('error', () => {
+    mapError.dataset.show = 'true';
+  });
+  mapRetryImg.addEventListener('click', () => {
+    mapError.dataset.show = 'false';
+    mapImg.src = `${MapData.IMAGE_SRC}?t=${Date.now()}`;
+  });
+
+  // 地图拖拽平移 + 滚轮缩放 + 双指捏合缩放（Pointer Events）
+  const activePointers = new Map();
+  let panSession = null;
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+
+  mapViewport.addEventListener('pointerdown', (ev) => {
+    if (ev.target.closest('.aur-map-controls') || ev.target.closest('.aur-map-error')) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    cancelMapAnim();
+    activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+    if (activePointers.size === 1) {
+      panSession = {
+        pointerId: ev.pointerId,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        origTx: mapState.tx,
+        origTy: mapState.ty,
+        moved: false,
+      };
+    } else if (activePointers.size === 2) {
+      panSession = null;
+      const pts = Array.from(activePointers.values());
+      pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      pinchStartScale = mapState.scale;
+    }
+  });
+
+  mapViewport.addEventListener('pointermove', (ev) => {
+    if (!activePointers.has(ev.pointerId)) return;
+    activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const targetScale = pinchStartScale * (dist / pinchStartDist);
+      const factor = targetScale / mapState.scale;
+      if (Math.abs(factor - 1) > 0.004) {
+        zoomAroundClientPoint(midX, midY, factor);
+      }
+      return;
+    }
+
+    if (panSession && ev.pointerId === panSession.pointerId) {
+      const dx = ev.clientX - panSession.startX;
+      const dy = ev.clientY - panSession.startY;
+      if (!panSession.moved && Math.hypot(dx, dy) > 4) {
+        panSession.moved = true;
+        mapViewport.dataset.panning = 'true';
+        try { mapViewport.setPointerCapture(ev.pointerId); } catch (_e) {}
+      }
+      if (panSession.moved) {
+        mapState.tx = panSession.origTx + dx;
+        mapState.ty = panSession.origTy + dy;
+        applyMapTransform();
+      }
+    }
+  });
+
+  function releaseMapPointer(ev) {
+    activePointers.delete(ev.pointerId);
+    if (panSession && ev.pointerId === panSession.pointerId) {
+      if (panSession.moved) {
+        try { mapViewport.releasePointerCapture(ev.pointerId); } catch (_e) {}
+      }
+      panSession = null;
+      mapViewport.dataset.panning = 'false';
+    }
+    if (activePointers.size < 2) {
+      pinchStartDist = 0;
+    }
+  }
+
+  mapViewport.addEventListener('pointerup', releaseMapPointer);
+  mapViewport.addEventListener('pointercancel', releaseMapPointer);
+
+  mapViewport.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    const factor = ev.deltaY < 0 ? 1.16 : 1 / 1.16;
+    zoomAroundClientPoint(ev.clientX, ev.clientY, factor);
+  }, { passive: false });
+
+  // 双击画布快速放大
+  mapViewport.addEventListener('dblclick', (ev) => {
+    if (ev.target.closest('button')) return;
+    zoomAroundClientPoint(ev.clientX, ev.clientY, 1.55);
+  });
+
+  buildRoutesSvg();
+  buildStaticMarkers();
+
+  /* =========================================================================
+     6.8 奥瑞利安异闻录（图鉴：人物录 + 奇异魔物志 + 联动世界地图）
+     ========================================================================= */
+  const CodexData = globalThis.AurelianCodexData;
+  const CODEX_REVEAL_KEY = 'aurelian_codex_reveal_all_v1';
+  const BOOK_ASSET_BASE = '../../assets/ui/codex/';
+  function resolveOrbAsset(relPath) {
+    if (typeof window !== 'undefined' && typeof window.__aurelianResolveOrbAsset === 'function') {
+      return window.__aurelianResolveOrbAsset(relPath);
+    }
+    return relPath;
+  }
+
+  const codexOverlay = document.getElementById('aurCodexOverlay');
+  const codexDialog = document.getElementById('aurCodexDialog');
+  const codexHeading = document.getElementById('aurCodexHeading');
+  const codexProgress = document.getElementById('aurCodexProgress');
+  const codexVolChars = document.getElementById('aurCodexVolChars');
+  const codexVolBestiary = document.getElementById('aurCodexVolBestiary');
+  const codexRevealBtn = document.getElementById('aurCodexRevealAll');
+  const codexCloseBtn = document.getElementById('aurCodexCloseBtn');
+  const codexFilters = document.getElementById('aurCodexFilters');
+  const codexList = document.getElementById('aurCodexList');
+  const codexDetail = document.getElementById('aurCodexDetail');
+  const bookLeftNum = document.getElementById('aurBookLeftNum');
+
+  function createBookDivider() {
+    const img = document.createElement('img');
+    img.className = 'aur-book-divider';
+    img.src = resolveOrbAsset(`${BOOK_ASSET_BASE}ink-divider.webp`);
+    img.alt = '';
+    img.draggable = false;
+    return img;
+  }
+
+  function createPortraitFrame(charName, { sealed = false, showWaxSeal = false } = {}) {
+    const frame = document.createElement('div');
+    frame.className = 'aur-codex-portrait-frame';
+
+    const slot = document.createElement('div');
+    slot.className = 'aur-codex-portrait-slot';
+    slot.dataset.sealed = String(Boolean(sealed));
+    if (AvatarEngine) {
+      AvatarEngine.renderAvatarInto(slot, charName, { state: mapState.statData, size: 96 });
+    }
+    frame.appendChild(slot);
+
+    const bezel = document.createElement('img');
+    bezel.className = 'aur-codex-portrait-bezel';
+    bezel.src = resolveOrbAsset(`${BOOK_ASSET_BASE}portrait-frame.webp`);
+    bezel.alt = '';
+    bezel.draggable = false;
+    frame.appendChild(bezel);
+
+    if (showWaxSeal) {
+      const wax = document.createElement('img');
+      wax.className = 'aur-codex-portrait-seal';
+      wax.src = resolveOrbAsset(`${BOOK_ASSET_BASE}wax-seal.webp`);
+      wax.alt = '火漆封缄';
+      wax.draggable = false;
+      frame.appendChild(wax);
+    }
+    return frame;
+  }
+
+  function prependMobileBackBtn() {
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'aur-codex-mobile-back';
+    back.textContent = '← 返回目录页';
+    back.addEventListener('click', () => {
+      codexDialog.dataset.mobilePage = 'index';
+    });
+    codexDetail.appendChild(back);
+  }
+
+  function loadCodexRevealPref() {
+    try {
+      return localStorage.getItem(CODEX_REVEAL_KEY) === 'true';
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function saveCodexRevealPref(val) {
+    try {
+      localStorage.setItem(CODEX_REVEAL_KEY, String(Boolean(val)));
+    } catch (_e) {}
+  }
+
+  const codexState = {
+    open: false,
+    volume: 'characters', // 'characters' | 'bestiary'
+    charFilter: 'all',    // 'all' | 'elite' | 'canon' | 'traveler'
+    bestiaryFilter: 'all', // 'all' | 'native' | 'rift'
+    revealAll: loadCodexRevealPref(),
+    selectedCharKey: 'CHAR-10',
+    selectedBestiaryId: 'aurora-whale',
+  };
+
+  function jumpToMapLocation(type, id, openLiveTab = false) {
+    closeCodex({ returnFocus: false });
+    openWorldMap();
+    setTimeout(() => {
+      if (openLiveTab) setActiveTab('live');
+      else setActiveTab('lore');
+      selectTarget(type, id, { fly: true, zoom: type === 'loc' ? 2.35 : 2.05, openDrawer: true });
+    }, isReducedMotion() ? 20 : 240);
+  }
+
+  function getCharacterRecords() {
+    const stat = mapState.statData;
+    const canonList = CodexData.CANON_CHARACTERS.map((c) => {
+      const runtime = CodexData.findRuntimeCharEntry(c, stat);
+      const met = Boolean(runtime);
+      const revealed = met || codexState.revealAll;
+      return {
+        key: c.id,
+        kind: 'canon',
+        canon: c,
+        runtime,
+        met,
+        revealed,
+      };
+    });
+
+    const travelers = CodexData.collectTravelerCharacters(stat).map((t) => ({
+      key: `TRV:${t.name}`,
+      kind: 'traveler',
+      name: t.name,
+      entry: t.entry,
+      met: true,
+      revealed: true,
+    }));
+
+    return { canonList, travelers };
+  }
+
+  function renderCodex() {
+    const { canonList, travelers } = getCharacterRecords();
+    const metCount = canonList.filter((x) => x.met).length;
+    codexHeading.textContent = codexState.volume === 'characters' ? '奥瑞利安异闻录 · 人物录' : '奥瑞利安异闻录 · 魔物志';
+    codexProgress.textContent = `原典人物 ${metCount}/${canonList.length} · 旅途 ${travelers.length} · 奇异魔物 ${CodexData.BESTIARY.length}`;
+    bookLeftNum.textContent = codexState.volume === 'characters' ? '— 卷一 · Ⅰ —' : '— 卷二 · Ⅰ —';
+    codexRevealBtn.setAttribute('aria-pressed', String(codexState.revealAll));
+    codexVolChars.setAttribute('aria-selected', String(codexState.volume === 'characters'));
+    codexVolBestiary.setAttribute('aria-selected', String(codexState.volume === 'bestiary'));
+
+    codexFilters.textContent = '';
+    codexList.textContent = '';
+    codexDetail.textContent = '';
+
+    if (codexState.volume === 'characters') {
+      const eliteCount = canonList.filter((x) => x.canon.category === 'elite').length;
+      const otherCanonCount = canonList.length - eliteCount;
+      const filters = [
+        { id: 'all', label: `全部 (${canonList.length + travelers.length})` },
+        { id: 'elite', label: `位高权重 (${eliteCount})` },
+        { id: 'canon', label: `原典 (${otherCanonCount})` },
+        { id: 'traveler', label: `旅途结识 (${travelers.length})` },
+      ];
+      for (const f of filters) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'aur-codex-filter-btn';
+        b.setAttribute('aria-pressed', String(codexState.charFilter === f.id));
+        b.textContent = f.label;
+        b.addEventListener('click', () => {
+          codexState.charFilter = f.id;
+          renderCodex();
+        });
+        codexFilters.appendChild(b);
+      }
+
+      let items = [...canonList, ...travelers];
+      if (codexState.charFilter === 'elite') {
+        items = canonList.filter((x) => x.canon.category === 'elite');
+      } else if (codexState.charFilter === 'canon') {
+        items = canonList.filter((x) => x.canon.category !== 'elite');
+      } else if (codexState.charFilter === 'traveler') {
+        items = travelers;
+      }
+
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'aur-book-callout';
+        empty.textContent = '当前旅途尚未结识原典名录之外的新人物。';
+        codexList.appendChild(empty);
+        const detailEmpty = document.createElement('div');
+        detailEmpty.className = 'aur-book-callout';
+        detailEmpty.textContent = '在冒险中结识新角色并写入档案后，会在此自动收录。';
+        codexDetail.appendChild(detailEmpty);
+        return;
+      }
+
+      if (!items.some((x) => x.key === codexState.selectedCharKey)) {
+        codexState.selectedCharKey = items[0].key;
+      }
+
+      for (const rec of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'aur-codex-item';
+        btn.dataset.codexKey = rec.key;
+        btn.setAttribute('aria-current', String(rec.key === codexState.selectedCharKey));
+
+        const thumb = document.createElement('span');
+        thumb.className = 'aur-codex-thumb';
+
+        if (rec.kind === 'traveler') {
+          if (AvatarEngine) {
+            AvatarEngine.renderAvatarInto(thumb, rec.name, { state: mapState.statData, size: 42 });
+          }
+          const main = document.createElement('span');
+          main.className = 'aur-codex-item-main';
+          const row = document.createElement('span');
+          row.className = 'aur-codex-item-row';
+          const nm = document.createElement('span');
+          nm.className = 'aur-codex-item-name';
+          nm.textContent = rec.name;
+          const badge = document.createElement('span');
+          badge.className = 'aur-ink-stamp';
+          badge.dataset.tone = 'good';
+          badge.textContent = rec.entry.关系定位 || '旅途结识';
+          row.append(nm, badge);
+          const sub = document.createElement('span');
+          sub.className = 'aur-codex-item-sub';
+          sub.textContent = rec.entry.身份势力 || rec.entry.所在地点 || '旅途偶遇';
+          main.append(row, sub);
+          btn.append(thumb, main);
+        } else {
+          const c = rec.canon;
+          const isSecretSealed = !rec.revealed && c.sealLevel === 'secret';
+          const isLightSealed = !rec.revealed && c.sealLevel === 'light';
+          const isPublicSealed = !rec.revealed && c.sealLevel === 'public-elite';
+          thumb.dataset.sealed = String(!rec.revealed);
+
+          if (AvatarEngine) {
+            AvatarEngine.renderAvatarInto(thumb, c.name, { state: mapState.statData, size: 42 });
+          }
+          if (isSecretSealed) {
+            const wax = document.createElement('img');
+            wax.className = 'aur-codex-seal-img';
+            wax.src = resolveOrbAsset(`${BOOK_ASSET_BASE}wax-seal.webp`);
+            wax.alt = '';
+            thumb.appendChild(wax);
+          } else if (isLightSealed) {
+            const seal = document.createElement('span');
+            seal.className = 'aur-codex-seal-mark';
+            seal.textContent = '？';
+            thumb.appendChild(seal);
+          }
+
+          const main = document.createElement('span');
+          main.className = 'aur-codex-item-main';
+          const row = document.createElement('span');
+          row.className = 'aur-codex-item-row';
+          const nm = document.createElement('span');
+          nm.className = 'aur-codex-item-name';
+          nm.textContent = isSecretSealed ? '？？？' : (isLightSealed ? `传闻人物 · ${c.homeLabel.split('/')[0].trim()}` : c.name);
+
+          const badge = document.createElement('span');
+          badge.className = 'aur-ink-stamp';
+          if (rec.met) {
+            badge.dataset.tone = 'good';
+            badge.textContent = (rec.runtime.entry && rec.runtime.entry.关系定位) || '已结识';
+          } else if (codexState.revealAll) {
+            badge.dataset.tone = 'warn';
+            badge.textContent = '已破封';
+          } else if (isPublicSealed) {
+            badge.textContent = '公开名录';
+          } else if (isSecretSealed) {
+            badge.dataset.tone = 'bad';
+            badge.textContent = '火漆绝密';
+          } else {
+            badge.textContent = '未遇风声';
+          }
+          row.append(nm, badge);
+
+          const sub = document.createElement('span');
+          sub.className = 'aur-codex-item-sub';
+          const reg = MapData.regionById.get(c.regionId);
+          sub.textContent = isSecretSealed
+            ? '星月火漆封缄 · 暂不可查'
+            : (isLightSealed ? `${reg ? reg.name : ''} · 待结识解锁档案` : c.title);
+
+          main.append(row, sub);
+          btn.append(thumb, main);
+        }
+
+        btn.addEventListener('click', () => {
+          codexState.selectedCharKey = rec.key;
+          if (isCompactViewport()) codexDialog.dataset.mobilePage = 'detail';
+          renderCodex();
+        });
+        codexList.appendChild(btn);
+      }
+
+      const active = items.find((x) => x.key === codexState.selectedCharKey) || items[0];
+      renderCharacterDetail(active);
+    } else {
+      // 卷二：奇异魔物志
+      const nativeCnt = CodexData.BESTIARY.filter((m) => m.regionId !== 'WB-14').length;
+      const riftCnt = CodexData.BESTIARY.length - nativeCnt;
+      const bFilters = [
+        { id: 'all', label: `全部奇异魔物 (${CodexData.BESTIARY.length})` },
+        { id: 'native', label: `地脉奇兽 (${nativeCnt})` },
+        { id: 'rift', label: `裂谷畸变 (${riftCnt})` },
+      ];
+      for (const f of bFilters) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'aur-codex-filter-btn';
+        b.setAttribute('aria-pressed', String(codexState.bestiaryFilter === f.id));
+        b.textContent = f.label;
+        b.addEventListener('click', () => {
+          codexState.bestiaryFilter = f.id;
+          renderCodex();
+        });
+        codexFilters.appendChild(b);
+      }
+
+      let mobs = CodexData.BESTIARY;
+      if (codexState.bestiaryFilter === 'native') mobs = mobs.filter((m) => m.regionId !== 'WB-14');
+      else if (codexState.bestiaryFilter === 'rift') mobs = mobs.filter((m) => m.regionId === 'WB-14');
+
+      if (!mobs.some((m) => m.id === codexState.selectedBestiaryId)) {
+        codexState.selectedBestiaryId = mobs[0].id;
+      }
+
+      for (const mob of mobs) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'aur-codex-item';
+        btn.dataset.bestiaryId = mob.id;
+        btn.setAttribute('aria-current', String(mob.id === codexState.selectedBestiaryId));
+
+        const thumb = document.createElement('span');
+        thumb.className = 'aur-codex-thumb';
+        thumb.dataset.bestiary = 'true';
+        const img = document.createElement('img');
+        img.src = CodexData.getBestiaryImageUrl(mob.id);
+        img.alt = mob.name;
+        img.addEventListener('error', () => {
+          const fb = CodexData.getBestiaryFallbackUrl(mob.id);
+          if (img.src !== fb) img.src = fb;
+        });
+        thumb.appendChild(img);
+
+        const main = document.createElement('span');
+        main.className = 'aur-codex-item-main';
+        const row = document.createElement('span');
+        row.className = 'aur-codex-item-row';
+        const nm = document.createElement('span');
+        nm.className = 'aur-codex-item-name';
+        nm.textContent = mob.name;
+        const badge = document.createElement('span');
+        badge.className = 'aur-ink-stamp';
+        badge.dataset.tone = mob.regionId === 'WB-14' ? 'bad' : 'warn';
+        badge.textContent = mob.tier;
+        row.append(nm, badge);
+
+        const sub = document.createElement('span');
+        sub.className = 'aur-codex-item-sub';
+        sub.textContent = mob.habitat;
+        main.append(row, sub);
+        btn.append(thumb, main);
+
+        btn.addEventListener('click', () => {
+          codexState.selectedBestiaryId = mob.id;
+          if (isCompactViewport()) codexDialog.dataset.mobilePage = 'detail';
+          renderCodex();
+        });
+        codexList.appendChild(btn);
+      }
+
+      const activeMob = mobs.find((m) => m.id === codexState.selectedBestiaryId) || mobs[0];
+      renderBestiaryDetail(activeMob);
+    }
+  }
+
+  function renderCharacterDetail(rec) {
+    prependMobileBackBtn();
+    if (rec.kind === 'traveler') {
+      const e = rec.entry || {};
+      const resolved = MapData.resolvePlace(e.所在地点, '');
+      const hero = document.createElement('div');
+      hero.className = 'aur-codex-hero';
+      hero.appendChild(createPortraitFrame(rec.name));
+
+      const info = document.createElement('div');
+      info.className = 'aur-codex-hero-info';
+      const tr = document.createElement('div');
+      tr.className = 'aur-codex-hero-title-row';
+      const h3 = document.createElement('h3');
+      h3.className = 'aur-codex-hero-name';
+      h3.textContent = rec.name;
+      tr.appendChild(h3);
+
+      if (resolved) {
+        const jmp = document.createElement('button');
+        jmp.type = 'button';
+        jmp.className = 'aur-codex-action-btn';
+        jmp.textContent = `地图定位 · ${resolved.name}`;
+        jmp.addEventListener('click', () => jumpToMapLocation(resolved.type, resolved.id, true));
+        tr.appendChild(jmp);
+      }
+      info.appendChild(tr);
+
+      const sub = document.createElement('div');
+      sub.className = 'aur-codex-hero-sub';
+      sub.textContent = e.身份势力 || '旅途结识人物';
+      info.appendChild(sub);
+
+      const tags = document.createElement('div');
+      tags.className = 'aur-codex-tags';
+      for (const t of [e.关系定位, e.在场 ? `在场·${e.现场立场}` : `驻留·${e.所在地点 || '行踪不定'}`].filter(Boolean)) {
+        const sp = document.createElement('span');
+        sp.className = 'aur-ink-stamp';
+        sp.dataset.tone = 'good';
+        sp.textContent = t;
+        tags.appendChild(sp);
+      }
+      info.appendChild(tags);
+      hero.appendChild(info);
+      codexDetail.appendChild(hero);
+
+      appendRuntimeRelationSection(rec.name, e);
+      return;
+    }
+
+    const c = rec.canon;
+    const isSecretSealed = !rec.revealed && c.sealLevel === 'secret';
+    const isLightSealed = !rec.revealed && c.sealLevel === 'light';
+    const isPublicOnly = !rec.revealed && c.sealLevel === 'public-elite';
+    const reg = MapData.regionById.get(c.regionId);
+
+    // 1. 绝密火漆重封整页（CHAR-08 / CHAR-09）
+    if (isSecretSealed) {
+      const box = document.createElement('div');
+      box.className = 'aur-codex-sealed-card';
+      const wax = document.createElement('img');
+      wax.className = 'aur-wax-seal-hero';
+      wax.src = resolveOrbAsset(`${BOOK_ASSET_BASE}wax-seal.webp`);
+      wax.alt = '星月火漆封缄';
+      const h3 = document.createElement('h3');
+      h3.className = 'aur-codex-hero-name';
+      h3.textContent = '？？？ · 星月火漆绝密封缄';
+      const p = document.createElement('p');
+      p.className = 'aur-book-prose';
+      p.style.maxWidth = '340px';
+      p.textContent = c.rumor;
+      const tip = document.createElement('div');
+      tip.className = 'aur-book-note';
+      tip.textContent = '需在正篇旅途中正式遭遇收录，或开启书顶「图鉴全开」锁扣破除封缄。';
+      box.append(wax, createBookDivider(), h3, p, tip);
+      codexDetail.appendChild(box);
+      return;
+    }
+
+    // 2. 常规轻封缄态（CHAR-01~07 未结识）
+    if (isLightSealed) {
+      const hero = document.createElement('div');
+      hero.className = 'aur-codex-hero';
+      hero.appendChild(createPortraitFrame(c.name, { sealed: true, showWaxSeal: true }));
+
+      const info = document.createElement('div');
+      info.className = 'aur-codex-hero-info';
+      const tr = document.createElement('div');
+      tr.className = 'aur-codex-hero-title-row';
+      const h3 = document.createElement('h3');
+      h3.className = 'aur-codex-hero-name';
+      h3.textContent = `未遇之人 · ${reg ? reg.name : ''}`;
+      const jmp = document.createElement('button');
+      jmp.type = 'button';
+      jmp.className = 'aur-codex-action-btn';
+      jmp.textContent = `查看传闻大区`;
+      jmp.addEventListener('click', () => jumpToMapLocation('region', c.regionId, false));
+      tr.append(h3, jmp);
+      const sub = document.createElement('div');
+      sub.className = 'aur-codex-hero-sub';
+      sub.textContent = `传闻出没：${c.homeLabel} · 尚未结识`;
+      info.append(tr, sub);
+      hero.appendChild(info);
+      codexDetail.appendChild(hero);
+
+      const sec = document.createElement('div');
+      sec.className = 'aur-codex-section';
+      const st = document.createElement('div');
+      st.className = 'aur-codex-section-title';
+      st.textContent = '酒馆风声手记';
+      const pr = document.createElement('p');
+      pr.className = 'aur-book-prose';
+      pr.textContent = c.rumor;
+      const hint = document.createElement('div');
+      hint.className = 'aur-book-note';
+      hint.textContent = '正式结识收录角色档案后自动解锁真名、肖像与完整履历；也可点击书顶「图鉴全开」提前查阅。';
+      sec.append(st, pr, hint);
+      codexDetail.appendChild(sec);
+      return;
+    }
+
+    // 3. 已结识 / 公开名录 / 图鉴全开破封态
+    const runtimeEntry = rec.runtime ? rec.runtime.entry : null;
+    const runtimePlace = runtimeEntry ? MapData.resolvePlace(runtimeEntry.所在地点, '') : null;
+
+    const hero = document.createElement('div');
+    hero.className = 'aur-codex-hero';
+    hero.appendChild(createPortraitFrame(c.name, { sealed: isPublicOnly, showWaxSeal: isPublicOnly }));
+
+    const info = document.createElement('div');
+    info.className = 'aur-codex-hero-info';
+    const tr = document.createElement('div');
+    tr.className = 'aur-codex-hero-title-row';
+    const h3 = document.createElement('h3');
+    h3.className = 'aur-codex-hero-name';
+    h3.textContent = c.name;
+    tr.appendChild(h3);
+
+    if (c.id !== 'CHAR-09') {
+      const targetType = runtimePlace ? runtimePlace.type : 'loc';
+      const targetId = runtimePlace ? runtimePlace.id : c.locId;
+      const targetName = runtimePlace ? runtimePlace.name : c.homeLabel.split('/')[0].trim();
+      const jmp = document.createElement('button');
+      jmp.type = 'button';
+      jmp.className = 'aur-codex-action-btn';
+      jmp.textContent = `地图定位 · ${targetName}`;
+      jmp.addEventListener('click', () => jumpToMapLocation(targetType, targetId, Boolean(runtimePlace)));
+      tr.appendChild(jmp);
+    }
+    info.appendChild(tr);
+
+    const sub = document.createElement('div');
+    sub.className = 'aur-codex-hero-sub';
+    sub.textContent = `${c.title} ｜ ${c.faction}`;
+    info.appendChild(sub);
+
+    const tags = document.createElement('div');
+    tags.className = 'aur-codex-tags';
+    for (const t of c.tags) {
+      const sp = document.createElement('span');
+      sp.className = 'aur-ink-stamp';
+      sp.textContent = t;
+      tags.appendChild(sp);
+    }
+    info.appendChild(tags);
+    hero.appendChild(info);
+    codexDetail.appendChild(hero);
+
+    if (runtimeEntry) {
+      appendRuntimeRelationSection(c.name, runtimeEntry);
+    } else if (isPublicOnly) {
+      const note = document.createElement('div');
+      note.className = 'aur-book-callout';
+      note.textContent = '此人为大陆公开名录中的位高权重者，尚未正式结识；结识后将解锁肖像、好感度与近期暗线。';
+      codexDetail.appendChild(note);
+    }
+
+    const baseSec = document.createElement('div');
+    baseSec.className = 'aur-codex-section';
+    const bTitle = document.createElement('div');
+    bTitle.className = 'aur-codex-section-title';
+    bTitle.textContent = '原典手记概览';
+    const grid = document.createElement('div');
+    grid.className = 'aur-codex-grid';
+    for (const [k, v] of [
+      ['种族', c.race],
+      ['魔力阶位', c.tier],
+      ['主修分支', c.branch],
+      ['常驻地标', c.homeLabel],
+    ]) {
+      const kv = document.createElement('div');
+      kv.className = 'aur-codex-kv';
+      const ke = document.createElement('span'); ke.className = 'aur-codex-k'; ke.textContent = k;
+      const ve = document.createElement('span'); ve.className = 'aur-codex-v'; ve.textContent = v;
+      kv.append(ke, ve);
+      grid.appendChild(kv);
+    }
+    const prose = document.createElement('p');
+    prose.className = 'aur-book-prose';
+    prose.textContent = isPublicOnly ? c.rumor : c.summary;
+    baseSec.append(bTitle, grid, prose);
+    codexDetail.appendChild(baseSec);
+
+    if (!isPublicOnly && c.quote) {
+      const q = document.createElement('blockquote');
+      q.className = 'aur-codex-quote';
+      q.textContent = c.quote;
+      codexDetail.appendChild(q);
+    }
+  }
+
+  function appendRuntimeRelationSection(name, entry) {
+    const sec = document.createElement('div');
+    sec.className = 'aur-codex-section';
+    const st = document.createElement('div');
+    st.className = 'aur-codex-section-title';
+    st.textContent = '当前结识录（实时 MVU）';
+    sec.appendChild(st);
+
+    const grid = document.createElement('div');
+    grid.className = 'aur-codex-grid';
+    const favor = clamp(Number(entry.好感度) || 0, 0, 100);
+    for (const [k, v] of [
+      ['关系定位', entry.关系定位 || '初次相识'],
+      ['现场立场', entry.在场 ? `在场 · ${entry.现场立场}` : '离场'],
+      ['当前所在', entry.所在地点 || '未知'],
+      ['好感度', `${favor} / 100`],
+    ]) {
+      const kv = document.createElement('div');
+      kv.className = 'aur-codex-kv';
+      const ke = document.createElement('span'); ke.className = 'aur-codex-k'; ke.textContent = k;
+      const ve = document.createElement('span'); ve.className = 'aur-codex-v'; ve.textContent = v;
+      kv.append(ke, ve);
+      grid.appendChild(kv);
+    }
+    sec.appendChild(grid);
+
+    const bar = document.createElement('div');
+    bar.className = 'aur-codex-favor-bar';
+    const fill = document.createElement('div');
+    fill.className = 'aur-codex-favor-fill';
+    fill.style.width = `${favor}%`;
+    bar.appendChild(fill);
+    sec.appendChild(bar);
+
+    if (entry.当前状态) {
+      const p = document.createElement('div');
+      p.className = 'aur-book-prose';
+      p.textContent = `当前动态：${entry.当前状态}`;
+      sec.appendChild(p);
+    }
+    if (entry.近况暗线) {
+      const n = document.createElement('div');
+      n.className = 'aur-book-note';
+      n.textContent = `近况暗线：${entry.近况暗线}`;
+      sec.appendChild(n);
+    }
+    codexDetail.appendChild(sec);
+  }
+
+  function renderBestiaryDetail(mob) {
+    prependMobileBackBtn();
+    const head = document.createElement('div');
+    head.className = 'aur-codex-hero-title-row';
+    const left = document.createElement('div');
+    const h3 = document.createElement('h3');
+    h3.className = 'aur-codex-hero-name';
+    h3.textContent = mob.name;
+    const sub = document.createElement('div');
+    sub.className = 'aur-codex-hero-sub';
+    sub.textContent = mob.latinTag;
+    left.append(h3, sub);
+
+    const jmp = document.createElement('button');
+    jmp.type = 'button';
+    jmp.className = 'aur-codex-action-btn';
+    jmp.textContent = `定位栖息地 · ${mob.habitat.split('·').pop().trim()}`;
+    jmp.addEventListener('click', () => jumpToMapLocation('loc', mob.locId, false));
+    head.append(left, jmp);
+    codexDetail.append(head, createBookDivider());
+
+    const plateBox = document.createElement('div');
+    plateBox.className = 'aur-bestiary-plate-box';
+    const img = document.createElement('img');
+    img.className = 'aur-bestiary-plate-img';
+    img.src = CodexData.getBestiaryImageUrl(mob.id);
+    img.alt = `${mob.name} 博物手绘立绘`;
+    const fbDiv = document.createElement('div');
+    fbDiv.className = 'aur-bestiary-plate-fallback';
+    fbDiv.dataset.show = 'false';
+    fbDiv.textContent = `${mob.name} 立绘暂未加载，请检查外部图床或 assets/ui/bestiary/${mob.id}.webp`;
+
+    let triedLocal = false;
+    img.addEventListener('error', () => {
+      const localUrl = CodexData.getBestiaryFallbackUrl(mob.id);
+      if (!triedLocal && img.src !== localUrl) {
+        triedLocal = true;
+        img.src = localUrl;
+      } else {
+        fbDiv.dataset.show = 'true';
+      }
+    });
+    img.addEventListener('load', () => {
+      fbDiv.dataset.show = 'false';
+    });
+    plateBox.append(img, fbDiv);
+    codexDetail.appendChild(plateBox);
+
+    const metaSec = document.createElement('div');
+    metaSec.className = 'aur-codex-section';
+    const grid = document.createElement('div');
+    grid.className = 'aur-codex-grid';
+    for (const [k, v] of [
+      ['归类', mob.kind],
+      ['危险阶位', mob.tier],
+      ['地脉属性', mob.element],
+      ['主要栖息', mob.habitat],
+      ['性情倾向', mob.temperament],
+    ]) {
+      const kv = document.createElement('div');
+      kv.className = 'aur-codex-kv';
+      const ke = document.createElement('span'); ke.className = 'aur-codex-k'; ke.textContent = k;
+      const ve = document.createElement('span'); ve.className = 'aur-codex-v'; ve.textContent = v;
+      kv.append(ke, ve);
+      grid.appendChild(kv);
+    }
+    metaSec.appendChild(grid);
+    codexDetail.appendChild(metaSec);
+
+    for (const [title, body] of [
+      ['形态与地脉生态', mob.summary],
+      ['出没习性与异象', mob.behavior],
+      ['遭遇应对贴士', mob.counterplay],
+      ['魔材产出与驯养', `常见产出：${mob.drops.join('、')}。${mob.taming}`],
+    ]) {
+      const sec = document.createElement('div');
+      sec.className = 'aur-codex-section';
+      const st = document.createElement('div');
+      st.className = 'aur-codex-section-title';
+      st.textContent = title;
+      const p = document.createElement('p');
+      p.className = 'aur-book-prose';
+      p.textContent = body;
+      sec.append(st, p);
+      codexDetail.appendChild(sec);
+    }
+  }
+
+  function openCodex(initialVol) {
+    if (initialVol === 'characters' || initialVol === 'bestiary') {
+      codexState.volume = initialVol;
+    }
+    codexState.open = true;
+    codexDialog.dataset.mobilePage = 'index';
+    codexOverlay.hidden = false;
+    renderCodex();
+    requestAnimationFrame(() => {
+      codexOverlay.dataset.open = 'true';
+      codexCloseBtn.focus();
+    });
+  }
+
+  function closeCodex({ returnFocus = false } = {}) {
+    if (!codexState.open) return;
+    codexState.open = false;
+    codexOverlay.dataset.open = 'false';
+    const delay = isReducedMotion() ? 10 : 200;
+    setTimeout(() => {
+      if (!codexState.open) codexOverlay.hidden = true;
+    }, delay);
+    if (returnFocus) {
+      orbBtn.focus();
+    }
+  }
+
+  codexVolChars.addEventListener('click', () => {
+    codexState.volume = 'characters';
+    codexDialog.dataset.mobilePage = 'index';
+    renderCodex();
+  });
+  codexVolBestiary.addEventListener('click', () => {
+    codexState.volume = 'bestiary';
+    codexDialog.dataset.mobilePage = 'index';
+    renderCodex();
+  });
+  codexRevealBtn.addEventListener('click', () => {
+    codexState.revealAll = !codexState.revealAll;
+    saveCodexRevealPref(codexState.revealAll);
+    renderCodex();
+    if (typeof syncBgmWithContext === 'function') {
+      syncBgmWithContext({ triggerCrossfade: false });
+      renderBgmPanel();
+    }
+  });
+  codexCloseBtn.addEventListener('click', () => closeCodex({ returnFocus: true }));
+  codexOverlay.addEventListener('click', (ev) => {
+    if (ev.target === codexOverlay) closeCodex({ returnFocus: true });
+  });
+
+  /* =========================================================================
+     6.7 魔导留声匣 BGM 引擎（宿主不断播 + 双轨交叉淡入淡出 + 可选离线八音盒试听）
+     ========================================================================= */
+  const BgmData = window.AurelianBgmData;
+  const BGM_PREFS_KEY = 'aurelian_bgm_prefs_v1';
+  const CROSSFADE_MS = 1400;
+
+  const bgmDock = document.getElementById('aurBgmDock');
+  const bgmScenePill = document.getElementById('aurBgmScenePill');
+  const bgmSceneText = document.getElementById('aurBgmSceneText');
+  const bgmFollowBtn = document.getElementById('aurBgmFollowBtn');
+  const bgmCloseBtn = document.getElementById('aurBgmCloseBtn');
+  const bgmTitleEl = document.getElementById('aurBgmTitle');
+  const bgmSubEl = document.getElementById('aurBgmSub');
+  const bgmStatusBadge = document.getElementById('aurBgmStatusBadge');
+  const bgmTimeCur = document.getElementById('aurBgmTimeCur');
+  const bgmTimeDur = document.getElementById('aurBgmTimeDur');
+  const bgmSeek = document.getElementById('aurBgmSeek');
+  const bgmPrevBtn = document.getElementById('aurBgmPrevBtn');
+  const bgmPlayBtn = document.getElementById('aurBgmPlayBtn');
+  const bgmNextBtn = document.getElementById('aurBgmNextBtn');
+  const bgmMuteBtn = document.getElementById('aurBgmMuteBtn');
+  const bgmVolRange = document.getElementById('aurBgmVolRange');
+  const bgmVolPct = document.getElementById('aurBgmVolPct');
+  const bgmCrossfadeBtn = document.getElementById('aurBgmCrossfadeBtn');
+  const bgmSynthBtn = document.getElementById('aurBgmSynthBtn');
+  const bgmTabListBtn = document.getElementById('aurBgmTabList');
+  const bgmTabSrcBtn = document.getElementById('aurBgmTabSrc');
+  const bgmPlaylistPane = document.getElementById('aurBgmPlaylistPane');
+  const bgmSourcesPane = document.getElementById('aurBgmSourcesPane');
+  const bgmSourcesList = document.getElementById('aurBgmSourcesList');
+  const bgmCopyJsonBtn = document.getElementById('aurBgmCopyJsonBtn');
+  const bgmToggleImportBtn = document.getElementById('aurBgmToggleImportBtn');
+  const bgmResetUrlsBtn = document.getElementById('aurBgmResetUrlsBtn');
+  const bgmImportBox = document.getElementById('aurBgmImportBox');
+  const bgmImportTa = document.getElementById('aurBgmImportTa');
+  const bgmApplyImportBtn = document.getElementById('aurBgmApplyImportBtn');
+  const bgmCancelImportBtn = document.getElementById('aurBgmCancelImportBtn');
+
+  function loadBgmPrefs() {
+    const defaults = {
+      volume: 0.68,
+      muted: false,
+      crossfade: true,
+      synthFallback: false, // 正式模式默认关闭，空槽保持静默兜底
+      customUrls: {},
+    };
+    try {
+      const raw = localStorage.getItem(BGM_PREFS_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      return {
+        volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : defaults.volume,
+        muted: Boolean(parsed.muted),
+        crossfade: parsed.crossfade !== false,
+        synthFallback: Boolean(parsed.synthFallback),
+        customUrls: parsed.customUrls && typeof parsed.customUrls === 'object' ? { ...parsed.customUrls } : {},
+      };
+    } catch (_e) {
+      return defaults;
+    }
+  }
+
+  const bgmPrefs = loadBgmPrefs();
+  function saveBgmPrefs() {
+    try {
+      localStorage.setItem(BGM_PREFS_KEY, JSON.stringify(bgmPrefs));
+    } catch (_e) {}
+  }
+
+  const bgmState = {
+    open: false,
+    tab: 'playlist', // 'playlist' | 'sources'
+    wantPlay: false,
+    isPlaying: false,
+    isCrossfading: false,
+    autoplayBlocked: false,
+    loadErrorMsg: '',
+    manualLockId: '',
+    battleOverride: null, // null | 'normal' | 'boss' | false
+    route: null,
+    activeKey: '',
+    activeMode: 'silent', // 'audio' | 'synth' | 'silent'
+    synthElapsedSec: 0,
+  };
+
+  // --- 双轨 HTML5 Audio 交叉淡入淡出引擎（不设 crossOrigin，规避无 CORS 头直链被拒） ---
+  const decks = [new Audio(), new Audio()];
+  for (const d of decks) {
+    d.loop = true;
+    d.preload = 'auto';
+    d.volume = 0;
+  }
+  let activeDeckIdx = 0;
+  let fadeTimer = null;
+  let progressTimer = null;
+  let unlockListenerAttached = false;
+
+  // --- 可选 Web Audio 极简魔导八音盒试听合成器（双通道独立 GainNode，支持真淡入淡出） ---
+  let audioCtx = null;
+  let activeSynthCh = null;
+  let fadingOutSynthCh = null;
+
+  function effectiveGain() {
+    return bgmPrefs.muted ? 0 : Math.max(0, Math.min(1, bgmPrefs.volume));
+  }
+
+  function ensureAudioCtx() {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!audioCtx) audioCtx = new Ctor();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function stopSynthChannel(ch, fadeSec = 0) {
+    if (!ch) return;
+    if (ch.timer) {
+      clearInterval(ch.timer);
+      ch.timer = null;
+    }
+    if (audioCtx && ch.gain) {
+      const now = audioCtx.currentTime;
+      try {
+        ch.gain.gain.cancelScheduledValues(now);
+        ch.gain.gain.setValueAtTime(ch.gain.gain.value, now);
+        if (fadeSec > 0.02) {
+          ch.gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+          setTimeout(() => {
+            try { ch.gain.disconnect(); } catch (_e) {}
+          }, Math.ceil(fadeSec * 1000) + 80);
+        } else {
+          ch.gain.gain.setValueAtTime(0, now);
+          ch.gain.disconnect();
+        }
+      } catch (_e) {}
+    }
+  }
+
+  function startSynthChannel(track, fadeSec = 0) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return null;
+    const cfg = (track && track.synth) || { tempo: 88, wave: 'triangle', notes: [261.63, 329.63, 392.0, 523.25], bass: 130.81, pulse: 0.4 };
+    const masterGain = ctx.createGain();
+    const targetVol = effectiveGain() * 0.24;
+    const now = ctx.currentTime;
+    masterGain.gain.setValueAtTime(fadeSec > 0.02 ? 0.0001 : targetVol, now);
+    if (fadeSec > 0.02) {
+      masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, targetVol), now + fadeSec);
+    }
+    masterGain.connect(ctx.destination);
+
+    let step = 0;
+    const stepMs = Math.max(210, Math.round((60 / (cfg.tempo || 88)) * 500));
+
+    const playNote = () => {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const t0 = audioCtx.currentTime;
+      const freq = cfg.notes[step % cfg.notes.length];
+
+      // 主旋律柔和八音盒/竖琴音色
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = cfg.wave || 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      const dur = Math.max(0.18, (stepMs / 1000) * (cfg.pulse || 0.4) * 2.1);
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(0.32, t0 + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+
+      // 每两拍补一枚温暖低音和声（战斗曲改为紧凑低频战鼓脉冲）
+      if (step % 2 === 0 && cfg.bass) {
+        const subOsc = audioCtx.createOscillator();
+        const subEnv = audioCtx.createGain();
+        subOsc.type = cfg.combat ? 'triangle' : 'sine';
+        subOsc.frequency.setValueAtTime(cfg.combat ? cfg.bass * 0.9 : cfg.bass, t0);
+        if (cfg.combat) {
+          subOsc.frequency.exponentialRampToValueAtTime(Math.max(48, cfg.bass * 0.45), t0 + 0.14);
+        }
+        const subDur = cfg.combat ? 0.18 : Math.min(1.4, (stepMs / 1000) * 1.9);
+        subEnv.gain.setValueAtTime(0.0001, t0);
+        subEnv.gain.linearRampToValueAtTime(cfg.combat ? (cfg.heavy ? 0.42 : 0.32) : 0.2, t0 + 0.015);
+        subEnv.gain.exponentialRampToValueAtTime(0.0001, t0 + subDur);
+        subOsc.connect(subEnv);
+        subEnv.connect(masterGain);
+        subOsc.start(t0);
+        subOsc.stop(t0 + subDur + 0.03);
+      }
+
+      step += 1;
+    };
+
+    playNote();
+    const timer = setInterval(playNote, stepMs);
+    return { trackId: track.id, gain: masterGain, timer };
+  }
+
+  function clearFadeTimer() {
+    if (fadeTimer) {
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+    bgmState.isCrossfading = false;
+  }
+
+  function stopAllAudioDecks(immediate = false) {
+    clearFadeTimer();
+    const fadeMs = immediate || !bgmPrefs.crossfade ? 0 : 420;
+    if (fadeMs === 0) {
+      for (const d of decks) {
+        try { d.pause(); } catch (_e) {}
+        d.volume = 0;
+      }
+      return;
+    }
+    const startVols = decks.map((d) => d.volume);
+    const tStart = performance.now();
+    fadeTimer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - tStart) / fadeMs);
+      decks.forEach((d, idx) => {
+        d.volume = Math.max(0, startVols[idx] * (1 - p));
+      });
+      if (p >= 1) {
+        clearFadeTimer();
+        for (const d of decks) {
+          try { d.pause(); } catch (_e) {}
+          d.volume = 0;
+        }
+      }
+    }, 30);
+  }
+
+  function stopAllSynth(fadeSec = 0) {
+    if (fadingOutSynthCh) {
+      stopSynthChannel(fadingOutSynthCh, 0);
+      fadingOutSynthCh = null;
+    }
+    if (activeSynthCh) {
+      stopSynthChannel(activeSynthCh, fadeSec);
+      activeSynthCh = null;
+    }
+  }
+
+  function syncAudioVolumeNow() {
+    const vol = effectiveGain();
+    if (!bgmState.isCrossfading && bgmState.activeMode === 'audio' && bgmState.isPlaying) {
+      decks[activeDeckIdx].volume = vol;
+    }
+    if (activeSynthCh && activeSynthCh.gain && audioCtx) {
+      try {
+        activeSynthCh.gain.gain.setTargetAtTime(vol * 0.24, audioCtx.currentTime, 0.04);
+      } catch (_e) {}
+    }
+  }
+
+  function attachAutoplayUnlockOnce() {
+    if (unlockListenerAttached) return;
+    unlockListenerAttached = true;
+    const unlock = () => {
+      unlockListenerAttached = false;
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+      if (bgmState.wantPlay && bgmState.autoplayBlocked) {
+        bgmState.autoplayBlocked = false;
+        applyBgmPlayback({ forceRestart: true, useCrossfade: false });
+      }
+    };
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+  }
+
+  function updateOrbBgmSync() {
+    const activePlaying = Boolean(bgmState.isPlaying && (bgmState.activeMode === 'audio' || bgmState.activeMode === 'synth'));
+    state.bgmPlaying = activePlaying;
+    bgmDock.dataset.playing = String(activePlaying);
+    syncLayout();
+  }
+
+  function applyBgmPlayback({ forceRestart = false, useCrossfade = true } = {}) {
+    const route = bgmState.route;
+    if (!route) return;
+
+    if (!bgmState.wantPlay) {
+      bgmState.isPlaying = false;
+      bgmState.autoplayBlocked = false;
+      stopAllAudioDecks(false);
+      stopAllSynth(bgmPrefs.crossfade ? 0.35 : 0);
+      updateOrbBgmSync();
+      renderBgmHeaderAndTransport();
+      return;
+    }
+
+    const desiredMode = route.playbackSource; // 'audio' | 'synth' | 'silent'
+    const desiredKey = desiredMode === 'audio'
+      ? `url:${route.activeUrl}`
+      : desiredMode === 'synth'
+        ? `synth:${route.activeTrack.id}`
+        : `silent:${route.targetTrack.id}`;
+
+    if (!forceRestart && bgmState.isPlaying && bgmState.activeKey === desiredKey && bgmState.activeMode === desiredMode) {
+      syncAudioVolumeNow();
+      updateOrbBgmSync();
+      renderBgmHeaderAndTransport();
+      return;
+    }
+
+    const doFade = Boolean(useCrossfade && bgmPrefs.crossfade && bgmState.isPlaying);
+    bgmState.loadErrorMsg = '';
+
+    // 情况 1：静默待命（无直链且未开试听合成器）
+    if (desiredMode === 'silent') {
+      stopAllAudioDecks(!doFade);
+      stopAllSynth(doFade ? 0.45 : 0);
+      bgmState.activeMode = 'silent';
+      bgmState.activeKey = desiredKey;
+      bgmState.isPlaying = false;
+      bgmState.autoplayBlocked = false;
+      updateOrbBgmSync();
+      renderBgmHeaderAndTransport();
+      return;
+    }
+
+    // 情况 2：可选 Web Audio 魔导八音盒试听模式
+    if (desiredMode === 'synth') {
+      stopAllAudioDecks(!doFade);
+      const fadeSec = doFade ? (CROSSFADE_MS / 1000) : 0.25;
+      if (fadingOutSynthCh) stopSynthChannel(fadingOutSynthCh, 0);
+      if (activeSynthCh) {
+        fadingOutSynthCh = activeSynthCh;
+        stopSynthChannel(fadingOutSynthCh, fadeSec);
+        activeSynthCh = null;
+      }
+      bgmState.synthElapsedSec = 0;
+      activeSynthCh = startSynthChannel(route.activeTrack, fadeSec);
+      bgmState.activeMode = 'synth';
+      bgmState.activeKey = desiredKey;
+      bgmState.isPlaying = Boolean(activeSynthCh);
+      bgmState.autoplayBlocked = false;
+      updateOrbBgmSync();
+      renderBgmHeaderAndTransport();
+      return;
+    }
+
+    // 情况 3：真实外部音频直链双轨交叉淡入淡出
+    stopAllSynth(doFade ? 0.5 : 0);
+    clearFadeTimer();
+
+    const prevIdx = activeDeckIdx;
+    const nextIdx = (activeDeckIdx + 1) % 2;
+    const prevDeck = decks[prevIdx];
+    const nextDeck = decks[nextIdx];
+
+    nextDeck.onerror = () => {
+      if (bgmState.activeKey !== desiredKey) return;
+      bgmState.loadErrorMsg = '音频直链加载失败，已静默兜底';
+      bgmState.isPlaying = false;
+      bgmState.activeMode = 'silent';
+      updateOrbBgmSync();
+      renderBgmHeaderAndTransport();
+      showToast('BGM 直链加载失败', '请检查链接是否可访问或为有效音频格式，已自动静默兜底。');
+    };
+
+    try {
+      nextDeck.pause();
+      if (nextDeck.src !== route.activeUrl) {
+        nextDeck.src = route.activeUrl;
+        nextDeck.load();
+      }
+      nextDeck.currentTime = 0;
+    } catch (_e) {}
+
+    const targetVol = effectiveGain();
+    nextDeck.volume = doFade ? 0 : targetVol;
+
+    bgmState.activeKey = desiredKey;
+    bgmState.activeMode = 'audio';
+    activeDeckIdx = nextIdx;
+
+    const playPromise = nextDeck.play();
+    const onStarted = () => {
+      bgmState.isPlaying = true;
+      bgmState.autoplayBlocked = false;
+      if (doFade && !prevDeck.paused) {
+        bgmState.isCrossfading = true;
+        const startPrevVol = prevDeck.volume;
+        const tStart = performance.now();
+        fadeTimer = setInterval(() => {
+          const p = Math.min(1, (performance.now() - tStart) / CROSSFADE_MS);
+          const volNow = effectiveGain();
+          // 等功率正余弦曲线，交叉中点无声压塌陷
+          prevDeck.volume = Math.max(0, startPrevVol * Math.cos(p * Math.PI * 0.5));
+          nextDeck.volume = Math.max(0, volNow * Math.sin(p * Math.PI * 0.5));
+          if (p >= 1) {
+            clearFadeTimer();
+            try { prevDeck.pause(); } catch (_e) {}
+            prevDeck.volume = 0;
+            nextDeck.volume = effectiveGain();
+            renderBgmHeaderAndTransport();
+          }
+        }, 30);
+      } else {
+        try { prevDeck.pause(); } catch (_e) {}
+        prevDeck.volume = 0;
+        nextDeck.volume = effectiveGain();
+      }
+      updateOrbBgmSync();
+      renderBgmHeaderAndTransport();
+    };
+
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(onStarted).catch((err) => {
+        if (err && (err.name === 'NotAllowedError' || /user didn't interact/i.test(String(err.message || '')))) {
+          bgmState.autoplayBlocked = true;
+          bgmState.isPlaying = false;
+          attachAutoplayUnlockOnce();
+          updateOrbBgmSync();
+          renderBgmHeaderAndTransport();
+        } else {
+          bgmState.loadErrorMsg = '音频未能播放，已静默兜底';
+          bgmState.isPlaying = false;
+          updateOrbBgmSync();
+          renderBgmHeaderAndTransport();
+        }
+      });
+    } else {
+      onStarted();
+    }
+  }
+
+  function syncBgmWithContext({ triggerCrossfade = true } = {}) {
+    if (!BgmData) return;
+    const prevTrackId = bgmState.route ? bgmState.route.activeTrack.id : '';
+    const route = BgmData.resolveRoute(mapState.statData, {
+      manualLockId: bgmState.manualLockId,
+      battleOverride: bgmState.battleOverride,
+      customUrls: bgmPrefs.customUrls,
+      revealAll: codexState.revealAll,
+      synthFallback: bgmPrefs.synthFallback,
+    });
+    bgmState.route = route;
+
+    if (bgmState.wantPlay) {
+      const changed = prevTrackId && prevTrackId !== route.activeTrack.id;
+      applyBgmPlayback({ forceRestart: false, useCrossfade: triggerCrossfade && changed });
+    } else {
+      updateOrbBgmSync();
+    }
+    if (bgmState.open) {
+      renderBgmPanel();
+    } else {
+      renderBgmHeaderAndTransport();
+    }
+  }
+
+  function formatSec(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '--:--';
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderBgmHeaderAndTransport() {
+    const route = bgmState.route;
+    if (!route) return;
+    const active = route.activeTrack;
+    const hiddenMask = active.hiddenUntilVisited && !route.unlocked;
+
+    bgmScenePill.dataset.kind = route.contextKind;
+    bgmSceneText.textContent = route.sceneLabel;
+
+    const isAutoFollow = !bgmState.manualLockId;
+    bgmFollowBtn.setAttribute('aria-pressed', String(isAutoFollow));
+    bgmFollowBtn.textContent = isAutoFollow ? '跟随剧情' : '恢复跟随';
+
+    bgmTitleEl.textContent = hiddenMask ? '？？？ · 雾海封缄乐章' : active.title;
+    bgmSubEl.textContent = hiddenMask
+      ? '尚未抵达该秘境（开启「图鉴全开」可提前解封）'
+      : (route.fallbackReason ? `${active.subtitle}（${route.fallbackReason}）` : active.subtitle);
+
+    if (bgmState.loadErrorMsg) {
+      bgmStatusBadge.dataset.state = 'blocked';
+      bgmStatusBadge.textContent = bgmState.loadErrorMsg;
+    } else if (bgmState.autoplayBlocked) {
+      bgmStatusBadge.dataset.state = 'blocked';
+      bgmStatusBadge.textContent = '浏览器拦截自动播放 · 点此解锁音律';
+    } else if (bgmState.isCrossfading) {
+      bgmStatusBadge.dataset.state = route.playbackSource === 'audio' ? 'audio' : 'synth';
+      bgmStatusBadge.textContent = '双轨淡入淡出切歌中…';
+    } else if (bgmState.isPlaying && bgmState.activeMode === 'audio') {
+      bgmStatusBadge.dataset.state = 'audio';
+      bgmStatusBadge.textContent = '宿主外链播放中 · 跨楼不断播';
+    } else if (bgmState.isPlaying && bgmState.activeMode === 'synth') {
+      bgmStatusBadge.dataset.state = 'synth';
+      bgmStatusBadge.textContent = '离线魔导八音盒试听中';
+    } else if (route.playbackSource === 'audio') {
+      bgmStatusBadge.dataset.state = 'audio';
+      bgmStatusBadge.textContent = '已就绪 · 外部音频直链（已暂停）';
+    } else if (route.playbackSource === 'synth') {
+      bgmStatusBadge.dataset.state = 'synth';
+      bgmStatusBadge.textContent = '离线八音盒就绪 · 点播放试听';
+    } else {
+      bgmStatusBadge.dataset.state = 'silent';
+      bgmStatusBadge.textContent = '静默待命 · 未配置音频直链';
+    }
+
+    bgmPlayBtn.textContent = bgmState.wantPlay && (bgmState.isPlaying || bgmState.autoplayBlocked) ? '⏸' : '▶';
+    bgmMuteBtn.textContent = bgmPrefs.muted || bgmPrefs.volume <= 0.001 ? '🔇' : (bgmPrefs.volume < 0.45 ? '🔉' : '🔊');
+    const volInt = Math.round(bgmPrefs.volume * 100);
+    bgmVolRange.value = String(volInt);
+    bgmVolPct.textContent = bgmPrefs.muted ? '静音' : `${volInt}%`;
+
+    bgmCrossfadeBtn.setAttribute('aria-pressed', String(bgmPrefs.crossfade));
+    bgmCrossfadeBtn.textContent = bgmPrefs.crossfade ? '淡入淡出：开' : '淡入淡出：关';
+
+    bgmSynthBtn.setAttribute('aria-pressed', String(bgmPrefs.synthFallback));
+    bgmSynthBtn.textContent = bgmPrefs.synthFallback ? '离线八音盒试听：开' : '离线八音盒试听：关';
+  }
+
+  function getVisibleTracks() {
+    if (!BgmData) return [];
+    return BgmData.TRACKS.filter((t) => BgmData.isSecretUnlocked(t, mapState.statData, codexState.revealAll));
+  }
+
+  function renderBgmPlaylist() {
+    if (!BgmData || !bgmState.route) return;
+    const activeId = bgmState.route.activeTrack.id;
+    const visible = getVisibleTracks();
+    const frag = document.createDocumentFragment();
+
+    for (const grp of BgmData.GROUPS) {
+      const items = visible.filter((t) => t.group === grp.id);
+      if (!items.length) continue;
+      const h = document.createElement('div');
+      h.className = 'aur-bgm-group-title';
+      h.textContent = grp.label;
+      frag.appendChild(h);
+
+      for (const track of items) {
+        const url = BgmData.lookupConfiguredUrl(track.id, bgmPrefs.customUrls);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'aur-bgm-track-item';
+        btn.dataset.trackId = track.id;
+        btn.dataset.active = String(track.id === activeId);
+
+        const main = document.createElement('div');
+        main.className = 'aur-bgm-track-main';
+        const nm = document.createElement('div');
+        nm.className = 'aur-bgm-track-name';
+        nm.textContent = (track.id === activeId && bgmState.isPlaying ? '♪ ' : '') + track.title;
+        const ds = document.createElement('div');
+        ds.className = 'aur-bgm-track-desc';
+        ds.textContent = track.subtitle;
+        main.append(nm, ds);
+
+        const right = document.createElement('div');
+        right.className = 'aur-bgm-track-right';
+        const tag = document.createElement('span');
+        tag.className = 'aur-bgm-tag';
+        tag.textContent = track.badge;
+        const dot = document.createElement('span');
+        dot.className = 'aur-bgm-src-dot';
+        dot.dataset.src = url ? 'url' : (bgmPrefs.synthFallback ? 'synth' : 'empty');
+        dot.title = url ? '已配置外部直链' : (bgmPrefs.synthFallback ? '可用离线八音盒试听' : '未配置音源（静默兜底）');
+        right.append(tag, dot);
+
+        btn.append(main, right);
+        btn.addEventListener('click', () => {
+          bgmState.manualLockId = track.id;
+          bgmState.wantPlay = true;
+          syncBgmWithContext({ triggerCrossfade: true });
+          if (bgmState.route && bgmState.route.playbackSource === 'silent') {
+            showToast(`已切换曲槽：${track.title}`, '该槽位尚未配置外部音频直链；可在「音源配置」填入直链，或开启「离线八音盒试听」。');
+          }
+        });
+        frag.appendChild(btn);
+      }
+    }
+
+    bgmPlaylistPane.innerHTML = '';
+    bgmPlaylistPane.appendChild(frag);
+  }
+
+  function renderBgmSources() {
+    if (!BgmData) return;
+    const visible = getVisibleTracks();
+    const frag = document.createDocumentFragment();
+
+    for (const track of visible) {
+      const row = document.createElement('div');
+      row.className = 'aur-bgm-src-row';
+
+      const head = document.createElement('div');
+      head.className = 'aur-bgm-src-head';
+      const label = document.createElement('span');
+      label.textContent = `${track.title}（${track.badge}）`;
+      const idTag = document.createElement('span');
+      idTag.className = 'aur-bgm-src-id';
+      idTag.textContent = track.id;
+      head.append(label, idTag);
+
+      const inputRow = document.createElement('div');
+      inputRow.className = 'aur-bgm-src-input-row';
+
+      const input = document.createElement('input');
+      input.type = 'url';
+      input.className = 'aur-bgm-src-input';
+      input.placeholder = 'https://.../track.mp3';
+      input.value = BgmData.lookupConfiguredUrl(track.id, bgmPrefs.customUrls);
+      input.setAttribute('aria-label', `${track.title} 音频直链`);
+
+      const testBtn = document.createElement('button');
+      testBtn.type = 'button';
+      testBtn.className = 'aur-bgm-mini-btn';
+      testBtn.textContent = '试听';
+
+      const saveInput = () => {
+        const cleaned = BgmData.cleanUrl(input.value);
+        if (cleaned) bgmPrefs.customUrls[track.id] = cleaned;
+        else delete bgmPrefs.customUrls[track.id];
+        saveBgmPrefs();
+        syncBgmWithContext({ triggerCrossfade: true });
+      };
+
+      input.addEventListener('change', saveInput);
+      testBtn.addEventListener('click', () => {
+        saveInput();
+        bgmState.manualLockId = track.id;
+        bgmState.wantPlay = true;
+        syncBgmWithContext({ triggerCrossfade: true });
+        if (bgmState.route && bgmState.route.playbackSource === 'silent') {
+          showToast('尚未填入有效直链', '请粘贴 https:// 开头的音频直链，或开启上方「离线八音盒试听」。');
+        }
+      });
+
+      inputRow.append(input, testBtn);
+      row.append(head, inputRow);
+      frag.appendChild(row);
+    }
+
+    bgmSourcesList.innerHTML = '';
+    bgmSourcesList.appendChild(frag);
+  }
+
+  function renderBgmPanel() {
+    renderBgmHeaderAndTransport();
+    if (bgmState.tab === 'playlist') {
+      renderBgmPlaylist();
+    } else {
+      renderBgmSources();
+    }
+  }
+
+  function setBgmTab(tab) {
+    bgmState.tab = tab === 'sources' ? 'sources' : 'playlist';
+    bgmTabListBtn.setAttribute('aria-selected', String(bgmState.tab === 'playlist'));
+    bgmTabSrcBtn.setAttribute('aria-selected', String(bgmState.tab === 'sources'));
+    bgmPlaylistPane.hidden = bgmState.tab !== 'playlist';
+    bgmSourcesPane.hidden = bgmState.tab !== 'sources';
+    renderBgmPanel();
+  }
+
+  function openBgmPanel() {
+    bgmState.open = true;
+    bgmDock.hidden = false;
+    syncBgmWithContext({ triggerCrossfade: false });
+    renderBgmPanel();
+    requestAnimationFrame(() => {
+      bgmDock.dataset.open = 'true';
+      bgmPlayBtn.focus();
+    });
+  }
+
+  function closeBgmPanel({ returnFocus = false } = {}) {
+    if (!bgmState.open) return;
+    bgmState.open = false;
+    bgmDock.dataset.open = 'false';
+    const delay = simHost.dataset.reducedMotion === 'true' ? 10 : 220;
+    setTimeout(() => {
+      if (!bgmState.open) bgmDock.hidden = true;
+    }, delay);
+    if (returnFocus) orbBtn.focus();
+  }
+
+  function toggleBgmPanel() {
+    if (bgmState.open) closeBgmPanel({ returnFocus: true });
+    else openBgmPanel();
+  }
+
+  function stepTrack(delta) {
+    const list = getVisibleTracks();
+    if (!list.length) return;
+    const curId = bgmState.route ? bgmState.route.activeTrack.id : list[0].id;
+    const idx = Math.max(0, list.findIndex((t) => t.id === curId));
+    const next = list[(idx + delta + list.length) % list.length];
+    bgmState.manualLockId = next.id;
+    bgmState.wantPlay = true;
+    syncBgmWithContext({ triggerCrossfade: true });
+  }
+
+  // 事件绑定
+  bgmCloseBtn.addEventListener('click', () => closeBgmPanel({ returnFocus: true }));
+  bgmFollowBtn.addEventListener('click', () => {
+    if (bgmState.manualLockId) {
+      bgmState.manualLockId = '';
+      syncBgmWithContext({ triggerCrossfade: true });
+      showToast('已恢复自动跟随剧情', '将随当前大区、昼夜时段与战斗状态自动淡入淡出切歌。');
+    } else if (bgmState.route) {
+      bgmState.manualLockId = bgmState.route.activeTrack.id;
+      syncBgmWithContext({ triggerCrossfade: false });
+      showToast('已锁定当前曲目', '暂不随大区与昼夜切换，点「恢复跟随」可重新开启自动路由。');
+    }
+  });
+
+  bgmPlayBtn.addEventListener('click', () => {
+    if (bgmState.autoplayBlocked) {
+      bgmState.autoplayBlocked = false;
+      bgmState.wantPlay = true;
+      applyBgmPlayback({ forceRestart: true, useCrossfade: false });
+      return;
+    }
+    bgmState.wantPlay = !bgmState.wantPlay;
+    if (bgmState.wantPlay && bgmState.route && bgmState.route.playbackSource === 'silent') {
+      showToast('当前曲槽未配置音频直链', '已保持静默待命；可去「音源配置」填直链，或开启「离线八音盒试听」验证淡入淡出。');
+      bgmState.wantPlay = false;
+    }
+    applyBgmPlayback({ forceRestart: false, useCrossfade: true });
+    renderBgmPanel();
+  });
+
+  bgmStatusBadge.addEventListener('click', () => {
+    if (bgmState.autoplayBlocked) {
+      bgmState.autoplayBlocked = false;
+      bgmState.wantPlay = true;
+      applyBgmPlayback({ forceRestart: true, useCrossfade: false });
+    } else if (bgmState.route && bgmState.route.playbackSource === 'silent') {
+      setBgmTab('sources');
+    }
+  });
+
+  bgmPrevBtn.addEventListener('click', () => stepTrack(-1));
+  bgmNextBtn.addEventListener('click', () => stepTrack(1));
+
+  bgmMuteBtn.addEventListener('click', () => {
+    bgmPrefs.muted = !bgmPrefs.muted;
+    saveBgmPrefs();
+    syncAudioVolumeNow();
+    renderBgmHeaderAndTransport();
+  });
+
+  bgmVolRange.addEventListener('input', () => {
+    bgmPrefs.volume = Math.max(0, Math.min(1, Number(bgmVolRange.value) / 100));
+    if (bgmPrefs.volume > 0 && bgmPrefs.muted) bgmPrefs.muted = false;
+    saveBgmPrefs();
+    syncAudioVolumeNow();
+    renderBgmHeaderAndTransport();
+  });
+
+  bgmSeek.addEventListener('input', () => {
+    if (bgmState.activeMode !== 'audio') return;
+    const deck = decks[activeDeckIdx];
+    if (Number.isFinite(deck.duration) && deck.duration > 0) {
+      deck.currentTime = (Number(bgmSeek.value) / 100) * deck.duration;
+    }
+  });
+
+  bgmCrossfadeBtn.addEventListener('click', () => {
+    bgmPrefs.crossfade = !bgmPrefs.crossfade;
+    saveBgmPrefs();
+    renderBgmHeaderAndTransport();
+  });
+
+  bgmSynthBtn.addEventListener('click', () => {
+    bgmPrefs.synthFallback = !bgmPrefs.synthFallback;
+    saveBgmPrefs();
+    syncBgmWithContext({ triggerCrossfade: true });
+    if (bgmPrefs.synthFallback) {
+      bgmState.wantPlay = true;
+      applyBgmPlayback({ forceRestart: true, useCrossfade: true });
+    } else if (bgmState.activeMode === 'synth') {
+      bgmState.wantPlay = false;
+      applyBgmPlayback({ forceRestart: false, useCrossfade: false });
+    }
+    renderBgmPanel();
+  });
+
+  bgmTabListBtn.addEventListener('click', () => setBgmTab('playlist'));
+  bgmTabSrcBtn.addEventListener('click', () => setBgmTab('sources'));
+
+  bgmCopyJsonBtn.addEventListener('click', async () => {
+    const json = BgmData.exportConfigJson(bgmPrefs.customUrls);
+    try {
+      await navigator.clipboard.writeText(json);
+      showToast('已复制 BGM 配置 JSON', '可直接粘贴覆盖 src/ui/bgm-data.js 中的 BGM_TRACK_URLS。');
+    } catch (_e) {
+      bgmImportBox.hidden = false;
+      bgmImportTa.value = json;
+      bgmImportTa.select();
+      showToast('已填入下方文本框', '请手动 Ctrl+C 复制配置 JSON。');
+    }
+  });
+
+  bgmToggleImportBtn.addEventListener('click', () => {
+    bgmImportBox.hidden = !bgmImportBox.hidden;
+    if (!bgmImportBox.hidden) bgmImportTa.focus();
+  });
+  bgmCancelImportBtn.addEventListener('click', () => {
+    bgmImportBox.hidden = true;
+  });
+  bgmApplyImportBtn.addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(bgmImportTa.value || '{}');
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式须为键值对象');
+      let count = 0;
+      for (const [k, v] of Object.entries(parsed)) {
+        const cleaned = BgmData.cleanUrl(String(v || ''));
+        if (cleaned) {
+          bgmPrefs.customUrls[k] = cleaned;
+          count += 1;
+        } else {
+          delete bgmPrefs.customUrls[k];
+        }
+      }
+      saveBgmPrefs();
+      bgmImportBox.hidden = true;
+      syncBgmWithContext({ triggerCrossfade: true });
+      renderBgmPanel();
+      showToast('批量导入完成', `已写入 ${count} 条有效音频直链。`);
+    } catch (err) {
+      showToast('JSON 格式有误', String(err.message || err));
+    }
+  });
+
+  bgmResetUrlsBtn.addEventListener('click', () => {
+    bgmPrefs.customUrls = {};
+    saveBgmPrefs();
+    syncBgmWithContext({ triggerCrossfade: true });
+    renderBgmPanel();
+    showToast('已恢复作者默认音源配置', '已清空本机自定义覆盖直链。');
+  });
+
+  // 进度条定时刷新
+  progressTimer = setInterval(() => {
+    if (bgmState.activeMode === 'audio' && bgmState.isPlaying) {
+      const d = decks[activeDeckIdx];
+      const dur = Number.isFinite(d.duration) && d.duration > 0 ? d.duration : 0;
+      bgmTimeCur.textContent = formatSec(d.currentTime || 0);
+      bgmTimeDur.textContent = dur ? formatSec(dur) : '--:--';
+      bgmSeek.value = dur ? String(Math.round(((d.currentTime || 0) / dur) * 100)) : '0';
+    } else if (bgmState.activeMode === 'synth' && bgmState.isPlaying) {
+      bgmState.synthElapsedSec += 0.5;
+      bgmTimeCur.textContent = formatSec(bgmState.synthElapsedSec);
+      bgmTimeDur.textContent = '循环';
+      bgmSeek.value = String(Math.round((bgmState.synthElapsedSec % 32) / 32 * 100));
+    } else {
+      bgmTimeCur.textContent = '0:00';
+      bgmTimeDur.textContent = '--:--';
+      bgmSeek.value = '0';
+    }
+  }, 500);
+
+  // 监听来自正文 RPG 战斗模块的轻量状态事件（供宿主封装无缝对接）
+  window.addEventListener('aurelian:battle-state', (ev) => {
+    const detail = (ev && ev.detail) || {};
+    bgmState.battleOverride = detail.active ? (detail.boss ? 'boss' : 'normal') : null;
+    syncBgmWithContext({ triggerCrossfade: true });
+  });
+
+  // 严格遵循音频生命周期规范：页面卸载或切卡销毁时彻底停止双轨与计时器
+  function destroyBgmEngine() {
+    clearFadeTimer();
+    if (progressTimer) {
+      clearInterval(progressTimer);
+      progressTimer = null;
+    }
+    stopAllAudioDecks(true);
+    stopAllSynth(0);
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (_e) {}
+      audioCtx = null;
+    }
+  }
+  window.addEventListener('pagehide', destroyBgmEngine);
+
+  // 暴露只读诊断钩子，便于总设置与自动化核验
+  window.AurelianBgmController = {
+    open: openBgmPanel,
+    close: closeBgmPanel,
+    toggle: toggleBgmPanel,
+    setBattleState: (mode) => {
+      bgmState.battleOverride = mode;
+      syncBgmWithContext({ triggerCrossfade: true });
+    },
+    getState: () => ({
+      open: bgmState.open,
+      isPlaying: bgmState.isPlaying,
+      activeMode: bgmState.activeMode,
+      route: bgmState.route,
+      prefs: { ...bgmPrefs, customUrlCount: Object.keys(bgmPrefs.customUrls).length },
+    }),
+    destroy: destroyBgmEngine,
+  };
+
+  /* =========================================================================
+     6.8 魔导总控台（总设置：对话框美化 + 像素字体预留切换 + 独立 API 总线）
+     ========================================================================= */
+  const SettingsStore = window.AurelianSettingsStore;
+  const ApiClient = window.AurelianApiClient;
+
+  const setOverlay = document.getElementById('aurSetOverlay');
+  const setCloseBtn = document.getElementById('aurSetCloseBtn');
+  const setDialogueSwitch = document.getElementById('aurSetDialogueSwitch');
+  const setFontDefaultBtn = document.getElementById('aurSetFontDefault');
+  const setFontPixelBtn = document.getElementById('aurSetFontPixel');
+  const setFontTag = document.getElementById('aurSetFontTag');
+  const setApiSwitch = document.getElementById('aurSetApiSwitch');
+  const setApiBody = document.getElementById('aurSetApiBody');
+  const setApiUrl = document.getElementById('aurSetApiUrl');
+  const setApiKey = document.getElementById('aurSetApiKey');
+  const setToggleKeyBtn = document.getElementById('aurSetToggleKeyBtn');
+  const setApiModel = document.getElementById('aurSetApiModel');
+  const setModelDatalist = document.getElementById('aurSetModelDatalist');
+  const setFetchModelsBtn = document.getElementById('aurSetFetchModelsBtn');
+  const setApiTemp = document.getElementById('aurSetApiTemp');
+  const setApiMaxTok = document.getElementById('aurSetApiMaxTok');
+  const setApiTimeout = document.getElementById('aurSetApiTimeout');
+  const setScopeCraftBtn = document.getElementById('aurSetScopeCraft');
+  const setScopeRegionBtn = document.getElementById('aurSetScopeRegion');
+  const setSaveApiBtn = document.getElementById('aurSetSaveApiBtn');
+  const setTestApiBtn = document.getElementById('aurSetTestApiBtn');
+  const setClearApiBtn = document.getElementById('aurSetClearApiBtn');
+  const setApiStatus = document.getElementById('aurSetApiStatus');
+
+  const settingsPanelState = {
+    open: false,
+    settings: SettingsStore ? SettingsStore.loadSettings() : { dialogueBeautify: true, fontProfile: 'default' },
+    api: SettingsStore ? SettingsStore.loadApiConfig({ redactKey: false }) : {
+      enabled: false,
+      baseUrl: '',
+      apiKey: '',
+      model: '',
+      temperature: 0.7,
+      maxTokens: 1024,
+      timeoutSec: 30,
+      scopes: { crafting: true, regionDynamics: true },
+    },
+  };
+
+  function applyAndRenderVisualSettings() {
+    if (SettingsStore) {
+      const targetRoot = simHost && simHost.id === 'simHost' ? simHost : document.documentElement;
+      SettingsStore.applyVisualSettings(settingsPanelState.settings, document, targetRoot);
+      if (simHost && simHost !== targetRoot) {
+        simHost.dataset.aurDialogueBeautify = String(settingsPanelState.settings.dialogueBeautify);
+        simHost.dataset.aurFont = settingsPanelState.settings.fontProfile;
+      }
+    }
+    const { dialogueBeautify, fontProfile } = settingsPanelState.settings;
+    setDialogueSwitch.setAttribute('aria-checked', String(dialogueBeautify));
+    setFontDefaultBtn.setAttribute('aria-pressed', String(fontProfile === 'default'));
+    setFontPixelBtn.setAttribute('aria-pressed', String(fontProfile === 'pixel'));
+    setFontTag.textContent = fontProfile === 'pixel'
+      ? (SettingsStore && SettingsStore.PIXEL_FONT_CONFIG.woff2Url ? '当前：像素字体（已载入）' : '当前：像素字体栈（待挂载自定义字体）')
+      : '当前：默认典籍体';
+  }
+
+  function setApiStatusMsg(text, tone = 'idle') {
+    setApiStatus.dataset.tone = tone;
+    setApiStatus.textContent = text;
+  }
+
+  function renderApiForm() {
+    const a = settingsPanelState.api;
+    setApiSwitch.setAttribute('aria-checked', String(a.enabled));
+    setApiBody.dataset.disabled = String(!a.enabled);
+    setApiUrl.value = a.baseUrl || '';
+    setApiKey.value = a.apiKey || '';
+    setApiModel.value = a.model || '';
+    setApiTemp.value = String(a.temperature);
+    setApiMaxTok.value = String(a.maxTokens);
+    setApiTimeout.value = String(a.timeoutSec);
+
+    const craftOn = a.scopes.crafting !== false;
+    const regionOn = a.scopes.regionDynamics !== false;
+    setScopeCraftBtn.setAttribute('aria-pressed', String(craftOn));
+    setScopeCraftBtn.textContent = (craftOn ? '✓ ' : '○ ') + '状态栏合成系统';
+    setScopeRegionBtn.setAttribute('aria-pressed', String(regionOn));
+    setScopeRegionBtn.textContent = (regionOn ? '✓ ' : '○ ') + '地区动态推演';
+
+    if (!a.enabled) {
+      setApiStatusMsg('独立 API 未启用。启用并保存后，可通过 AurelianApiClient 供合成系统与地区动态统一调用。', 'idle');
+    } else if (a.baseUrl && a.model) {
+      setApiStatusMsg(`独立 API 已就绪（目标模型：${a.model}），可点击「测试连通」验证接口。`, 'ok');
+    } else {
+      setApiStatusMsg('已启用独立 API，请补全接口地址（Base URL）与模型名称（Model ID）。', 'idle');
+    }
+  }
+
+  function collectApiFormDraft() {
+    return {
+      enabled: settingsPanelState.api.enabled,
+      baseUrl: setApiUrl.value.trim(),
+      apiKey: setApiKey.value.trim(),
+      model: setApiModel.value.trim(),
+      temperature: Number(setApiTemp.value),
+      maxTokens: Number(setApiMaxTok.value),
+      timeoutSec: Number(setApiTimeout.value),
+      scopes: {
+        crafting: settingsPanelState.api.scopes.crafting !== false,
+        regionDynamics: settingsPanelState.api.scopes.regionDynamics !== false,
+      },
+    };
+  }
+
+  function openSettingsPanel() {
+    closeDial({ returnFocus: false });
+    settingsPanelState.open = true;
+    if (SettingsStore) {
+      settingsPanelState.settings = SettingsStore.loadSettings();
+      settingsPanelState.api = SettingsStore.loadApiConfig({ redactKey: false });
+    }
+    applyAndRenderVisualSettings();
+    renderApiForm();
+    setOverlay.hidden = false;
+    requestAnimationFrame(() => {
+      setOverlay.dataset.open = 'true';
+      setDialogueSwitch.focus();
+    });
+  }
+
+  function closeSettingsPanel({ returnFocus = false } = {}) {
+    if (!settingsPanelState.open) return;
+    settingsPanelState.open = false;
+    setOverlay.dataset.open = 'false';
+    const delay = simHost.dataset.reducedMotion === 'true' ? 10 : 210;
+    setTimeout(() => {
+      if (!settingsPanelState.open) setOverlay.hidden = true;
+    }, delay);
+    if (returnFocus) orbBtn.focus();
+  }
+
+  setCloseBtn.addEventListener('click', () => closeSettingsPanel({ returnFocus: true }));
+  setOverlay.addEventListener('click', (ev) => {
+    if (ev.target === setOverlay) closeSettingsPanel({ returnFocus: true });
+  });
+
+  setDialogueSwitch.addEventListener('click', () => {
+    const nextVal = !settingsPanelState.settings.dialogueBeautify;
+    settingsPanelState.settings = SettingsStore
+      ? SettingsStore.saveSettings({ dialogueBeautify: nextVal })
+      : { ...settingsPanelState.settings, dialogueBeautify: nextVal };
+    applyAndRenderVisualSettings();
+    showToast(
+      nextVal ? '已开启对话框美化' : '已关闭对话框美化',
+      nextVal ? '正文对话已恢复黑银哥特头像名牌样式。' : '正文对话已即时切换为朴素纯正文排版。'
+    );
+  });
+
+  function setFontChoice(profile) {
+    settingsPanelState.settings = SettingsStore
+      ? SettingsStore.saveSettings({ fontProfile: profile })
+      : { ...settingsPanelState.settings, fontProfile: profile };
+    applyAndRenderVisualSettings();
+    showToast(
+      profile === 'pixel' ? '已切换至复古像素字体' : '已恢复默认典籍字体',
+      profile === 'pixel'
+        ? '当前启用像素字体栈，后续放入自定义像素字体文件将自动全卡替换。'
+        : '已恢复奥瑞利安默认宋体/衬线混排。'
+    );
+  }
+  setFontDefaultBtn.addEventListener('click', () => setFontChoice('default'));
+  setFontPixelBtn.addEventListener('click', () => setFontChoice('pixel'));
+
+  setApiSwitch.addEventListener('click', () => {
+    settingsPanelState.api.enabled = !settingsPanelState.api.enabled;
+    const draft = collectApiFormDraft();
+    settingsPanelState.api = SettingsStore ? SettingsStore.saveApiConfig(draft) : draft;
+    renderApiForm();
+  });
+
+  setScopeCraftBtn.addEventListener('click', () => {
+    settingsPanelState.api.scopes.crafting = !settingsPanelState.api.scopes.crafting;
+    const draft = collectApiFormDraft();
+    settingsPanelState.api = SettingsStore ? SettingsStore.saveApiConfig(draft) : draft;
+    renderApiForm();
+  });
+
+  setScopeRegionBtn.addEventListener('click', () => {
+    settingsPanelState.api.scopes.regionDynamics = !settingsPanelState.api.scopes.regionDynamics;
+    const draft = collectApiFormDraft();
+    settingsPanelState.api = SettingsStore ? SettingsStore.saveApiConfig(draft) : draft;
+    renderApiForm();
+  });
+
+  setToggleKeyBtn.addEventListener('click', () => {
+    const show = setApiKey.type === 'password';
+    setApiKey.type = show ? 'text' : 'password';
+    setToggleKeyBtn.setAttribute('aria-pressed', String(show));
+    setToggleKeyBtn.textContent = show ? '隐藏' : '显示';
+  });
+
+  setSaveApiBtn.addEventListener('click', () => {
+    const draft = collectApiFormDraft();
+    settingsPanelState.api = SettingsStore ? SettingsStore.saveApiConfig(draft) : draft;
+    renderApiForm();
+    showToast('独立 API 配置已保存', '仅存储于本机浏览器，不会写入角色卡存档或日志。');
+  });
+
+  setClearApiBtn.addEventListener('click', () => {
+    settingsPanelState.api = SettingsStore ? SettingsStore.clearApiConfig() : {
+      enabled: false, baseUrl: '', apiKey: '', model: '', temperature: 0.7, maxTokens: 1024, timeoutSec: 30,
+      scopes: { crafting: true, regionDynamics: true },
+    };
+    setModelDatalist.innerHTML = '';
+    renderApiForm();
+    showToast('已清空独立 API 配置', '已从本机移除接口地址与 API Key。');
+  });
+
+  setFetchModelsBtn.addEventListener('click', async () => {
+    if (!ApiClient) return;
+    const draft = collectApiFormDraft();
+    setFetchModelsBtn.disabled = true;
+    setFetchModelsBtn.textContent = '拉取中…';
+    setApiStatusMsg('正在从接口拉取可用模型列表…', 'idle');
+    try {
+      const models = await ApiClient.fetchModels(draft);
+      setModelDatalist.innerHTML = '';
+      for (const id of models) {
+        const opt = document.createElement('option');
+        opt.value = id;
+        setModelDatalist.appendChild(opt);
+      }
+      if (models.length && !setApiModel.value.trim()) {
+        setApiModel.value = models[0];
+      }
+      setApiStatusMsg(`已拉取 ${models.length} 个模型（点击模型输入框下拉可选）。`, 'ok');
+    } catch (err) {
+      setApiStatusMsg(`拉取模型失败：${err.message || err}`, 'err');
+    } finally {
+      setFetchModelsBtn.disabled = false;
+      setFetchModelsBtn.textContent = '拉取模型';
+    }
+  });
+
+  setTestApiBtn.addEventListener('click', async () => {
+    if (!ApiClient) return;
+    const draft = collectApiFormDraft();
+    setTestApiBtn.disabled = true;
+    setTestApiBtn.textContent = '测试中…';
+    setApiStatusMsg('正在发送最小连通性探测…', 'idle');
+    try {
+      const res = await ApiClient.testConnection(draft);
+      if (res.ok) {
+        setApiStatusMsg(`连通成功（${res.latencyMs} ms · 模型：${res.model} · 返回：${res.replyPreview || 'OK'}）`, 'ok');
+      } else {
+        setApiStatusMsg(`连通失败（${res.latencyMs} ms）：${res.error}`, 'err');
+      }
+    } finally {
+      setTestApiBtn.disabled = false;
+      setTestApiBtn.textContent = '测试连通';
+    }
+  });
+
+  window.AurelianSettingsController = {
+    open: openSettingsPanel,
+    close: closeSettingsPanel,
+    getState: () => ({
+      open: settingsPanelState.open,
+      settings: { ...settingsPanelState.settings },
+      api: ApiClient ? ApiClient.getConfig({ redactKey: true }) : null,
+    }),
+  };
+
+  applyAndRenderVisualSettings();
+
+  /* =========================================================================
+     6.9 开头前端素材预加载弹窗与总设置联动控制器
+     ========================================================================= */
+  const AssetPreloader = window.AurelianAssetPreloader;
+  const preloadOverlay = document.getElementById('aurPreloadOverlay');
+  const preloadDesc = document.getElementById('aurPreloadDesc');
+  const preloadProgBox = document.getElementById('aurPreloadProgBox');
+  const preloadStage = document.getElementById('aurPreloadStage');
+  const preloadCount = document.getElementById('aurPreloadCount');
+  const preloadBar = document.getElementById('aurPreloadBar');
+  const preloadBarFill = document.getElementById('aurPreloadBarFill');
+  const preloadAutoChk = document.getElementById('aurPreloadAutoChk');
+  const preloadDismissChk = document.getElementById('aurPreloadDismissChk');
+  const preloadStartBtn = document.getElementById('aurPreloadStartBtn');
+  const preloadBgBtn = document.getElementById('aurPreloadBgBtn');
+  const preloadSkipBtn = document.getElementById('aurPreloadSkipBtn');
+  const preloadCloseBtn = document.getElementById('aurPreloadCloseBtn');
+
+  const setAutoPreloadSwitch = document.getElementById('aurSetAutoPreloadSwitch');
+  const setPreloadDesc = document.getElementById('aurSetPreloadDesc');
+  const setRunPreloadBtn = document.getElementById('aurSetRunPreloadBtn');
+  const setResetPromptBtn = document.getElementById('aurSetResetPromptBtn');
+
+  const preloadUiState = {
+    open: false,
+    notifiedDone: false,
+  };
+
+  function syncPreloadSettingsUi() {
+    const s = SettingsStore ? SettingsStore.loadSettings() : settingsPanelState.settings;
+    settingsPanelState.settings = s;
+    setAutoPreloadSwitch.setAttribute('aria-checked', String(Boolean(s.autoPreload)));
+    preloadAutoChk.checked = Boolean(s.autoPreload);
+    preloadDismissChk.checked = Boolean(s.preloadPromptDismissed);
+  }
+
+  function renderPreloadProgress(snap) {
+    const summary = AssetPreloader ? AssetPreloader.getManifestSummary() : { mode: 'preview', total: 0 };
+    const total = snap.total || summary.total || 0;
+    const loaded = snap.loaded || 0;
+    const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 100;
+
+    if (summary.mode === 'cdn') {
+      preloadDesc.textContent = `当前为 CDN 轻量版，建议提前预加载全部 ${total} 项远程素材（4K 世界地图、手绘建筑图章、异闻录古书、状态栏与战屏，共约 3.5 MB），缓存后各界面即点即开。`;
+    } else {
+      preloadDesc.textContent = `当前为离线内嵌版，可预先解码 ${total} 项高清大图（4K 世界地图、建筑图章、古书与魔物立绘），减少首次展开时的解码等待；也可转入后台继续游玩。`;
+    }
+
+    if (snap.status === 'running') {
+      preloadProgBox.hidden = false;
+      preloadStage.textContent = `正在预热：${snap.currentStage || '前端素材'}…`;
+      preloadCount.textContent = `${loaded} / ${total} (${pct}%)`;
+      preloadBar.setAttribute('aria-valuenow', String(pct));
+      preloadBarFill.style.width = `${pct}%`;
+      preloadStartBtn.disabled = true;
+      preloadStartBtn.textContent = '预加载中…';
+      preloadBgBtn.hidden = false;
+      preloadSkipBtn.hidden = true;
+      setRunPreloadBtn.disabled = true;
+      setRunPreloadBtn.textContent = `预加载中 ${loaded}/${total}`;
+      setPreloadDesc.textContent = `正在后台预热：${snap.currentStage || '前端素材'}（${loaded} / ${total}）`;
+    } else if (snap.status === 'done') {
+      preloadProgBox.hidden = false;
+      const failNote = snap.failed > 0 ? `（${snap.failed} 项未就绪）` : '';
+      preloadStage.textContent = `预加载完成${failNote} · 耗时 ${(snap.elapsedMs / 1000).toFixed(1)}s`;
+      preloadCount.textContent = `${loaded} / ${total} (100%)`;
+      preloadBar.setAttribute('aria-valuenow', '100');
+      preloadBarFill.style.width = '100%';
+      preloadStartBtn.disabled = false;
+      preloadStartBtn.textContent = '重新预加载';
+      preloadBgBtn.hidden = true;
+      preloadSkipBtn.hidden = false;
+      preloadSkipBtn.textContent = '开始游玩';
+      setRunPreloadBtn.disabled = false;
+      setRunPreloadBtn.textContent = '重新预加载';
+      setPreloadDesc.textContent = `本会话已预热 ${loaded - snap.failed} / ${total} 项素材（耗时 ${(snap.elapsedMs / 1000).toFixed(1)}s）。开启右侧开关可下次自动静默预热。`;
+    } else {
+      preloadProgBox.hidden = true;
+      preloadStartBtn.disabled = false;
+      preloadStartBtn.textContent = '立即预加载（推荐）';
+      preloadBgBtn.hidden = true;
+      preloadSkipBtn.hidden = false;
+      preloadSkipBtn.textContent = '暂不预加载';
+      setRunPreloadBtn.disabled = false;
+      setRunPreloadBtn.textContent = '立即预加载全部素材';
+      setPreloadDesc.textContent = `共 ${total} 项前端素材待预热；开启右侧开关可下次进卡自动在后台静默预加载。`;
+    }
+  }
+
+  function openPreloadDialog() {
+    closeDial({ returnFocus: false });
+    syncPreloadSettingsUi();
+    if (AssetPreloader) renderPreloadProgress(AssetPreloader.getState());
+    preloadUiState.open = true;
+    preloadOverlay.hidden = false;
+    requestAnimationFrame(() => {
+      preloadOverlay.dataset.open = 'true';
+      preloadStartBtn.focus();
+    });
+  }
+
+  function closePreloadDialog({ returnFocus = false } = {}) {
+    if (!preloadUiState.open) return;
+    preloadUiState.open = false;
+    preloadOverlay.dataset.open = 'false';
+    const delay = simHost.dataset.reducedMotion === 'true' ? 10 : 210;
+    setTimeout(() => {
+      if (!preloadUiState.open) preloadOverlay.hidden = true;
+    }, delay);
+    if (returnFocus) orbBtn.focus();
+  }
+
+  function commitPreloadCheckboxes() {
+    if (!SettingsStore) return;
+    settingsPanelState.settings = SettingsStore.saveSettings({
+      autoPreload: preloadAutoChk.checked,
+      preloadPromptDismissed: preloadDismissChk.checked,
+    });
+    syncPreloadSettingsUi();
+  }
+
+  preloadAutoChk.addEventListener('change', commitPreloadCheckboxes);
+  preloadDismissChk.addEventListener('change', commitPreloadCheckboxes);
+
+  function triggerAssetPreload({ background = false } = {}) {
+    if (!AssetPreloader) return;
+    commitPreloadCheckboxes();
+    preloadUiState.notifiedDone = false;
+    const p = AssetPreloader.start({ concurrency: 4 });
+    if (background && preloadUiState.open) {
+      closePreloadDialog({ returnFocus: false });
+      showToast('已转入后台预加载', '可正常翻书与聊天，全部素材就绪后将轻声提示。');
+    }
+    p.then((finalSnap) => {
+      if (!preloadUiState.notifiedDone) {
+        preloadUiState.notifiedDone = true;
+        const okCount = Math.max(0, finalSnap.loaded - finalSnap.failed);
+        if (preloadUiState.open) {
+          setTimeout(() => {
+            if (preloadUiState.open && AssetPreloader.getState().status === 'done') {
+              closePreloadDialog({ returnFocus: false });
+            }
+          }, 680);
+        }
+        showToast(
+          '大陆前端素材预加载完成',
+          `已就绪 ${okCount} / ${finalSnap.total} 项（耗时 ${(finalSnap.elapsedMs / 1000).toFixed(1)}s），展开地图、异闻录与状态栏将更流畅。`
+        );
+      }
+    });
+  }
+
+  preloadStartBtn.addEventListener('click', () => triggerAssetPreload({ background: false }));
+  preloadBgBtn.addEventListener('click', () => {
+    closePreloadDialog({ returnFocus: true });
+    showToast('预加载已在后台继续', '不中断当前进度，完成后将自动提示。');
+  });
+  preloadSkipBtn.addEventListener('click', () => {
+    commitPreloadCheckboxes();
+    closePreloadDialog({ returnFocus: true });
+  });
+  preloadCloseBtn.addEventListener('click', () => {
+    commitPreloadCheckboxes();
+    closePreloadDialog({ returnFocus: true });
+  });
+  preloadOverlay.addEventListener('click', (ev) => {
+    if (ev.target === preloadOverlay) {
+      commitPreloadCheckboxes();
+      closePreloadDialog({ returnFocus: true });
+    }
+  });
+
+  setAutoPreloadSwitch.addEventListener('click', () => {
+    const nextVal = !settingsPanelState.settings.autoPreload;
+    if (SettingsStore) {
+      settingsPanelState.settings = SettingsStore.saveSettings({ autoPreload: nextVal });
+    } else {
+      settingsPanelState.settings.autoPreload = nextVal;
+    }
+    syncPreloadSettingsUi();
+    showToast(
+      nextVal ? '已开启进卡自动预加载' : '已关闭进卡自动预加载',
+      nextVal ? '下次打开奥瑞利安角色卡时将自动在后台静默预热素材。' : '下次进卡不再自动消耗后台流量。'
+    );
+  });
+
+  setRunPreloadBtn.addEventListener('click', () => {
+    closeSettingsPanel({ returnFocus: false });
+    openPreloadDialog();
+    triggerAssetPreload({ background: false });
+  });
+
+  setResetPromptBtn.addEventListener('click', () => {
+    if (SettingsStore) {
+      settingsPanelState.settings = SettingsStore.saveSettings({ preloadPromptDismissed: false, autoPreload: false });
+    }
+    syncPreloadSettingsUi();
+    closeSettingsPanel({ returnFocus: false });
+    openPreloadDialog();
+  });
+
+  if (AssetPreloader) {
+    AssetPreloader.subscribe(renderPreloadProgress);
+  }
+  syncPreloadSettingsUi();
+
+  function maybeRunStartupPreload() {
+    try {
+      if (window.__aurelianPreloadPrompted) return;
+      window.__aurelianPreloadPrompted = true;
+    } catch (_e) {}
+    const s = SettingsStore ? SettingsStore.loadSettings() : settingsPanelState.settings;
+    if (s.autoPreload) {
+      triggerAssetPreload({ background: true });
+      return;
+    }
+    if (s.preloadPromptDismissed) return;
+    openPreloadDialog();
+  }
+
+  window.AurelianPreloadController = {
+    open: openPreloadDialog,
+    close: closePreloadDialog,
+    start: () => triggerAssetPreload({ background: false }),
+    maybeRunStartup: maybeRunStartupPreload,
+  };
+
+
+
+    // ===== 宿主真实运行桥接（响应式视口 + MVU 实时同步 + 切卡隐藏与清理） =====
+    const disposers = [];
+
+    function syncHostViewport() {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      const vp = vw <= 520 ? 'mobile' : (vw <= 860 ? 'narrow' : 'desktop');
+      if (orbRoot.dataset.vp !== vp) {
+        orbRoot.dataset.vp = vp;
+      }
+      try {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        orbRoot.dataset.reducedMotion = String(Boolean(reduced));
+      } catch (_e) {}
+      syncLayout();
+      if (mapState.open) {
+        mapState.fitScale = computeFitScale();
+        applyMapTransform();
+      }
+    }
+
+    window.addEventListener('resize', syncHostViewport);
+    disposers.push(() => window.removeEventListener('resize', syncHostViewport));
+
+    function isAurelianCardActive() {
+      try {
+        const ctx = window.SillyTavern && typeof window.SillyTavern.getContext === 'function'
+          ? window.SillyTavern.getContext()
+          : null;
+        if (!ctx) return true;
+        if (ctx.characterId === undefined || ctx.characterId === null) return true;
+        const ch = Array.isArray(ctx.characters) ? ctx.characters[ctx.characterId] : null;
+        if (!ch || !ch.name) return true;
+        return String(ch.name).includes('奥瑞利安');
+      } catch (_e) {
+        return true;
+      }
+    }
+
+    function buildEmptyFallbackStat() {
+      return {
+        世界: { 日期: '星历 742 年 4 月 1 日', 时段: '清晨', 天气: '晴朗', 当前大区: '奥斯兰王国', 当前地点: '灰麦镇', 近期动向: [] },
+        玩家: { 基础档案: { 姓名: '旅人', 身份头衔: '旅途启程' }, 境界: { 魔力阶位: 1 }, 外观: {} },
+        角色: {},
+        经营: {},
+      };
+    }
+
+    function readLiveMvuStatData() {
+      const candidates = [window, globalThis];
+      for (let i = 0; i < candidates.length; i++) {
+        const g = candidates[i];
+        try {
+          if (g && g.Mvu && typeof g.Mvu.getMvuData === 'function') {
+            const d = g.Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+            if (d && d.stat_data && typeof d.stat_data === 'object') return d.stat_data;
+          }
+        } catch (_e) {}
+        try {
+          if (g && typeof g.getVariables === 'function') {
+            const v1 = g.getVariables({ type: 'message', message_id: 'latest' });
+            if (v1 && v1.stat_data && typeof v1.stat_data === 'object') return v1.stat_data;
+            const v2 = g.getVariables({ type: 'chat' });
+            if (v2 && v2.stat_data && typeof v2.stat_data === 'object') return v2.stat_data;
+          }
+        } catch (_e) {}
+      }
+      return null;
+    }
+
+    let lastStatSig = '';
+    function pullLiveStat(force = false) {
+      const active = isAurelianCardActive();
+      orbRoot.style.display = active ? '' : 'none';
+      if (!active) {
+        try {
+          if (bgmState.isPlaying) {
+            bgmState.wantPlay = false;
+            applyBgmPlayback({ forceRestart: false, useCrossfade: false });
+          }
+        } catch (_e) {}
+        return;
+      }
+      const stat = readLiveMvuStatData() || buildEmptyFallbackStat();
+      let sig = '';
+      try { sig = JSON.stringify(stat); } catch (_e) { sig = String(Date.now()); }
+      if (!force && sig === lastStatSig) return;
+      lastStatSig = sig;
+      applyMapStatData(stat);
+    }
+
+    const pullTimer = setInterval(() => pullLiveStat(false), 2500);
+    disposers.push(() => clearInterval(pullTimer));
+
+    try {
+      const onFn = typeof window.eventOn === 'function' ? window.eventOn : (typeof globalThis.eventOn === 'function' ? globalThis.eventOn : null);
+      if (onFn) {
+        const evNames = [];
+        if (window.Mvu && window.Mvu.events && window.Mvu.events.VARIABLE_UPDATE_ENDED) {
+          evNames.push(window.Mvu.events.VARIABLE_UPDATE_ENDED);
+        }
+        const te = window.tavern_events || globalThis.tavern_events || {};
+        ['MESSAGE_RECEIVED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'CHAT_CHANGED', 'CHARACTER_MESSAGE_RENDERED'].forEach((k) => {
+          if (te[k]) evNames.push(te[k]);
+        });
+        evNames.forEach((evName) => {
+          try {
+            const off = onFn(evName, () => setTimeout(() => pullLiveStat(true), 120));
+            if (typeof off === 'function') disposers.push(off);
+          } catch (_e) {}
+        });
+      }
+    } catch (_e) {}
+
+    if (window.AurelianAvatarEngine && typeof window.AurelianAvatarEngine.subscribeAvatarUpdates === 'function') {
+      const unsubAv = window.AurelianAvatarEngine.subscribeAvatarUpdates(() => {
+        if (mapState.open) {
+          renderLiveMarkers();
+          renderDrawer();
+        }
+        if (codexState.open) renderCodex();
+      });
+      disposers.push(unsubAv);
+    }
+
+    window[INSTANCE_KEY] = () => {
+      try { destroyBgmEngine(); } catch (_e) {}
+      while (disposers.length) {
+        try { disposers.pop()(); } catch (_e) {}
+      }
+      try { orbRoot.remove(); } catch (_e) {}
+    };
+
+    syncHostViewport();
+    pullLiveStat(true);
+    setTimeout(() => pullLiveStat(true), 800);
+    setTimeout(() => pullLiveStat(true), 2200);
+    setTimeout(() => {
+      if (isAurelianCardActive() && typeof maybeRunStartupPreload === 'function') {
+        maybeRunStartupPreload();
+      }
+    }, 450);
+  })(hw, doc);
+})();
