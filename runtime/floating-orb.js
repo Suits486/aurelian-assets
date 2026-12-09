@@ -36,13 +36,19 @@
   hw.__aurelianResolveOrbAsset = (relPath) => {
     const s = String(relPath || '');
     if (s.startsWith('../../assets/ui/')) {
-      return ACTIVE_CDN + '/assets/ui/' + s.slice('../../assets/ui/'.length);
+      const sub = 'assets/ui/' + s.slice('../../assets/ui/'.length);
+      if (hw.__aurelianBlobAssets && hw.__aurelianBlobAssets[sub]) {
+        return hw.__aurelianBlobAssets[sub];
+      }
+      return ACTIVE_CDN + '/' + sub;
     }
     return s;
   };
   hw.__aurelianPreloadManifest = {
     mode: 'cdn',
     primaryBase: PRIMARY_CDN,
+    bundleRel: 'runtime/preload-bundle.json',
+    mapRel: 'assets/ui/world-map.webp',
     items: [{"kind":"html","stage":"核心界面脚本","rel":"runtime/statusbar.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/opening.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/battle.html"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/disc.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/tonearm.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/wood-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-bg-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-caret.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-nameplate.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-bottom.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-modal-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-book-cover.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-wax-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-lantern.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-quill.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-tankard.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/rumor-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-api.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-dialogue.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-font.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/crest-settings.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/book-spread.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ink-divider.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/portrait-frame.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ribbon-tab.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/wax-seal.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-arcane-tower.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-cathedral.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dark-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dwarf-forge.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-floating-port.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-ice-dome.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-iron-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-mystic-landmark.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-oasis-palace.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-royal-castle.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-trade-town.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-world-tree.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/world-map.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/abyss-bell.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/aurora-whale.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/cinder-tortoise.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/glass-wyrm.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/spore-stag.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/void-moth.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-bandit.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-beast.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-demon.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-elemental.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-flyer.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-golem.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-knight.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-mage.webp"}],
   };
 
@@ -3383,12 +3389,15 @@
     return true;
   }
 
-  // ===== 分层并发前端素材预加载引擎（支持 CDN 磁盘/内存缓存 + 离线解码预热） =====
+  // ===== 分层极速合包预加载引擎（CDN 仅 2 次请求：preload-bundle.json + world-map.webp；失败自动降级 12 路并发） =====
   const preloadState = {
     status: 'idle', // 'idle' | 'running' | 'done'
     total: 0,
     loaded: 0,
     failed: 0,
+    percent: 0,
+    bytesLoaded: 0,
+    bytesTotal: 0,
     currentStage: '',
     mode: 'inline', // 'cdn' | 'inline' | 'preview'
     startedAt: 0,
@@ -3411,7 +3420,67 @@
     return () => preloadListeners.delete(fn);
   }
 
-  function preloadOneImage(url, timeoutMs = 12000) {
+  function base64ToBlobUrl(b64, mime = 'image/webp') {
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime }));
+  }
+
+  function hydrateDomImgsWithBlobMap(blobMap) {
+    if (!blobMap || typeof document === 'undefined') return;
+    try {
+      const imgs = document.querySelectorAll('#aurFloatingOrbRoot img, #simHost img');
+      imgs.forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        const m = src.match(/(assets\/ui\/[^\s"'?]+?\.webp)/);
+        if (m && blobMap[m[1]] && img.getAttribute('src') !== blobMap[m[1]]) {
+          img.setAttribute('src', blobMap[m[1]]);
+        }
+      });
+    } catch (_e) {}
+  }
+
+  async function fetchArrayBufferWithProgress(url, onProgress, timeoutMs = 25000) {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ac ? setTimeout(() => ac.abort(), timeoutMs) : 0;
+    try {
+      const res = await fetch(url, { mode: 'cors', cache: 'default', signal: ac ? ac.signal : undefined });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const totalHeader = Number(res.headers.get('content-length') || 0);
+      if (!res.body || typeof res.body.getReader !== 'function') {
+        const buf = await res.arrayBuffer();
+        onProgress(buf.byteLength, totalHeader || buf.byteLength);
+        return buf;
+      }
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      onProgress(0, totalHeader);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength) {
+          chunks.push(value);
+          received += value.byteLength;
+          onProgress(received, totalHeader);
+        }
+      }
+      const merged = new Uint8Array(received);
+      let off = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        merged.set(chunks[i], off);
+        off += chunks[i].byteLength;
+      }
+      onProgress(received, totalHeader || received);
+      return merged.buffer;
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  function preloadOneImageFast(url, timeoutMs = 12000) {
     return new Promise((resolve) => {
       let done = false;
       const finish = (ok) => {
@@ -3425,11 +3494,9 @@
         const img = new Image();
         img.decoding = 'async';
         img.onload = () => {
-          if (typeof img.decode === 'function') {
-            img.decode().then(() => finish(true)).catch(() => finish(true));
-          } else {
-            finish(true);
-          }
+          // 异步后台解码，绝不阻塞下载并发槽
+          if (typeof img.decode === 'function') img.decode().catch(() => {});
+          finish(true);
         };
         img.onerror = () => finish(false);
         img.src = url;
@@ -3490,10 +3557,16 @@
         base: activeBase,
         primaryBase: manifest.primaryBase || activeBase,
       }));
-      return { mode: 'cdn', tasks };
+      return {
+        mode: 'cdn',
+        tasks,
+        activeBase,
+        primaryBase: manifest.primaryBase || activeBase,
+        bundleRel: manifest.bundleRel || '',
+        mapRel: manifest.mapRel || 'assets/ui/world-map.webp',
+      };
     }
 
-    // 离线全内嵌版或本地预览页：扫描已知内联资产与页面中已声明的关键大图做解码预热
     const tasks = [];
     const seen = new Set();
     const addImg = (url, stage) => {
@@ -3525,60 +3598,184 @@
     return { mode: manifest && manifest.mode === 'inline' ? 'inline' : 'preview', tasks };
   }
 
-  function startPreload({ concurrency = 4 } = {}) {
+  async function runBundledCdnPreload(plan) {
+    const hw = getHostWindow() || window;
+    if (!hw.__aurelianBlobAssets) hw.__aurelianBlobAssets = {};
+    if (!hw.__aurelianCdnCache) hw.__aurelianCdnCache = {};
+
+    const bundleUrl = `${plan.activeBase}/${plan.bundleRel}`;
+    const mapUrl = `${plan.activeBase}/${plan.mapRel}`;
+
+    // 实时双路流字节进度汇总（估底值：合包 ~2.7MB + 4K 地图 ~1.63MB，收到真实 Content-Length 立即校正）
+    const prog = {
+      bundleLoaded: 0,
+      bundleTotal: 2750000,
+      mapLoaded: 0,
+      mapTotal: 1630000,
+    };
+    const updateByteProgress = (stageText) => {
+      const bLoaded = prog.bundleLoaded + prog.mapLoaded;
+      const bTotal = Math.max(bLoaded, prog.bundleTotal + prog.mapTotal);
+      const pct = Math.min(98, Math.round((bLoaded / Math.max(1, bTotal)) * 100));
+      preloadState.bytesLoaded = bLoaded;
+      preloadState.bytesTotal = bTotal;
+      preloadState.percent = pct;
+      preloadState.loaded = Math.min(preloadState.total - 1, Math.round((pct / 100) * preloadState.total));
+      if (stageText) preloadState.currentStage = stageText;
+      preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
+      emitPreloadState();
+    };
+
+    const pBundle = fetchArrayBufferWithProgress(bundleUrl, (got, tot) => {
+      prog.bundleLoaded = got;
+      if (tot > 0) prog.bundleTotal = tot;
+      updateByteProgress('极速拉取前端合包 + 4K 世界地图');
+    }).then((buf) => {
+      const text = new TextDecoder('utf-8').decode(buf);
+      const bundle = JSON.parse(text);
+      const images = bundle.images || {};
+      const htmlMap = bundle.html || {};
+      const bundlePrimary = bundle.primaryBase || plan.primaryBase || '';
+
+      // 1. 56 份小图生成宿主 Blob URL（供地图图章/古书/魔物志/留声匣/总控台 0ms 秒开）
+      const dataUriMap = {};
+      for (const [rel, b64] of Object.entries(images)) {
+        if (!b64) continue;
+        dataUriMap[rel] = 'data:image/webp;base64,' + b64;
+        if (!hw.__aurelianBlobAssets[rel]) {
+          try {
+            hw.__aurelianBlobAssets[rel] = base64ToBlobUrl(b64, 'image/webp');
+          } catch (_e) {
+            hw.__aurelianBlobAssets[rel] = dataUriMap[rel];
+          }
+        }
+      }
+
+      // 2. 3 份运行时 HTML 内联对应小图 Data URI 后写入 __aurelianCdnCache（100% 跨 iframe 沙箱 0 网络请求秒开）
+      for (const [relHtml, rawHtml] of Object.entries(htmlMap)) {
+        if (!rawHtml) continue;
+        let out = rawHtml;
+        if (bundlePrimary && plan.activeBase && bundlePrimary !== plan.activeBase) {
+          out = out.split(bundlePrimary).join(plan.activeBase);
+        }
+        if (out.includes('@main/') && plan.activeBase && !plan.activeBase.endsWith('@main')) {
+          out = out.replace(/https:\/\/[^/"'\s]+\/gh\/[^/"'\s]+@main(?=\/)/g, plan.activeBase);
+        }
+        for (const [imgRel, dataUri] of Object.entries(dataUriMap)) {
+          const fullUrl = `${plan.activeBase}/${imgRel}`;
+          if (out.includes(fullUrl)) {
+            out = out.split(fullUrl).join(dataUri);
+          }
+        }
+        hw.__aurelianCdnCache[relHtml] = { base: plan.activeBase, html: out };
+      }
+
+      hydrateDomImgsWithBlobMap(hw.__aurelianBlobAssets);
+      return Object.keys(images).length + Object.keys(htmlMap).length;
+    });
+
+    const pMap = fetchArrayBufferWithProgress(mapUrl, (got, tot) => {
+      prog.mapLoaded = got;
+      if (tot > 0) prog.mapTotal = tot;
+      updateByteProgress('极速拉取前端合包 + 4K 世界地图');
+    }).then((buf) => {
+      const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'image/webp' }));
+      hw.__aurelianBlobAssets[plan.mapRel] = blobUrl;
+      hydrateDomImgsWithBlobMap(hw.__aurelianBlobAssets);
+      // 后台静默预解码 4K 世界地图
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = blobUrl;
+      if (typeof img.decode === 'function') img.decode().catch(() => {});
+      return 1;
+    });
+
+    const [bundleCount, mapCount] = await Promise.all([pBundle, pMap]);
+    preloadState.loaded = Math.max(preloadState.total, bundleCount + mapCount);
+    preloadState.total = preloadState.loaded;
+    preloadState.failed = 0;
+    preloadState.percent = 100;
+    preloadState.bytesLoaded = prog.bundleLoaded + prog.mapLoaded;
+    preloadState.bytesTotal = preloadState.bytesLoaded;
+  }
+
+  function startPreload({ concurrency = 12 } = {}) {
     if (activePreloadPromise) return activePreloadPromise;
-    const { mode, tasks } = buildPreloadTasks();
+    const plan = buildPreloadTasks();
+    const { mode, tasks } = plan;
     preloadState.mode = mode;
     preloadState.status = 'running';
     preloadState.total = tasks.length;
     preloadState.loaded = 0;
     preloadState.failed = 0;
-    preloadState.currentStage = tasks[0] ? tasks[0].stage : '准备就绪';
+    preloadState.percent = 0;
+    preloadState.bytesLoaded = 0;
+    preloadState.bytesTotal = 0;
+    preloadState.currentStage = mode === 'cdn' && plan.bundleRel ? '极速拉取前端合包 + 4K 世界地图' : (tasks[0] ? tasks[0].stage : '准备就绪');
     preloadState.startedAt = performance.now();
     preloadState.elapsedMs = 0;
     emitPreloadState();
 
     if (!tasks.length) {
       preloadState.status = 'done';
+      preloadState.percent = 100;
       preloadState.elapsedMs = 0;
       emitPreloadState();
       return Promise.resolve({ ...preloadState });
     }
 
-    let cursor = 0;
-    const workerCount = Math.max(1, Math.min(concurrency, tasks.length));
+    const runFallbackParallel = async () => {
+      let cursor = 0;
+      const workerCount = Math.max(1, Math.min(concurrency, tasks.length));
+      const runWorker = async () => {
+        while (cursor < tasks.length) {
+          const idx = cursor++;
+          const task = tasks[idx];
+          preloadState.currentStage = task.stage;
+          emitPreloadState();
 
-    const runWorker = async () => {
-      while (cursor < tasks.length) {
-        const idx = cursor++;
-        const task = tasks[idx];
-        preloadState.currentStage = task.stage;
-        emitPreloadState();
-
-        let ok = false;
-        if (task.kind === 'html') {
-          ok = await preloadOneRuntimeHtml(task.base, task.rel, task.primaryBase);
-        } else {
-          ok = await preloadOneImage(task.url);
+          let ok = false;
+          if (task.kind === 'html') {
+            ok = await preloadOneRuntimeHtml(task.base, task.rel, task.primaryBase);
+          } else {
+            ok = await preloadOneImageFast(task.url);
+          }
+          preloadState.loaded += 1;
+          if (!ok) preloadState.failed += 1;
+          preloadState.percent = Math.min(100, Math.round((preloadState.loaded / Math.max(1, tasks.length)) * 100));
+          preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
+          emitPreloadState();
         }
-        preloadState.loaded += 1;
-        if (!ok) preloadState.failed += 1;
-        preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
-        emitPreloadState();
-      }
+      };
+      await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
     };
 
-    activePreloadPromise = Promise.all(Array.from({ length: workerCount }, () => runWorker()))
-      .then(() => {
-        preloadState.status = 'done';
-        preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
-        preloadState.currentStage = '全部素材已就绪';
-        emitPreloadState();
-        activePreloadPromise = null;
-        return { ...preloadState };
-      });
+    const job = (async () => {
+      if (mode === 'cdn' && plan.bundleRel && plan.activeBase) {
+        try {
+          await runBundledCdnPreload(plan);
+        } catch (_bundleErr) {
+          // 合包异常时自动回退 12 路并发单文件拉取，绝不失败卡死
+          preloadState.loaded = 0;
+          preloadState.failed = 0;
+          preloadState.bytesLoaded = 0;
+          preloadState.bytesTotal = 0;
+          await runFallbackParallel();
+        }
+      } else {
+        await runFallbackParallel();
+      }
+      preloadState.status = 'done';
+      preloadState.percent = 100;
+      preloadState.elapsedMs = Math.round(performance.now() - preloadState.startedAt);
+      preloadState.currentStage = '全部素材已就绪';
+      emitPreloadState();
+      activePreloadPromise = null;
+      return { ...preloadState };
+    })();
 
-    return activePreloadPromise;
+    activePreloadPromise = job;
+    return job;
   }
 
   window.AurelianAssetPreloader = Object.freeze({
@@ -7317,18 +7514,24 @@
     const summary = AssetPreloader ? AssetPreloader.getManifestSummary() : { mode: 'preview', total: 0 };
     const total = snap.total || summary.total || 0;
     const loaded = snap.loaded || 0;
-    const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 100;
+    const pct = typeof snap.percent === 'number' && snap.percent > 0
+      ? Math.min(100, Math.round(snap.percent))
+      : (total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 100);
+    const hasBytes = snap.bytesTotal > 0;
+    const mbText = hasBytes
+      ? `${(snap.bytesLoaded / 1048576).toFixed(1)} / ${(snap.bytesTotal / 1048576).toFixed(1)} MB (${pct}%)`
+      : `${loaded} / ${total} (${pct}%)`;
 
     if (summary.mode === 'cdn') {
-      preloadDesc.textContent = `当前为 CDN 轻量版，建议提前预加载全部 ${total} 项远程素材（4K 世界地图、手绘建筑图章、异闻录古书、状态栏与战屏，共约 3.5 MB），缓存后各界面即点即开。`;
+      preloadDesc.textContent = `当前为 CDN 轻量版，建议提前预加载全部 ${total} 项素材（合包仅需 2 次极速请求，共约 3.5 MB），缓存后展开世界地图、异闻录、状态栏与战屏即点即开。`;
     } else {
       preloadDesc.textContent = `当前为离线内嵌版，可预先解码 ${total} 项高清大图（4K 世界地图、建筑图章、古书与魔物立绘），减少首次展开时的解码等待；也可转入后台继续游玩。`;
     }
 
     if (snap.status === 'running') {
       preloadProgBox.hidden = false;
-      preloadStage.textContent = `正在预热：${snap.currentStage || '前端素材'}…`;
-      preloadCount.textContent = `${loaded} / ${total} (${pct}%)`;
+      preloadStage.textContent = `${snap.currentStage || '正在预加载'}…`;
+      preloadCount.textContent = mbText;
       preloadBar.setAttribute('aria-valuenow', String(pct));
       preloadBarFill.style.width = `${pct}%`;
       preloadStartBtn.disabled = true;
@@ -7336,8 +7539,8 @@
       preloadBgBtn.hidden = false;
       preloadSkipBtn.hidden = true;
       setRunPreloadBtn.disabled = true;
-      setRunPreloadBtn.textContent = `预加载中 ${loaded}/${total}`;
-      setPreloadDesc.textContent = `正在后台预热：${snap.currentStage || '前端素材'}（${loaded} / ${total}）`;
+      setRunPreloadBtn.textContent = `预加载中 ${pct}%`;
+      setPreloadDesc.textContent = `正在后台预热：${snap.currentStage || '前端素材'}（${mbText}）`;
     } else if (snap.status === 'done') {
       preloadProgBox.hidden = false;
       const failNote = snap.failed > 0 ? `（${snap.failed} 项未就绪）` : '';
@@ -7405,7 +7608,7 @@
     if (!AssetPreloader) return;
     commitPreloadCheckboxes();
     preloadUiState.notifiedDone = false;
-    const p = AssetPreloader.start({ concurrency: 4 });
+    const p = AssetPreloader.start({ concurrency: 12 });
     if (background && preloadUiState.open) {
       closePreloadDialog({ returnFocus: false });
       showToast('已转入后台预加载', '可正常翻书与聊天，全部素材就绪后将轻声提示。');
