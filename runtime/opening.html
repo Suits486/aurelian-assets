@@ -146,22 +146,30 @@
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.86), inset 0 0 110px rgba(34, 4, 18, 0.62);
   }
 
-  /* 第三幕与已启程态：暖烛复古书案底色，解除不可选文本 */
+  /* 第三幕与已启程态：真实烛光胡桃木学者书案底面，解除不可选文本 */
   .aur-open-stage.is-folio-mode {
     min-height: 580px;
     user-select: text;
-    background:
-      radial-gradient(ellipse 76% 48% at 50% 6%, rgba(112, 72, 34, 0.34) 0%, rgba(30, 20, 13, 0.94) 56%, #110b07 100%);
-    border-color: rgba(186, 146, 94, 0.32);
-    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.82), inset 0 0 90px rgba(0, 0, 0, 0.68);
+    background-color: #160d08;
+    background-image:
+      radial-gradient(ellipse 76% 48% at 50% 8%, rgba(255, 198, 118, 0.16) 0%, rgba(26, 15, 9, 0.42) 56%, rgba(8, 4, 2, 0.82) 100%),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/desk-wood.webp');
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    border-color: rgba(196, 154, 96, 0.42);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.86), inset 0 0 96px rgba(0, 0, 0, 0.72);
   }
 
   .aur-open-stage.is-committed-mode {
     min-height: auto;
     user-select: text;
-    background:
-      radial-gradient(ellipse 78% 60% at 50% 10%, rgba(92, 58, 28, 0.3) 0%, #150e09 70%, #0d0805 100%);
-    border-color: rgba(186, 146, 94, 0.36);
+    background-color: #150d08;
+    background-image:
+      radial-gradient(ellipse 78% 60% at 50% 10%, rgba(255, 192, 110, 0.12) 0%, rgba(18, 11, 7, 0.76) 70%, rgba(8, 4, 2, 0.9) 100%),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/desk-wood.webp');
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    border-color: rgba(196, 154, 96, 0.38);
   }
 
   /* 粒子画布层（白蝶 + 萤火虫 + 细微星尘） */
@@ -226,7 +234,7 @@
   }
 
   /* =========================================================
-     第一幕 · 典籍封面 + 3D 缓慢翻页 + 做旧羊皮纸 + 白蝶涌出
+     第一幕 · 真实 3D 魔法典籍（实绘内封 + 5 页双面柔韧翻页 + 升腾星环 + 白蝶）
      ========================================================= */
   .aur-act-book {
     z-index: 10;
@@ -235,52 +243,62 @@
 
   .aur-book-aura {
     position: absolute;
-    width: clamp(280px, 44vw, 440px);
-    height: clamp(320px, 52vw, 480px);
+    width: clamp(300px, 48vw, 480px);
+    height: clamp(340px, 56vw, 520px);
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      rgba(216, 232, 255, 0.17) 0%,
-      rgba(130, 156, 214, 0.08) 42%,
+      rgba(216, 232, 255, 0.18) 0%,
+      rgba(130, 156, 214, 0.09) 42%,
       rgba(0, 0, 0, 0) 72%
     );
-    filter: blur(18px);
+    filter: blur(20px);
     pointer-events: none;
     animation: aurAuraBreath 5.2s ease-in-out infinite;
-    transition: transform 1.4s ease, opacity 1.2s ease, filter 1.2s ease;
+    transition: transform 1.6s ease, opacity 1.2s ease, filter 1.2s ease;
   }
 
   .aur-act-book.is-opening .aur-book-aura {
-    transform: scale(1.75);
-    opacity: 0.95;
+    transform: scale(1.95);
+    opacity: 0.98;
     background: radial-gradient(
       circle,
-      rgba(255, 255, 255, 0.52) 0%,
-      rgba(226, 236, 255, 0.24) 38%,
+      rgba(255, 250, 232, 0.56) 0%,
+      rgba(222, 234, 255, 0.28) 38%,
       rgba(0, 0, 0, 0) 72%
     );
   }
 
   .aur-book-scene {
     position: relative;
-    perspective: 1450px;
+    perspective: 1700px;
+    perspective-origin: 50% 48%;
     z-index: 2;
-    transition: transform 2.1s cubic-bezier(0.22, 0.85, 0.3, 1), opacity 0.9s ease;
+    transition: transform 2.05s cubic-bezier(0.22, 0.85, 0.3, 1), opacity 0.9s ease;
   }
 
+  /* 翻开时将双页摊开的书脊推至舞台正中，保证左右双页完整居中绝不裁切 */
   .aur-act-book.is-opening .aur-book-scene {
-    transform: translateX(clamp(32px, 6vw, 72px)) scale(1.06);
+    transform: translateX(46%) scale(0.96);
+  }
+
+  .aur-st-shell.is-narrow .aur-act-book.is-opening .aur-book-scene {
+    transform: translateX(44%) scale(0.88);
+  }
+
+  .aur-st-shell.is-mobile .aur-act-book.is-opening .aur-book-scene {
+    transform: translateX(42%) scale(0.76);
   }
 
   .aur-act-book.is-fading-out .aur-book-scene {
     opacity: 0;
-    transform: translateX(clamp(44px, 7vw, 88px)) scale(1.12);
+    transform: translateX(48%) scale(1.06);
   }
 
   .aur-book-btn {
     position: relative;
     display: block;
-    width: clamp(206px, 31vw, 276px);
+    width: clamp(216px, 30vw, 280px);
     aspect-ratio: 568 / 760;
     border: 0;
     background: transparent;
@@ -298,16 +316,16 @@
     height: 100%;
     transform-style: preserve-3d;
     animation: aurBookFloat 5s ease-in-out infinite;
-    transition: transform 0.35s ease;
+    transition: transform 1.2s cubic-bezier(0.22, 0.82, 0.28, 1);
   }
 
   .aur-st-shell.is-mobile .aur-book-btn {
-    width: 214px;
+    width: 196px;
   }
 
   .aur-book-btn:hover,
   .aur-book-btn:focus-visible {
-    filter: drop-shadow(0 0 24px rgba(215, 232, 255, 0.32));
+    filter: drop-shadow(0 0 26px rgba(215, 232, 255, 0.38));
   }
 
   .aur-book-btn:focus-visible {
@@ -322,178 +340,293 @@
 
   .aur-act-book.is-opening .aur-book-body {
     animation: none;
-    transform: rotateX(7deg);
+    transform: rotateX(11deg) rotateZ(-0.6deg);
   }
 
   .aur-book-shadow {
     position: absolute;
-    left: 10%;
-    right: 8%;
+    left: 6%;
+    right: 4%;
     bottom: -26px;
-    height: 24px;
+    height: 26px;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 74%);
-    filter: blur(6px);
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0) 74%);
+    filter: blur(7px);
     pointer-events: none;
     animation: aurShadowBreath 5s ease-in-out infinite;
-    transition: opacity 0.6s ease;
+    transition: opacity 0.8s ease, transform 1.4s ease;
   }
 
   .aur-act-book.is-opening .aur-book-shadow {
-    opacity: 0.25;
+    opacity: 0.42;
+    transform: translateX(-34%) scaleX(1.85);
   }
 
-  /* 书本底层 + 做旧羊皮纸内页块 */
+  /* 典籍物理厚度：右侧金边书口叠层与书背底壳 */
+  .aur-book-backboard {
+    position: absolute;
+    inset: 1.4% 0.8% 1.4% 5.5%;
+    border-radius: 4px 11px 11px 4px;
+    background: linear-gradient(135deg, #1b2236 0%, #0d111c 56%, #070910 100%);
+    border: 1.5px solid rgba(178, 192, 220, 0.34);
+    box-shadow:
+      8px 14px 30px rgba(0, 0, 0, 0.84),
+      inset 0 0 18px rgba(0, 0, 0, 0.78);
+    transform: translateZ(-16px);
+    pointer-events: none;
+  }
+
+  .aur-book-thickness {
+    position: absolute;
+    top: 3.4%;
+    bottom: 3.4%;
+    right: 2.2%;
+    width: 14px;
+    border-radius: 0 3px 3px 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #d8bc86 0px,
+        #f2e2ba 1.2px,
+        #a8854f 2.2px,
+        #e5ce9c 3.2px
+      );
+    box-shadow:
+      inset 0 8px 12px rgba(68, 44, 16, 0.48),
+      inset 0 -8px 12px rgba(68, 44, 16, 0.52),
+      0 0 12px rgba(255, 226, 152, 0.22);
+    transform-origin: right center;
+    transform: rotateY(90deg) translateZ(1px);
+    transition: box-shadow 0.35s ease, filter 0.35s ease;
+    pointer-events: none;
+  }
+
+  .aur-book-btn:hover .aur-book-thickness {
+    box-shadow:
+      inset 0 4px 8px rgba(255, 240, 192, 0.6),
+      0 0 18px rgba(255, 232, 164, 0.65);
+    filter: brightness(1.18);
+  }
+
+  .aur-book-spine {
+    position: absolute;
+    top: 1.5%;
+    bottom: 1.5%;
+    left: 6.5%;
+    width: 18px;
+    background: linear-gradient(90deg, #0b0e18 0%, #242e47 44%, #141a2b 76%, #070910 100%);
+    border-top: 1px solid rgba(196, 210, 238, 0.35);
+    border-bottom: 1px solid rgba(196, 210, 238, 0.35);
+    transform-origin: left center;
+    transform: rotateY(-90deg) translateX(-16px);
+    pointer-events: none;
+  }
+
+  /* 书本右页底块：实绘星盘法阵羊皮纸 + 书脊深影 + 纸边阶梯叠层 */
   .aur-book-base {
     position: absolute;
-    inset: 3% 4% 3% 9%;
-    border-radius: 3px 10px 10px 3px;
-    background:
-      radial-gradient(ellipse 74% 66% at 54% 48%, rgba(246, 232, 198, 0.92) 0%, rgba(226, 200, 152, 0.88) 56%, rgba(186, 151, 98, 0.96) 100%),
-      radial-gradient(circle at 22% 18%, rgba(138, 96, 46, 0.24) 0%, transparent 46%),
-      radial-gradient(circle at 82% 84%, rgba(122, 82, 38, 0.28) 0%, transparent 52%),
-      linear-gradient(90deg, #3c2a18 0%, #8e6c3f 3.5%, #e2cb9c 10%, #eddab2 48%, #d9bc86 91%, #b08a52 100%);
+    inset: 2.8% 3.2% 2.8% 8.4%;
+    border-radius: 2px 9px 9px 2px;
+    background-color: #e6d1a4;
+    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-arcane.webp');
+    background-size: 100% 100%;
+    background-position: center;
     box-shadow:
-      inset 18px 0 30px rgba(48, 30, 12, 0.56),
-      inset -8px 0 18px rgba(104, 72, 34, 0.42),
-      inset 0 10px 18px rgba(124, 88, 42, 0.26),
-      inset 0 -10px 18px rgba(104, 70, 32, 0.3),
-      6px 10px 26px rgba(0, 0, 0, 0.72);
-    transform: translateZ(-10px);
+      inset 22px 0 32px rgba(26, 15, 6, 0.64),
+      inset -4px 0 10px rgba(96, 66, 30, 0.34),
+      3px 0 0 #d6bc88,
+      6px 1px 0 #bda06a,
+      9px 2px 0 #9f814e,
+      11px 8px 24px rgba(0, 0, 0, 0.76);
+    transform: translateZ(-8px);
     overflow: hidden;
   }
 
-  .aur-book-base::before {
-    content: "";
-    position: absolute;
-    inset: 13px 14px 13px 18px;
-    border: 1px solid rgba(112, 78, 38, 0.46);
-    border-radius: 3px;
-    background:
-      radial-gradient(circle at 50% 48%, transparent 32%, rgba(126, 88, 44, 0.26) 33%, rgba(126, 88, 44, 0.26) 34.5%, transparent 35.5%),
-      radial-gradient(circle at 50% 48%, transparent 48%, rgba(126, 88, 44, 0.2) 49%, rgba(126, 88, 44, 0.2) 50%, transparent 51%),
-      repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        transparent 13px,
-        rgba(116, 82, 42, 0.14) 13px,
-        rgba(116, 82, 42, 0.14) 14px
-      );
-    box-shadow: inset 0 0 16px rgba(124, 86, 40, 0.22);
-    opacity: 0.92;
-  }
-
+  /* 右页纸面光晕微动画 */
   .aur-book-base::after {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      radial-gradient(circle at 18% 72%, rgba(116, 78, 34, 0.16) 0%, transparent 28%),
-      radial-gradient(circle at 78% 24%, rgba(128, 86, 38, 0.14) 0%, transparent 24%),
-      repeating-linear-gradient(90deg, rgba(90, 58, 22, 0.03) 0px, rgba(90, 58, 22, 0.03) 1px, transparent 1px, transparent 4px);
+    background:
+      linear-gradient(90deg, rgba(22, 12, 5, 0.56) 0%, rgba(44, 26, 10, 0.16) 11%, transparent 24%, transparent 90%, rgba(122, 86, 40, 0.22) 100%);
     pointer-events: none;
+  }
+
+  /* 翻开后自书页中央升腾旋转的圣光魔纹星环 */
+  .aur-book-sigil {
+    position: absolute;
+    left: 52%;
+    top: 50%;
+    width: 92%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%) translateZ(18px) scale(0.45) rotate(0deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    filter: drop-shadow(0 0 12px rgba(255, 240, 190, 0.85)) drop-shadow(0 0 28px rgba(190, 222, 255, 0.65));
+    transition: opacity 1.1s ease 0.45s, transform 2.4s cubic-bezier(0.16, 0.88, 0.26, 1) 0.35s;
+  }
+
+  .aur-act-book.is-opening .aur-book-sigil {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) translateZ(34px) scale(1.16) rotate(48deg);
   }
 
   .aur-book-core-glow {
     position: absolute;
-    inset: -26% -30%;
+    inset: -28% -34%;
     border-radius: 50%;
     background: radial-gradient(
-      circle at 48% 50%,
-      rgba(255, 253, 245, 0.84) 0%,
-      rgba(255, 244, 214, 0.44) 28%,
-      rgba(224, 236, 255, 0.18) 54%,
+      circle at 46% 50%,
+      rgba(255, 253, 244, 0.9) 0%,
+      rgba(255, 238, 194, 0.48) 26%,
+      rgba(210, 228, 255, 0.2) 52%,
       rgba(255, 255, 255, 0) 76%
     );
     opacity: 0;
-    transform: scale(0.32);
+    transform: scale(0.32) translateZ(12px);
     filter: blur(18px);
     pointer-events: none;
-    z-index: 4;
-    transition: opacity 1.65s ease 0.4s, transform 2.1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+    z-index: 8;
+    transition: opacity 1.55s ease 0.35s, transform 2.15s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
   }
 
   .aur-act-book.is-opening .aur-book-core-glow {
-    opacity: 0.88;
-    transform: scale(1.68);
+    opacity: 0.94;
+    transform: scale(1.72) translateZ(20px);
   }
 
-  .aur-book-sheet {
+  /* 5 张双面柔韧实绘翻页（带自然拱曲阴影 + 翻过 90° 显露真实背面图文落于左页） */
+  .aur-book-leaf {
     position: absolute;
-    inset: 3.4% 4.4% 3.4% 9.2%;
-    border-radius: 2px 9px 9px 2px;
-    background:
-      radial-gradient(ellipse 80% 72% at 50% 50%, rgba(247, 234, 202, 0.96) 0%, rgba(226, 200, 152, 0.94) 62%, rgba(192, 158, 106, 0.96) 100%),
-      linear-gradient(90deg, #987547 0%, #e7d2a4 10%, #f1e1ba 54%, #d5b67e 100%);
-    transform-origin: left center;
-    transform: rotateY(0deg) translateZ(1px);
+    inset: 2.9% 3.5% 2.9% 8.5%;
+    transform-origin: 0% 50%;
+    transform-style: preserve-3d;
+    transform: rotateY(0deg) translateZ(0px);
     opacity: 0;
     pointer-events: none;
-    box-shadow:
-      inset 14px 0 22px rgba(62, 40, 16, 0.32),
-      inset -6px 0 12px rgba(112, 78, 36, 0.25),
-      0 0 16px rgba(255, 246, 218, 0.34);
-    z-index: 3;
+    will-change: transform, opacity;
   }
 
-  .aur-book-sheet::after {
+  .aur-book-leaf.l1 { z-index: 6; }
+  .aur-book-leaf.l2 { z-index: 5; }
+  .aur-book-leaf.l3 { z-index: 4; }
+  .aur-book-leaf.l4 { z-index: 3; }
+  .aur-book-leaf.l5 { z-index: 2; }
+
+  .aur-leaf-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 2px 9px 9px 2px;
+    background-size: 100% 100%;
+    background-position: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  .aur-leaf-front {
+    box-shadow:
+      inset 18px 0 26px rgba(34, 20, 8, 0.44),
+      inset -3px 0 8px rgba(108, 76, 36, 0.25),
+      0 2px 10px rgba(0, 0, 0, 0.36);
+  }
+
+  .aur-leaf-back {
+    transform: rotateY(180deg);
+    border-radius: 9px 2px 2px 9px;
+    box-shadow:
+      inset -20px 0 28px rgba(28, 16, 6, 0.5),
+      inset 3px 0 8px rgba(110, 78, 36, 0.26),
+      0 2px 12px rgba(0, 0, 0, 0.38);
+  }
+
+  .aur-leaf-face.is-arcane {
+    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-arcane.webp');
+  }
+
+  .aur-leaf-face.is-starlight {
+    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-starlight.webp');
+  }
+
+  .aur-leaf-back::before {
     content: "";
     position: absolute;
-    inset: 14px;
-    border: 1px solid rgba(124, 88, 44, 0.28);
-    border-radius: 2px;
-    background: repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 15px,
-      rgba(122, 86, 44, 0.11) 15px,
-      rgba(122, 86, 44, 0.11) 16px
+    inset: 0;
+    background: linear-gradient(270deg, rgba(24, 14, 6, 0.42) 0%, rgba(120, 86, 44, 0.08) 18%, rgba(255, 246, 224, 0.06) 62%, rgba(92, 62, 26, 0.16) 100%);
+    pointer-events: none;
+  }
+
+  /* 模拟翻页弧面受光与折痕阴影扫过 */
+  .aur-leaf-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(20, 11, 4, 0.48) 0%,
+      rgba(255, 248, 222, 0.24) 38%,
+      rgba(255, 252, 238, 0.46) 56%,
+      rgba(48, 28, 10, 0.22) 100%
     );
   }
 
-  .aur-act-book.is-opening .aur-book-sheet {
-    opacity: 0.96;
+  .aur-act-book.is-opening .aur-book-leaf {
+    opacity: 1;
   }
 
-  .aur-act-book.is-opening .aur-book-sheet.s1 {
-    transition: transform 1.85s cubic-bezier(0.22, 0.84, 0.3, 1) 0.48s, opacity 0.35s ease 0.35s;
-    transform: rotateY(-152deg) translateZ(2px);
+  .aur-act-book.is-opening .aur-book-leaf.l1 {
+    animation: aurLeafTurn1 1.45s cubic-bezier(0.32, 0.08, 0.22, 1) 0.42s forwards;
+  }
+  .aur-act-book.is-opening .aur-book-leaf.l2 {
+    animation: aurLeafTurn2 1.48s cubic-bezier(0.32, 0.08, 0.22, 1) 0.72s forwards;
+  }
+  .aur-act-book.is-opening .aur-book-leaf.l3 {
+    animation: aurLeafTurn3 1.52s cubic-bezier(0.32, 0.08, 0.22, 1) 1.04s forwards;
+  }
+  .aur-act-book.is-opening .aur-book-leaf.l4 {
+    animation: aurLeafTurn4 1.55s cubic-bezier(0.32, 0.08, 0.22, 1) 1.38s forwards;
+  }
+  .aur-act-book.is-opening .aur-book-leaf.l5 {
+    animation: aurLeafTurn5 1.58s cubic-bezier(0.32, 0.08, 0.22, 1) 1.72s forwards;
   }
 
-  .aur-act-book.is-opening .aur-book-sheet.s2 {
-    transition: transform 1.95s cubic-bezier(0.22, 0.84, 0.3, 1) 0.78s, opacity 0.35s ease 0.62s;
-    transform: rotateY(-136deg) translateZ(3px);
+  .aur-act-book.is-opening .aur-book-leaf .aur-leaf-shade {
+    animation: aurLeafSheen 1.45s ease-in-out forwards;
   }
-
-  .aur-act-book.is-opening .aur-book-sheet.s3 {
-    transition: transform 2.05s cubic-bezier(0.22, 0.84, 0.3, 1) 1.08s, opacity 0.35s ease 0.9s;
-    transform: rotateY(-118deg) translateZ(4px);
-  }
+  .aur-act-book.is-opening .aur-book-leaf.l1 .aur-leaf-shade { animation-delay: 0.42s; }
+  .aur-act-book.is-opening .aur-book-leaf.l2 .aur-leaf-shade { animation-delay: 0.72s; }
+  .aur-act-book.is-opening .aur-book-leaf.l3 .aur-leaf-shade { animation-delay: 1.04s; }
+  .aur-act-book.is-opening .aur-book-leaf.l4 .aur-leaf-shade { animation-delay: 1.38s; }
+  .aur-act-book.is-opening .aur-book-leaf.l5 .aur-leaf-shade { animation-delay: 1.72s; }
 
   .aur-book-cover-leaf {
     position: absolute;
     inset: 0;
-    transform-origin: 9% center;
+    transform-origin: 8.5% 50%;
     transform-style: preserve-3d;
-    z-index: 6;
-    transition: transform 2.15s cubic-bezier(0.22, 0.82, 0.28, 1);
+    z-index: 12;
+    transition: transform 1.65s cubic-bezier(0.24, 0.78, 0.24, 1);
   }
 
   .aur-act-book.is-reset-instant .aur-book-scene,
   .aur-act-book.is-reset-instant .aur-book-cover-leaf,
-  .aur-act-book.is-reset-instant .aur-book-sheet,
+  .aur-act-book.is-reset-instant .aur-book-leaf,
+  .aur-act-book.is-reset-instant .aur-book-sigil,
   .aur-act-book.is-reset-instant .aur-book-core-glow,
   .aur-act-book.is-reset-instant .aur-book-aura {
     transition: none !important;
+    animation: none !important;
   }
 
   .aur-book-btn:hover .aur-book-cover-leaf {
-    transform: rotateY(-10deg);
+    transform: rotateY(-15deg);
   }
 
   .aur-act-book.is-opening .aur-book-cover-leaf,
   .aur-act-book.is-opening .aur-book-btn:hover .aur-book-cover-leaf {
-    transform: rotateY(-162deg);
+    transform: rotateY(-174deg);
   }
 
   .aur-cover-front,
@@ -515,7 +648,7 @@
     height: 100%;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.72));
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.76));
     pointer-events: none;
   }
 
@@ -529,8 +662,8 @@
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(208, 228, 255, 0.34) 44%,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(208, 228, 255, 0.36) 44%,
       rgba(255, 255, 255, 0) 76%
     );
     mix-blend-mode: screen;
@@ -538,21 +671,28 @@
     animation: aurCrystalPulse 3.6s ease-in-out infinite;
   }
 
+  /* 实绘午夜星穹大理石纹银边内封面（翻开后呈现在左页底层） */
   .aur-cover-back {
     transform: rotateY(180deg);
-    inset: 2% 4% 2% 8%;
+    inset: 1.5% 2.6% 1.5% 6.8%;
     border-radius: 10px 3px 3px 10px;
-    background: radial-gradient(circle at 50% 50%, #171c2b 0%, #0d1019 68%, #090b12 100%);
-    border: 2px solid #2e364a;
-    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.8), inset -10px 0 20px rgba(0, 0, 0, 0.55);
+    background-color: #0e1424;
+    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-cover-inner.webp');
+    background-size: 100% 100%;
+    background-position: center;
+    box-shadow:
+      inset -18px 0 28px rgba(4, 7, 14, 0.72),
+      inset 0 0 18px rgba(6, 10, 20, 0.46),
+      -8px 12px 28px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
   }
 
   .aur-cover-back::after {
     content: "";
     position: absolute;
-    inset: 14px;
-    border: 1px solid rgba(188, 202, 228, 0.28);
-    border-radius: 6px;
+    inset: 0;
+    background: linear-gradient(270deg, rgba(6, 9, 18, 0.56) 0%, transparent 18%, transparent 100%);
+    pointer-events: none;
   }
 
   .aur-book-hint {
@@ -561,8 +701,8 @@
     font-family: var(--aur-open-serif);
     font-size: clamp(13px, 1.5vw, 15px);
     letter-spacing: 0.24em;
-    color: rgba(226, 234, 248, 0.78);
-    text-shadow: 0 0 14px rgba(206, 224, 255, 0.35);
+    color: rgba(226, 234, 248, 0.8);
+    text-shadow: 0 0 14px rgba(206, 224, 255, 0.38);
     animation: aurSacredBreath 3.8s ease-in-out infinite;
     transition: opacity 0.45s ease, transform 0.45s ease;
   }
@@ -911,18 +1051,20 @@
   .aur-mode-tab {
     position: relative;
     text-align: left;
-    padding: 8px 14px 9px;
-    border-radius: 6px 6px 2px 2px;
-    border: 1px solid rgba(196, 158, 102, 0.28);
-    border-bottom-color: rgba(196, 158, 102, 0.16);
-    background: linear-gradient(180deg, rgba(48, 34, 22, 0.88) 0%, rgba(30, 21, 14, 0.94) 100%);
-    color: #d6c3a4;
+    padding: 9px 15px 10px;
+    border-radius: 7px 7px 2px 2px;
+    border: 1.5px solid rgba(196, 154, 92, 0.34);
+    border-bottom-color: rgba(140, 96, 46, 0.28);
+    background:
+      linear-gradient(180deg, rgba(64, 42, 24, 0.92) 0%, rgba(36, 23, 13, 0.96) 60%, rgba(24, 15, 9, 0.98) 100%);
+    color: #dbc6a2;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    box-shadow: inset 0 1px 0 rgba(248, 214, 150, 0.2), 0 -2px 10px rgba(0, 0, 0, 0.38);
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
   }
 
   .aur-st-shell.is-mobile .aur-mode-tab {
@@ -933,18 +1075,23 @@
 
   .aur-mode-tab:hover,
   .aur-mode-tab:focus-visible {
-    border-color: rgba(226, 188, 128, 0.56);
-    color: #f6e7cc;
-    background: linear-gradient(180deg, rgba(66, 46, 28, 0.92) 0%, rgba(42, 29, 18, 0.96) 100%);
+    border-color: rgba(232, 194, 130, 0.62);
+    color: #fbf0da;
+    background: linear-gradient(180deg, rgba(84, 56, 32, 0.94) 0%, rgba(48, 31, 18, 0.97) 100%);
     outline: none;
   }
 
   .aur-mode-tab[aria-selected="true"] {
-    background: linear-gradient(180deg, #ecd8b1 0%, #dfc28e 100%);
-    border-color: #9f713a;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255, 250, 236, 0.72) 0%, transparent 72%),
+      linear-gradient(180deg, #f0ddb8 0%, #dfc18a 100%);
+    border-color: #9b6c32;
     color: var(--aur-paper-ink);
-    box-shadow: 0 -2px 14px rgba(127, 34, 36, 0.24), inset 0 1px 0 rgba(255, 250, 236, 0.72);
-    transform: translateY(-1px);
+    box-shadow:
+      0 -4px 16px rgba(127, 34, 36, 0.28),
+      inset 0 1px 0 rgba(255, 252, 242, 0.86),
+      inset 0 0 0 1px rgba(138, 92, 42, 0.24);
+    transform: translateY(-2px);
   }
 
   .aur-mode-tab[aria-selected="true"]::after {
@@ -1052,27 +1199,93 @@
     padding: 0 2px 6px 0;
   }
 
-  /* 底层叠纸阴影层，制造真实古卷册页厚度 */
+  /* 底层叠纸阴影层（复用真实羊皮纸毛边外廓，制造厚重手稿纸叠质感） */
   .aur-deck-under {
     position: absolute;
-    inset: 6px 0 0 8px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #caa975 0%, #a8834d 100%);
-    opacity: 0.42;
-    transform: rotate(0.45deg);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56);
+    inset: 6px -2px -2px 9px;
+    border-radius: 3px;
+    background:
+      linear-gradient(180deg, #d7bc8e 0%, #be9b64 52%, #9f7a44 100%);
+    opacity: 0.74;
+    transform: rotate(0.65deg);
+    box-shadow:
+      inset 0 0 18px rgba(72, 42, 16, 0.42),
+      0 14px 28px rgba(0, 0, 0, 0.64);
+    border: 1px solid rgba(94, 58, 22, 0.45);
     pointer-events: none;
     z-index: 0;
   }
 
   .aur-deck-under.is-back2 {
-    inset: 11px -4px -5px 13px;
-    opacity: 0.24;
-    transform: rotate(0.95deg);
+    inset: 12px -6px -7px 14px;
+    opacity: 0.48;
+    transform: rotate(1.35deg);
+    background: linear-gradient(180deg, #b8945e 0%, #8d6836 100%);
   }
 
-  .aur-st-shell.is-mobile .aur-deck-under {
+  /* 学者书案实绘铜角扣与羽毛笔/火漆摆件（纯装饰，桌面与窄栏可见） */
+  .aur-desk-clasp {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.82;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+  }
+  .aur-desk-clasp.is-br { right: -16px; bottom: -12px; }
+  .aur-desk-clasp.is-bl { left: -16px; bottom: -12px; transform: scaleX(-1); }
+
+  .aur-desk-quill {
+    position: absolute;
+    right: -24px;
+    bottom: 6px;
+    width: 96px;
+    height: auto;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0.94;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+  }
+
+  /* 手稿右上悬挂真实织锦红丝带书签 */
+  .aur-folio-ribbon {
+    position: absolute;
+    top: -10px;
+    right: 42px;
+    width: 34px;
+    height: auto;
+    z-index: 8;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(34, 12, 6, 0.56));
+  }
+
+  .aur-st-shell.is-narrow .aur-desk-quill,
+  .aur-st-shell.is-narrow .aur-desk-clasp {
     display: none;
+  }
+
+  .aur-st-shell.is-mobile .aur-deck-under,
+  .aur-st-shell.is-mobile .aur-desk-quill,
+  .aur-st-shell.is-mobile .aur-desk-clasp {
+    display: none;
+  }
+
+  .aur-st-shell.is-mobile .aur-folio-ribbon {
+    right: 18px;
+    top: -7px;
+    width: 24px;
+  }
+
+  /* 实绘手稿花体分隔纹饰 */
+  .aur-manuscript-divider {
+    display: block;
+    width: min(290px, 68%);
+    height: auto;
+    margin: -4px auto 2px;
+    opacity: 0.88;
+    filter: sepia(0.24) contrast(1.06) drop-shadow(0 1px 1px rgba(255, 248, 232, 0.45));
+    pointer-events: none;
   }
 
   /* 真实老化羊皮纸九宫格主卷（不拉伸四角花纹与双线内框） */
@@ -1189,7 +1402,7 @@
     animation: aurSlideInBottomLeft 0.52s cubic-bezier(0.16, 0.88, 0.26, 1) forwards;
   }
 
-  /* 主卷内文安全区（避开烧灼毛边与四角蔓草花纹） */
+  /* 主卷内文安全区（叠加纸纹细纤维、边缘暖烛老化晕染与古典双墨线手稿装帧） */
   .aur-folio-inner {
     position: relative;
     z-index: 1;
@@ -1198,6 +1411,37 @@
     flex-direction: column;
     gap: 14px;
     min-height: 510px;
+  }
+
+  /* 纸面微纤维 + 古书页暖褐晕边 + 淡淡手写底格线（增强手稿真实纸感，绝不遮字） */
+  .aur-folio-inner::before {
+    content: "";
+    position: absolute;
+    inset: 18px 22px 20px;
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid rgba(108, 68, 30, 0.22);
+    outline: 1px solid rgba(108, 68, 30, 0.11);
+    outline-offset: -4px;
+    background-image:
+      radial-gradient(ellipse 84% 78% at 50% 42%, rgba(255, 250, 234, 0.34) 0%, rgba(214, 180, 126, 0.08) 62%, rgba(112, 68, 28, 0.16) 100%),
+      radial-gradient(circle at 14% 22%, rgba(128, 82, 34, 0.075) 0%, transparent 26%),
+      radial-gradient(circle at 86% 78%, rgba(118, 72, 28, 0.085) 0%, transparent 30%),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 27px,
+        rgba(116, 76, 36, 0.042) 27px,
+        rgba(116, 76, 36, 0.042) 28px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(104, 66, 26, 0.018) 0px,
+        rgba(104, 66, 26, 0.018) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+    border-radius: 2px;
   }
 
   .aur-st-shell.is-narrow .aur-folio-inner {
@@ -1348,16 +1592,44 @@
     z-index: 1;
   }
 
-  /* 手稿模块区块（去生硬白框，改为羊皮纸墨线章节排版） */
+  /* 手稿模块区块（真实手抄册页墨线章节框：四角墨钉、淡暖晕染、去生硬现代卡片感） */
   .aur-section {
-    background: var(--aur-paper-wash);
-    border: 1px solid rgba(112, 74, 36, 0.22);
-    border-radius: 4px;
-    padding: 13px 15px;
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(255, 250, 235, 0.24) 0%, rgba(140, 92, 42, 0.055) 100%);
+    border: 1px solid rgba(108, 68, 30, 0.3);
+    border-radius: 2px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
     gap: 11px;
-    box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.36);
+    box-shadow:
+      inset 0 0 0 3px rgba(246, 233, 200, 0.26),
+      inset 0 0 0 4px rgba(108, 68, 30, 0.12),
+      0 2px 6px rgba(74, 42, 14, 0.06);
+  }
+
+  .aur-section::before,
+  .aur-section::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    border-color: rgba(127, 34, 36, 0.45);
+    border-style: solid;
+  }
+
+  .aur-section::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+
+  .aur-section::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 1.5px 1.5px 0;
   }
 
   .aur-st-shell.is-mobile .aur-section {
@@ -1452,26 +1724,39 @@
   .aur-textarea {
     width: 100%;
     min-width: 0;
-    font-family: var(--aur-open-ui);
+    font-family: var(--aur-open-serif);
     font-size: 13.5px;
     color: var(--aur-paper-ink);
-    background: rgba(255, 250, 237, 0.56);
-    border: 1px solid rgba(112, 74, 36, 0.36);
-    border-bottom: 1.5px solid rgba(98, 60, 24, 0.52);
-    border-radius: 3px;
+    background:
+      linear-gradient(180deg, rgba(255, 250, 234, 0.32) 0%, rgba(250, 241, 218, 0.52) 100%);
+    border: 1px solid rgba(112, 74, 36, 0.24);
+    border-bottom: 1.5px solid rgba(92, 54, 22, 0.62);
+    border-radius: 2px;
     padding: 7px 10px;
+    box-shadow: inset 0 1px 3px rgba(82, 48, 18, 0.08);
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-  }
-
-  .aur-input::placeholder,
-  .aur-textarea::placeholder {
-    color: rgba(110, 78, 46, 0.62);
   }
 
   .aur-textarea {
     resize: vertical;
     min-height: 76px;
-    line-height: 1.65;
+    line-height: 1.75;
+    background-image:
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 22.5px,
+        rgba(116, 76, 36, 0.11) 22.5px,
+        rgba(116, 76, 36, 0.11) 23.5px
+      ),
+      linear-gradient(180deg, rgba(255, 250, 234, 0.34) 0%, rgba(250, 241, 218, 0.56) 100%);
+    background-attachment: local;
+  }
+
+  .aur-input::placeholder,
+  .aur-textarea::placeholder {
+    color: rgba(110, 78, 46, 0.62);
+    font-style: italic;
   }
 
   .aur-input:focus,
@@ -2296,6 +2581,338 @@
     100% { opacity: 0; }
   }
 
+  /* ===== 魔法书 5 页柔韧翻页关键帧（模拟拱曲扬起 -> 过中线反光 -> 轻落左叠） ===== */
+  @keyframes aurLeafTurn1 {
+    0% { transform: rotateY(0deg) translateZ(1px) skewY(0deg); }
+    18% { transform: rotateY(-24deg) translateZ(6px) skewY(-2.4deg); }
+    52% { transform: rotateY(-98deg) translateZ(14px) skewY(-3.2deg); }
+    84% { transform: rotateY(-160deg) translateZ(5px) skewY(-1deg); }
+    100% { transform: rotateY(-171deg) translateZ(-2px) skewY(0deg); }
+  }
+  @keyframes aurLeafTurn2 {
+    0% { transform: rotateY(0deg) translateZ(0px) skewY(0deg); }
+    18% { transform: rotateY(-22deg) translateZ(6px) skewY(-2.4deg); }
+    52% { transform: rotateY(-95deg) translateZ(14px) skewY(-3.1deg); }
+    84% { transform: rotateY(-157deg) translateZ(6px) skewY(-1deg); }
+    100% { transform: rotateY(-168deg) translateZ(-1px) skewY(0deg); }
+  }
+  @keyframes aurLeafTurn3 {
+    0% { transform: rotateY(0deg) translateZ(-1px) skewY(0deg); }
+    18% { transform: rotateY(-20deg) translateZ(6px) skewY(-2.3deg); }
+    52% { transform: rotateY(-92deg) translateZ(13px) skewY(-3deg); }
+    84% { transform: rotateY(-153deg) translateZ(6px) skewY(-0.9deg); }
+    100% { transform: rotateY(-165deg) translateZ(0px) skewY(0deg); }
+  }
+  @keyframes aurLeafTurn4 {
+    0% { transform: rotateY(0deg) translateZ(-2px) skewY(0deg); }
+    18% { transform: rotateY(-19deg) translateZ(6px) skewY(-2.2deg); }
+    52% { transform: rotateY(-88deg) translateZ(13px) skewY(-2.9deg); }
+    84% { transform: rotateY(-148deg) translateZ(6px) skewY(-0.8deg); }
+    100% { transform: rotateY(-161deg) translateZ(1px) skewY(0deg); }
+  }
+  @keyframes aurLeafTurn5 {
+    0% { transform: rotateY(0deg) translateZ(-3px) skewY(0deg); }
+    18% { transform: rotateY(-18deg) translateZ(6px) skewY(-2.1deg); }
+    52% { transform: rotateY(-84deg) translateZ(12px) skewY(-2.8deg); }
+    84% { transform: rotateY(-140deg) translateZ(6px) skewY(-0.8deg); }
+    100% { transform: rotateY(-154deg) translateZ(2px) skewY(0deg); }
+  }
+  @keyframes aurLeafSheen {
+    0% { opacity: 0; }
+    35% { opacity: 0.72; }
+    55% { opacity: 0.92; }
+    85% { opacity: 0.28; }
+    100% { opacity: 0; }
+  }
+
+  /* =========================================================
+     出身地交互式可视化世界地图（复用悬浮球同源 4K 海图 + 12 建筑图章）
+     ========================================================= */
+  .aur-origin-map-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1.5px solid rgba(108, 68, 30, 0.48);
+    border-radius: 3px;
+    padding: 8px;
+    background:
+      linear-gradient(180deg, rgba(42, 26, 15, 0.92) 0%, rgba(26, 16, 9, 0.96) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(212, 172, 108, 0.25),
+      0 6px 18px rgba(46, 24, 8, 0.28);
+  }
+
+  .aur-origin-map-wrap.is-expanded {
+    position: fixed;
+    inset: 14px;
+    z-index: 95;
+    padding: 12px;
+    box-shadow: 0 24px 68px rgba(0, 0, 0, 0.88), 0 0 0 9999px rgba(8, 5, 3, 0.76);
+  }
+
+  .aur-origin-map-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    color: #f3e4c5;
+    font-family: var(--aur-open-serif);
+    font-size: 12px;
+  }
+
+  .aur-origin-map-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: #f7e6c4;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .aur-origin-map-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d84b4e;
+    box-shadow: 0 0 8px rgba(232, 92, 96, 0.85);
+    flex-shrink: 0;
+  }
+
+  .aur-origin-map-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .aur-omap-btn {
+    height: 25px;
+    padding: 0 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(208, 168, 102, 0.42);
+    background: linear-gradient(180deg, rgba(72, 46, 25, 0.9) 0%, rgba(40, 24, 13, 0.96) 100%);
+    color: #f2dfbc;
+    font-family: var(--aur-open-serif);
+    font-size: 11.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+  }
+
+  .aur-omap-btn:hover,
+  .aur-omap-btn:focus-visible,
+  .aur-omap-btn[aria-pressed="true"] {
+    border-color: #f4d38a;
+    background: linear-gradient(180deg, #8b2b2e 0%, #61191b 100%);
+    color: #fff9ec;
+    outline: none;
+  }
+
+  .aur-omap-zoom-readout {
+    min-width: 40px;
+    text-align: center;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #dfc392;
+  }
+
+  .aur-origin-map-viewport {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #17120d;
+    border: 1px solid rgba(196, 158, 98, 0.36);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .aur-origin-map-wrap.is-expanded .aur-origin-map-viewport {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 340px;
+  }
+
+  .aur-st-shell.is-mobile .aur-origin-map-viewport {
+    height: 230px;
+  }
+
+  .aur-origin-map-viewport[data-panning="true"] {
+    cursor: grabbing;
+  }
+
+  .aur-origin-map-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .aur-origin-map-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .aur-origin-map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .aur-origin-map-pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .aur-omap-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: opacity 0.18s ease, transform 0.16s ease;
+  }
+
+  .aur-omap-pin:hover,
+  .aur-omap-pin:focus-visible {
+    z-index: 30;
+    transform: translate(-50%, -50%) scale(1.1);
+    outline: none;
+  }
+
+  .aur-omap-pin[data-hidden="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .aur-omap-pin[data-dimmed="true"] {
+    opacity: 0.42;
+  }
+
+  .aur-omap-pin[data-selected="true"] {
+    z-index: 25;
+  }
+
+  .aur-omap-icon {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+  }
+
+  .aur-omap-pin.is-loc .aur-omap-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .aur-omap-pin[data-selected="true"] .aur-omap-icon {
+    filter: drop-shadow(0 0 6px rgba(255, 224, 128, 0.95)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
+  }
+
+  .aur-omap-label {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(24, 15, 8, 0.88);
+    border: 1px solid rgba(212, 174, 108, 0.56);
+    color: #f7e9cc;
+    font-family: var(--aur-open-serif);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #000;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.56);
+  }
+
+  .aur-omap-pin.is-loc .aur-omap-label {
+    font-size: 10.5px;
+    padding: 1px 5px;
+    background: rgba(30, 19, 11, 0.9);
+  }
+
+  .aur-omap-pin[data-selected="true"] .aur-omap-label {
+    background: linear-gradient(180deg, #992a2d 0%, #631618 100%);
+    border-color: #ffe29e;
+    color: #fff9eb;
+    box-shadow: 0 0 10px rgba(204, 62, 66, 0.65);
+  }
+
+  .aur-origin-map-lore {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 2px;
+    background: rgba(244, 230, 198, 0.94);
+    border: 1px solid rgba(128, 86, 40, 0.44);
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-origin-map-lore-crest {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(58, 30, 10, 0.35));
+  }
+
+  .aur-origin-map-lore-body {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .aur-origin-map-lore-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .aur-origin-map-lore-title {
+    font-family: var(--aur-open-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--aur-wax-deep);
+  }
+
+  .aur-origin-map-lore-meta {
+    font-size: 11px;
+    color: var(--aur-paper-ink-muted);
+  }
+
+  .aur-origin-map-lore-desc {
+    font-size: 11.5px;
+    line-height: 1.48;
+    color: var(--aur-paper-ink-soft);
+  }
+
   @media (max-width: 720px) {
     .aur-grid-4,
     .aur-card-grid {
@@ -2415,10 +3032,12 @@
     }
 
     .aur-book-cover-leaf,
-    .aur-book-sheet,
+    .aur-book-leaf,
+    .aur-book-sigil,
     .aur-book-scene,
     .aur-whiteout {
       transition-duration: 0.25s !important;
+      animation-duration: 0.25s !important;
     }
   }
 
@@ -2443,18 +3062,49 @@
       <!-- 跳过演出按钮（仅第一/二幕显示） -->
       <button type="button" class="aur-skip-btn" id="aurSkipBtn">跳过开场</button>
 
-      <!-- 第一幕：典籍封面与缓慢羊皮纸翻页白蝶 -->
+      <!-- 第一幕：真实 3D 魔法典籍（厚书脊/金边书口 + 午夜星穹实绘内封 + 5 张双面柔韧实绘翻页 + 升腾魔纹星环 + 白蝶） -->
       <div class="aur-act aur-act-book is-active" id="aurActBook" aria-hidden="false">
         <div class="aur-book-aura" aria-hidden="true"></div>
         <div class="aur-book-scene" id="aurBookScene">
           <button type="button" class="aur-book-btn" id="aurBookBtn" aria-label="点击翻开奥瑞利安典籍">
             <span class="aur-book-shadow" aria-hidden="true"></span>
             <span class="aur-book-body" aria-hidden="true">
+              <span class="aur-book-backboard"></span>
+              <span class="aur-book-spine"></span>
+              <span class="aur-book-thickness"></span>
               <span class="aur-book-base"></span>
               <span class="aur-book-core-glow"></span>
-              <span class="aur-book-sheet s1"></span>
-              <span class="aur-book-sheet s2"></span>
-              <span class="aur-book-sheet s3"></span>
+              <span class="aur-book-sigil">
+                <svg viewBox="0 0 220 220" width="100%" height="100%" fill="none">
+                  <circle cx="110" cy="110" r="98" stroke="rgba(255,244,202,0.85)" stroke-width="1.3" stroke-dasharray="6 4" />
+                  <circle cx="110" cy="110" r="82" stroke="rgba(218,236,255,0.72)" stroke-width="1" />
+                  <circle cx="110" cy="110" r="56" stroke="rgba(255,236,184,0.68)" stroke-width="1" stroke-dasharray="3 5" />
+                  <polygon points="110,16 131,82 198,82 144,122 164,188 110,148 56,188 76,122 22,82 89,82" stroke="rgba(255,246,210,0.72)" stroke-width="1.1" fill="rgba(255,248,224,0.06)" />
+                  <polygon points="110,30 179,150 41,150" stroke="rgba(204,228,255,0.58)" stroke-width="0.9" fill="none" />
+                  <polygon points="110,190 41,70 179,70" stroke="rgba(204,228,255,0.58)" stroke-width="0.9" fill="none" />
+                  <circle cx="110" cy="110" r="14" stroke="rgba(255,250,228,0.9)" stroke-width="1.4" fill="rgba(255,252,238,0.16)" />
+                </svg>
+              </span>
+              <span class="aur-book-leaf l1">
+                <span class="aur-leaf-face aur-leaf-front is-starlight"><span class="aur-leaf-shade"></span></span>
+                <span class="aur-leaf-face aur-leaf-back is-arcane"></span>
+              </span>
+              <span class="aur-book-leaf l2">
+                <span class="aur-leaf-face aur-leaf-front is-arcane"><span class="aur-leaf-shade"></span></span>
+                <span class="aur-leaf-face aur-leaf-back is-starlight"></span>
+              </span>
+              <span class="aur-book-leaf l3">
+                <span class="aur-leaf-face aur-leaf-front is-starlight"><span class="aur-leaf-shade"></span></span>
+                <span class="aur-leaf-face aur-leaf-back is-arcane"></span>
+              </span>
+              <span class="aur-book-leaf l4">
+                <span class="aur-leaf-face aur-leaf-front is-arcane"><span class="aur-leaf-shade"></span></span>
+                <span class="aur-leaf-face aur-leaf-back is-starlight"></span>
+              </span>
+              <span class="aur-book-leaf l5">
+                <span class="aur-leaf-face aur-leaf-front is-starlight"><span class="aur-leaf-shade"></span></span>
+                <span class="aur-leaf-face aur-leaf-back is-arcane"></span>
+              </span>
               <span class="aur-book-cover-leaf">
                 <span class="aur-cover-front">
                   <img
@@ -2535,8 +3185,12 @@
         <div class="aur-folio-deck" id="aurFolioDeck">
           <div class="aur-deck-under is-back2" aria-hidden="true"></div>
           <div class="aur-deck-under" aria-hidden="true"></div>
+          <img class="aur-desk-clasp is-bl" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-clasp.webp" alt="" aria-hidden="true" />
+          <img class="aur-desk-clasp is-br" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-clasp.webp" alt="" aria-hidden="true" />
+          <img class="aur-desk-quill" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-quill-seal.webp" alt="" aria-hidden="true" />
 
           <div class="aur-parchment-sheet" id="aurParchmentSheet">
+            <img class="aur-folio-ribbon" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-ribbon.webp" alt="" aria-hidden="true" />
             <div class="aur-under-shadow" id="aurUnderShadow" aria-hidden="true"></div>
             <div class="aur-folio-inner" id="aurFolioInner">
               <header class="aur-folio-head">
@@ -2548,6 +3202,7 @@
                 </div>
                 <span class="aur-folio-counter" id="aurPageCounter" aria-live="polite">第 I / IV 页</span>
               </header>
+              <img class="aur-manuscript-divider" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-divider.webp" alt="" aria-hidden="true" />
 
               <!-- 模块分页书签条 -->
               <nav class="aur-page-stepper" id="aurPageStepper" aria-label="手稿分页导航"></nav>
@@ -2646,6 +3301,1102 @@
     </div>
   </div>
 
+<script>
+/**
+ * 奥瑞利安大陆 · 世界地图校准坐标与风貌真相源
+ *
+ * 坐标系：基于 2560x1440（16:9，4856x2732 4K+ 拼合原图等比压制）的百分比坐标（x: 0~100, y: 0~100）。
+ * 所有坐标均对照 cards/aurelian/assets/ui/world-map.webp 实图地形逐一校准。
+ * 严守防剧透红线：东南远海雾区默认不暴露遗忘灰雾岛真相，仅保留海员雾海传闻。
+ */
+(() => {
+  'use strict';
+
+  const REGIONS = [
+    {
+      id: 'WB-05',
+      name: '奥斯兰王国',
+      shortName: '奥斯兰',
+      direction: '中西部麦浪平原',
+      faction: '奥斯兰王室 / 银盾骑士团',
+      climate: '四季分明 · 地脉平稳',
+      x: 35.8,
+      y: 55.6,
+      zoom: 2.05,
+      accent: '#d8b464',
+      icon: 'royal-castle',
+      summary: '盘踞大陆中西部连片麦浪平原与丘陵带，地脉温和平稳，农耕兴盛，正面扼守西北失魔裂谷南下的陆路豁口。',
+      traits: ['麦浪沃土', '银盾防线', '纯魔农耕'],
+      aliases: ['奥斯兰', '奥斯兰平原'],
+    },
+    {
+      id: 'WB-06',
+      name: '布兰德帝国',
+      shortName: '布兰德',
+      direction: '中北部寒林高地',
+      faction: '布兰德帝国军政体系',
+      climate: '长冬苦寒 · 硬矿丰富',
+      x: 45.2,
+      y: 29.8,
+      zoom: 2.1,
+      accent: '#98a9b8',
+      icon: 'iron-citadel',
+      summary: '坐落北境高地与针叶冻土边缘，紧邻失魔裂谷东侧与霜冠冰原南缘。农产贫瘠而军工强盛，城镇普遍实行魔晶配给与军团合击体制。',
+      traits: ['军团合击', '魔晶配给', '寒林高地'],
+      aliases: ['布兰德', '布兰德高地', '北境高地'],
+    },
+    {
+      id: 'WB-07',
+      name: '维斯塔法域',
+      shortName: '维斯塔',
+      direction: '中东部镜湖丘陵',
+      faction: '七塔议会 / 星穹总院',
+      climate: '温润清朗 · 魔泉充沛',
+      x: 56.5,
+      y: 54.4,
+      zoom: 2.2,
+      accent: '#6cc4e8',
+      icon: 'arcane-tower',
+      summary: '环绕大陆中部偏东的澄澈大湖与缓丘展开，地脉丰沛清澈，是全大陆魔法理论、高阶法阵工艺与学院试验风气最盛之地。',
+      traits: ['七塔学阀', '镜湖魔泉', '法阵工艺'],
+      aliases: ['维斯塔', '维斯塔大湖', '镜湖'],
+    },
+    {
+      id: 'WB-08',
+      name: '洛伦圣城',
+      shortName: '洛伦圣城',
+      direction: '中交界白石高地',
+      faction: '诸神教会（独立中立圣城邦）',
+      climate: '清朗温和 · 光属性地脉',
+      x: 50.8,
+      y: 64.2,
+      zoom: 2.35,
+      accent: '#f4e3b8',
+      icon: 'cathedral',
+      summary: '坐落在奥斯兰、维斯塔与梅尔维交界的白石台地上，全城以洁白石材筑就，是诸神教会总部与低级神明最常降世示谕的圣地。',
+      traits: ['中立圣邦', '光脉祈灯', '朝圣枢纽'],
+      aliases: ['洛伦', '洛伦白石高地', '圣城'],
+    },
+    {
+      id: 'WB-09',
+      name: '梅尔维自由同盟',
+      shortName: '梅尔维 / 晶海',
+      direction: '中南河谷至西南荒漠',
+      faction: '自治城邦 / 商会 / 冒险者总公会',
+      climate: '北温南酷热 · 烈阳晶矿',
+      x: 37.2,
+      y: 77.2,
+      zoom: 1.95,
+      accent: '#e8a954',
+      icon: 'oasis-palace',
+      summary: '北起中南肥沃河谷商道、西南延伸至流金晶海荒漠，不设君主而以强制灵识契约共治。绿洲靠折光结界聚水，沙海深处蕴藏烈阳魔晶矿。',
+      traits: ['契约共治', '流金晶海', '冒险总公会'],
+      aliases: ['梅尔维', '流金晶海', '流金晶海荒漠', '晶海荒漠'],
+    },
+    {
+      id: 'WB-10',
+      name: '霜冠冰原',
+      shortName: '霜冠冰原',
+      direction: '极北永冬冰原',
+      faction: '极北兽人部族联盟',
+      climate: '极寒永冬 · 恒光极幕',
+      x: 52.2,
+      y: 13.4,
+      zoom: 2.0,
+      accent: '#a9e2f5',
+      icon: 'ice-dome',
+      summary: '铺展在大陆极北寒带，常年覆雪结冰，高空悬垂冰光魔力凝成的恒光极幕。兽人部族依火脉温泉与背风冰谷筑冰晶穹屋过冬。',
+      traits: ['恒光极幕', '火脉温泉', '兽人部族'],
+      aliases: ['极北冰原', '冰原'],
+    },
+    {
+      id: 'WB-11',
+      name: '炉心山脊',
+      shortName: '炉心山脊',
+      direction: '西部火山脊脉',
+      faction: '炉心矮人铸炉氏族',
+      climate: '表寒腹炽 · 火土活地脉',
+      x: 18.2,
+      y: 54.6,
+      zoom: 2.15,
+      accent: '#e07a47',
+      icon: 'dwarf-forge',
+      summary: '纵贯大陆西部的险峻火山山脉，山表风雪严寒，山腹贯通炽热火土双地脉。矮人沿溶洞筑起层叠地下熔炉城邦，精于兵器与阵核锻造。',
+      traits: ['地下熔炉', '火土双脉', '魔轨货运'],
+      aliases: ['炉心', '矮人山脉'],
+    },
+    {
+      id: 'WB-12',
+      name: '苍穹古林',
+      shortName: '苍穹古林',
+      direction: '东部万米巨树林海',
+      faction: '精灵长老议会 / 林栖亚人',
+      climate: '湿热多雾 · 生命魔力最浓',
+      x: 78.8,
+      y: 45.2,
+      zoom: 2.0,
+      accent: '#76c47e',
+      icon: 'world-tree',
+      summary: '覆满大陆东部温热带山地与雾谷，生命属性魔力全大陆居首。万米星冠巨树矗立林海中央，夜间林谷飘浮柔和蓝绿荧光魔孢。',
+      traits: ['万米巨树', '生命魔脉', '荧光魔孢'],
+      aliases: ['古林', '精灵森林'],
+    },
+    {
+      id: 'WB-13',
+      name: '汐歌海湾',
+      shortName: '汐歌海湾',
+      direction: '东南暖海群岛',
+      faction: '海邦同盟 / 海裔氏族',
+      climate: '暖海季风 · 周期魔力潮汐',
+      x: 74.5,
+      y: 78.6,
+      zoom: 2.1,
+      accent: '#59c7c2',
+      icon: 'floating-port',
+      summary: '分布于大陆东南暖海群岛与风暴海峡间，受海底地脉牵引形成周期性魔力潮汐。浮岛母港随潮升降，外缘深海蕴藏高品深海魔珠。',
+      traits: ['魔力潮汐', '随潮浮港', '深海魔珠'],
+      aliases: ['汐歌群岛', '东南群岛'],
+    },
+    {
+      id: 'WB-14',
+      name: '失魔裂谷',
+      shortName: '失魔裂谷',
+      direction: '西北绝境边疆',
+      faction: '魔族势力 / 黑曜王庭',
+      climate: '魔砂肆虐 · 游走枯魔死域',
+      x: 21.8,
+      y: 26.8,
+      zoom: 2.05,
+      accent: '#c0717a',
+      icon: 'dark-citadel',
+      summary: '横亘西北尽头的断裂灰暗峡谷，地脉扭曲破碎，无规律游走着抽空环境魔力的枯魔死域，是全大陆最凶险的绝境边疆。',
+      traits: ['枯魔死域', '魔族王庭', '极危边疆'],
+      aliases: ['裂谷', '魔族领地'],
+    },
+  ];
+
+  // 全部 37 处 LOC- 地标（对照 world-map.webp 实图地形逐一校准）
+  const LOCATIONS = [
+    // WB-05 奥斯兰王国 (4)
+    {
+      id: 'LOC-05a',
+      regionId: 'WB-05',
+      name: '白狮王城',
+      kind: 'capital',
+      x: 34.2,
+      y: 52.6,
+      tags: ['王都', '银盾总署', '商路枢纽'],
+      summary: '坐落在奥斯兰腹地平原中央的河路交汇处，外围筑有刻满守护铭纹的白石城墙。王宫与银盾骑士团总署居于城心高台，夜间全城以光晶柱照亮。',
+      neighbors: ['LOC-05c', 'LOC-05d', 'LOC-11b', 'LOC-08a', 'LOC-09a'],
+    },
+    {
+      id: 'LOC-05b',
+      regionId: 'WB-05',
+      name: '断矛要塞',
+      kind: 'fortress',
+      x: 29.8,
+      y: 40.2,
+      tags: ['北境关隘', '聚能炮阵', '战备戒严'],
+      summary: '扼守奥斯兰西北边境山口与失魔裂谷南下主豁口，城垛密布重型聚能炮阵与警戒结界，由驭能与炼构法师昼夜轮值守备。',
+      neighbors: ['LOC-05c', 'LOC-14a'],
+    },
+    {
+      id: 'LOC-05c',
+      regionId: 'WB-05',
+      name: '灰麦镇',
+      kind: 'trade',
+      x: 31.4,
+      y: 46.5,
+      tags: ['官道驿镇', '银灰魔麦', '民风朴实'],
+      summary: '位于白狮王城通往西北边境官道中段，四周铺设低阶丰饶法阵的平坦麦田抽穗时泛着淡银灰光，是旅人与北行商队常用的落脚驿镇。',
+      neighbors: ['LOC-05a', 'LOC-05b', 'LOC-05d'],
+    },
+    {
+      id: 'LOC-05d',
+      regionId: 'WB-05',
+      name: '旧盾公墓原',
+      kind: 'wild',
+      x: 37.8,
+      y: 46.2,
+      tags: ['古战场坡', '骑士陵原', '朔月银辉'],
+      summary: '绵延于白狮王城东北丘陵荒坡，埋葬历代抗魔阵亡的体魔骑士。残破附魔兵刃与体魔气息沉淀土石，阴雨朔月之夜常浮现微弱银白荧光。',
+      neighbors: ['LOC-05a', 'LOC-05c', 'LOC-07c'],
+    },
+
+    // WB-06 布兰德帝国 (4)
+    {
+      id: 'LOC-06a',
+      regionId: 'WB-06',
+      name: '铁棘帝都',
+      kind: 'capital',
+      x: 45.6,
+      y: 31.8,
+      tags: ['帝都', '阶梯要塞', '储能尖塔'],
+      summary: '沿中北部山地咽喉修筑的黑灰巨石阶梯都城，矗立多座军用储能晶石充能尖塔，街区规划方正严整，巡逻军团纪律森严。',
+      neighbors: ['LOC-06b', 'LOC-06c', 'LOC-06d', 'LOC-07d'],
+    },
+    {
+      id: 'LOC-06b',
+      regionId: 'WB-06',
+      name: '霜牙关',
+      kind: 'fortress',
+      x: 49.5,
+      y: 21.8,
+      tags: ['极北雄关', '冻石双墙', '合击基座'],
+      summary: '楔在布兰德极北山口、紧贴霜冠冰原南缘的双层冻石雄关。关墙终年覆雪，高塔燃有火脉晶炉驱寒，沿墙密布军团合击法阵导流基座。',
+      neighbors: ['LOC-06a', 'LOC-10d', 'LOC-10a'],
+    },
+    {
+      id: 'LOC-06c',
+      regionId: 'WB-06',
+      name: '熔钢堡',
+      kind: 'forge',
+      x: 39.2,
+      y: 32.8,
+      tags: ['军工重镇', '合击演训', '炼构工坊'],
+      summary: '盘踞铁棘帝都西侧冷风高原，汇聚帝国最大规模的标准化炼构工坊与合击法阵演训场，终日回荡操练号令与铭纹批量刻录轰鸣。',
+      neighbors: ['LOC-06a', 'LOC-06d'],
+    },
+    {
+      id: 'LOC-06d',
+      regionId: 'WB-06',
+      name: '灰桦配给镇',
+      kind: 'trade',
+      x: 42.4,
+      y: 24.4,
+      tags: ['林谷边镇', '配给钟塔', '伐木转运'],
+      summary: '深藏北境针叶与白桦林交错的山谷中，以伐木和魔晶转运为生。镇口立有魔晶配给钟塔，居民按月凭魔纹牌定额领取取暖晶石。',
+      neighbors: ['LOC-06a', 'LOC-06c', 'LOC-10d'],
+    },
+
+    // WB-07 维斯塔法域 (4)
+    {
+      id: 'LOC-07a',
+      regionId: 'WB-07',
+      name: '镜湖悬塔都',
+      kind: 'capital',
+      x: 56.4,
+      y: 47.7,
+      tags: ['法域首府', '七塔悬空', '魔泉喷涌'],
+      summary: '维斯塔法域首都。大湖中央充沛魔泉将七座学派白石高塔托离湖面，塔间由防风浮力石桥相连，入夜光晶灯影倒映如星沉镜湖。',
+      neighbors: ['LOC-07b', 'LOC-07c', 'LOC-07d'],
+    },
+    {
+      id: 'LOC-07b',
+      regionId: 'WB-07',
+      name: '星穹总院',
+      kind: 'arcane',
+      x: 61.9,
+      y: 47.4,
+      tags: ['最高学府', '炼金温室', '露天演法场'],
+      summary: '坐落镜湖东岸缓坡，是全大陆声誉最高的综合魔法学院。古典尖顶礼堂、环形炼金温室与演法场错落其间，兼收王公贵胄与寒门天才。',
+      neighbors: ['LOC-07a', 'LOC-12c', 'LOC-08d'],
+    },
+    {
+      id: 'LOC-07c',
+      regionId: 'WB-07',
+      name: '碎砖巷',
+      kind: 'trade',
+      x: 50.4,
+      y: 48.6,
+      tags: ['湖岸下城', '魔导杂货', '实验市井'],
+      summary: '沿镜湖西岸货运码头铺开的自由魔导杂货街区。早年炼金坊屡次炸毁路面、居民索性以碎魔石重铺巷道，窄巷上空悬满廉价光晶灯串。',
+      neighbors: ['LOC-07a', 'LOC-05d', 'LOC-08a'],
+    },
+    {
+      id: 'LOC-07d',
+      regionId: 'WB-07',
+      name: '静水观测所',
+      kind: 'arcane',
+      x: 55.6,
+      y: 39.2,
+      tags: ['灵识禁岛', '铜环石塔', '雾岸结界'],
+      summary: '孤悬镜湖北侧常年雾气弥漫的石岛，由灵识系元老直管。岛心立有嵌满铜质共鸣环的无窗圆石塔，湖岸常驻警戒结界隔绝闲杂渡船。',
+      neighbors: ['LOC-07a', 'LOC-06a'],
+    },
+
+    // WB-08 洛伦圣城 (4)
+    {
+      id: 'LOC-08a',
+      regionId: 'WB-08',
+      name: '白羽大圣堂',
+      kind: 'holy',
+      x: 48.2,
+      y: 62.6,
+      tags: ['教会中枢', '白晶羽穹', '神谕圣所'],
+      summary: '矗立洛伦最高白石坡顶，穹顶以半透明白晶拼成展翼羽纹，白日折射天光、入夜借光脉泛柔辉，是低级神明最常降谕之处。',
+      neighbors: ['LOC-08b', 'LOC-05a', 'LOC-07c'],
+    },
+    {
+      id: 'LOC-08b',
+      regionId: 'WB-08',
+      name: '神谕广场',
+      kind: 'holy',
+      x: 51.8,
+      y: 65.5,
+      tags: ['朝圣广场', '祈光喷泉', '使节云集'],
+      summary: '铺设在白羽大圣堂正下方阶梯前的开阔白石广场，环立诸神徽记喷泉与祈光柱，每日汇集各国朝圣者、使节车队与流浪治愈师。',
+      neighbors: ['LOC-08a', 'LOC-08c', 'LOC-08d'],
+    },
+    {
+      id: 'LOC-08c',
+      regionId: 'WB-08',
+      name: '慈光济世院',
+      kind: 'holy',
+      x: 53.8,
+      y: 71.2,
+      tags: ['生机疗愈', '魔药温室', '教会直辖'],
+      summary: '坐落圣城南区，是全大陆规模最大的生机疗愈中心。院内光晶回廊与大型魔药温室相连，汇集大批精于调理生命魔源的高阶生机法师。',
+      neighbors: ['LOC-08b', 'LOC-09d', 'LOC-13a'],
+    },
+    {
+      id: 'LOC-08d',
+      regionId: 'WB-08',
+      name: '晨钟修道院',
+      kind: 'holy',
+      x: 57.6,
+      y: 65.4,
+      tags: ['静修山谷', '聚光魔钟', '草药果园'],
+      summary: '隐于洛伦东侧草木葱郁的山谷中，藤蔓爬满旧白石墙与草药圃，远离大圣堂繁文缛节，每日仅于拂晓敲响一声清越聚光魔钟。',
+      neighbors: ['LOC-08b', 'LOC-07b', 'LOC-13a'],
+    },
+
+    // WB-09 梅尔维自由同盟 · 流金晶海 (4)
+    {
+      id: 'LOC-09a',
+      regionId: 'WB-09',
+      name: '百铃自由城',
+      kind: 'capital',
+      x: 35.8,
+      y: 62.8,
+      tags: ['河谷商都', '传讯铜铃', '冒险总公会'],
+      summary: '扼守梅尔维北部肥沃河谷水陆枢纽，街口高塔悬满刻有风魔与灵识传讯纹的青铜铃，整点报时与紧急通告随风传遍全城。',
+      neighbors: ['LOC-05a', 'LOC-09d', 'LOC-08a'],
+    },
+    {
+      id: 'LOC-09b',
+      regionId: 'WB-09',
+      name: '金沙蜃楼城',
+      kind: 'capital',
+      x: 41.8,
+      y: 84.2,
+      tags: ['晶海绿洲', '折光结界', '商队中转'],
+      summary: '坐落流金晶海中央天然绿洲，全城上空撑起巨大虹彩折光遮阳结界，远望如沙海热浪上的蜃楼，内有深层聚水阵维系清凉不夜城。',
+      neighbors: ['LOC-09d', 'LOC-09c'],
+    },
+    {
+      id: 'LOC-09c',
+      regionId: 'WB-09',
+      name: '赤井矿区',
+      kind: 'forge',
+      x: 30.2,
+      y: 82.2,
+      tags: ['烈阳晶矿', '赤岩峡谷', '高危采晶'],
+      summary: '深藏流金晶海赤红岩谷带，围绕成排直探地脉的烈阳魔晶采晶高塔长成大型荒漠矿镇。风沙夹带浓郁火魔力与晶尘，回报丰厚而风险极高。',
+      neighbors: ['LOC-09b'],
+    },
+    {
+      id: 'LOC-09d',
+      regionId: 'WB-09',
+      name: '骰子桥镇',
+      kind: 'trade',
+      x: 40.6,
+      y: 68.4,
+      tags: ['契约石桥', '灵识公证', '沙路门户'],
+      summary: '跨建在河谷商道入漠必经石桥两岸，桥头立着六面骰子形灵识公证碑。商旅纠纷与彩头只要当碑立契，即可依约在桥面决断履约。',
+      neighbors: ['LOC-09a', 'LOC-09b', 'LOC-08c'],
+    },
+
+    // WB-10 霜冠冰原 (4)
+    {
+      id: 'LOC-10a',
+      regionId: 'WB-10',
+      name: '热泉穹顶城',
+      kind: 'capital',
+      x: 53.8,
+      y: 14.8,
+      tags: ['冰原主城', '火脉温泉', '冰砖穹顶'],
+      summary: '建于霜冠冰原最大火脉温泉群上，是兽人部族冬日议事与物资集散核心。透明厚冰砖配聚温法阵连成穹顶，抬头即见高空恒光极幕。',
+      neighbors: ['LOC-10b', 'LOC-10c', 'LOC-10d', 'LOC-06b'],
+    },
+    {
+      id: 'LOC-10b',
+      regionId: 'WB-10',
+      name: '极光冰湖',
+      kind: 'wild',
+      x: 45.2,
+      y: 9.8,
+      tags: ['冰光奇观', '极光冰晶', '永冻镜湖'],
+      summary: '位于冰原北腹、恒光极幕垂落最低处的永冻镜面巨湖。极光爆发之夜，冰光魔力垂落湖面，在冰缝与湖底析出高纯天然极光冰晶。',
+      neighbors: ['LOC-10a'],
+    },
+    {
+      id: 'LOC-10c',
+      regionId: 'WB-10',
+      name: '风吼战坪',
+      kind: 'fortress',
+      x: 61.5,
+      y: 16.5,
+      tags: ['部族圣场', '体魔试炼', '风啸雪谷'],
+      summary: '冰原东侧被冰崖半围的宽阔雪谷，北风穿崖如群兽咆哮。此处是兽人各部族排定联盟席次、裁决恩怨与举行成年体魔试炼的圣场。',
+      neighbors: ['LOC-10a'],
+    },
+    {
+      id: 'LOC-10d',
+      regionId: 'WB-10',
+      name: '白毛皮集市',
+      kind: 'trade',
+      x: 42.2,
+      y: 18.2,
+      tags: ['北境边贸', '毛皮帐城', '灰市交换'],
+      summary: '设在冰原南缘、紧邻霜牙关的避风雪坡。风雪稍歇时数百顶白毛皮帐篷连片支起，成为兽人氏族与南方商队最活跃的灰色边贸市场。',
+      neighbors: ['LOC-10a', 'LOC-06b', 'LOC-06d'],
+    },
+
+    // WB-11 炉心山脊 (3)
+    {
+      id: 'LOC-11a',
+      regionId: 'WB-11',
+      name: '地心悬日熔炉',
+      kind: 'capital',
+      x: 17.6,
+      y: 54.0,
+      tags: ['矮人王都', '悬空光火晶', '百座铸坊'],
+      summary: '凿空主火山腹与火土活地脉建成的矮人地下王都。穹顶悬垂巨型光火魔晶散发明亮暖金光辉，照彻沿崖壁层叠排开的百座锻造工坊。',
+      neighbors: ['LOC-11b', 'LOC-11c'],
+    },
+    {
+      id: 'LOC-11b',
+      regionId: 'WB-11',
+      name: '千级魔轨栈道',
+      kind: 'trade',
+      x: 23.4,
+      y: 52.4,
+      tags: ['悬崖商道', '浮石升降', '货运咽喉'],
+      summary: '盘绕炉心山脊东侧绝壁的对外交通命脉，依托嵌壁浮石升降法阵与牵引石轨运转，满载兵器、矿石与矮人麦酒的石台在云雾崖间起落。',
+      neighbors: ['LOC-11a', 'LOC-05a'],
+    },
+    {
+      id: 'LOC-11c',
+      regionId: 'WB-11',
+      name: '黑锤试验坑',
+      kind: 'forge',
+      x: 20.6,
+      y: 63.4,
+      tags: ['高压地裂', '防爆试场', '超规阵核'],
+      summary: '深埋地下王都最底层火山高压裂谷中，四周砌有数丈吸魔黑岩防爆壁，专供铸炉氏族测试超规格城防阵核、攻城械与不稳定新铭纹。',
+      neighbors: ['LOC-11a'],
+    },
+
+    // WB-12 苍穹古林 (4)
+    {
+      id: 'LOC-12a',
+      regionId: 'WB-12',
+      name: '星冠巨树城',
+      kind: 'capital',
+      x: 78.2,
+      y: 44.5,
+      tags: ['精灵王城', '万米活树', '枝室藤桥'],
+      summary: '依附苍穹古林中央万米活体巨树生长而成的精灵王城。树干流淌液态生命魔力，层叠木质庭院、垂花露台与柔光藤桥如星冠悬于林海。',
+      neighbors: ['LOC-12b', 'LOC-12c', 'LOC-12d'],
+    },
+    {
+      id: 'LOC-12b',
+      regionId: 'WB-12',
+      name: '荧光浮孢谷',
+      kind: 'wild',
+      x: 75.8,
+      y: 56.4,
+      tags: ['雾林光海', '稀世灵药', '魔源修补'],
+      summary: '深藏古林南腹雾谷，生命魔力极为稠密。入夜巨蕈与灵植释放漫天蓝绿荧光魔孢，将幽谷化作温柔光海，孕育多种可补魔源的稀世药材。',
+      neighbors: ['LOC-12a', 'LOC-13a'],
+    },
+    {
+      id: 'LOC-12c',
+      regionId: 'WB-12',
+      name: '外客树桥镇',
+      kind: 'trade',
+      x: 68.8,
+      y: 48.2,
+      tags: ['边贸树桥', '巡林哨卡', '外族窗口'],
+      summary: '架在古林西缘界河巨榕枝干与藤桥之上，是精灵林域唯一准许外族商队常态通行的边贸口岸；无长老特许令者止步于树桥东端哨卡。',
+      neighbors: ['LOC-12a', 'LOC-07b'],
+    },
+    {
+      id: 'LOC-12d',
+      regionId: 'WB-12',
+      name: '枯根禁林',
+      kind: 'wild',
+      x: 82.6,
+      y: 29.5,
+      tags: ['生机衰败', '灰裂枯木', '异常禁带'],
+      summary: '位于古林东北边缘的异常衰败林带，古木干裂发灰、荧光魔孢绝迹，盘结气根冰凉干涩，生机魔力正缓慢而顽固地流失。',
+      neighbors: ['LOC-12a'],
+    },
+
+    // WB-13 汐歌海湾 (3)
+    {
+      id: 'LOC-13a',
+      regionId: 'WB-13',
+      name: '潮汐浮港',
+      kind: 'capital',
+      x: 73.2,
+      y: 77.6,
+      tags: ['海邦母港', '锁链浮礁', '远洋帆船'],
+      summary: '坐落汐歌海湾核心群岛间，数十块嵌有浮力稳流法阵的巨型浮礁以锁链相连，随魔力潮汐平稳升降，是海邦同盟最大的远洋母港。',
+      neighbors: ['LOC-13b', 'LOC-13c', 'LOC-08c', 'LOC-08d', 'LOC-12b'],
+    },
+    {
+      id: 'LOC-13b',
+      regionId: 'WB-13',
+      name: '沉渊明珠海沟',
+      kind: 'wild',
+      x: 66.2,
+      y: 85.4,
+      tags: ['水雷地裂', '深海魔珠', '海裔圣域'],
+      summary: '横亘海湾外缘深海的水雷双脉大裂谷，漆黑岩壁闪烁幽蓝电弧与冷冽珠光，盛产高品深海魔珠，也是海裔水下大氏族世代守护的外屏。',
+      neighbors: ['LOC-13a'],
+    },
+    {
+      id: 'LOC-13c',
+      regionId: 'WB-13',
+      name: '雾帆酒馆岛',
+      kind: 'trade',
+      x: 83.2,
+      y: 80.5,
+      tags: ['航线尽头', '倒扣船壳酒馆', '破雾灯塔'],
+      summary: '孤悬东南航线最外端，再往东南即是罗盘频频失灵的浓雾远海。岛上木屋环绕一座退役魔导帆船船壳改建的酒馆，灯塔昼夜燃着橙光晶火。',
+      neighbors: ['LOC-13a'],
+    },
+
+    // WB-14 失魔裂谷 (3)
+    {
+      id: 'LOC-14a',
+      regionId: 'WB-14',
+      name: '灰烬前哨',
+      kind: 'trade',
+      x: 28.4,
+      y: 34.4,
+      tags: ['三不管前沿', '探魔风标', '黑市营地'],
+      summary: '坐落裂谷东南外缘碎石坡、人族防线之外的法外营地，聚集亡命冒险者、战地探子与黑市商贩，外围插满预警枯魔死域漂移的探魔风标。',
+      neighbors: ['LOC-05b', 'LOC-14b'],
+    },
+    {
+      id: 'LOC-14b',
+      regionId: 'WB-14',
+      name: '碎晶荒原',
+      kind: 'wild',
+      x: 23.6,
+      y: 28.8,
+      tags: ['魔砂风暴', '变异晶脉', '古战残骸'],
+      summary: '横亘裂谷中段的紫黑魔砂荒原，干裂地表裸露畸变断裂晶脉，埋藏历代远征军与魔族留下的残旗、碎甲及高阶变异魔晶。',
+      neighbors: ['LOC-14a', 'LOC-14c'],
+    },
+    {
+      id: 'LOC-14c',
+      regionId: 'WB-14',
+      name: '黑曜王庭',
+      kind: 'capital',
+      x: 16.4,
+      y: 22.8,
+      tags: ['魔族中枢', '死脉之眼', '暗紫魔云'],
+      summary: '矗立裂谷最深处死脉之眼上的黑曜魔岩尖塔群，高空常年笼罩沉重暗紫魔云，剧烈魔压与枯魔环境令寻常法师连外围数十里都难以逼近。',
+      neighbors: ['LOC-14b'],
+    },
+  ];
+
+  // 东南远海防剧透浓雾区（绝不提及岛内真相）
+  const FOG_ZONE = {
+    id: 'FOG-SE',
+    name: '东南未知雾海',
+    subtitle: '罗盘失灵 · 浓雾封锁',
+    x: 91.2,
+    y: 88.2,
+    cx: 1480,
+    cy: 792,
+    summary: '越过雾帆酒馆岛向东南远海驶去，海面终年被浓稠白雾封锁。寻常商船靠近后罗盘魔纹纷纷失灵，往往在毫无察觉间被洋流与迷雾引回外海。',
+    rumor: '水手酒馆里流传着“雾墙尽头藏着一座无人禁忌孤岛”的旧闻，但迄今无人能带回确凿海图。',
+    traits: ['航图空白', '魔纹失灵', '传闻禁海'],
+  };
+
+  // 矢量商路与海航线（基于 1600x900 坐标系，二次贝塞尔控制点自然贴合实图河谷与海湾）
+  const ROUTES = [
+    // 西部至王城至中交界主商道
+    { from: 'LOC-11a', to: 'LOC-11b', type: 'land', ctrl: [20.5, 53.0] },
+    { from: 'LOC-11b', to: 'LOC-05a', type: 'land', ctrl: [28.8, 52.0] },
+    { from: 'LOC-05a', to: 'LOC-05c', type: 'land', ctrl: [32.6, 49.4] },
+    { from: 'LOC-05c', to: 'LOC-05b', type: 'land', ctrl: [30.2, 43.4] },
+    { from: 'LOC-05b', to: 'LOC-14a', type: 'hazard', ctrl: [29.2, 37.2] },
+    { from: 'LOC-14a', to: 'LOC-14b', type: 'hazard', ctrl: [26.0, 31.6] },
+    { from: 'LOC-14b', to: 'LOC-14c', type: 'hazard', ctrl: [19.8, 25.8] },
+    // 中部平原至镜湖、圣城、古林
+    { from: 'LOC-05a', to: 'LOC-07c', type: 'land', ctrl: [43.2, 51.4] },
+    { from: 'LOC-07c', to: 'LOC-07a', type: 'sea', ctrl: [53.4, 48.0] },
+    { from: 'LOC-07a', to: 'LOC-07b', type: 'sea', ctrl: [59.2, 47.4] },
+    { from: 'LOC-07b', to: 'LOC-12c', type: 'land', ctrl: [65.4, 46.8] },
+    { from: 'LOC-12c', to: 'LOC-12a', type: 'land', ctrl: [73.4, 46.2] },
+    { from: 'LOC-05a', to: 'LOC-08a', type: 'land', ctrl: [41.8, 58.2] },
+    { from: 'LOC-08a', to: 'LOC-08b', type: 'land', ctrl: [50.0, 64.0] },
+    { from: 'LOC-08b', to: 'LOC-08d', type: 'land', ctrl: [54.8, 65.8] },
+    { from: 'LOC-08d', to: 'LOC-07b', type: 'land', ctrl: [61.2, 56.6] },
+    // 南行商路至河谷与流金晶海
+    { from: 'LOC-05a', to: 'LOC-09a', type: 'land', ctrl: [34.6, 57.8] },
+    { from: 'LOC-09a', to: 'LOC-09d', type: 'land', ctrl: [38.2, 65.8] },
+    { from: 'LOC-09d', to: 'LOC-08c', type: 'land', ctrl: [47.2, 70.4] },
+    { from: 'LOC-09d', to: 'LOC-09b', type: 'land', ctrl: [42.6, 76.4] },
+    { from: 'LOC-09b', to: 'LOC-09c', type: 'land', ctrl: [36.0, 83.6] },
+    // 北行商道至布兰德帝国与霜冠冰原
+    { from: 'LOC-07d', to: 'LOC-06a', type: 'land', ctrl: [50.4, 35.6] },
+    { from: 'LOC-06a', to: 'LOC-06c', type: 'land', ctrl: [42.4, 32.0] },
+    { from: 'LOC-06a', to: 'LOC-06b', type: 'land', ctrl: [48.2, 26.8] },
+    { from: 'LOC-06b', to: 'LOC-10d', type: 'land', ctrl: [45.6, 19.6] },
+    { from: 'LOC-06b', to: 'LOC-10a', type: 'land', ctrl: [52.2, 18.0] },
+    // 东南海港与海航线
+    { from: 'LOC-08c', to: 'LOC-13a', type: 'land', ctrl: [63.5, 73.6] },
+    { from: 'LOC-13a', to: 'LOC-13b', type: 'sea', ctrl: [69.4, 81.8] },
+    { from: 'LOC-13a', to: 'LOC-13c', type: 'sea', ctrl: [78.4, 79.4] },
+    { from: 'LOC-13c', to: 'FOG-SE', type: 'fog', ctrl: [87.4, 84.4] },
+  ];
+
+  // 37 处 LOC- 专属手绘建筑图章映射（对应 assets/ui/map-icons/icon-<key>.webp）
+  const ICON_BASE = '../../assets/ui/map-icons/';
+  const LOC_ICON_MAP = {
+    'LOC-05a': 'royal-castle',
+    'LOC-05b': 'iron-citadel',
+    'LOC-05c': 'trade-town',
+    'LOC-05d': 'mystic-landmark',
+    'LOC-06a': 'iron-citadel',
+    'LOC-06b': 'iron-citadel',
+    'LOC-06c': 'dwarf-forge',
+    'LOC-06d': 'ice-dome',
+    'LOC-07a': 'arcane-tower',
+    'LOC-07b': 'arcane-tower',
+    'LOC-07c': 'trade-town',
+    'LOC-07d': 'arcane-tower',
+    'LOC-08a': 'cathedral',
+    'LOC-08b': 'cathedral',
+    'LOC-08c': 'cathedral',
+    'LOC-08d': 'cathedral',
+    'LOC-09a': 'trade-town',
+    'LOC-09b': 'oasis-palace',
+    'LOC-09c': 'dwarf-forge',
+    'LOC-09d': 'trade-town',
+    'LOC-10a': 'ice-dome',
+    'LOC-10b': 'mystic-landmark',
+    'LOC-10c': 'ice-dome',
+    'LOC-10d': 'trade-town',
+    'LOC-11a': 'dwarf-forge',
+    'LOC-11b': 'dwarf-forge',
+    'LOC-11c': 'dwarf-forge',
+    'LOC-12a': 'world-tree',
+    'LOC-12b': 'mystic-landmark',
+    'LOC-12c': 'trade-town',
+    'LOC-12d': 'mystic-landmark',
+    'LOC-13a': 'floating-port',
+    'LOC-13b': 'mystic-landmark',
+    'LOC-13c': 'floating-port',
+    'LOC-14a': 'dark-citadel',
+    'LOC-14b': 'mystic-landmark',
+    'LOC-14c': 'dark-citadel',
+  };
+
+  for (const loc of LOCATIONS) {
+    loc.icon = LOC_ICON_MAP[loc.id] || 'trade-town';
+  }
+
+  function resolveOrbAsset(relPath) {
+    if (typeof window !== 'undefined' && typeof window.__aurelianResolveOrbAsset === 'function') {
+      return window.__aurelianResolveOrbAsset(relPath);
+    }
+    return relPath;
+  }
+
+  function getIconUrl(iconKey) {
+    return resolveOrbAsset(`${ICON_BASE}icon-${iconKey || 'trade-town'}.webp`);
+  }
+
+  const regionById = new Map(REGIONS.map((r) => [r.id, r]));
+  const locationById = new Map(LOCATIONS.map((l) => [l.id, l]));
+
+  /**
+   * 将 MVU 自由文本地点字符串（如 "灰麦镇"、"维斯塔法域·星穹总院"、"流金晶海"）
+   * 确定性地解析到 37 处 LOC- 或 10 大区坐标。
+   */
+  function resolvePlace(placeText, regionHint) {
+    const text = String(placeText || '').trim();
+    const hint = String(regionHint || '').trim();
+
+    if (hint === '遗忘灰雾岛' || text.includes('遗忘灰雾岛') || hint === '远海旅途' || text.includes('未知雾海')) {
+      return {
+        type: 'fog',
+        id: FOG_ZONE.id,
+        regionId: null,
+        name: text || hint || FOG_ZONE.name,
+        x: FOG_ZONE.x,
+        y: FOG_ZONE.y,
+      };
+    }
+
+    // 1. 优先匹配 37 处精确 LOC- 名称（按名称长度降序避免短词误抢）
+    const sortedLocs = [...LOCATIONS].sort((a, b) => b.name.length - a.name.length);
+    for (const loc of sortedLocs) {
+      if (text && (text === loc.name || text.includes(loc.name))) {
+        return { type: 'loc', id: loc.id, regionId: loc.regionId, name: loc.name, x: loc.x, y: loc.y };
+      }
+    }
+
+    // 2. 次优匹配 10 大区名称或别名
+    for (const reg of REGIONS) {
+      const candidates = [reg.name, ...(reg.aliases || [])];
+      if (text && candidates.some((c) => text.includes(c))) {
+        return { type: 'region', id: reg.id, regionId: reg.id, name: reg.name, x: reg.x, y: reg.y };
+      }
+    }
+
+    // 3. 兜底匹配 regionHint
+    if (hint) {
+      for (const reg of REGIONS) {
+        const candidates = [reg.name, ...(reg.aliases || [])];
+        if (candidates.some((c) => hint.includes(c))) {
+          return { type: 'region', id: reg.id, regionId: reg.id, name: reg.name, x: reg.x, y: reg.y };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function getPointCoords(id) {
+    if (id === FOG_ZONE.id) return { x: FOG_ZONE.x, y: FOG_ZONE.y };
+    const loc = locationById.get(id);
+    if (loc) return { x: loc.x, y: loc.y };
+    const reg = regionById.get(id);
+    if (reg) return { x: reg.x, y: reg.y };
+    return null;
+  }
+
+  // 3 套对齐 zod_schema.js 真实结构的离线预览样例态（零虚构字段）
+  const PREVIEW_STATES = {
+    rich: {
+      label: '丰富游玩态（5人·2产业）',
+      世界: {
+        日期: '星历 742 年 4 月 12 日',
+        时段: '黄昏',
+        天气: '晴朗微风',
+        当前大区: '奥斯兰王国',
+        当前地点: '灰麦镇',
+        近期动向: [
+          '断矛要塞近旬截获两股自失魔裂谷外逸的游荡魔潮，北行商路盘查收紧。',
+          '星穹总院秋季新生魔源测验放榜，碎砖巷魔导耗材价格小幅上扬。',
+          '潮汐浮港迎来大魔潮商汛，来自百铃自由城的晶石商队陆续抵港。',
+        ],
+      },
+      玩家: {
+        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: '二阶驭能旅人', 声望: 145 },
+        外观: { 外貌简述: '深褐短发年轻旅人，琥珀眼眸', 当前穿着: '深棕镶金边风尘旅袍' },
+      },
+      角色: {
+        阿黛拉: {
+          在场: true,
+          现场立场: '同行',
+          身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
+          战力简档: { 魔力阶位: 3, 分支属性: '体魔 · 守御', 代表能力: ['银盾冲锋'] },
+          当前状态: '陪你在灰麦镇酒馆落脚，顺道打探北路军情',
+          所在地点: '灰麦镇',
+          关系定位: '挚友',
+          好感度: 76,
+          近况暗线: '手头压着一份关于断矛要塞补给延迟的密信',
+        },
+        赛琳: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
+          战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 水光', 代表能力: ['镜面缚阵'] },
+          当前状态: '正在星穹总院主持高阶铭纹复审',
+          所在地点: '星穹总院',
+          关系定位: '导师',
+          好感度: 62,
+          近况暗线: '留意到静水观测所近日频繁调动灵识共鸣环',
+        },
+        可洛可: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '维斯塔法域 · 星穹总院高阶学徒',
+          战力简档: { 魔力阶位: 2, 分支属性: '驭能 · 雷', 代表能力: ['星弧电矢'] },
+          当前状态: '在碎砖巷旧货摊淘二手稳流魔晶',
+          所在地点: '碎砖巷',
+          关系定位: '同门',
+          好感度: 54,
+          近况暗线: '想攒钱换一根二阶星纹短杖',
+        },
+        蕾丝娜: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '洛伦圣城 · 白羽大圣堂修女',
+          战力简档: { 魔力阶位: 3, 分支属性: '生机 · 光', 代表能力: ['白羽愈光'] },
+          当前状态: '于慈光济世院协助照护北境转送伤员',
+          所在地点: '慈光济世院',
+          关系定位: '旧识',
+          好感度: 58,
+          近况暗线: '在整理一批来自晨钟修道院的古药方',
+        },
+        佩妮: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜',
+          战力简档: { 魔力阶位: 2, 分支属性: '炼构 · 风', 代表能力: ['快修阵钳'] },
+          当前状态: '在百铃自由城清点新到的炉心矮人货箱',
+          所在地点: '百铃自由城',
+          关系定位: '盟友',
+          好感度: 68,
+          近况暗线: '正筹备一条经骰子桥镇通往金沙蜃楼城的晶砂快运线',
+        },
+      },
+      经营: {
+        灰麦星灯旅驿: {
+          行业类型: '商旅酒馆与魔晶驿站',
+          规模层级: 2,
+          规模进度: 64,
+          所在地: '灰麦镇',
+          定位简述: '承接王城至断矛要塞官道商队补给与住宿',
+          财务: {
+            账面资金: { 魔晶: 18, 金币: 42, 银币: 6, 铜币: 50 },
+            结算周期: '旬',
+            下次结算日: '星历 742 年 4 月 20 日',
+            周期净收益: { 魔晶: 3, 金币: 9, 银币: 4, 铜币: 0 },
+            收支状态: '盈余',
+          },
+          进行中项目: [{ 项目名: '扩建地窖聚温魔纹酒柜', 进度: 72, 备注: '待补两枚火晶' }],
+          隐患或机会: ['北路巡防加严，军需驿单可趁机承接'],
+        },
+        碎砖巷魔导修缮铺: {
+          行业类型: '炼构器物维修与寄售',
+          规模层级: 1,
+          规模进度: 38,
+          所在地: '碎砖巷',
+          定位简述: '专修学徒试验炸裂的低阶法杖与光晶灯具',
+          财务: {
+            账面资金: { 魔晶: 6, 金币: 15, 银币: 2, 铜币: 0 },
+            结算周期: '旬',
+            下次结算日: '星历 742 年 4 月 20 日',
+            周期净收益: { 魔晶: 0, 金币: 2, 银币: 8, 铜币: 0 },
+            收支状态: '持平',
+          },
+          进行中项目: [{ 项目名: '与星穹总院器材室签固定返修契', 进度: 45, 备注: '待赛琳牵线' }],
+          隐患或机会: ['巷内新开两家低价仿造铺，需稳住口碑'],
+        },
+      },
+    },
+
+    crowded: {
+      label: '长局压力态（9人·3产业）',
+      世界: {
+        日期: '星历 743 年 11 月 6 日',
+        时段: '夜晚',
+        天气: '微雨薄雾',
+        当前大区: '维斯塔法域',
+        当前地点: '镜湖悬塔都',
+        近期动向: [
+          '布兰德帝国霜牙关与白毛皮集市间因寒冬燃晶配额起争执，边贸暂缓。',
+          '苍穹古林东北枯根禁林范围略有外扩，长老议会正悬赏高阶生机药师。',
+          '黑曜王庭外围魔压异动，灰烬前哨探魔风标连续三日鸣警。',
+        ],
+      },
+      玩家: {
+        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: '四阶星纹大法师', 声望: 680 },
+        外观: { 外貌简述: '深褐短发青年法师，琥珀眼眸', 当前穿着: '深蓝鎏金星纹法袍' },
+      },
+      角色: {
+        阿黛拉: {
+          在场: true,
+          现场立场: '同行',
+          身份势力: '奥斯兰王国 · 银盾骑士团副团长',
+          战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 光', 代表能力: ['辉盾壁垒'] },
+          当前状态: '随你出使镜湖悬塔都，防备七塔议会夜谈生变',
+          所在地点: '镜湖悬塔都',
+          关系定位: '恋人',
+          好感度: 92,
+          近况暗线: '暗中核查旧盾公墓原近月魔力回涌迹象',
+        },
+        赛琳: {
+          在场: true,
+          现场立场: '友方',
+          身份势力: '维斯塔法域 · 星穹总院首席导师',
+          战力简档: { 魔力阶位: 5, 分支属性: '炼构 · 水', 代表能力: ['七曜镜牢'] },
+          当前状态: '正在悬塔议事厅外候你商议古林枯根协查令',
+          所在地点: '镜湖悬塔都',
+          关系定位: '挚友',
+          好感度: 84,
+          近况暗线: '手握静水观测所的最新灵识共振记录',
+        },
+        可洛可: {
+          在场: true,
+          现场立场: '友方',
+          身份势力: '维斯塔法域 · 星穹总院助教',
+          战力简档: { 魔力阶位: 3, 分支属性: '驭能 · 雷', 代表能力: ['穹雷连弧'] },
+          当前状态: '帮你们整理悬塔文献卷宗',
+          所在地点: '镜湖悬塔都',
+          关系定位: '师妹',
+          好感度: 78,
+          近况暗线: '悄悄打听碎砖巷最近流出的无名晶核',
+        },
+        克劳迪娅: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '布兰德帝国 · 北境防务上校',
+          战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 冰', 代表能力: ['霜棘枪阵'] },
+          当前状态: '坐镇霜牙关督办冬防合击演训',
+          所在地点: '霜牙关',
+          关系定位: '宿敌',
+          好感度: 42,
+          近况暗线: '警惕极北兽人部族借寒潮南压',
+        },
+        米蕾雅: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '苍穹古林 · 药圃精灵药师',
+          战力简档: { 魔力阶位: 3, 分支属性: '生机 · 木', 代表能力: ['浮孢清愈'] },
+          当前状态: '在荧光浮孢谷采集对抗枯根病的灵孢样本',
+          所在地点: '荧光浮孢谷',
+          关系定位: '盟友',
+          好感度: 71,
+          近况暗线: '准备请外客树桥镇代为转递求援信',
+        },
+        巴林: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '炉心山脊 · 矮人锻造大师',
+          战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 火土', 代表能力: ['悬日锻锤'] },
+          当前状态: '于地心悬日熔炉赶制一批防魔砂护甲',
+          所在地点: '地心悬日熔炉',
+          关系定位: '匠友',
+          好感度: 69,
+          近况暗线: '黑锤试验坑昨日试炸震裂了两段魔轨',
+        },
+        蕾丝娜: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '洛伦圣城 · 白羽大圣堂高阶修女',
+          战力简档: { 魔力阶位: 4, 分支属性: '生机 · 光', 代表能力: ['晨曦祈幕'] },
+          当前状态: '在白羽大圣堂主持秋末祈光大典',
+          所在地点: '白羽大圣堂',
+          关系定位: '挚友',
+          好感度: 81,
+          近况暗线: '听闻东南雾海近旬再度出现失联渔船',
+        },
+        佩妮: {
+          在场: false,
+          现场立场: '离场',
+          身份势力: '梅尔维自由同盟 · 晶海商会理事',
+          战力简档: { 魔力阶位: 3, 分支属性: '炼构 · 风', 代表能力: ['商契护盾'] },
+          当前状态: '亲赴金沙蜃楼城洽谈烈阳晶矿长约',
+          所在地点: '金沙蜃楼城',
+          关系定位: '合伙人',
+          好感度: 83,
+          近况暗线: '赤井矿区近期地脉震动频繁',
+        },
+        卡莉丝塔: {
+          在场: false,
+          现场立场: '敌对',
+          身份势力: '失魔裂谷 · 魔族魔王',
+          战力简档: { 魔力阶位: 6, 分支属性: '渊魔 · 极暗', 代表能力: ['死脉崩域'] },
+          当前状态: '深居黑曜王庭冷观各国动向',
+          所在地点: '黑曜王庭',
+          关系定位: '强敌',
+          好感度: 18,
+          近况暗线: '命麾下收拢碎晶荒原异变高阶魔源',
+        },
+      },
+      经营: {
+        镜湖星纹工坊: {
+          行业类型: '高阶法阵定制与魔导研发',
+          规模层级: 4,
+          规模进度: 55,
+          所在地: '镜湖悬塔都',
+          定位简述: '面向七塔与各国商团定制稳流阵核与通讯石',
+          财务: {
+            账面资金: { 魔晶: 96, 金币: 240, 银币: 5, 铜币: 0 },
+            结算周期: '月',
+            下次结算日: '星历 743 年 12 月 1 日',
+            周期净收益: { 魔晶: 18, 金币: 64, 银币: 0, 铜币: 0 },
+            收支状态: '盈余',
+          },
+          进行中项目: [{ 项目名: '研发便携抗枯魔护源徽章', 进度: 62, 备注: '需炉心火晶样品' }],
+          隐患或机会: ['七塔学阀有意参股，需防核心铭纹外泄'],
+        },
+        潮汐远洋商行: {
+          行业类型: '海陆魔晶转运与航运',
+          规模层级: 3,
+          规模进度: 40,
+          所在地: '潮汐浮港',
+          定位简述: '承接汐歌海湾与百铃自由城间魔珠与晶石海运',
+          财务: {
+            账面资金: { 魔晶: 44, 金币: 118, 银币: 0, 铜币: 0 },
+            结算周期: '月',
+            下次结算日: '星历 743 年 12 月 1 日',
+            周期净收益: { 魔晶: 4, 金币: 16, 银币: 5, 铜币: 0 },
+            收支状态: '吃紧',
+          },
+          进行中项目: [{ 项目名: '翻新两艘远洋帆船防蚀法阵', 进度: 34, 备注: '雾帆岛风浪偏大' }],
+          隐患或机会: ['魔潮雷暴季临近，需额外雇佣护航水系法师'],
+        },
+        灰麦星灯旅驿: {
+          行业类型: '商旅酒馆与魔晶驿站',
+          规模层级: 2,
+          规模进度: 88,
+          所在地: '灰麦镇',
+          定位简述: '北路官道老牌补给驿站，委托老掌柜代管',
+          财务: {
+            账面资金: { 魔晶: 24, 金币: 58, 银币: 4, 铜币: 0 },
+            结算周期: '旬',
+            下次结算日: '星历 743 年 11 月 10 日',
+            周期净收益: { 魔晶: -1, 金币: -3, 银币: 2, 铜币: 0 },
+            收支状态: '亏损',
+          },
+          进行中项目: [],
+          隐患或机会: ['冬季商队骤减，暂转接军驿暖炉维护单'],
+        },
+      },
+    },
+
+    empty: {
+      label: '开局初抵态（零产业）',
+      世界: {
+        日期: '星历 742 年 4 月 1 日',
+        时段: '清晨',
+        天气: '晴朗',
+        当前大区: '奥斯兰王国',
+        当前地点: '灰麦镇',
+        近期动向: ['春耕将至，灰麦镇田埂间的丰饶法阵刚由过路法师修补完毕。'],
+      },
+      玩家: {
+        基础档案: { 姓名: '旅人', 性别: '未定', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
+        外观: { 外貌简述: '寻常年轻旅人模样', 当前穿着: '朴素麻布旅人服' },
+      },
+      角色: {},
+      经营: {},
+    },
+  };
+
+  globalThis.AurelianWorldMapData = {
+    MAP_WIDTH: 1600,
+    MAP_HEIGHT: 900,
+    IMAGE_SRC: resolveOrbAsset('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp'),
+    ICON_BASE,
+    getIconUrl,
+    REGIONS,
+    LOCATIONS,
+    FOG_ZONE,
+    ROUTES,
+    regionById,
+    locationById,
+    resolvePlace,
+    getPointCoords,
+    PREVIEW_STATES,
+  };
+})();
+
+</script>
 <script>
 (() => {
   'use strict';
@@ -3631,7 +5382,557 @@
     }
   }
 
+  // 出身地可视化地图静态图链映射（显式字面量，供离线与 CDN 打包自动重写为缓存直链或内嵌数据）
+  const ORIGIN_MAP_IMG_SRC = 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp';
+  const ORIGIN_MAP_ICONS = {
+    'royal-castle': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-royal-castle.webp',
+    'iron-citadel': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-iron-citadel.webp',
+    'arcane-tower': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-arcane-tower.webp',
+    'cathedral': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-cathedral.webp',
+    'oasis-palace': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-oasis-palace.webp',
+    'ice-dome': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-ice-dome.webp',
+    'dwarf-forge': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-dwarf-forge.webp',
+    'world-tree': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-world-tree.webp',
+    'floating-port': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-floating-port.webp',
+    'dark-citadel': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-dark-citadel.webp',
+    'trade-town': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-trade-town.webp',
+    'mystic-landmark': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-mystic-landmark.webp',
+  };
+
+  function resolveOriginMapIcon(key) {
+    return ORIGIN_MAP_ICONS[key] || ORIGIN_MAP_ICONS['trade-town'];
+  }
+
+  function createOriginMapWidget(d, onSelectPlace) {
+    const MapData = globalThis.AurelianWorldMapData;
+    if (!MapData || !Array.isArray(MapData.REGIONS)) return null;
+
+    const wrap = el('div', { class: 'aur-origin-map-wrap' });
+    const statusText = el('span', { text: `${d.region || '奥斯兰王国'} · ${d.location || '灰麦镇'}` });
+    const zoomReadout = el('span', { class: 'aur-omap-zoom-readout', text: '100%' });
+
+    const mapState = {
+      fitScale: 0.4,
+      scale: 0.4,
+      tx: 0,
+      ty: 0,
+      showAllLocs: false,
+      expanded: false,
+      animRaf: 0,
+      pointers: new Map(),
+      dragId: null,
+      dragMoved: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragOrigTx: 0,
+      dragOrigTy: 0,
+      pinchDist: 0,
+      pinchScale: 1,
+    };
+
+    const btnAllLocs = el('button', { type: 'button', class: 'aur-omap-btn', 'aria-pressed': 'false', text: '全地标' });
+    const btnZoomOut = el('button', { type: 'button', class: 'aur-omap-btn', 'aria-label': '缩小地图', text: '−' });
+    const btnZoomIn = el('button', { type: 'button', class: 'aur-omap-btn', 'aria-label': '放大地图', text: '+' });
+    const btnReset = el('button', { type: 'button', class: 'aur-omap-btn', text: '全图' });
+    const btnExpand = el('button', { type: 'button', class: 'aur-omap-btn', 'aria-pressed': 'false', text: '展开大图' });
+
+    const topBar = el('div', { class: 'aur-origin-map-bar' }, [
+      el('div', { class: 'aur-origin-map-status' }, [
+        el('span', { class: 'aur-origin-map-status-dot', 'aria-hidden': 'true' }),
+        statusText,
+      ]),
+      el('div', { class: 'aur-origin-map-tools' }, [
+        btnAllLocs,
+        btnZoomOut,
+        zoomReadout,
+        btnZoomIn,
+        btnReset,
+        btnExpand,
+      ]),
+    ]);
+
+    const viewport = el('div', {
+      class: 'aur-origin-map-viewport',
+      'data-panning': 'false',
+      'aria-label': '奥瑞利安大陆出身地交互地图，可拖拽平移、滚轮缩放并点击大区或建筑地标',
+    });
+
+    const stage = el('div', { class: 'aur-origin-map-stage' });
+    const img = el('img', {
+      class: 'aur-origin-map-img',
+      src: ORIGIN_MAP_IMG_SRC,
+      alt: '奥瑞利安大陆手绘羊皮纸世界地图',
+      draggable: 'false',
+    });
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'aur-origin-map-svg');
+    svg.setAttribute('viewBox', `0 0 ${MapData.MAP_WIDTH} ${MapData.MAP_HEIGHT}`);
+    svg.setAttribute('aria-hidden', 'true');
+
+    // 矢量商路 + 东南远海防剧透浓雾 + 选中红金坐标圈
+    const defs = document.createElementNS(svgNS, 'defs');
+    defs.innerHTML =
+      '<radialGradient id="aurOriginFog" cx="62%" cy="62%" r="58%">' +
+      '<stop offset="0%" stop-color="#e9f1f4" stop-opacity="0.9"/>' +
+      '<stop offset="52%" stop-color="#d5e2e8" stop-opacity="0.62"/>' +
+      '<stop offset="100%" stop-color="#b8ccd6" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<radialGradient id="aurOriginGlow" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="#ffe8a8" stop-opacity="0.62"/>' +
+      '<stop offset="68%" stop-color="#b42a2e" stop-opacity="0.22"/>' +
+      '<stop offset="100%" stop-color="#b42a2e" stop-opacity="0"/>' +
+      '</radialGradient>';
+    svg.appendChild(defs);
+
+    const routesG = document.createElementNS(svgNS, 'g');
+    for (const rt of MapData.ROUTES || []) {
+      const a = MapData.getPointCoords(rt.from);
+      const b = MapData.getPointCoords(rt.to);
+      if (!a || !b) continue;
+      const x1 = (a.x / 100) * MapData.MAP_WIDTH;
+      const y1 = (a.y / 100) * MapData.MAP_HEIGHT;
+      const x2 = (b.x / 100) * MapData.MAP_WIDTH;
+      const y2 = (b.y / 100) * MapData.MAP_HEIGHT;
+      const pathEl = document.createElementNS(svgNS, 'path');
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - (rt.sea ? -18 : 12);
+      pathEl.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      pathEl.setAttribute('fill', 'none');
+      pathEl.setAttribute('stroke', rt.sea ? 'rgba(92,168,202,0.52)' : 'rgba(124,78,34,0.46)');
+      pathEl.setAttribute('stroke-width', rt.sea ? '2.2' : '2');
+      pathEl.setAttribute('stroke-dasharray', rt.sea ? '8 6' : '5 4');
+      routesG.appendChild(pathEl);
+    }
+    svg.appendChild(routesG);
+
+    // 东南远海灰雾防剧透遮罩（永不露出遗忘灰雾岛）
+    const fogG = document.createElementNS(svgNS, 'g');
+    const e1 = document.createElementNS(svgNS, 'ellipse');
+    e1.setAttribute('cx', '1488');
+    e1.setAttribute('cy', '804');
+    e1.setAttribute('rx', '185');
+    e1.setAttribute('ry', '132');
+    e1.setAttribute('fill', 'url(#aurOriginFog)');
+    const e2 = document.createElementNS(svgNS, 'ellipse');
+    e2.setAttribute('cx', '1430');
+    e2.setAttribute('cy', '850');
+    e2.setAttribute('rx', '150');
+    e2.setAttribute('ry', '96');
+    e2.setAttribute('fill', 'url(#aurOriginFog)');
+    e2.setAttribute('opacity', '0.72');
+    fogG.appendChild(e1);
+    fogG.appendChild(e2);
+    svg.appendChild(fogG);
+
+    const selG = document.createElementNS(svgNS, 'g');
+    const selGlow = document.createElementNS(svgNS, 'circle');
+    selGlow.setAttribute('r', '42');
+    selGlow.setAttribute('fill', 'url(#aurOriginGlow)');
+    const selRing = document.createElementNS(svgNS, 'circle');
+    selRing.setAttribute('r', '26');
+    selRing.setAttribute('fill', 'none');
+    selRing.setAttribute('stroke', '#ffe29e');
+    selRing.setAttribute('stroke-width', '2.5');
+    selRing.setAttribute('stroke-dasharray', '6 4');
+    selG.appendChild(selGlow);
+    selG.appendChild(selRing);
+    svg.appendChild(selG);
+
+    stage.appendChild(img);
+    stage.appendChild(svg);
+
+    const pinsLayer = el('div', { class: 'aur-origin-map-pins' });
+    const regionButtons = [];
+    const locButtons = [];
+
+    for (const reg of MapData.REGIONS) {
+      const btn = el('button', {
+        type: 'button',
+        class: 'aur-omap-pin is-region',
+        'data-mx': String(reg.x),
+        'data-my': String(reg.y),
+        'data-region-id': reg.id,
+        'data-region-name': reg.name,
+        title: `${reg.name}（${reg.direction}）`,
+        onclick: ev => {
+          ev.stopPropagation();
+          if (mapState.dragMoved) return;
+          const locs = REGION_LOCATIONS[reg.name] || [];
+          const nextLoc = (d.region === reg.name && locs.includes(d.location)) ? d.location : (locs[0] || '');
+          onSelectPlace(reg.name, nextLoc, { flyTarget: { x: reg.x, y: reg.y, zoom: Math.max(1.85, reg.zoom || 2.0) } });
+        },
+      }, [
+        el('img', { class: 'aur-omap-icon', src: resolveOriginMapIcon(reg.icon), alt: '' }),
+        el('span', { class: 'aur-omap-label', text: reg.shortName || reg.name }),
+      ]);
+      regionButtons.push(btn);
+      pinsLayer.appendChild(btn);
+    }
+
+    for (const loc of MapData.LOCATIONS) {
+      const parentReg = MapData.regionById.get(loc.regionId);
+      const regName = parentReg ? parentReg.name : '';
+      const btn = el('button', {
+        type: 'button',
+        class: 'aur-omap-pin is-loc',
+        'data-mx': String(loc.x),
+        'data-my': String(loc.y),
+        'data-loc-id': loc.id,
+        'data-loc-name': loc.name,
+        'data-region-id': loc.regionId,
+        title: `${regName} · ${loc.name}`,
+        onclick: ev => {
+          ev.stopPropagation();
+          if (mapState.dragMoved) return;
+          onSelectPlace(regName, loc.name, { flyTarget: { x: loc.x, y: loc.y, zoom: Math.max(getRelZoom(), 2.05) } });
+        },
+      }, [
+        el('img', { class: 'aur-omap-icon', src: resolveOriginMapIcon(loc.icon), alt: '' }),
+        el('span', { class: 'aur-omap-label', text: loc.name }),
+      ]);
+      locButtons.push(btn);
+      pinsLayer.appendChild(btn);
+    }
+
+    viewport.appendChild(stage);
+    viewport.appendChild(pinsLayer);
+
+    const loreCrest = el('img', { class: 'aur-origin-map-lore-crest', src: resolveOriginMapIcon('trade-town'), alt: '' });
+    const loreTitle = el('span', { class: 'aur-origin-map-lore-title' });
+    const loreMeta = el('span', { class: 'aur-origin-map-lore-meta' });
+    const loreDesc = el('div', { class: 'aur-origin-map-lore-desc' });
+    const loreCard = el('div', { class: 'aur-origin-map-lore' }, [
+      loreCrest,
+      el('div', { class: 'aur-origin-map-lore-body' }, [
+        el('div', { class: 'aur-origin-map-lore-head' }, [loreTitle, loreMeta]),
+        loreDesc,
+      ]),
+    ]);
+
+    wrap.appendChild(topBar);
+    wrap.appendChild(viewport);
+    wrap.appendChild(loreCard);
+
+    function clampVal(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function computeFitScale() {
+      const vw = viewport.clientWidth || 680;
+      const vh = viewport.clientHeight || 300;
+      return Math.min((vw - 6) / MapData.MAP_WIDTH, (vh - 6) / MapData.MAP_HEIGHT);
+    }
+
+    function getRelZoom() {
+      return mapState.fitScale > 0 ? mapState.scale / mapState.fitScale : 1;
+    }
+
+    function clampTransform(tx, ty, scale) {
+      const vw = viewport.clientWidth || 680;
+      const vh = viewport.clientHeight || 300;
+      const sw = MapData.MAP_WIDTH * scale;
+      const sh = MapData.MAP_HEIGHT * scale;
+      const nx = sw <= vw ? (vw - sw) / 2 : clampVal(tx, vw - sw - 28, 28);
+      const ny = sh <= vh ? (vh - sh) / 2 : clampVal(ty, vh - sh - 28, 28);
+      return { tx: nx, ty: ny };
+    }
+
+    function syncVisualSelection() {
+      const resolved = MapData.resolvePlace(d.location, d.region);
+      const activeReg = MapData.REGIONS.find(r => r.name === d.region) || (resolved?.regionId ? MapData.regionById.get(resolved.regionId) : null);
+      const activeLoc = resolved?.type === 'loc' ? MapData.locationById.get(resolved.id) : null;
+      const rel = getRelZoom();
+      const isCompactVp = (viewport.clientWidth || 680) < 460;
+      const showLocTier = mapState.showAllLocs || (!isCompactVp && rel >= 1.38) || (isCompactVp && rel >= 2.35);
+      const dimRegions = (showLocTier && rel >= 1.55) || (isCompactVp && rel >= 1.65);
+
+      statusText.textContent = d.region === '远海旅途'
+        ? `远海旅途 · ${d.location || '远航商船甲板'}（大洋航线）`
+        : `${d.region || '奥斯兰王国'} · ${d.location || '灰麦镇'}`;
+
+      for (const btn of regionButtons) {
+        const isRegSel = activeReg && btn.dataset.regionId === activeReg.id;
+        btn.dataset.selected = String(Boolean(isRegSel && !activeLoc));
+        btn.dataset.dimmed = String(dimRegions && !isRegSel);
+      }
+
+      for (const btn of locButtons) {
+        const isLocSel = Boolean(activeLoc && btn.dataset.locId === activeLoc.id);
+        const inActiveReg = Boolean(activeReg && btn.dataset.regionId === activeReg.id);
+        btn.dataset.selected = String(isLocSel);
+        btn.dataset.hidden = String(!showLocTier && !isLocSel && !(rel >= 1.2 && inActiveReg));
+      }
+
+      const targetCoords = activeLoc ? { x: activeLoc.x, y: activeLoc.y } : (activeReg ? { x: activeReg.x, y: activeReg.y } : null);
+      if (targetCoords && d.region !== '远海旅途') {
+        const sx = (targetCoords.x / 100) * MapData.MAP_WIDTH;
+        const sy = (targetCoords.y / 100) * MapData.MAP_HEIGHT;
+        selG.style.display = '';
+        selGlow.setAttribute('cx', sx.toFixed(1));
+        selGlow.setAttribute('cy', sy.toFixed(1));
+        selRing.setAttribute('cx', sx.toFixed(1));
+        selRing.setAttribute('cy', sy.toFixed(1));
+      } else {
+        selG.style.display = 'none';
+      }
+
+      if (d.region === '远海旅途') {
+        loreCrest.src = resolveOriginMapIcon('floating-port');
+        loreTitle.textContent = `远海旅途 · ${d.location || '远航商船甲板'}`;
+        loreMeta.textContent = '外海航道 · 自由启航';
+        loreDesc.textContent = '远离内陆王权的远洋商道与迷雾航线，适合异乡旅人、海商或乘船初抵奥瑞利安的开局。';
+      } else if (activeLoc && activeReg) {
+        loreCrest.src = resolveOriginMapIcon(activeLoc.icon);
+        loreTitle.textContent = `${activeReg.name} · ${activeLoc.name}`;
+        loreMeta.textContent = `${activeReg.direction} ｜ ${(activeLoc.tags || []).join(' · ')}`;
+        loreDesc.textContent = activeLoc.summary || activeReg.summary;
+      } else if (activeReg) {
+        loreCrest.src = resolveOriginMapIcon(activeReg.icon);
+        loreTitle.textContent = `${activeReg.name}${d.location ? ` · ${d.location}` : ''}`;
+        loreMeta.textContent = `${activeReg.direction} ｜ ${activeReg.climate}`;
+        loreDesc.textContent = activeReg.summary;
+      } else {
+        loreCrest.src = resolveOriginMapIcon('mystic-landmark');
+        loreTitle.textContent = `${d.region || '奥瑞利安大陆'} · ${d.location || '自定义村镇'}`;
+        loreMeta.textContent = '自由设定启程地';
+        loreDesc.textContent = '可点击地图上的大区徽章或放大点选 37 处经典地标，也可直接在下方手填任意村镇名称。';
+      }
+    }
+
+    function applyTransform() {
+      const c = clampTransform(mapState.tx, mapState.ty, mapState.scale);
+      mapState.tx = c.tx;
+      mapState.ty = c.ty;
+      const dispW = MapData.MAP_WIDTH * mapState.scale;
+      const dispH = MapData.MAP_HEIGHT * mapState.scale;
+      stage.style.width = `${Math.round(dispW)}px`;
+      stage.style.height = `${Math.round(dispH)}px`;
+      stage.style.transform = `translate3d(${Math.round(mapState.tx)}px, ${Math.round(mapState.ty)}px, 0)`;
+
+      const allPins = [...regionButtons, ...locButtons];
+      for (const pin of allPins) {
+        const mx = Number(pin.dataset.mx);
+        const my = Number(pin.dataset.my);
+        pin.style.left = `${Math.round(mapState.tx + (mx / 100) * dispW)}px`;
+        pin.style.top = `${Math.round(mapState.ty + (my / 100) * dispH)}px`;
+      }
+      zoomReadout.textContent = `${Math.round(getRelZoom() * 100)}%`;
+      syncVisualSelection();
+    }
+
+    function cancelAnim() {
+      if (mapState.animRaf) {
+        cancelAnimationFrame(mapState.animRaf);
+        mapState.animRaf = 0;
+      }
+    }
+
+    function animateTo(targetTx, targetTy, targetScale, animate = true) {
+      cancelAnim();
+      const minS = mapState.fitScale * 0.96;
+      const maxS = Math.max(mapState.fitScale * 3.8, 2.2);
+      const endScale = clampVal(targetScale, minS, maxS);
+      const endPos = clampTransform(targetTx, targetTy, endScale);
+
+      if (!animate || REDUCED_MOTION) {
+        mapState.scale = endScale;
+        mapState.tx = endPos.tx;
+        mapState.ty = endPos.ty;
+        applyTransform();
+        return;
+      }
+
+      const sx = mapState.tx;
+      const sy = mapState.ty;
+      const ss = mapState.scale;
+      const t0 = performance.now();
+      const dur = 260;
+
+      function step(now) {
+        const t = clampVal((now - t0) / dur, 0, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        mapState.scale = ss + (endScale - ss) * ease;
+        mapState.tx = sx + (endPos.tx - sx) * ease;
+        mapState.ty = sy + (endPos.ty - sy) * ease;
+        applyTransform();
+        if (t < 1) mapState.animRaf = requestAnimationFrame(step);
+        else mapState.animRaf = 0;
+      }
+      mapState.animRaf = requestAnimationFrame(step);
+    }
+
+    function flyToPercent(xPct, yPct, relZoom, animate = true) {
+      const vw = viewport.clientWidth || 680;
+      const vh = viewport.clientHeight || 300;
+      const targetScale = mapState.fitScale * relZoom;
+      const px = (xPct / 100) * MapData.MAP_WIDTH;
+      const py = (yPct / 100) * MapData.MAP_HEIGHT;
+      animateTo(vw / 2 - px * targetScale, vh / 2 - py * targetScale, targetScale, animate);
+    }
+
+    function resetView(animate = true) {
+      mapState.fitScale = computeFitScale();
+      const vw = viewport.clientWidth || 680;
+      const vh = viewport.clientHeight || 300;
+      animateTo((vw - MapData.MAP_WIDTH * mapState.fitScale) / 2, (vh - MapData.MAP_HEIGHT * mapState.fitScale) / 2, mapState.fitScale, animate);
+    }
+
+    function focusCurrentSelection(animate = false, customTarget = null) {
+      mapState.fitScale = computeFitScale();
+      if (customTarget) {
+        flyToPercent(customTarget.x, customTarget.y, customTarget.zoom || 2.0, animate);
+        return;
+      }
+      if (d.region === '远海旅途') {
+        resetView(animate);
+        return;
+      }
+      const resolved = MapData.resolvePlace(d.location, d.region);
+      if (resolved && resolved.type !== 'fog') {
+        flyToPercent(resolved.x, resolved.y, resolved.type === 'loc' ? 1.95 : 1.75, animate);
+      } else {
+        resetView(animate);
+      }
+    }
+
+    function zoomAround(clientX, clientY, factor) {
+      cancelAnim();
+      const rect = viewport.getBoundingClientRect();
+      const vx = clientX - rect.left;
+      const vy = clientY - rect.top;
+      const minS = mapState.fitScale * 0.96;
+      const maxS = Math.max(mapState.fitScale * 3.8, 2.2);
+      const nextScale = clampVal(mapState.scale * factor, minS, maxS);
+      const ratio = nextScale / mapState.scale;
+      mapState.tx = vx - (vx - mapState.tx) * ratio;
+      mapState.ty = vy - (vy - mapState.ty) * ratio;
+      mapState.scale = nextScale;
+      applyTransform();
+    }
+
+    function zoomCenter(factor) {
+      const rect = viewport.getBoundingClientRect();
+      zoomAround(rect.left + rect.width / 2, rect.top + rect.height / 2, factor);
+    }
+
+    btnAllLocs.addEventListener('click', () => {
+      mapState.showAllLocs = !mapState.showAllLocs;
+      btnAllLocs.setAttribute('aria-pressed', String(mapState.showAllLocs));
+      syncVisualSelection();
+    });
+    btnZoomIn.addEventListener('click', () => zoomCenter(1.32));
+    btnZoomOut.addEventListener('click', () => zoomCenter(1 / 1.32));
+    btnReset.addEventListener('click', () => resetView(true));
+    btnExpand.addEventListener('click', () => {
+      mapState.expanded = !mapState.expanded;
+      wrap.classList.toggle('is-expanded', mapState.expanded);
+      btnExpand.setAttribute('aria-pressed', String(mapState.expanded));
+      btnExpand.textContent = mapState.expanded ? '收起大图' : '展开大图';
+      requestAnimationFrame(() => focusCurrentSelection(false));
+    });
+
+    viewport.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      zoomAround(ev.clientX, ev.clientY, ev.deltaY < 0 ? 1.18 : 1 / 1.18);
+    }, { passive: false });
+
+    viewport.addEventListener('pointerdown', ev => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      mapState.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (mapState.pointers.size === 1) {
+        mapState.dragId = ev.pointerId;
+        mapState.dragMoved = false;
+        mapState.dragStartX = ev.clientX;
+        mapState.dragStartY = ev.clientY;
+        mapState.dragOrigTx = mapState.tx;
+        mapState.dragOrigTy = mapState.ty;
+      } else if (mapState.pointers.size === 2) {
+        const pts = [...mapState.pointers.values()];
+        mapState.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        mapState.pinchScale = mapState.scale;
+      }
+    });
+
+    viewport.addEventListener('pointermove', ev => {
+      if (!mapState.pointers.has(ev.pointerId)) return;
+      mapState.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (mapState.pointers.size === 2) {
+        const pts = [...mapState.pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (mapState.pinchDist > 8) {
+          const cx = (pts[0].x + pts[1].x) / 2;
+          const cy = (pts[0].y + pts[1].y) / 2;
+          const factor = (mapState.pinchScale * (dist / mapState.pinchDist)) / mapState.scale;
+          zoomAround(cx, cy, factor);
+          mapState.dragMoved = true;
+        }
+        return;
+      }
+      if (mapState.dragId === ev.pointerId) {
+        const dx = ev.clientX - mapState.dragStartX;
+        const dy = ev.clientY - mapState.dragStartY;
+        if (!mapState.dragMoved && Math.hypot(dx, dy) > 5) {
+          mapState.dragMoved = true;
+          viewport.dataset.panning = 'true';
+          try { viewport.setPointerCapture(ev.pointerId); } catch (_e) {}
+        }
+        if (mapState.dragMoved) {
+          cancelAnim();
+          mapState.tx = mapState.dragOrigTx + dx;
+          mapState.ty = mapState.dragOrigTy + dy;
+          applyTransform();
+        }
+      }
+    });
+
+    function releasePtr(ev) {
+      mapState.pointers.delete(ev.pointerId);
+      if (mapState.dragId === ev.pointerId) {
+        mapState.dragId = null;
+        viewport.dataset.panning = 'false';
+        try { viewport.releasePointerCapture(ev.pointerId); } catch (_e) {}
+        setTimeout(() => { mapState.dragMoved = false; }, 30);
+      }
+    }
+    viewport.addEventListener('pointerup', releasePtr);
+    viewport.addEventListener('pointercancel', releasePtr);
+
+    // 挂载完成后按容器实际宽高精准居中并聚焦当前所选地点；视口尺寸变化时自动重算贴合
+    if (typeof ResizeObserver === 'function') {
+      let lastW = 0;
+      let lastH = 0;
+      const ro = new ResizeObserver(() => {
+        if (!wrap.isConnected) { ro.disconnect(); return; }
+        const nw = viewport.clientWidth;
+        const nh = viewport.clientHeight;
+        if (nw < 20 || nh < 20) return;
+        if (Math.abs(nw - lastW) > 6 || Math.abs(nh - lastH) > 6) {
+          lastW = nw;
+          lastH = nh;
+          focusCurrentSelection(false);
+        }
+      });
+      ro.observe(viewport);
+    } else {
+      requestAnimationFrame(() => {
+        if (!wrap.isConnected) return;
+        focusCurrentSelection(false);
+      });
+    }
+
+    return {
+      el: wrap,
+      syncAndFly: (animate = true, customTarget = null) => focusCurrentSelection(animate, customTarget),
+      syncOnly: () => syncVisualSelection(),
+    };
+  }
+
   function buildLocationPickerSection(d, headingText, hintText) {
+    let mapController = null;
+    const locChipsWrap = el('div', { class: 'aur-chip-row' });
+
     const regionSelect = el('select', {
       class: 'aur-select',
       id: 'aurRegionSelect',
@@ -3640,7 +5941,7 @@
         const locs = REGION_LOCATIONS[d.region] || [];
         if (locs.length > 0) d.location = locs[0];
         saveDraft(d);
-        renderFolio();
+        syncLocationControls(true);
       },
     }, Object.keys(REGION_LOCATIONS).map(r => {
       const opt = el('option', { value: r, text: r });
@@ -3653,33 +5954,60 @@
       type: 'text',
       id: 'aurLocationInput',
       value: d.location,
-      placeholder: '点下方地标或手填任意村镇',
+      placeholder: '点上方地图建筑或下方地标，也可手填任意村镇',
       oninput: e => {
         d.location = e.target.value;
         saveDraft(d);
+        rebuildLocChips();
+        if (mapController) mapController.syncOnly();
       },
     });
 
-    const locs = REGION_LOCATIONS[d.region] || [];
-    const locChips = el('div', { class: 'aur-chip-row' }, locs.map(loc =>
-      el('button', {
-        type: 'button',
-        class: 'aur-chip',
-        'aria-pressed': d.location === loc ? 'true' : 'false',
-        text: loc,
-        onclick: () => {
-          d.location = loc;
-          saveDraft(d);
-          renderFolio();
-        },
-      })
-    ));
+    function rebuildLocChips() {
+      locChipsWrap.innerHTML = '';
+      const locs = REGION_LOCATIONS[d.region] || [];
+      for (const loc of locs) {
+        locChipsWrap.appendChild(el('button', {
+          type: 'button',
+          class: 'aur-chip',
+          'aria-pressed': d.location === loc ? 'true' : 'false',
+          text: loc,
+          onclick: () => {
+            d.location = loc;
+            saveDraft(d);
+            syncLocationControls(true);
+          },
+        }));
+      }
+    }
 
-    return el('div', { class: 'aur-section' }, [
+    function syncLocationControls(flyMap = false, customTarget = null) {
+      regionSelect.value = d.region;
+      locInput.value = d.location;
+      rebuildLocChips();
+      if (mapController) {
+        if (flyMap) mapController.syncAndFly(true, customTarget);
+        else mapController.syncOnly();
+      }
+    }
+
+    mapController = createOriginMapWidget(d, (nextRegion, nextLoc, opts = {}) => {
+      if (nextRegion) d.region = nextRegion;
+      if (nextLoc) d.location = nextLoc;
+      saveDraft(d);
+      syncLocationControls(true, opts.flyTarget || null);
+    });
+
+    rebuildLocChips();
+
+    const children = [
       el('div', { class: 'aur-section-head' }, [
         el('h2', { class: 'aur-section-title', text: headingText }),
         el('span', { class: 'aur-section-hint', text: hintText }),
       ]),
+    ];
+    if (mapController) children.push(mapController.el);
+    children.push(
       el('div', { class: 'aur-grid-2' }, [
         el('div', { class: 'aur-field' }, [
           el('label', { class: 'aur-label', for: 'aurRegionSelect', text: '所在大区（同步大区世界书挂载）' }),
@@ -3690,8 +6018,10 @@
           locInput,
         ]),
       ]),
-      locChips,
-    ]);
+      locChipsWrap
+    );
+
+    return el('div', { class: 'aur-section' }, children);
   }
 
   function buildFamilySection(d, showNewbornPreview) {
@@ -5124,12 +7454,13 @@
     const originX = (bookRect.left - stageRect.left) + bookRect.width * 0.56;
     const originY = (bookRect.top - stageRect.top) + bookRect.height * 0.48;
 
-    addTimer(() => spawnWhiteButterflies(originX, originY, 44), REDUCED_MOTION ? 60 : 620);
-    addTimer(() => spawnWhiteButterflies(originX + 18, originY - 10, 32), REDUCED_MOTION ? 100 : 1260);
+    addTimer(() => spawnWhiteButterflies(originX, originY, 38), REDUCED_MOTION ? 60 : 720);
+    addTimer(() => spawnWhiteButterflies(originX + 24, originY - 14, 34), REDUCED_MOTION ? 100 : 1580);
+    addTimer(() => spawnWhiteButterflies(originX + 6, originY + 8, 22), REDUCED_MOTION ? 140 : 2320);
 
     addTimer(() => {
       whiteoutEl.className = 'aur-whiteout is-book-flash';
-    }, REDUCED_MOTION ? 220 : 2450);
+    }, REDUCED_MOTION ? 240 : 2950);
 
     addTimer(() => {
       actBookEl.style.transition = 'none';
@@ -5137,15 +7468,15 @@
       void actBookEl.offsetWidth;
       actBookEl.style.transition = '';
       resetBookClosedSilently();
-    }, REDUCED_MOTION ? 480 : 3450);
+    }, REDUCED_MOTION ? 500 : 3950);
 
     addTimer(() => {
       whiteoutEl.className = 'aur-whiteout is-book-fade';
-    }, REDUCED_MOTION ? 540 : 3620);
+    }, REDUCED_MOTION ? 560 : 4120);
 
     addTimer(() => {
       whiteoutEl.className = 'aur-whiteout';
-    }, REDUCED_MOTION ? 820 : 4820);
+    }, REDUCED_MOTION ? 840 : 5320);
   }
 
   function enterDream(startIndex = 0, options = {}) {
@@ -5307,6 +7638,7 @@
     state.pageIndex = 0;
     fx.fireflyTargetOpacity = 0;
     fx.butterflies = [];
+    fx.motes = [];
     setVisibleAct('form');
     renderFolio();
   }
@@ -5394,9 +7726,17 @@
   });
 
   window.addEventListener('keydown', event => {
-    if (!previewModalEl.hidden && event.key === 'Escape') {
-      closeCommitPreview();
-      return;
+    if (event.key === 'Escape') {
+      const expMap = document.querySelector('.aur-origin-map-wrap.is-expanded');
+      if (expMap) {
+        const expBtn = expMap.querySelector('.aur-omap-btn[aria-pressed="true"]:last-of-type');
+        if (expBtn) expBtn.click();
+        return;
+      }
+      if (!previewModalEl.hidden) {
+        closeCommitPreview();
+        return;
+      }
     }
     if (state.act === 'form' || state.act === 'committed') return;
     if (event.target === nameInputEl) return;

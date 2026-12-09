@@ -24,8 +24,8 @@
     --aur-cream-soft: #dac096;
     --aur-cream-dim: #9e8158;
     --aur-emerald-ink: #236d2d;
-    --aur-font: "Zpix", "Fusion Pixel 12px Proportional zh_hans", "Noto Serif SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
-    --aur-font-num: "Consolas", "Bahnschrift", "Microsoft YaHei UI", monospace;
+    --aur-font: "AurelianPixel", "Fusion Pixel 12px Proportional zh_hans", "Zpix", "Noto Serif SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --aur-font-num: "AurelianPixel", "Fusion Pixel 12px Proportional zh_hans", "Zpix", "Consolas", "Bahnschrift", monospace;
     --aur-wood-tex: none;
     --aur-wood-dark-tex: none;
     --aur-plank-tex: none;
@@ -3769,6 +3769,496 @@
       font-size: 16.5px;
     }
   }
+  /* =====================================================================
+     中世纪酒馆风 V2 实绘增强层（16-bit HD-2D 橡木板 / 铁艺木框 / 钉纸羊皮 / 像素字对齐）
+     ===================================================================== */
+
+  /* 1. 主背板：16-bit HD-2D 暗橡木酒馆公告木板（叠加左上挂灯真实暖光） */
+  .aur-root {
+    background-color: #1f1108;
+    background-image:
+      radial-gradient(ellipse 46% 36% at 4% 8%, rgba(255, 206, 102, 0.34), transparent 64%),
+      radial-gradient(ellipse 36% 28% at 5% 94%, rgba(255, 162, 62, 0.2), transparent 62%),
+      radial-gradient(ellipse 34% 26% at 96% 12%, rgba(244, 178, 86, 0.14), transparent 60%),
+      radial-gradient(ellipse 75% 75% at 50% 50%, rgba(16, 8, 4, 0.12), rgba(8, 4, 2, 0.56) 100%),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/plank-bg.webp');
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, cover;
+    background-position: center;
+  }
+
+  /* 2. 顶部酒馆雕木铁扣招牌栏 + 左侧麦酒盾徽 */
+  .aur-topbar-wrap {
+    margin-bottom: 12px;
+    padding: 4px 12px 0;
+  }
+
+  .aur-topbar {
+    position: relative;
+    min-height: 46px;
+    padding: 6px 22px 6px 22px;
+    background: transparent;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 10px 32px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/signboard-bar.webp');
+    border-image-slice: 56 146 56 146 fill;
+    border-image-repeat: stretch;
+    box-shadow: none;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72));
+    font-size: 14px;
+    color: #fff6df;
+  }
+
+  .aur-topbar-crest {
+    width: 28px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin: -3px 2px -3px 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+    image-rendering: auto;
+  }
+
+  .aur-top-item {
+    font-weight: 700;
+    text-shadow: 1px 1px 0 #120803, 0 2px 3px rgba(0, 0, 0, 0.72);
+    letter-spacing: 0.4px;
+  }
+
+  /* 3. 页签与快捷木铜牌：硬朗像素斜边 + 铆钉点缀 */
+  .aur-tab {
+    height: 35px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    border: 2px solid #8f6230;
+    border-bottom: none;
+    background:
+      linear-gradient(180deg, #4b2d18 0%, #311c0e 56%, #1f1108 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(246, 206, 134, 0.28),
+      inset 2px 0 0 rgba(246, 206, 134, 0.14),
+      inset -2px 0 0 rgba(14, 7, 3, 0.55);
+    text-shadow: 1px 1px 0 #120803;
+  }
+
+  .aur-tab[aria-selected="true"] {
+    height: 39px;
+    color: #fffbe8;
+    background:
+      linear-gradient(180deg, #b83b36 0%, #8a2623 52%, #631817 100%);
+    border-color: #f4d38a;
+    text-shadow: 1px 1px 0 #2d0908;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 224, 178, 0.55),
+      inset 0 0 0 2px rgba(72, 18, 16, 0.42),
+      0 -2px 12px rgba(196, 68, 52, 0.36);
+  }
+
+  .aur-quick-btn,
+  .aur-rumor-btn {
+    border: 2px solid #b58442;
+    border-radius: 2px;
+    background:
+      linear-gradient(180deg, #56351c 0%, #362010 54%, #221308 100%);
+    box-shadow:
+      0 0 0 1px #100703,
+      inset 0 2px 0 rgba(255, 226, 162, 0.36),
+      inset 0 -2px 0 rgba(10, 5, 2, 0.78),
+      0 3px 0 rgba(12, 6, 3, 0.82);
+    font-size: 13px;
+    text-shadow: 1px 1px 0 #120803;
+  }
+
+  .aur-quick-btn:hover,
+  .aur-quick-btn:focus-visible,
+  .aur-rumor-btn:hover,
+  .aur-rumor-btn:focus-visible {
+    border-color: #ffe8a6;
+    background: linear-gradient(180deg, #6d4423 0%, #462a14 54%, #2b180b 100%);
+  }
+
+  /* 4. 左侧酒馆钉纸羊皮委托簿（实绘铁钉毛边羊皮纸替换纯色 Canvas） */
+  .aur-parchment-shell {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .aur-parchment-shell .aur-gothic-fin,
+  .aur-parchment-shell .aur-parch-bottom-gem {
+    display: none;
+  }
+
+  .aur-parchment-canvas {
+    display: none !important;
+  }
+
+  .aur-parchment-panel {
+    position: relative;
+    padding: 26px 24px 24px;
+    background: transparent;
+    color: #211006;
+  }
+
+  .aur-parchment-panel::before {
+    content: "";
+    position: absolute;
+    inset: -3px -2px -3px -2px;
+    z-index: -1;
+    pointer-events: none;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 48px 34px 40px 34px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/parchment-sheet.webp');
+    border-image-slice: 94 68 80 68 fill;
+    border-image-repeat: stretch;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.76));
+  }
+
+  .aur-portrait-btn {
+    border: 2px solid #8a5b28;
+    box-shadow:
+      0 0 0 2px #261308,
+      0 0 0 3.5px #d4a65e,
+      inset 0 0 12px rgba(0, 0, 0, 0.78),
+      0 4px 8px rgba(42, 20, 6, 0.55);
+  }
+
+  .aur-player-name {
+    font-size: 16px;
+    color: #1c0c04;
+  }
+
+  .aur-player-race,
+  .aur-tier-sub,
+  .aur-affinity-line {
+    font-size: 12px;
+  }
+
+  .aur-tier-lv {
+    font-size: 18px;
+    text-shadow: 0 1px 0 rgba(255, 248, 224, 0.9);
+  }
+
+  .aur-exp-text {
+    font-size: 12px;
+  }
+
+  /* HP / MP 酒馆铁框铆钉木槽（阶梯式像素高光） */
+  .aur-bars-box {
+    background:
+      linear-gradient(180deg, #351f10 0%, #221208 55%, #160b05 100%);
+    border: 2px solid #a8773c;
+    box-shadow:
+      0 0 0 2px #140904,
+      inset 0 2px 0 rgba(255, 224, 158, 0.3),
+      inset 0 -2px 0 rgba(8, 4, 2, 0.8),
+      0 4px 10px rgba(48, 24, 8, 0.52);
+    padding: 8px 10px;
+  }
+
+  .aur-bar-track {
+    height: 15px;
+    border: 2px solid #966a35;
+    padding: 1px;
+  }
+
+  .aur-bar-val {
+    font-size: 13px;
+    text-shadow: 1px 1px 0 #0a0402;
+  }
+
+  .aur-status-tag {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-width: 1.5px;
+    box-shadow: inset 0 1px 0 rgba(255, 232, 234, 0.25), 0 2px 0 rgba(12, 5, 3, 0.75);
+  }
+
+  .aur-stat-left {
+    font-size: 14px;
+  }
+
+  .aur-stat-num {
+    font-size: 16px;
+  }
+
+  .aur-stat-bonus,
+  .aur-coin-name {
+    font-size: 12px;
+  }
+
+  .aur-coin-val {
+    font-size: 14px;
+  }
+
+  /* 5. 右侧铁艺铆钉橡木展柜（panel-9slice.webp 实绘九宫格覆盖层 + 锻铁金花分割条） */
+  .aur-wood-frame {
+    position: relative;
+    background-color: #1a0f08;
+    background-image:
+      radial-gradient(ellipse 68% 44% at 50% 6%, rgba(255, 198, 112, 0.1), transparent 60%),
+      linear-gradient(180deg, rgba(34, 19, 10, 0.78) 0%, rgba(20, 11, 6, 0.92) 60%, rgba(13, 7, 4, 0.97) 100%),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/plank-bg.webp');
+    background-size: 100% 100%, 100% 100%, 420px auto;
+    border: none;
+    box-shadow:
+      inset 0 0 28px rgba(0, 0, 0, 0.8),
+      0 8px 20px rgba(0, 0, 0, 0.68);
+  }
+
+  .aur-wood-frame::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    z-index: 9;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 28px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/panel-9slice.webp');
+    border-image-slice: 102;
+    border-image-repeat: round;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
+  }
+
+  .aur-wood-frame .aur-inner-filigree {
+    display: none;
+  }
+
+  .aur-biz-emblem-btn {
+    width: 88px;
+    height: 96px;
+  }
+
+  .aur-right-panel {
+    padding: 18px 18px 16px;
+    gap: 8px;
+  }
+
+  .aur-section-title {
+    font-size: 16px;
+    color: #fff6dc;
+    text-shadow: 1px 1px 0 #0e0603, 0 2px 3px rgba(0, 0, 0, 0.72);
+  }
+
+  .aur-section-hint {
+    font-size: 12px;
+  }
+
+  /* 实绘锻铁金花分割条替换纯色横线 */
+  .aur-section-divider {
+    height: 18px;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/divider-bar.webp') center / 100% 100% no-repeat;
+    border: none;
+    box-shadow: none;
+    margin: 0 -2px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.68));
+  }
+
+  /* 6. 魔导装备槽：实绘暗橡木铆钉天鹅绒凹槽格 */
+  .aur-equip-box {
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/equip-slot.webp') center / 100% 100% no-repeat;
+    border: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.62);
+    padding: 15%;
+  }
+
+  .aur-equip-box[data-empty="true"] {
+    border: none;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/equip-slot.webp') center / 100% 100% no-repeat;
+    filter: brightness(0.66) saturate(0.75);
+    color: rgba(212, 168, 102, 0.45);
+  }
+
+  .aur-equip-grade-bar {
+    left: 13%;
+    right: 13%;
+    bottom: 12%;
+    height: 3px;
+  }
+
+  .aur-equip-grade-bloom {
+    left: 12%;
+    right: 12%;
+    bottom: 12%;
+    height: 38%;
+  }
+
+  .aur-equip-slot:hover .aur-equip-box:not([data-empty="true"]),
+  .aur-equip-slot:focus-visible .aur-equip-box:not([data-empty="true"]) {
+    box-shadow: 0 0 14px rgba(255, 212, 114, 0.52), 0 4px 10px rgba(0, 0, 0, 0.76);
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+  }
+
+  .aur-equip-label,
+  .aur-talent-name {
+    font-size: 12px;
+    text-shadow: 1px 1px 0 #0d0603;
+  }
+
+  .aur-talent-lv-tag {
+    font-size: 11px;
+    line-height: 15px;
+    padding: 0 5px;
+  }
+
+  /* 7. 技能牌与底部在场同行者名牌：铁钉酒馆木牌硬朗像素风 */
+  .aur-skill-btn {
+    min-height: 38px;
+    padding: 4px 5px 7px 6px;
+    gap: 3px;
+    font-size: 12px;
+    background:
+      linear-gradient(180deg, #4b2e19 0%, #2f1b0e 52%, #1d1007 100%);
+    border: 2px solid #a8793c;
+    box-shadow:
+      0 0 0 1px #100703,
+      inset 0 2px 0 rgba(255, 226, 164, 0.3),
+      inset 0 -2px 0 rgba(10, 5, 2, 0.75),
+      0 3px 0 rgba(10, 5, 2, 0.75);
+  }
+
+  .aur-skill-left {
+    gap: 4px;
+  }
+
+  .aur-skill-right {
+    gap: 3px;
+  }
+
+  .aur-skill-lv {
+    font-size: 11px;
+    line-height: 16px;
+    padding: 0 3px;
+  }
+
+  .aur-skill-mp {
+    min-width: 21px;
+    font-size: 11px;
+    line-height: 16px;
+    padding: 0 3px;
+  }
+
+  .aur-party-card {
+    background:
+      radial-gradient(ellipse 50% 60% at 12% 20%, rgba(255, 202, 108, 0.14), transparent 64%),
+      linear-gradient(180deg, #4a2d18 0%, #2c190c 54%, #1a0f07 100%);
+    border: 2px solid #b58442;
+    box-shadow:
+      0 0 0 2px #100703,
+      inset 0 2px 0 rgba(255, 226, 164, 0.34),
+      inset 0 -2px 0 rgba(10, 5, 2, 0.8),
+      0 5px 12px rgba(0, 0, 0, 0.68);
+  }
+
+  .aur-party-name {
+    font-size: 15px;
+    text-shadow: 1px 1px 0 #0c0502;
+  }
+
+  .aur-role-pill {
+    font-size: 12px;
+    border-radius: 3px;
+    border-width: 1.5px;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+  }
+
+  .aur-biz-cash-label,
+  .aur-biz-role-tag,
+  .aur-biz-staff-note {
+    font-size: 12px;
+  }
+
+  /* 8. 像素字体开启态精细增强（配合总设置 data-aur-font="pixel" 或离线像素字预览） */
+  :root[data-aur-font="pixel"] .aur-root,
+  body[data-pixel-preview="true"] .aur-root {
+    font-smooth: never;
+    -webkit-font-smoothing: none;
+    letter-spacing: 0.3px;
+  }
+
+  /* 窄栏与手机端适配实绘酒馆框边界，防止裁切或挤占正文 */
+  .aur-stage[data-width="narrow"] .aur-topbar,
+  .aur-stage[data-width="mobile"] .aur-topbar {
+    border-width: 8px 22px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-topbar {
+    border-width: 8px 18px;
+    border-image-slice: 56 112 56 112 fill;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-topbar-crest {
+    width: 24px;
+    height: 28px;
+    margin-left: 0;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-skill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-biz-emblem-btn {
+    width: 78px;
+    height: 86px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-parchment-panel {
+    padding: 22px 16px 20px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-parchment-panel::before {
+    border-width: 36px 24px 32px 24px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-wood-frame::after {
+    border-width: 20px;
+    inset: -3px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-right-panel {
+    padding: 16px 14px 14px;
+  }
+
+  @media (max-width: 560px) {
+    .aur-topbar {
+      border-width: 8px 18px;
+      border-image-slice: 56 112 56 112 fill;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .aur-topbar-crest {
+      width: 24px;
+      height: 28px;
+      margin-left: 0;
+    }
+    .aur-skill-grid {
+      grid-template-columns: 1fr;
+    }
+    .aur-biz-emblem-btn {
+      width: 78px;
+      height: 86px;
+    }
+    .aur-parchment-panel {
+      padding: 22px 16px 20px;
+    }
+    .aur-parchment-panel::before {
+      border-width: 36px 24px 32px 24px;
+    }
+    .aur-wood-frame::after {
+      border-width: 20px;
+      inset: -3px;
+    }
+    .aur-right-panel {
+      padding: 16px 14px 14px;
+    }
+  }
 
   /* ===== SillyTavern 消息内联 iframe 适配 ===== */
   body {
@@ -3824,9 +4314,10 @@
           <img src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/frame-crest-bottom.webp" alt="" />
         </div>
 
-        <!-- 1. 顶部世界栏 + 传闻弹窗按钮 -->
+        <!-- 1. 顶部世界栏 + 酒馆纹章盾徽 + 传闻弹窗按钮 -->
         <div class="aur-topbar-wrap">
           <div class="aur-topbar">
+            <img class="aur-topbar-crest" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/guild-crest.webp" alt="" aria-hidden="true" />
             <div class="aur-topbar-info" id="aurTopbarInfo"></div>
             <button type="button" class="aur-rumor-btn" id="aurRumorBtn">
               <span data-svg="rumorIcon"></span>
