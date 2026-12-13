@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>奥瑞利安大陆 · 16-bit 中世纪酒馆羊皮纸状态栏（个人 &amp; 经营双模块）</title>
 <style>
+  @font-face {
+    font-family: "AurelianFusionPixel";
+    src: url("https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/fonts/fusion-pixel-12px-zh_hans.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  :root[data-aur-font="fusion"],
+  :root[data-aur-font="pixel"] {
+    --aur-font: "AurelianFusionPixel", "Fusion Pixel 12px Proportional zh_hans", "Zpix", "Microsoft YaHei UI", sans-serif;
+    --aur-font-num: "AurelianFusionPixel", "Fusion Pixel 12px Proportional zh_hans", monospace;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+  }
+
   :root {
     --aur-wood-deepest: #120804;
     --aur-wood-dark: #211209;
@@ -556,22 +570,658 @@
     align-items: center;
     justify-content: center;
     gap: 6px 14px;
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .aur-top-item {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
+    min-width: 0;
     white-space: nowrap;
     text-shadow: 0 1px 2px #0b0502;
     letter-spacing: 0.3px;
+  }
+
+  .aur-top-item > svg {
+    flex: 0 0 auto;
   }
 
   .aur-top-sep {
     width: 1.5px;
     height: 15px;
     background: linear-gradient(180deg, transparent, rgba(232, 184, 108, 0.78), transparent);
+  }
+
+  .aur-topbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .aur-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 9px;
+    background: linear-gradient(180deg, #4b301b 0%, #2d1a0d 55%, #1d1007 100%);
+    border: 1.5px solid #c9964d;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 224, 152, 0.32),
+      0 2px 5px rgba(0, 0, 0, 0.45);
+    color: #fff2d4;
+    font-family: var(--aur-font);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.14s ease, transform 0.12s ease;
+  }
+
+  .aur-collapse-btn:hover {
+    filter: brightness(1.14);
+    transform: translateY(-1px);
+  }
+
+  .aur-collapse-chevron {
+    display: inline-block;
+    font-size: 10px;
+    line-height: 1;
+    transition: transform 0.18s ease;
+  }
+
+  .aur-root[data-collapsed="true"] .aur-collapse-chevron {
+    transform: rotate(-90deg);
+  }
+
+  /* 折叠态精简摘要条：保留姓名阶位、HP/MP 迷你条、资产、状态效果与在场角色 */
+  .aur-collapsed-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: 2px 16px 6px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(46, 28, 15, 0.92) 0%, rgba(24, 13, 7, 0.96) 100%);
+    border: 1.5px solid #b58442;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 226, 162, 0.24),
+      0 3px 10px rgba(0, 0, 0, 0.46);
+    color: #f6e7c9;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .aur-collapsed-summary[hidden] {
+    display: none !important;
+  }
+
+  .aur-cs-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+  }
+
+  .aur-cs-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 900;
+    color: #fff4d6;
+    white-space: nowrap;
+  }
+
+  .aur-cs-tier {
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffe39a;
+    background: rgba(132, 82, 24, 0.48);
+    border: 1px solid rgba(226, 178, 92, 0.65);
+  }
+
+  .aur-cs-bars {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .aur-cs-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .aur-cs-bar-lbl {
+    font-family: var(--aur-font-num);
+    font-size: 11px;
+    font-weight: 900;
+    color: #e8cfa0;
+  }
+
+  .aur-cs-bar-track {
+    width: 68px;
+    height: 8px;
+    background: #140b06;
+    border: 1px solid #8a6030;
+    overflow: hidden;
+  }
+
+  .aur-cs-bar-fill {
+    height: 100%;
+    transition: width 0.2s ease;
+  }
+
+  .aur-cs-bar-fill.is-hp {
+    background: linear-gradient(90deg, #9a241c 0%, #e04638 100%);
+  }
+
+  .aur-cs-bar-fill.is-mp {
+    background: linear-gradient(90deg, #1d5799 0%, #48a2f0 100%);
+  }
+
+  .aur-cs-bar-num {
+    font-family: var(--aur-font-num);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff3d8;
+  }
+
+  .aur-cs-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 11.5px;
+    color: #f0dcb8;
+    background: rgba(18, 10, 5, 0.72);
+    border: 1px solid rgba(184, 134, 68, 0.52);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .aur-cs-pill.is-alert {
+    color: #ffd5c2;
+    border-color: rgba(224, 106, 76, 0.78);
+    background: rgba(112, 32, 20, 0.55);
+  }
+
+  .aur-cs-pill.is-buff {
+    color: #c8f7d8;
+    border-color: rgba(102, 204, 138, 0.72);
+    background: rgba(24, 78, 44, 0.52);
+  }
+
+  .aur-cs-bag-btn {
+    padding: 2px 8px;
+    font-family: var(--aur-font);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff3d4;
+    background: linear-gradient(180deg, #6b3d1e 0%, #3d2110 100%);
+    border: 1px solid #c9964d;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .aur-cs-bag-btn:hover {
+    filter: brightness(1.14);
+  }
+
+  /* 折叠态主面板收起与外围瘦身 */
+  .aur-root[data-collapsed="true"] {
+    padding-bottom: 12px;
+  }
+
+  .aur-root[data-collapsed="true"] .aur-topbar-wrap {
+    margin-bottom: 4px;
+  }
+
+  .aur-root[data-collapsed="true"] .aur-nav-row,
+  .aur-root[data-collapsed="true"] #aurPersonalView,
+  .aur-root[data-collapsed="true"] #aurAlchemyView,
+  .aur-root[data-collapsed="true"] #aurManagementView,
+  .aur-root[data-collapsed="true"] #aurPartyWrap,
+  .aur-root[data-collapsed="true"] .aur-frame-crest-bottom {
+    display: none !important;
+  }
+
+  /* ===== 魔导炼成炉独立页（个人 | 炼成 | 经营） ===== */
+  .aur-alch-topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .aur-alch-view {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .aur-alch-panel {
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .aur-alch-bag-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .aur-alch-key-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #d7be92;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .aur-alch-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+    max-height: 392px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .aur-alch-item-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px 7px;
+    background: linear-gradient(180deg, rgba(44, 27, 15, 0.92) 0%, rgba(22, 13, 7, 0.96) 100%);
+    border: 1.5px solid #966b38;
+    color: #f9ebd0;
+    font-family: var(--aur-font);
+    text-align: center;
+    cursor: grab;
+    transition: border-color 0.14s ease, transform 0.12s ease, filter 0.14s ease;
+  }
+
+  .aur-alch-item-card:hover:not(:disabled) {
+    border-color: #f0c26b;
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+
+  .aur-alch-item-card:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .aur-alch-item-card.is-staged {
+    border-color: #63d8ff;
+    box-shadow: inset 0 0 10px rgba(72, 200, 255, 0.25);
+  }
+
+  .aur-alch-item-name {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .aur-alch-item-meta {
+    font-size: 10.5px;
+    color: #cbb089;
+  }
+
+  .aur-alch-item-badge {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    padding: 0 5px;
+    font-family: var(--aur-font-num);
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff6df;
+    background: rgba(14, 8, 4, 0.92);
+    border: 1px solid #b58442;
+  }
+
+  .aur-alch-item-staged-tag {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #c8f3ff;
+    background: rgba(16, 62, 88, 0.92);
+    border: 1px solid #59c8ff;
+  }
+
+  /* 右栏：魔力炉主舞台 */
+  .aur-furnace-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(62, 184, 240, 0.16) 0%, rgba(255, 148, 52, 0.08) 38%, rgba(12, 7, 4, 0.88) 78%);
+    border: 1.5px solid #9e713a;
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.72);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .aur-furnace-stage.is-dragover {
+    border-color: #6ce0ff;
+    box-shadow: inset 0 0 30px rgba(72, 206, 255, 0.34), 0 0 14px rgba(72, 206, 255, 0.35);
+  }
+
+  .aur-furnace-core-wrap {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aur-furnace-aura {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 224, 255, 0.42) 0%, rgba(255, 166, 68, 0.2) 52%, transparent 74%);
+    opacity: 0.25;
+    transform: scale(0.92);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+  }
+
+  .aur-furnace-stage[data-charge="1"] .aur-furnace-aura { opacity: 0.42; transform: scale(0.98); }
+  .aur-furnace-stage[data-charge="2"] .aur-furnace-aura { opacity: 0.58; transform: scale(1.03); }
+  .aur-furnace-stage[data-charge="3"] .aur-furnace-aura { opacity: 0.74; transform: scale(1.08); }
+  .aur-furnace-stage[data-charge="4"] .aur-furnace-aura { opacity: 0.88; transform: scale(1.12); }
+  .aur-furnace-stage[data-charge="5"] .aur-furnace-aura { opacity: 1; transform: scale(1.16); }
+
+  @keyframes aurFurnacePulse {
+    0%, 100% { transform: scale(1.02) rotate(0deg); filter: brightness(1.1); }
+    50% { transform: scale(1.18) rotate(180deg); filter: brightness(1.45); }
+  }
+
+  .aur-furnace-stage[data-forging="true"] .aur-furnace-aura {
+    opacity: 1;
+    animation: aurFurnacePulse 1.1s ease-in-out infinite;
+  }
+
+  .aur-furnace-img {
+    position: relative;
+    z-index: 2;
+    width: 186px;
+    height: 186px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.78));
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .aur-furnace-slots {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .aur-furnace-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+    background-color: rgba(18, 10, 6, 0.86);
+    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/furnace-slot.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border: 1px dashed rgba(196, 152, 84, 0.45);
+    color: #f6e7c6;
+    font-family: var(--aur-font);
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+  }
+
+  .aur-furnace-slot[data-filled="true"] {
+    border-style: solid;
+    border-color: rgba(102, 214, 255, 0.72);
+    box-shadow: 0 0 10px rgba(72, 198, 255, 0.24);
+  }
+
+  .aur-furnace-slot:hover {
+    filter: brightness(1.14);
+    transform: translateY(-1px);
+  }
+
+  .aur-furnace-slot-empty {
+    font-size: 11px;
+    color: rgba(214, 184, 134, 0.62);
+  }
+
+  .aur-furnace-slot-name {
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .aur-alch-intent-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    background: rgba(16, 9, 5, 0.86);
+    border: 1.5px solid #8f6635;
+    color: #fff2d4;
+    font-family: var(--aur-font);
+    font-size: 12.5px;
+  }
+
+  .aur-alch-intent-input::placeholder {
+    color: rgba(214, 186, 140, 0.56);
+  }
+
+  .aur-alch-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .aur-alch-status-note {
+    font-size: 12px;
+    color: #d7be92;
+    min-height: 18px;
+  }
+
+  .aur-alch-status-note.is-error {
+    color: #ff9c8a;
+  }
+
+  .aur-alch-status-note.is-ok {
+    color: #8ee8ad;
+  }
+
+  .aur-alch-api-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .aur-alch-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .aur-alch-field label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #e4c48a;
+  }
+
+  .aur-alch-field input,
+  .aur-alch-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 9px;
+    background: rgba(16, 9, 5, 0.9);
+    border: 1.5px solid #966c38;
+    color: #fff3d6;
+    font-family: var(--aur-font-ui, sans-serif);
+    font-size: 12.5px;
+  }
+
+  .aur-alch-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .aur-stage[data-width="narrow"] .aur-alch-view,
+  .aur-stage[data-width="mobile"] .aur-alch-view {
+    grid-template-columns: 1fr;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-furnace-panel {
+    order: -1;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-core-wrap {
+    width: 152px;
+    height: 152px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-img {
+    width: 146px;
+    height: 146px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-bag-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 260px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-tabs {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-tab {
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-topbar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-panel {
+    padding: 12px 10px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-slots {
+    gap: 4px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-slot {
+    min-height: 44px;
+    padding: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .aur-alch-view {
+      grid-template-columns: 1fr;
+    }
+    .aur-alch-furnace-panel {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .aur-alch-panel {
+      padding: 12px 10px;
+    }
+    .aur-furnace-slots {
+      gap: 4px;
+    }
+    .aur-furnace-slot {
+      min-height: 44px;
+      padding: 2px;
+    }
+  }
+
+  .aur-tavern-scene[data-collapsed="true"] .aur-prop-tankard,
+  .aur-tavern-scene[data-collapsed="true"] .aur-prop-quill,
+  .aur-tavern-scene[data-collapsed="true"] .aur-dust-canvas {
+    display: none !important;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-collapsed-summary {
+    margin: 2px 6px 4px;
+    padding: 7px 9px;
+    gap: 6px 8px;
+    font-size: 12px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-cs-bar-track {
+    width: 52px;
+  }
+
+  @media (max-width: 560px) {
+    .aur-collapsed-summary {
+      margin: 2px 6px 4px;
+      padding: 7px 9px;
+      gap: 6px 8px;
+      font-size: 12px;
+    }
+    .aur-cs-bar-track {
+      width: 52px;
+    }
   }
 
   .aur-rumor-btn {
@@ -2148,6 +2798,88 @@
   .aur-bag-type-bar[data-type="消耗品"] { background: #6ee698; }
   .aur-bag-type-bar[data-type="材料"] { background: #f0be59; }
   .aur-bag-type-bar[data-type="关键物"] { background: #6bd0ff; }
+  .aur-bag-type-bar[data-type="装备"] { background: #d496ff; }
+
+  .aur-equip-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .aur-equip-action-btn {
+    padding: 6px 12px;
+    font-family: var(--aur-font);
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff6df;
+    background: linear-gradient(180deg, #8e3522 0%, #5f1f14 100%);
+    border: 1.5px solid #d4a45a;
+    box-shadow: inset 0 1px 0 rgba(255, 224, 152, 0.34), 0 2px 6px rgba(0, 0, 0, 0.48);
+    cursor: pointer;
+    transition: filter 0.14s ease, transform 0.12s ease;
+  }
+
+  .aur-equip-action-btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  .aur-equip-action-btn.is-secondary {
+    background: linear-gradient(180deg, #3c2718 0%, #24160d 100%);
+    border-color: #9e7440;
+    color: #f0dfc0;
+  }
+
+  .aur-equip-pick-section {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(196, 148, 78, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .aur-equip-pick-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #d8b474;
+  }
+
+  .aur-equip-pick-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    background: rgba(24, 14, 8, 0.78);
+    border: 1px solid rgba(176, 130, 68, 0.45);
+  }
+
+  .aur-equip-pick-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .aur-equip-pick-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff2d6;
+  }
+
+  .aur-equip-pick-sub {
+    font-size: 12px;
+    color: #cbb089;
+  }
+
+  .aur-equip-feedback {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: #ffcf7d;
+  }
 
   .aur-bag-inspector {
     display: grid;
@@ -3855,6 +4587,634 @@
   }
 
   .aur-quick-btn,
+  .aur-topbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .aur-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 9px;
+    background: linear-gradient(180deg, #4b301b 0%, #2d1a0d 55%, #1d1007 100%);
+    border: 1.5px solid #c9964d;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 224, 152, 0.32),
+      0 2px 5px rgba(0, 0, 0, 0.45);
+    color: #fff2d4;
+    font-family: var(--aur-font);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.14s ease, transform 0.12s ease;
+  }
+
+  .aur-collapse-btn:hover {
+    filter: brightness(1.14);
+    transform: translateY(-1px);
+  }
+
+  .aur-collapse-chevron {
+    display: inline-block;
+    font-size: 10px;
+    line-height: 1;
+    transition: transform 0.18s ease;
+  }
+
+  .aur-root[data-collapsed="true"] .aur-collapse-chevron {
+    transform: rotate(-90deg);
+  }
+
+  /* 折叠态精简摘要条：保留姓名阶位、HP/MP 迷你条、资产、状态效果与在场角色 */
+  .aur-collapsed-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: 2px 16px 6px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(46, 28, 15, 0.92) 0%, rgba(24, 13, 7, 0.96) 100%);
+    border: 1.5px solid #b58442;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 226, 162, 0.24),
+      0 3px 10px rgba(0, 0, 0, 0.46);
+    color: #f6e7c9;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .aur-collapsed-summary[hidden] {
+    display: none !important;
+  }
+
+  .aur-cs-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+  }
+
+  .aur-cs-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 900;
+    color: #fff4d6;
+    white-space: nowrap;
+  }
+
+  .aur-cs-tier {
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffe39a;
+    background: rgba(132, 82, 24, 0.48);
+    border: 1px solid rgba(226, 178, 92, 0.65);
+  }
+
+  .aur-cs-bars {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .aur-cs-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .aur-cs-bar-lbl {
+    font-family: var(--aur-font-num);
+    font-size: 11px;
+    font-weight: 900;
+    color: #e8cfa0;
+  }
+
+  .aur-cs-bar-track {
+    width: 68px;
+    height: 8px;
+    background: #140b06;
+    border: 1px solid #8a6030;
+    overflow: hidden;
+  }
+
+  .aur-cs-bar-fill {
+    height: 100%;
+    transition: width 0.2s ease;
+  }
+
+  .aur-cs-bar-fill.is-hp {
+    background: linear-gradient(90deg, #9a241c 0%, #e04638 100%);
+  }
+
+  .aur-cs-bar-fill.is-mp {
+    background: linear-gradient(90deg, #1d5799 0%, #48a2f0 100%);
+  }
+
+  .aur-cs-bar-num {
+    font-family: var(--aur-font-num);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff3d8;
+  }
+
+  .aur-cs-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 11.5px;
+    color: #f0dcb8;
+    background: rgba(18, 10, 5, 0.72);
+    border: 1px solid rgba(184, 134, 68, 0.52);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .aur-cs-pill.is-alert {
+    color: #ffd5c2;
+    border-color: rgba(224, 106, 76, 0.78);
+    background: rgba(112, 32, 20, 0.55);
+  }
+
+  .aur-cs-pill.is-buff {
+    color: #c8f7d8;
+    border-color: rgba(102, 204, 138, 0.72);
+    background: rgba(24, 78, 44, 0.52);
+  }
+
+  .aur-cs-bag-btn {
+    padding: 2px 8px;
+    font-family: var(--aur-font);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff3d4;
+    background: linear-gradient(180deg, #6b3d1e 0%, #3d2110 100%);
+    border: 1px solid #c9964d;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .aur-cs-bag-btn:hover {
+    filter: brightness(1.14);
+  }
+
+  /* 折叠态主面板收起与外围瘦身 */
+  .aur-root[data-collapsed="true"] {
+    padding-bottom: 12px;
+  }
+
+  .aur-root[data-collapsed="true"] .aur-topbar-wrap {
+    margin-bottom: 4px;
+  }
+
+  .aur-root[data-collapsed="true"] .aur-nav-row,
+  .aur-root[data-collapsed="true"] #aurPersonalView,
+  .aur-root[data-collapsed="true"] #aurAlchemyView,
+  .aur-root[data-collapsed="true"] #aurManagementView,
+  .aur-root[data-collapsed="true"] #aurPartyWrap,
+  .aur-root[data-collapsed="true"] .aur-frame-crest-bottom {
+    display: none !important;
+  }
+
+  /* ===== 魔导炼成炉独立页（个人 | 炼成 | 经营） ===== */
+  .aur-alch-topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .aur-alch-view {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .aur-alch-panel {
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .aur-alch-bag-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .aur-alch-key-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: #d7be92;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .aur-alch-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+    max-height: 392px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .aur-alch-item-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px 7px;
+    background: linear-gradient(180deg, rgba(44, 27, 15, 0.92) 0%, rgba(22, 13, 7, 0.96) 100%);
+    border: 1.5px solid #966b38;
+    color: #f9ebd0;
+    font-family: var(--aur-font);
+    text-align: center;
+    cursor: grab;
+    transition: border-color 0.14s ease, transform 0.12s ease, filter 0.14s ease;
+  }
+
+  .aur-alch-item-card:hover:not(:disabled) {
+    border-color: #f0c26b;
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+
+  .aur-alch-item-card:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .aur-alch-item-card.is-staged {
+    border-color: #63d8ff;
+    box-shadow: inset 0 0 10px rgba(72, 200, 255, 0.25);
+  }
+
+  .aur-alch-item-name {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .aur-alch-item-meta {
+    font-size: 10.5px;
+    color: #cbb089;
+  }
+
+  .aur-alch-item-badge {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    padding: 0 5px;
+    font-family: var(--aur-font-num);
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff6df;
+    background: rgba(14, 8, 4, 0.92);
+    border: 1px solid #b58442;
+  }
+
+  .aur-alch-item-staged-tag {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #c8f3ff;
+    background: rgba(16, 62, 88, 0.92);
+    border: 1px solid #59c8ff;
+  }
+
+  /* 右栏：魔力炉主舞台 */
+  .aur-furnace-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(62, 184, 240, 0.16) 0%, rgba(255, 148, 52, 0.08) 38%, rgba(12, 7, 4, 0.88) 78%);
+    border: 1.5px solid #9e713a;
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.72);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .aur-furnace-stage.is-dragover {
+    border-color: #6ce0ff;
+    box-shadow: inset 0 0 30px rgba(72, 206, 255, 0.34), 0 0 14px rgba(72, 206, 255, 0.35);
+  }
+
+  .aur-furnace-core-wrap {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aur-furnace-aura {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 224, 255, 0.42) 0%, rgba(255, 166, 68, 0.2) 52%, transparent 74%);
+    opacity: 0.25;
+    transform: scale(0.92);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+  }
+
+  .aur-furnace-stage[data-charge="1"] .aur-furnace-aura { opacity: 0.42; transform: scale(0.98); }
+  .aur-furnace-stage[data-charge="2"] .aur-furnace-aura { opacity: 0.58; transform: scale(1.03); }
+  .aur-furnace-stage[data-charge="3"] .aur-furnace-aura { opacity: 0.74; transform: scale(1.08); }
+  .aur-furnace-stage[data-charge="4"] .aur-furnace-aura { opacity: 0.88; transform: scale(1.12); }
+  .aur-furnace-stage[data-charge="5"] .aur-furnace-aura { opacity: 1; transform: scale(1.16); }
+
+  @keyframes aurFurnacePulse {
+    0%, 100% { transform: scale(1.02) rotate(0deg); filter: brightness(1.1); }
+    50% { transform: scale(1.18) rotate(180deg); filter: brightness(1.45); }
+  }
+
+  .aur-furnace-stage[data-forging="true"] .aur-furnace-aura {
+    opacity: 1;
+    animation: aurFurnacePulse 1.1s ease-in-out infinite;
+  }
+
+  .aur-furnace-img {
+    position: relative;
+    z-index: 2;
+    width: 186px;
+    height: 186px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.78));
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .aur-furnace-slots {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .aur-furnace-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+    background-color: rgba(18, 10, 6, 0.86);
+    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/furnace-slot.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border: 1px dashed rgba(196, 152, 84, 0.45);
+    color: #f6e7c6;
+    font-family: var(--aur-font);
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+  }
+
+  .aur-furnace-slot[data-filled="true"] {
+    border-style: solid;
+    border-color: rgba(102, 214, 255, 0.72);
+    box-shadow: 0 0 10px rgba(72, 198, 255, 0.24);
+  }
+
+  .aur-furnace-slot:hover {
+    filter: brightness(1.14);
+    transform: translateY(-1px);
+  }
+
+  .aur-furnace-slot-empty {
+    font-size: 11px;
+    color: rgba(214, 184, 134, 0.62);
+  }
+
+  .aur-furnace-slot-name {
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .aur-alch-intent-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    background: rgba(16, 9, 5, 0.86);
+    border: 1.5px solid #8f6635;
+    color: #fff2d4;
+    font-family: var(--aur-font);
+    font-size: 12.5px;
+  }
+
+  .aur-alch-intent-input::placeholder {
+    color: rgba(214, 186, 140, 0.56);
+  }
+
+  .aur-alch-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .aur-alch-status-note {
+    font-size: 12px;
+    color: #d7be92;
+    min-height: 18px;
+  }
+
+  .aur-alch-status-note.is-error {
+    color: #ff9c8a;
+  }
+
+  .aur-alch-status-note.is-ok {
+    color: #8ee8ad;
+  }
+
+  .aur-alch-api-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .aur-alch-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .aur-alch-field label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #e4c48a;
+  }
+
+  .aur-alch-field input,
+  .aur-alch-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 9px;
+    background: rgba(16, 9, 5, 0.9);
+    border: 1.5px solid #966c38;
+    color: #fff3d6;
+    font-family: var(--aur-font-ui, sans-serif);
+    font-size: 12.5px;
+  }
+
+  .aur-alch-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .aur-stage[data-width="narrow"] .aur-alch-view,
+  .aur-stage[data-width="mobile"] .aur-alch-view {
+    grid-template-columns: 1fr;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-furnace-panel {
+    order: -1;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-core-wrap {
+    width: 152px;
+    height: 152px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-img {
+    width: 146px;
+    height: 146px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-bag-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 260px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-tabs {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-tab {
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-topbar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-alch-panel {
+    padding: 12px 10px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-slots {
+    gap: 4px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-furnace-slot {
+    min-height: 44px;
+    padding: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .aur-alch-view {
+      grid-template-columns: 1fr;
+    }
+    .aur-alch-furnace-panel {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .aur-alch-panel {
+      padding: 12px 10px;
+    }
+    .aur-furnace-slots {
+      gap: 4px;
+    }
+    .aur-furnace-slot {
+      min-height: 44px;
+      padding: 2px;
+    }
+  }
+
+  .aur-tavern-scene[data-collapsed="true"] .aur-prop-tankard,
+  .aur-tavern-scene[data-collapsed="true"] .aur-prop-quill,
+  .aur-tavern-scene[data-collapsed="true"] .aur-dust-canvas {
+    display: none !important;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-collapsed-summary {
+    margin: 2px 6px 4px;
+    padding: 7px 9px;
+    gap: 6px 8px;
+    font-size: 12px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-cs-bar-track {
+    width: 52px;
+  }
+
+  @media (max-width: 560px) {
+    .aur-collapsed-summary {
+      margin: 2px 6px 4px;
+      padding: 7px 9px;
+      gap: 6px 8px;
+      font-size: 12px;
+    }
+    .aur-cs-bar-track {
+      width: 52px;
+    }
+  }
+
   .aur-rumor-btn {
     border: 2px solid #b58442;
     border-radius: 2px;
@@ -4188,10 +5548,29 @@
   }
 
   .aur-stage[data-width="mobile"] .aur-topbar {
-    border-width: 8px 18px;
+    border-width: 8px 14px;
     border-image-slice: 56 112 56 112 fill;
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 6px 8px;
+    gap: 6px 8px;
+    font-size: 12px;
+    overflow: hidden;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-topbar-info {
+    gap: 4px 8px;
+    flex: 1 1 180px;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-top-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  .aur-stage[data-width="mobile"] .aur-top-sep {
+    display: none;
   }
 
   .aur-stage[data-width="mobile"] .aur-topbar-crest {
@@ -4228,10 +5607,26 @@
 
   @media (max-width: 560px) {
     .aur-topbar {
-      border-width: 8px 18px;
+      border-width: 8px 14px;
       border-image-slice: 56 112 56 112 fill;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 6px 8px;
+      gap: 6px 8px;
+      font-size: 12px;
+      overflow: hidden;
+    }
+    .aur-topbar-info {
+      gap: 4px 8px;
+      flex: 1 1 180px;
+    }
+    .aur-top-item {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .aur-top-sep {
+      display: none;
     }
     .aur-topbar-crest {
       width: 24px;
@@ -4319,13 +5714,22 @@
           <div class="aur-topbar">
             <img class="aur-topbar-crest" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/guild-crest.webp" alt="" aria-hidden="true" />
             <div class="aur-topbar-info" id="aurTopbarInfo"></div>
-            <button type="button" class="aur-rumor-btn" id="aurRumorBtn">
-              <span data-svg="rumorIcon"></span>
-              <span>传闻</span>
-              <span class="aur-count-badge" id="aurRumorCount">0</span>
-            </button>
+            <div class="aur-topbar-actions">
+              <button type="button" class="aur-rumor-btn" id="aurRumorBtn">
+                <span data-svg="rumorIcon"></span>
+                <span>传闻</span>
+                <span class="aur-count-badge" id="aurRumorCount">0</span>
+              </button>
+              <button type="button" class="aur-collapse-btn" id="aurCollapseBtn" aria-expanded="true" title="折叠或展开状态栏主体">
+                <span class="aur-collapse-chevron" aria-hidden="true">▾</span>
+                <span id="aurCollapseBtnText">收起</span>
+              </button>
+            </div>
           </div>
         </div>
+
+        <!-- 1B. 折叠态精简摘要条（仅收起时显示） -->
+        <div class="aur-collapsed-summary" id="aurCollapsedSummary" hidden role="region" aria-label="状态栏折叠摘要"></div>
 
         <!-- 2. 主标签 + 右侧快捷功能牌（个人）或产业切换栏（经营） -->
         <div class="aur-nav-row">
@@ -4333,6 +5737,10 @@
             <button type="button" class="aur-tab" role="tab" id="aurTabPersonal" aria-controls="aurPersonalView" data-tab="personal" aria-selected="true">
               <span data-svg="tabGem"></span>
               <span>个人</span>
+            </button>
+            <button type="button" class="aur-tab" role="tab" id="aurTabAlchemy" aria-controls="aurAlchemyView" data-tab="alchemy" aria-selected="false">
+              <span data-svg="tabAlchemy"></span>
+              <span>炼成</span>
             </button>
             <button type="button" class="aur-tab" role="tab" id="aurTabManagement" aria-controls="aurManagementView" data-tab="management" aria-selected="false">
               <span data-svg="tabShop"></span>
@@ -4356,6 +5764,16 @@
             <button type="button" class="aur-quick-btn" data-open-modal="relations">
               <span class="aur-quick-btn-left"><span data-svg="relIcon"></span><span>关系网</span></span>
               <span class="aur-count-badge" id="aurRelCount">0</span>
+            </button>
+          </div>
+
+          <div class="aur-alch-topbar" id="aurAlchemyTopBar" style="display:none;">
+            <button type="button" class="aur-quick-btn" id="aurAlchemyHistoryBtn">
+              <span class="aur-quick-btn-left"><span data-svg="questIcon"></span><span>炼成手札</span></span>
+              <span class="aur-count-badge" id="aurAlchemyHistCount">0</span>
+            </button>
+            <button type="button" class="aur-quick-btn" id="aurAlchemyApiBtn">
+              <span class="aur-quick-btn-left"><span data-svg="tabAlchemy"></span><span>炼成 API 设置</span></span>
             </button>
           </div>
 
@@ -4476,6 +5894,71 @@
               </div>
               <div class="aur-skill-grid" id="aurSkillGrid"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- 3A. 魔导炼成炉独立页（左：随身行囊选料 ｜ 右：魔力炉 5 槽炼成台） -->
+        <div class="aur-alch-view" id="aurAlchemyView" role="tabpanel" aria-labelledby="aurTabAlchemy">
+          <div class="aur-wood-frame aur-alch-panel aur-alch-bag-panel">
+            <span class="aur-inner-filigree aur-if-tl" data-svg="innerFiligree" aria-hidden="true"></span>
+            <span class="aur-inner-filigree aur-if-tr" data-svg="innerFiligree" aria-hidden="true"></span>
+            <span class="aur-inner-filigree aur-if-bl" data-svg="innerFiligree" aria-hidden="true"></span>
+            <span class="aur-inner-filigree aur-if-br" data-svg="innerFiligree" aria-hidden="true"></span>
+            <div class="aur-section-head">
+              <span class="aur-section-head-left">
+                <span data-svg="sparkle"></span>
+                <span class="aur-section-title">行囊选料（点击或拖入魔力炉）</span>
+              </span>
+              <span class="aur-section-hint" id="aurAlchBagCap">0 / 20</span>
+            </div>
+            <div class="aur-alch-bag-tools">
+              <div class="aur-modal-filter-row" id="aurAlchFilterRow"></div>
+              <label class="aur-alch-key-toggle">
+                <input type="checkbox" id="aurAlchAllowKeyItems" />
+                <span>允许投入关键物</span>
+              </label>
+            </div>
+            <div class="aur-alch-bag-grid" id="aurAlchBagGrid"></div>
+          </div>
+
+          <div class="aur-wood-frame aur-alch-panel aur-alch-furnace-panel">
+            <span class="aur-inner-filigree aur-if-tl" data-svg="innerFiligree" aria-hidden="true"></span>
+            <span class="aur-inner-filigree aur-if-tr" data-svg="innerFiligree" aria-hidden="true"></span>
+            <span class="aur-inner-filigree aur-if-bl" data-svg="innerFiligree" aria-hidden="true"></span>
+            <span class="aur-inner-filigree aur-if-br" data-svg="innerFiligree" aria-hidden="true"></span>
+            <div class="aur-section-head">
+              <span class="aur-section-head-left">
+                <span data-svg="sparkle"></span>
+                <span class="aur-section-title">魔导炼成炉</span>
+                <span data-svg="sparkleSmall"></span>
+              </span>
+              <span class="aur-section-hint" id="aurAlchApiBadge">未配置 API（本地兜底）</span>
+            </div>
+
+            <div class="aur-furnace-stage" id="aurFurnaceStage" data-charge="0" data-forging="false">
+              <div class="aur-furnace-core-wrap">
+                <div class="aur-furnace-aura" aria-hidden="true"></div>
+                <img class="aur-furnace-img" id="aurFurnaceImg" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/furnace-body.webp" alt="魔导炼成炉" />
+              </div>
+              <div class="aur-furnace-slots" id="aurFurnaceSlots" aria-label="魔力炉投料槽（最多 5 个）"></div>
+            </div>
+
+            <input
+              type="text"
+              class="aur-alch-intent-input"
+              id="aurAlchIntentInput"
+              maxlength="48"
+              placeholder="可选：写下炼成意向（如「趁手火系短杖」「便携解毒药」或留空任炉火发挥）"
+            />
+
+            <div class="aur-alch-controls">
+              <div class="aur-equip-action-row" style="margin-top:0;">
+                <button type="button" class="aur-equip-action-btn" id="aurAlchForgeBtn" disabled>启炉炼成（0 / 5）</button>
+                <button type="button" class="aur-equip-action-btn is-secondary" id="aurAlchClearBtn" disabled>清空炉槽</button>
+              </div>
+              <span class="aur-section-hint">仅消耗炉中材料 · 100% 成物</span>
+            </div>
+            <div class="aur-alch-status-note" id="aurAlchStatusNote" role="status">将左侧背包物品拖入炉槽或点击投入（1～5 件）。</div>
           </div>
         </div>
 
@@ -5821,14 +7304,44 @@
   }
 
   // ===== 2. 核心数值计算（严格对齐 zod_schema.js） =====
-  const TIER_NAMES = {
-    1: { lv: '一阶', sub: '学徒' },
-    2: { lv: '二阶', sub: '正式' },
-    3: { lv: '三阶', sub: '资深' },
-    4: { lv: '四阶', sub: '魔导' },
-    5: { lv: '五阶', sub: '大魔导' },
-    6: { lv: '六阶', sub: '传奇' },
-  };
+  const LEGACY_RANK_LEVEL = [1, 1, 15, 30, 48, 68, 92];
+  const LEGACY_RANK_CAP = [25, 25, 40, 55, 75, 95, 130];
+
+  function getExpToNextLevel(lv) {
+    return 100 + (Math.max(1, Math.trunc(Number(lv) || 1)) - 1) * 20;
+  }
+
+  function resolvePlayerLevel(realm) {
+    const r = realm || {};
+    let lv = r.等级 !== undefined ? Math.max(1, Math.trunc(Number(r.等级) || 1)) : (LEGACY_RANK_LEVEL[Math.trunc(Number(r.魔力阶位) || 1)] || 1);
+    let cap = r.等级上限 !== undefined ? Math.max(lv, Math.trunc(Number(r.等级上限) || lv)) : Math.max(lv, LEGACY_RANK_CAP[Math.trunc(Number(r.魔力阶位) || 1)] || Math.max(25, lv + 15));
+    let expMax = getExpToNextLevel(lv);
+    let exp = Math.max(0, Math.min(expMax, Math.trunc(Number(r.经验值 ?? r.阶位进度 ?? 0) || 0)));
+    return { lv, cap, exp, expMax, atCap: lv >= cap };
+  }
+
+  function resolveNpcLevel(combat) {
+    const c = combat || {};
+    if (c.等级 !== undefined && c.等级 !== null && c.等级 !== '') {
+      const lv = Math.max(1, Math.trunc(Number(c.等级) || 1));
+      const cap = c.等级上限 !== undefined && c.等级上限 !== null && c.等级上限 !== '' ? Math.max(lv, Math.trunc(Number(c.等级上限) || lv)) : null;
+      return { lv, cap, label: cap ? `Lv.${lv}/${cap}` : `Lv.${lv}` };
+    }
+    if (c.魔力阶位 !== undefined) {
+      const lv = LEGACY_RANK_LEVEL[Math.trunc(Number(c.魔力阶位) || 1)] || 1;
+      return { lv, cap: null, label: `Lv.${lv}` };
+    }
+    return { lv: 1, cap: null, label: '等级不明' };
+  }
+
+  function levelToCraftTier(lv) {
+    if (lv >= 75) return 6;
+    if (lv >= 55) return 5;
+    if (lv >= 38) return 4;
+    if (lv >= 22) return 3;
+    if (lv >= 10) return 2;
+    return 1;
+  }
   const SIX_STAT_KEYS = ['体魄', '魔源', '精神', '敏捷', '技艺', '魅力'];
 
   function computeEffectivePanel(player) {
@@ -5889,8 +7402,9 @@
         当前穿着: '藏灰暗纹旅行风衣，内衬星纹轻袍',
       },
       境界: {
-        魔力阶位: 3,
-        阶位进度: 72,
+        等级: 32,
+        等级上限: 58,
+        经验值: 520,
         主修分支: '驭能系 · 兼修炼构',
         属性亲和: ['星辰', '火'],
       },
@@ -5943,6 +7457,7 @@
         { 名称: '矮人高纯秘银焊料', 数量: 4, 类型: '材料', 效果: '炉心山脊精炼的高导魔炼构焊条，可加固法阵与器物' },
         { 名称: '星穹总院临时通行令', 数量: 1, 类型: '关键物', 效果: '可自由出入总院资料室与演法场' },
         { 名称: '古纪元星图抄卷', 数量: 1, 类型: '关键物', 效果: '绘有残缺星轨与远海航标注解的旧羊皮卷' },
+        { 名称: '旅人精钢长剑', 数量: 1, 类型: '装备', 槽位: '武器', 品阶: '精良', 描述: '奥斯兰铁匠打造的趁手备用长剑', 加成: { 体魄: 2, 敏捷: 2 }, 效果: '[精良·武器] 体魄 +2、敏捷 +2 · 奥斯兰铁匠打造的趁手备用长剑' },
       ],
       当前委托: [
         { 标题: '核查镜湖水下导魔阵异常波动', 来源: '赛琳导师', 状态: '进行中（已取得水样）' },
@@ -5958,7 +7473,7 @@
         现场立场: '同行',
         身份势力: '维斯塔法域 · 星穹总院高阶学徒',
         外貌衣着: '16岁，黑发短双马尾金瞳，身材窈窕出众，紫袍尖顶紫帽',
-        战力简档: { 魔力阶位: 3, 分支属性: '罕见星魔法 · 炼构', 代表能力: ['微缩星轨', '星光弹幕', '折射星门', '奇物改造'] },
+        战力简档: { 等级: 34, 等级上限: 78, 分支属性: '罕见星魔法 · 炼构', 代表能力: ['微缩星轨', '星光弹幕', '折射星门', '奇物改造'] },
         当前状态: '兴致勃勃举着刚改好的星尘照明球',
         所在地点: '星穹总院 · 镜湖长廊',
         关系定位: '好友',
@@ -5972,7 +7487,7 @@
         现场立场: '友方',
         身份势力: '奥斯兰王国 · 银盾骑士团年轻骑士',
         外貌衣着: '19岁，红发高挑利落，银甲配红披风',
-        战力简档: { 魔力阶位: 3, 分支属性: '体魔 · 火', 代表能力: ['银盾冲锋', '烈焰剑技', '体魔身法'] },
+        战力简档: { 等级: 26, 等级上限: 55, 分支属性: '体魔 · 火', 代表能力: ['银盾冲锋', '烈焰剑技', '体魔身法'] },
         当前状态: '抱臂站在廊柱旁警惕来往法师',
         所在地点: '星穹总院 · 镜湖长廊',
         关系定位: '战友',
@@ -5986,7 +7501,7 @@
         现场立场: '中立',
         身份势力: '维斯塔法域 · 星穹总院五阶导师',
         外貌衣着: '27岁，蓝发绿瞳丰腴高挑，宽松深色导师袍',
-        战力简档: { 魔力阶位: 5, 分支属性: '全能法阵 · 驭能', 代表能力: ['瞬发精简阵', '高阶护盾', '魔力解构'] },
+        战力简档: { 等级: 56, 等级上限: 68, 分支属性: '全能法阵 · 驭能', 代表能力: ['瞬发精简阵', '高阶护盾', '魔力解构'] },
         当前状态: '端着青雾茶杯，懒洋洋看着湖面法阵波纹',
         所在地点: '星穹总院 · 镜湖长廊',
         关系定位: '导师',
@@ -6000,7 +7515,7 @@
         现场立场: '离场',
         身份势力: '梅尔维自由同盟 · 百铃自由城商贩',
         外貌衣着: '22岁，棕发波波头红瞳猫耳亚人，深色围裙配工具腰带',
-        战力简档: { 魔力阶位: 3, 分支属性: '炼构 · 灵识', 代表能力: ['魔导翻新', '器物鉴定', '契约漏洞'] },
+        战力简档: { 等级: 24, 等级上限: 36, 分支属性: '炼构 · 灵识', 代表能力: ['魔导翻新', '器物鉴定', '契约漏洞'] },
         当前状态: '在百铃城铺子里盘点货单',
         所在地点: '梅尔维自由同盟 · 百铃自由城',
         关系定位: '生意合伙人',
@@ -6014,7 +7529,7 @@
         现场立场: '离场',
         身份势力: '诸神教会 · 白羽大圣堂修女',
         外貌衣着: '17岁，淡金长发天蓝瞳，白底金边修女袍',
-        战力简档: { 魔力阶位: 3, 分支属性: '生机 · 光', 代表能力: ['高纯光愈', '安抚魔源', '常规祝圣'] },
+        战力简档: { 等级: 22, 等级上限: 58, 分支属性: '生机 · 光', 代表能力: ['高纯光愈', '安抚魔源', '常规祝圣'] },
         当前状态: '在圣堂门口喂鸽子并重抄祈福名册',
         所在地点: '洛伦圣城 · 白羽大圣堂',
         关系定位: '友善熟人',
@@ -6111,7 +7626,7 @@
     玩家: {
       基础档案: { 姓名: '旅人', 性别: '未定', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
       外观: { 外貌简述: '寻常年轻旅人模样', 当前穿着: '朴素麻布旅人服' },
-      境界: { 魔力阶位: 1, 阶位进度: 0, 主修分支: '驭能系', 属性亲和: ['火'] },
+      境界: { 等级: 1, 等级上限: 25, 经验值: 0, 主修分支: '驭能系', 属性亲和: ['火'] },
       基础六维: { 体魄: 10, 魔源: 10, 精神: 10, 敏捷: 10, 技艺: 10, 魅力: 10 },
       战斗资源: { 当前生命: 160, 生命上限: 160, 当前魔力: 150, 魔力上限: 150, 状态效果: [] },
       天赋: {},
@@ -6136,7 +7651,7 @@
       维尔娜: {
         在场: false, 现场立场: '离场', 身份势力: '布兰德帝国 · 北境第七炼构旅少校',
         外貌衣着: '26岁，银灰短发冷眸，黑金镶边帝国军官大衣',
-        战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 炼构', 代表能力: ['铁棘阵线', '魔导炮击校准', '重装突袭'] },
+        战力简档: { 等级: 58, 等级上限: 76, 分支属性: '体魔 · 炼构', 代表能力: ['铁棘阵线', '魔导炮击校准', '重装突袭'] },
         当前状态: '在霜牙关巡查前线导魔炮垒', 所在地点: '布兰德帝国 · 霜牙关',
         关系定位: '立场对立的敬重对手', 好感度: 48, 近况暗线: '暗中排查帝国补给线魔晶失窃案',
         对玩家认知: ['在边境交锋中没趁机下死手'], 关联人物: { 阿黛拉: '边境旧敌', 佩妮: '暗中查货' },
@@ -6144,7 +7659,7 @@
       希尔薇娅: {
         在场: false, 现场立场: '离场', 身份势力: '苍穹古林 · 精灵长老议会巡林使',
         外貌衣着: '外貌约21岁，翠绿长发尖耳琥珀瞳，叶纹轻甲弓袍',
-        战力简档: { 魔力阶位: 4, 分支属性: '生机 · 风', 代表能力: ['风语箭阵', '林木复苏', '隐迹步'] },
+        战力简档: { 等级: 46, 等级上限: 66, 分支属性: '生机 · 风', 代表能力: ['风语箭阵', '林木复苏', '隐迹步'] },
         当前状态: '在古林外缘监测地脉流向', 所在地点: '苍穹古林 · 翡翠哨所',
         关系定位: '林间盟友', 好感度: 63, 近况暗线: '追查越境盗采古树魔脂的走私团',
         对玩家认知: ['遵守林间约定，没有乱折古树枝'], 关联人物: { 蕾丝娜: '生机术交流', 可洛可: '古林导游' },
@@ -6152,7 +7667,7 @@
       玛格丽特: {
         在场: false, 现场立场: '离场', 身份势力: '失魔裂谷 · 魔王',
         外貌衣着: '黑紫长发暗金竖瞳，双角纤曲，黑金礼服长袍',
-        战力简档: { 魔力阶位: 6, 分支属性: '高纯暗魔 · 空间', 代表能力: ['裂谷威压', '魔渊裁决', '寂灭领域'] },
+        战力简档: { 等级: 108, 等级上限: 135, 分支属性: '高纯暗魔 · 空间', 代表能力: ['裂谷威压', '魔渊裁决', '寂灭领域'] },
         当前状态: '在裂谷王座厅批阅各魔族领主战报', 所在地点: '失魔裂谷 · 永夜王座',
         关系定位: '危险的棋局对手', 好感度: 24, 近况暗线: '评估人类五国的内耗是否值得开启新战线',
         对玩家认知: ['意外有趣的人类法师，暂未列入必杀名单'], 关联人物: { 维尔娜: '北境死敌', 莉露米亚: '宿命棋盘' },
@@ -6160,7 +7675,7 @@
       莉露米亚: {
         在场: false, 现场立场: '离场', 身份势力: '天界 · 至上神（微服偶遇）',
         外貌衣着: '银白及腰长发星辉紫瞳，轻纱礼裙，气质灵动莫测',
-        战力简档: { 魔力阶位: 6, 分支属性: '至高法则 · 星辉', 代表能力: ['命运拨弦', '因果微调'] },
+        战力简档: { 等级: 999, 分支属性: '至高法则 · 星辉', 代表能力: ['命运拨弦', '因果微调'] },
         当前状态: '化作街角吃甜饼的神秘少女观察旅途', 所在地点: '未知（游历大陆）',
         关系定位: '神秘注视者', 好感度: 75, 近况暗线: '饶有兴致地看主角能不能掀起更大风浪',
         对玩家认知: ['这场大戏里最合胃口的主角'], 关联人物: { 玛格丽特: '宿命棋盘', 蕾丝娜: '隐秘神谕' },
@@ -6168,7 +7683,7 @@
       巴林: {
         在场: false, 现场立场: '离场', 身份势力: '炉心山脊 · 矮人锻造大师',
         外貌衣着: '红褐大胡子肌肉壮实，皮围裙挂满魔纹铭刻锤',
-        战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 火', 代表能力: ['悬日锻造', '秘银淬火'] },
+        战力简档: { 等级: 44, 分支属性: '炼构 · 火', 代表能力: ['悬日锻造', '秘银淬火'] },
         当前状态: '在地心熔炉旁赶制一批魔导焊料', 所在地点: '炉心山脊 · 地心悬日熔炉',
         关系定位: '器物锻造师', 好感度: 66, 近况暗线: '寻找一块能承受五阶星魔力的导魔原晶',
         对玩家认知: ['懂行不乱杀价的好主顾'], 关联人物: { 佩妮: '长期供货', 赛琳: '老牌委托人' },
@@ -6176,7 +7691,7 @@
       奥兰多: {
         在场: false, 现场立场: '离场', 身份势力: '奥斯兰王国 · 银盾骑士团副团长',
         外貌衣着: '34岁，金发短须沉稳刚毅，白银骑士礼甲',
-        战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 光', 代表能力: ['银盾壁垒', '圣光破阵枪'] },
+        战力简档: { 等级: 48, 分支属性: '体魔 · 光', 代表能力: ['银盾壁垒', '圣光破阵枪'] },
         当前状态: '在白狮王城主持春季新兵演武', 所在地点: '奥斯兰王国 · 白狮王城',
         关系定位: '王室联络人', 好感度: 44, 近况暗线: '忧心王国贵族对边境防线的拨款拖延',
         对玩家认知: ['阿黛拉在信中提过的可靠法师'], 关联人物: { 阿黛拉: '直属上司', 维尔娜: '战阵老对手' },
@@ -6184,7 +7699,7 @@
       凯瑟琳: {
         在场: false, 现场立场: '离场', 身份势力: '维斯塔法域 · 七塔议会执事',
         外貌衣着: '31岁，栗发单边眼镜，深蓝金边议会礼袍',
-        战力简档: { 魔力阶位: 5, 分支属性: '驭能 · 灵识', 代表能力: ['议会裁定阵', '魔力封锁'] },
+        战力简档: { 等级: 62, 分支属性: '驭能 · 灵识', 代表能力: ['议会裁定阵', '魔力封锁'] },
         当前状态: '在悬塔都审查春季公开演法试名册', 所在地点: '维斯塔法域 · 镜湖悬塔都',
         关系定位: '谨慎观望的政敌', 好感度: 18, 近况暗线: '试图逼赛琳交出精简法阵手稿',
         对玩家认知: ['与赛琳走得很近的外来客座法师'], 关联人物: { 赛琳: '派系对立', 可洛可: '教务盯梢' },
@@ -6192,7 +7707,7 @@
       汐音: {
         在场: false, 现场立场: '离场', 身份势力: '汐歌海湾 · 海裔歌咏祭司',
         外貌衣着: '20岁，海蓝长发耳侧淡银鳞纹，珍珠纱披肩',
-        战力简档: { 魔力阶位: 3, 分支属性: '驭能 · 水', 代表能力: ['潮汐安魂曲', '水镜远讯'] },
+        战力简档: { 等级: 30, 分支属性: '驭能 · 水', 代表能力: ['潮汐安魂曲', '水镜远讯'] },
         当前状态: '在海湾珊瑚港校准潮汐航标', 所在地点: '汐歌海湾 · 潮歌港',
         关系定位: '远海向导', 好感度: 52, 近况暗线: '记录远海灰雾近年异常扩大的航线传闻',
         对玩家认知: ['对远海禁忌传闻极有耐心听讲'], 关联人物: { 佩妮: '海贸伙伴', 希尔薇娅: '商路旧友' },
@@ -6200,7 +7715,7 @@
       格鲁姆: {
         在场: false, 现场立场: '离场', 身份势力: '霜冠冰原 · 霜狼部族战酋',
         外貌衣着: '高大狼耳兽人，披白熊皮大氅，背负寒铁战斧',
-        战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 冰', 代表能力: ['霜吼震荡', '冰原狂斧'] },
+        战力简档: { 等级: 45, 分支属性: '体魔 · 冰', 代表能力: ['霜吼震荡', '冰原狂斧'] },
         当前状态: '在白毛皮集市以兽骨换取南方粮食', 所在地点: '霜冠冰原 · 白毛皮集市',
         关系定位: '豪爽酒友', 好感度: 58, 近况暗线: '防备帝国商队借冬天抬高粮价',
         对玩家认知: ['喝酒痛快、魔法看着花哨但很管用'], 关联人物: { 维尔娜: '北境僵持', 巴林: '酒友与兵器主顾' },
@@ -6208,7 +7723,7 @@
       老罗宾: {
         在场: false, 现场立场: '离场', 身份势力: '奥斯兰王国 · 灰麦镇橡木酒馆老板',
         外貌衣着: '52岁，微胖笑面大叔，袖口常沾麦酒泡沫',
-        战力简档: { 魔力阶位: 1, 分支属性: '生机 · 火', 代表能力: ['控温酿酒', '百事通情报'] },
+        战力简档: { 等级: 12, 分支属性: '生机 · 火', 代表能力: ['控温酿酒', '百事通情报'] },
         当前状态: '在吧台擦杯子并打听过路商队消息', 所在地点: '奥斯兰王国 · 灰麦镇',
         关系定位: '热心房东', 好感度: 71, 近况暗线: '攒钱想把酒馆二楼翻新成魔晶暖气客房',
         对玩家认知: ['从灰麦镇走出去的最有出息的年轻旅人'], 关联人物: { 阿黛拉: '常客', 佩妮: '酒水供货' },
@@ -6297,6 +7812,14 @@
       <polygon points="8,2 14,8 8,14 2,8" fill="#fff6d6"/>
       <polygon points="8,4 12,8 8,12 4,8" fill="#e6b152"/>
       <rect x="7" y="6" width="2" height="2" fill="#ffffff"/>
+    </svg>`,
+    tabAlchemy: `<svg class="aur-pixel-svg" viewBox="0 0 16 16" width="15" height="15">
+      <rect x="6" y="1" width="4" height="2" fill="#f0c874"/>
+      <rect x="7" y="3" width="2" height="3" fill="#b8e8ff"/>
+      <polygon points="5,6 11,6 14,12 13,15 3,15 2,12" fill="#1b1218"/>
+      <polygon points="6,7 10,7 13,12 12,14 4,14 3,12" fill="#2b9ee8"/>
+      <rect x="5" y="10" width="6" height="3" fill="#7be8ff"/>
+      <rect x="6" y="9" width="2" height="2" fill="#ffffff"/>
     </svg>`,
     tabShop: `<svg class="aur-pixel-svg" viewBox="0 0 16 16" width="15" height="15">
       <rect x="3" y="2" width="10" height="2" fill="#e6be78"/>
@@ -6733,6 +8256,13 @@
     const ef = String(item?.效果 || '');
     const tp = String(item?.类型 || '');
     const all = `${nm} ${ef}`;
+    if (tp === '装备' || (item && ['武器', '防具', '饰品'].includes(item.槽位))) {
+      const slot = inferEquipSlot(item);
+      const rawSvg = slot === '武器' ? SVG_LIB.eq_武器 : slot === '防具' ? SVG_LIB.eq_防具 : SVG_LIB.eq_饰品0;
+      if (rawSvg) {
+        return rawSvg.replace(/width="\d+"/, `width="${size}"`).replace(/height="\d+"/, `height="${size}"`);
+      }
+    }
     const col = pickItemElementColors(all);
     const wrap = inner => `<svg class="aur-pixel-svg" viewBox="0 0 24 24" width="${size}" height="${size}">${inner}</svg>`;
 
@@ -7856,7 +9386,7 @@
 
   function openProfileModal(fromRelations = false) {
     const p = activeState.玩家;
-    const tierInfo = TIER_NAMES[p.境界.魔力阶位] || TIER_NAMES[1];
+    const lvInfo = resolvePlayerLevel(p.境界);
     openModal(`主角档案 · ${p.基础档案.姓名}`, body => {
       const layout = document.createElement('div');
       layout.className = 'aur-char-layout';
@@ -7883,7 +9413,7 @@
       nm.textContent = `${p.基础档案.姓名}（${p.基础档案.性别}）`;
       const tp = document.createElement('span');
       tp.className = 'aur-char-tier-pill';
-      tp.textContent = `${tierInfo.lv}·${tierInfo.sub}`;
+      tp.textContent = `Lv.${lvInfo.lv} / 限界 ${lvInfo.cap}`;
       hTop.append(nm, tp);
       const sub = document.createElement('div');
       sub.className = 'aur-char-subline';
@@ -7908,7 +9438,7 @@
 
   function openCharDetailModal(name, ch, fromRelations = false) {
     const stance = ch.在场 ? ch.现场立场 : '离场';
-    const tier = TIER_NAMES[ch.战力简档?.魔力阶位] || { lv: `${ch.战力简档?.魔力阶位 || 1}阶`, sub: '' };
+    const npcLv = resolveNpcLevel(ch.战力简档);
     const affVal = Math.max(0, Math.min(100, Math.trunc(Number(ch.好感度) || 0)));
 
     openModal(`角色档案 · ${name}`, body => {
@@ -7966,7 +9496,7 @@
       nm.textContent = name;
       const tp = document.createElement('span');
       tp.className = 'aur-char-tier-pill';
-      tp.textContent = `${tier.lv}${tier.sub ? `·${tier.sub}` : ''} ｜ ${ch.战力简档?.分支属性 || '未知'}`;
+      tp.textContent = `${npcLv.label} ｜ ${ch.战力简档?.分支属性 || '未知'}`;
       hTop.append(nm, tp);
       const sub = document.createElement('div');
       sub.className = 'aur-char-subline';
@@ -8058,12 +9588,170 @@
     }, { medium: true, onBack: fromRelations ? openRelationsModal : null });
   }
 
-  function openBagModal() {
-    const items = (activeState.玩家.背包物品 || []).slice(0, 20);
-    let filter = '全部';
-    let selectedIdx = 0;
+  // ===== 装备与背包双向联动（穿戴 / 卸下 / 替换 + 实时重算上限与持久化钩子） =====
+  let persistStatDataHook = null;
 
-    openModal(`随身背包（${items.length} / 20）`, body => {
+  function inferEquipSlot(item) {
+    if (!item || typeof item !== 'object') return '饰品';
+    if (item.槽位 === '武器' || item.槽位 === '防具' || item.槽位 === '饰品') return item.槽位;
+    const text = `${item.名称 || ''} ${item.描述 || ''} ${item.效果 || ''}`;
+    if (/[剑刃刀杖枪弓弩匕斧锤鞭矛镰棍棒]|法典|魔导书|长柄|手弩/.test(text)) return '武器';
+    if (/[甲袍衣盾盔靴铠]|斗篷|披风|护腕|护腿|礼服|长袍|皮衣/.test(text)) return '防具';
+    return '饰品';
+  }
+
+  function isEquippableBagItem(item) {
+    if (!item || typeof item !== 'object') return false;
+    return item.类型 === '装备' || ['武器', '防具', '饰品'].includes(item.槽位);
+  }
+
+  function buildEquipBagEffectText(slotType, equipObj) {
+    const grade = equipObj.品阶 || '普通';
+    const bonusTxt = formatEquipBonus(equipObj.加成);
+    const desc = String(equipObj.描述 || '').trim();
+    const parts = [`[${grade}·${slotType}]`];
+    if (bonusTxt && bonusTxt !== '无数值加成') parts.push(bonusTxt);
+    if (desc) parts.push(desc);
+    return parts.join(' · ');
+  }
+
+  function equipToBagItem(slotType, equipObj) {
+    return {
+      名称: equipObj.名称,
+      数量: 1,
+      类型: '装备',
+      槽位: slotType,
+      品阶: equipObj.品阶 || '普通',
+      描述: equipObj.描述 || '',
+      加成: equipObj.加成 && typeof equipObj.加成 === 'object' ? JSON.parse(JSON.stringify(equipObj.加成)) : {},
+      效果: buildEquipBagEffectText(slotType, equipObj),
+    };
+  }
+
+  function bagItemToEquip(bagItem) {
+    return {
+      名称: String(bagItem.名称 || '').trim(),
+      品阶: ['普通', '精良', '稀有', '史诗', '传说'].includes(bagItem.品阶) ? bagItem.品阶 : '普通',
+      描述: String(bagItem.描述 || bagItem.效果 || '').trim(),
+      加成: bagItem.加成 && typeof bagItem.加成 === 'object' ? JSON.parse(JSON.stringify(bagItem.加成)) : {},
+    };
+  }
+
+  function recalcPlayerResources(player) {
+    const derived = computeEffectivePanel(player);
+    if (!player.战斗资源 || typeof player.战斗资源 !== 'object') {
+      player.战斗资源 = { 当前生命: derived.hpMax, 生命上限: derived.hpMax, 当前魔力: derived.mpMax, 魔力上限: derived.mpMax, 状态效果: [] };
+      return;
+    }
+    player.战斗资源.生命上限 = derived.hpMax;
+    player.战斗资源.魔力上限 = derived.mpMax;
+    player.战斗资源.当前生命 = Math.max(0, Math.min(derived.hpMax, Math.trunc(Number(player.战斗资源.当前生命 ?? derived.hpMax))));
+    player.战斗资源.当前魔力 = Math.max(0, Math.min(derived.mpMax, Math.trunc(Number(player.战斗资源.当前魔力 ?? derived.mpMax))));
+  }
+
+  function commitInventoryMutation(mutator) {
+    const nextState = JSON.parse(JSON.stringify(activeState));
+    if (!nextState.玩家.装备栏) nextState.玩家.装备栏 = { 武器: null, 防具: null, 饰品: [] };
+    if (!Array.isArray(nextState.玩家.装备栏.饰品)) nextState.玩家.装备栏.饰品 = [];
+    if (!Array.isArray(nextState.玩家.背包物品)) nextState.玩家.背包物品 = [];
+    const res = mutator(nextState.玩家);
+    if (!res || !res.ok) return res || { ok: false, message: '操作未执行' };
+    recalcPlayerResources(nextState.玩家);
+    renderState(nextState);
+    if (typeof persistStatDataHook === 'function') {
+      try {
+        Promise.resolve(persistStatDataHook(nextState)).catch(() => {});
+      } catch (_e) {}
+    }
+    return res;
+  }
+
+  function unequipSlotToBag(slotKind, accIndex = -1) {
+    return commitInventoryMutation(player => {
+      const bag = player.背包物品;
+      if (bag.length >= 20) {
+        return { ok: false, message: '背包已满（20 / 20），请先清理腾出空位再卸下装备。' };
+      }
+      let removed = null;
+      if (slotKind === '武器') {
+        removed = player.装备栏.武器;
+        player.装备栏.武器 = null;
+      } else if (slotKind === '防具') {
+        removed = player.装备栏.防具;
+        player.装备栏.防具 = null;
+      } else if (slotKind === '饰品' && accIndex >= 0 && accIndex < player.装备栏.饰品.length) {
+        removed = player.装备栏.饰品.splice(accIndex, 1)[0];
+      }
+      if (!removed) return { ok: false, message: '该装备槽位为空。' };
+      bag.push(equipToBagItem(slotKind, removed));
+      return { ok: true, message: `已将「${removed.名称}」卸下并收入背包。` };
+    });
+  }
+
+  function equipBagItem(bagIndex, replaceAccIndex = -1) {
+    return commitInventoryMutation(player => {
+      const bag = player.背包物品;
+      const bagItem = bag[bagIndex];
+      if (!bagItem || !isEquippableBagItem(bagItem)) {
+        return { ok: false, message: '该物品不可作为装备穿戴。' };
+      }
+      const slotKind = inferEquipSlot(bagItem);
+      const newEquip = bagItemToEquip(bagItem);
+      const qty = Math.max(1, Math.trunc(Number(bagItem.数量 || 1)));
+      let replaced = null;
+
+      if (slotKind === '武器') {
+        replaced = player.装备栏.武器 || null;
+        if (replaced && qty > 1 && bag.length >= 20) {
+          return { ok: false, message: '背包已满，无法放回被替换的武器。' };
+        }
+        player.装备栏.武器 = newEquip;
+      } else if (slotKind === '防具') {
+        replaced = player.装备栏.防具 || null;
+        if (replaced && qty > 1 && bag.length >= 20) {
+          return { ok: false, message: '背包已满，无法放回被替换的防具。' };
+        }
+        player.装备栏.防具 = newEquip;
+      } else {
+        const accs = player.装备栏.饰品;
+        if (accs.length >= 4) {
+          if (replaceAccIndex < 0 || replaceAccIndex >= accs.length) {
+            return { ok: false, needAccPick: true, message: '饰品栏已满（4 / 4），请选择要替换的饰品槽位。' };
+          }
+          replaced = accs[replaceAccIndex];
+          if (replaced && qty > 1 && bag.length >= 20) {
+            return { ok: false, message: '背包已满，无法放回被替换的饰品。' };
+          }
+          accs[replaceAccIndex] = newEquip;
+        } else {
+          accs.push(newEquip);
+        }
+      }
+
+      if (qty > 1) {
+        bagItem.数量 = qty - 1;
+      } else {
+        bag.splice(bagIndex, 1);
+      }
+      if (replaced) {
+        bag.push(equipToBagItem(slotKind, replaced));
+      }
+      return {
+        ok: true,
+        message: replaced
+          ? `已装备「${newEquip.名称}」，并将原「${replaced.名称}」放回背包。`
+          : `已装备「${newEquip.名称}」。`,
+      };
+    });
+  }
+
+  function openBagModal(initialFilter = '全部') {
+    let filter = initialFilter;
+    let selectedIdx = 0;
+    let feedbackMsg = '';
+    let showAccReplacePicker = false;
+
+    openModal(`随身背包（${(activeState.玩家.背包物品 || []).length} / 20）`, body => {
       const topRow = document.createElement('div');
       topRow.className = 'aur-bag-top';
       const filterRow = document.createElement('div');
@@ -8079,17 +9767,26 @@
       inspWrap.className = 'aur-bag-inspector';
 
       const renderBag = () => {
+        const items = (activeState.玩家.背包物品 || []).slice(0, 20);
+        const modalTitleEl = document.getElementById('aurModalTitle');
+        if (modalTitleEl) modalTitleEl.textContent = `随身背包（${items.length} / 20）`;
         gridWrap.replaceChildren();
         inspWrap.replaceChildren();
-        const filtered = filter === '全部' ? items : items.filter(x => x.类型 === filter);
+        const indexed = items.map((item, rawIdx) => ({ item, rawIdx }));
+        const filtered = filter === '全部'
+          ? indexed
+          : filter === '装备'
+            ? indexed.filter(x => isEquippableBagItem(x.item))
+            : indexed.filter(x => x.item.类型 === filter);
         capEl.textContent = filter === '全部' ? `已占 ${items.length} / 20 格` : `${filter} ${filtered.length} 件`;
 
         if (selectedIdx >= filtered.length) selectedIdx = 0;
         const totalSlots = filter === '全部' ? 20 : Math.max(10, Math.ceil(filtered.length / 5) * 5);
 
         for (let i = 0; i < totalSlots; i++) {
-          const it = filtered[i];
-          if (it) {
+          const entry = filtered[i];
+          if (entry) {
+            const it = entry.item;
             const slot = document.createElement('button');
             slot.type = 'button';
             slot.className = 'aur-bag-slot';
@@ -8103,14 +9800,16 @@
             qty.textContent = `×${it.数量}`;
             const bar = document.createElement('span');
             bar.className = 'aur-bag-type-bar';
-            bar.dataset.type = it.类型 || '材料';
+            bar.dataset.type = isEquippableBagItem(it) ? '装备' : (it.类型 || '材料');
             slot.append(ico, qty, bar);
 
-            slot.addEventListener('mouseenter', e => showTooltip(e, `${it.名称} × ${it.数量}`, it.类型, it.效果 || '无特殊说明'));
+            slot.addEventListener('mouseenter', e => showTooltip(e, `${it.名称} × ${it.数量}`, isEquippableBagItem(it) ? `装备·${inferEquipSlot(it)}` : it.类型, it.效果 || it.描述 || '无特殊说明'));
             slot.addEventListener('mousemove', moveTooltip);
             slot.addEventListener('mouseleave', hideTooltip);
             slot.addEventListener('click', () => {
               selectedIdx = i;
+              feedbackMsg = '';
+              showAccReplacePicker = false;
               renderBag();
             });
             gridWrap.appendChild(slot);
@@ -8123,19 +9822,21 @@
           }
         }
 
-        const activeItem = filtered[selectedIdx];
-        if (!activeItem) {
+        const activeEntry = filtered[selectedIdx];
+        if (!activeEntry) {
           inspWrap.style.gridTemplateColumns = '1fr';
           const msg = document.createElement('div');
           msg.className = 'aur-bag-insp-desc';
           msg.style.textAlign = 'center';
-          msg.textContent = filter === '全部'
-            ? '行囊空空如也 · 旅途中实际获得的消耗品、材料与关键物将收入此格'
-            : `暂无「${filter}」类物品`;
+          msg.textContent = feedbackMsg || (filter === '全部'
+            ? '行囊空空如也 · 旅途中实际获得的装备、消耗品、材料与关键物将收入此格'
+            : `暂无「${filter}」类物品`);
           inspWrap.appendChild(msg);
           return;
         }
 
+        const activeItem = activeEntry.item;
+        const activeRawIdx = activeEntry.rawIdx;
         inspWrap.style.gridTemplateColumns = '62px minmax(0, 1fr)';
         const icoBox = document.createElement('div');
         icoBox.className = 'aur-bag-insp-icon';
@@ -8150,17 +9851,83 @@
         nm.textContent = `${activeItem.名称}  × ${activeItem.数量}`;
         const pill = document.createElement('span');
         pill.className = 'aur-role-pill';
-        pill.textContent = activeItem.类型 || '物品';
+        const equippable = isEquippableBagItem(activeItem);
+        pill.textContent = equippable
+          ? `${activeItem.品阶 || '普通'} · ${inferEquipSlot(activeItem)}`
+          : (activeItem.类型 || '物品');
         head.append(nm, pill);
 
         const desc = document.createElement('div');
         desc.className = 'aur-bag-insp-desc';
-        desc.textContent = activeItem.效果 || '无特殊说明';
+        if (equippable) {
+          const bonusTxt = formatEquipBonus(activeItem.加成);
+          const rawDesc = activeItem.描述 || activeItem.效果 || '无特殊说明';
+          desc.textContent = bonusTxt && bonusTxt !== '无数值加成' ? `加成：${bonusTxt} ｜ ${rawDesc}` : rawDesc;
+        } else {
+          desc.textContent = activeItem.效果 || '无特殊说明';
+        }
         info.append(head, desc);
+
+        if (equippable) {
+          const actRow = document.createElement('div');
+          actRow.className = 'aur-equip-action-row';
+          const eqBtn = document.createElement('button');
+          eqBtn.type = 'button';
+          eqBtn.className = 'aur-equip-action-btn';
+          const targetSlot = inferEquipSlot(activeItem);
+          const curOccupied = targetSlot === '武器'
+            ? Boolean(activeState.玩家.装备栏?.武器)
+            : targetSlot === '防具'
+              ? Boolean(activeState.玩家.装备栏?.防具)
+              : (activeState.玩家.装备栏?.饰品 || []).length >= 4;
+          eqBtn.textContent = curOccupied ? `换上（替换当前${targetSlot}）` : `装备到${targetSlot}栏`;
+          eqBtn.addEventListener('click', () => {
+            const res = equipBagItem(activeRawIdx);
+            if (res.needAccPick) {
+              showAccReplacePicker = true;
+              feedbackMsg = res.message;
+              renderBag();
+              return;
+            }
+            showAccReplacePicker = false;
+            feedbackMsg = res.message || '';
+            renderBag();
+          });
+          actRow.appendChild(eqBtn);
+          info.appendChild(actRow);
+
+          if (showAccReplacePicker && targetSlot === '饰品') {
+            const pickRow = document.createElement('div');
+            pickRow.className = 'aur-equip-action-row';
+            const accs = activeState.玩家.装备栏?.饰品 || [];
+            accs.forEach((acc, aIdx) => {
+              const rBtn = document.createElement('button');
+              rBtn.type = 'button';
+              rBtn.className = 'aur-equip-action-btn is-secondary';
+              rBtn.textContent = `替换饰品 ${aIdx + 1}：${acc.名称}`;
+              rBtn.addEventListener('click', () => {
+                const res = equipBagItem(activeRawIdx, aIdx);
+                showAccReplacePicker = false;
+                feedbackMsg = res.message || '';
+                renderBag();
+              });
+              pickRow.appendChild(rBtn);
+            });
+            info.appendChild(pickRow);
+          }
+        }
+
+        if (feedbackMsg) {
+          const fb = document.createElement('div');
+          fb.className = 'aur-equip-feedback';
+          fb.textContent = feedbackMsg;
+          info.appendChild(fb);
+        }
+
         inspWrap.append(icoBox, info);
       };
 
-      ['全部', '消耗品', '材料', '关键物'].forEach(cat => {
+      ['全部', '装备', '消耗品', '材料', '关键物'].forEach(cat => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'aur-filter-chip';
@@ -8169,6 +9936,8 @@
         btn.addEventListener('click', () => {
           filter = cat;
           selectedIdx = 0;
+          feedbackMsg = '';
+          showAccReplacePicker = false;
           filterRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
           renderBag();
         });
@@ -9027,19 +10796,20 @@
     document.getElementById('aurPlayerName').textContent = p.基础档案.姓名;
     document.getElementById('aurPlayerRace').textContent = `${p.基础档案.种族} · 声望 ${p.基础档案.声望}`;
 
-    const tierInfo = TIER_NAMES[p.境界.魔力阶位] || TIER_NAMES[1];
-    document.getElementById('aurTierLv').textContent = `${tierInfo.lv}·${tierInfo.sub}`;
+    const lvInfo = resolvePlayerLevel(p.境界);
+    document.getElementById('aurTierLv').textContent = `Lv.${lvInfo.lv} / ${lvInfo.cap}`;
     document.getElementById('aurTierSub').textContent = p.基础档案.身份头衔;
     document.getElementById('aurAffinityLine').textContent = `${p.境界.主修分支} ｜ 属性：${(p.境界.属性亲和 || []).join(' / ') || '无'}`;
 
-    const prog = Math.max(0, Math.min(100, Math.trunc(Number(p.境界.阶位进度) || 0)));
-    const isBottleneck = prog >= 100;
+    const prog = lvInfo.exp;
+    const expPct = lvInfo.expMax > 0 ? Math.min(100, Math.round((prog / lvInfo.expMax) * 100)) : 0;
+    const isBottleneck = lvInfo.atCap;
     document.getElementById('aurExpTrack').dataset.bottleneck = isBottleneck ? 'true' : 'false';
     const expFill = document.getElementById('aurExpFill');
     expFill.dataset.bottleneck = isBottleneck ? 'true' : 'false';
-    expFill.style.width = `${prog}%`;
-    document.getElementById('aurExpLabel').textContent = isBottleneck ? '瓶颈 · 待突破' : '阶位进度';
-    document.getElementById('aurExpText').textContent = `${prog} / 100`;
+    expFill.style.width = `${isBottleneck ? 100 : expPct}%`;
+    document.getElementById('aurExpLabel').textContent = isBottleneck ? '已达才能限界 · 需突破' : '升级经验';
+    document.getElementById('aurExpText').textContent = isBottleneck ? `MAX (${lvInfo.cap})` : `${prog} / ${lvInfo.expMax}`;
 
     const curHp = Math.max(0, Math.min(panel.hpMax, Math.trunc(Number(p.战斗资源.当前生命) || 0)));
     const curMp = Math.max(0, Math.min(panel.mpMax, Math.trunc(Number(p.战斗资源.当前魔力) || 0)));
@@ -9047,6 +10817,9 @@
     document.getElementById('aurHpVal').textContent = `${curHp} / ${panel.hpMax}`;
     document.getElementById('aurMpFill').style.width = `${panel.mpMax > 0 ? (curMp / panel.mpMax) * 100 : 0}%`;
     document.getElementById('aurMpVal').textContent = `${curMp} / ${panel.mpMax}`;
+
+    renderCollapsedSummary(state, panel, curHp, curMp, lvInfo);
+    if (typeof renderAlchemyView === 'function') renderAlchemyView();
 
     const effBox = document.getElementById('aurStatusEffects');
     effBox.replaceChildren();
@@ -9148,14 +10921,154 @@
     eqGrid.replaceChildren();
     const accs = Array.isArray(p.装备栏?.饰品) ? p.装备栏.饰品 : [];
     const equipSlots = [
-      { slot: '武器', iconKey: 'eq_武器', item: p.装备栏?.武器 || null },
-      { slot: '防具', iconKey: 'eq_防具', item: p.装备栏?.防具 || null },
-      { slot: '饰品 1', iconKey: 'eq_饰品0', item: accs[0] || null },
-      { slot: '饰品 2', iconKey: 'eq_饰品1', item: accs[1] || null },
-      { slot: '饰品 3', iconKey: 'eq_饰品2', item: accs[2] || null },
-      { slot: '饰品 4', iconKey: 'eq_饰品3', item: accs[3] || null },
+      { slot: '武器', slotKind: '武器', accIndex: -1, iconKey: 'eq_武器', item: p.装备栏?.武器 || null },
+      { slot: '防具', slotKind: '防具', accIndex: -1, iconKey: 'eq_防具', item: p.装备栏?.防具 || null },
+      { slot: '饰品 1', slotKind: '饰品', accIndex: 0, iconKey: 'eq_饰品0', item: accs[0] || null },
+      { slot: '饰品 2', slotKind: '饰品', accIndex: 1, iconKey: 'eq_饰品1', item: accs[1] || null },
+      { slot: '饰品 3', slotKind: '饰品', accIndex: 2, iconKey: 'eq_饰品2', item: accs[2] || null },
+      { slot: '饰品 4', slotKind: '饰品', accIndex: 3, iconKey: 'eq_饰品3', item: accs[3] || null },
     ];
     document.getElementById('aurEquipCount').textContent = `${equipSlots.filter(s => s.item).length} / 6`;
+
+    const openEquipSlotModal = (s) => {
+      const bag = activeState.玩家.背包物品 || [];
+      const matchingBagGear = bag
+        .map((it, rawIdx) => ({ it, rawIdx }))
+        .filter(x => isEquippableBagItem(x.it) && inferEquipSlot(x.it) === s.slotKind);
+
+      if (s.item) {
+        const grade = s.item.品阶 || '普通';
+        const bonusTxt = formatEquipBonus(s.item.加成);
+        openModal(`${s.slot} · ${s.item.名称}`, body => {
+          appendKvRows(body, [
+            ['品阶', grade],
+            ['属性加成', bonusTxt],
+            ['描述', s.item.描述 || '无'],
+          ]);
+          const feedbackEl = document.createElement('div');
+          feedbackEl.className = 'aur-equip-feedback';
+          feedbackEl.hidden = true;
+
+          const actRow = document.createElement('div');
+          actRow.className = 'aur-equip-action-row';
+          const unequipBtn = document.createElement('button');
+          unequipBtn.type = 'button';
+          unequipBtn.className = 'aur-equip-action-btn';
+          unequipBtn.textContent = '卸下并放回背包';
+          unequipBtn.addEventListener('click', () => {
+            const res = unequipSlotToBag(s.slotKind, s.accIndex);
+            if (res.ok) {
+              closeModal();
+            } else {
+              feedbackEl.textContent = res.message;
+              feedbackEl.hidden = false;
+            }
+          });
+          const openBagBtn = document.createElement('button');
+          openBagBtn.type = 'button';
+          openBagBtn.className = 'aur-equip-action-btn is-secondary';
+          openBagBtn.textContent = '查看背包装备';
+          openBagBtn.addEventListener('click', () => openBagModal('装备'));
+          actRow.append(unequipBtn, openBagBtn);
+          body.append(actRow, feedbackEl);
+
+          if (matchingBagGear.length) {
+            const pickSec = document.createElement('div');
+            pickSec.className = 'aur-equip-pick-section';
+            const pickTitle = document.createElement('div');
+            pickTitle.className = 'aur-equip-pick-title';
+            pickTitle.textContent = `从背包直接更换（${matchingBagGear.length} 件可用${s.slotKind}）`;
+            pickSec.appendChild(pickTitle);
+            matchingBagGear.forEach(({ it, rawIdx }) => {
+              const row = document.createElement('div');
+              row.className = 'aur-equip-pick-item';
+              const meta = document.createElement('div');
+              meta.className = 'aur-equip-pick-meta';
+              const nm = document.createElement('div');
+              nm.className = 'aur-equip-pick-name';
+              nm.textContent = `${it.名称} [${it.品阶 || '普通'}]`;
+              const sub = document.createElement('div');
+              sub.className = 'aur-equip-pick-sub';
+              sub.textContent = formatEquipBonus(it.加成);
+              meta.append(nm, sub);
+              const swapBtn = document.createElement('button');
+              swapBtn.type = 'button';
+              swapBtn.className = 'aur-equip-action-btn is-secondary';
+              swapBtn.textContent = '换上';
+              swapBtn.addEventListener('click', () => {
+                const res = equipBagItem(rawIdx, s.slotKind === '饰品' ? s.accIndex : -1);
+                if (res.ok) closeModal();
+                else {
+                  feedbackEl.textContent = res.message;
+                  feedbackEl.hidden = false;
+                }
+              });
+              row.append(meta, swapBtn);
+              pickSec.appendChild(row);
+            });
+            body.appendChild(pickSec);
+          }
+        });
+      } else {
+        openModal(`${s.slot} · 空槽位`, body => {
+          const feedbackEl = document.createElement('div');
+          feedbackEl.className = 'aur-equip-feedback';
+          feedbackEl.hidden = true;
+          if (!matchingBagGear.length) {
+            const empty = document.createElement('div');
+            empty.className = 'aur-empty-inline';
+            empty.textContent = `背包中暂无可装备的${s.slotKind}`;
+            const actRow = document.createElement('div');
+            actRow.className = 'aur-equip-action-row';
+            const openBagBtn = document.createElement('button');
+            openBagBtn.type = 'button';
+            openBagBtn.className = 'aur-equip-action-btn is-secondary';
+            openBagBtn.textContent = '打开随身背包';
+            openBagBtn.addEventListener('click', () => openBagModal('装备'));
+            actRow.appendChild(openBagBtn);
+            body.append(empty, actRow);
+            return;
+          }
+          const pickSec = document.createElement('div');
+          pickSec.className = 'aur-equip-pick-section';
+          pickSec.style.marginTop = '0';
+          pickSec.style.paddingTop = '0';
+          pickSec.style.borderTop = 'none';
+          const pickTitle = document.createElement('div');
+          pickTitle.className = 'aur-equip-pick-title';
+          pickTitle.textContent = `从背包选择${s.slotKind}装备（${matchingBagGear.length} 件可用）`;
+          pickSec.appendChild(pickTitle);
+          matchingBagGear.forEach(({ it, rawIdx }) => {
+            const row = document.createElement('div');
+            row.className = 'aur-equip-pick-item';
+            const meta = document.createElement('div');
+            meta.className = 'aur-equip-pick-meta';
+            const nm = document.createElement('div');
+            nm.className = 'aur-equip-pick-name';
+            nm.textContent = `${it.名称} [${it.品阶 || '普通'}]`;
+            const sub = document.createElement('div');
+            sub.className = 'aur-equip-pick-sub';
+            sub.textContent = `${formatEquipBonus(it.加成)}${it.描述 ? ` · ${it.描述}` : ''}`;
+            meta.append(nm, sub);
+            const eqBtn = document.createElement('button');
+            eqBtn.type = 'button';
+            eqBtn.className = 'aur-equip-action-btn';
+            eqBtn.textContent = '立即装备';
+            eqBtn.addEventListener('click', () => {
+              const res = equipBagItem(rawIdx, -1);
+              if (res.ok) closeModal();
+              else {
+                feedbackEl.textContent = res.message;
+                feedbackEl.hidden = false;
+              }
+            });
+            row.append(meta, eqBtn);
+            pickSec.appendChild(row);
+          });
+          body.append(pickSec, feedbackEl);
+        });
+      }
+    };
 
     equipSlots.forEach(s => {
       const btn = document.createElement('button');
@@ -9174,22 +11087,15 @@
         gbar.dataset.grade = grade;
         box.append(bloom, gbar);
         const bonusTxt = formatEquipBonus(s.item.加成);
-        btn.addEventListener('mouseenter', e => showTooltip(e, `${s.item.名称} [${grade}]`, bonusTxt, s.item.描述));
+        btn.addEventListener('mouseenter', e => showTooltip(e, `${s.item.名称} [${grade}]`, bonusTxt, `${s.item.描述 || '点击查看或卸下装备'}`));
         btn.addEventListener('mousemove', moveTooltip);
         btn.addEventListener('mouseleave', hideTooltip);
-        btn.addEventListener('click', () =>
-          openModal(`${s.slot} · ${s.item.名称}`, body => {
-            appendKvRows(body, [
-              ['品阶', grade],
-              ['属性加成', bonusTxt],
-              ['描述', s.item.描述 || '无'],
-            ]);
-          }),
-        );
       } else {
         box.dataset.empty = 'true';
         box.textContent = '+';
+        btn.title = `点击从背包装备${s.slotKind}`;
       }
+      btn.addEventListener('click', () => openEquipSlotModal(s));
       const lbl = document.createElement('span');
       lbl.className = 'aur-equip-label';
       lbl.textContent = s.slot;
@@ -9392,10 +11298,10 @@
 
         const bottom = document.createElement('div');
         bottom.className = 'aur-party-bottom';
-        const t = TIER_NAMES[ch.战力简档?.魔力阶位];
+        const npcLv = resolveNpcLevel(ch.战力简档);
         const tierTxt = document.createElement('span');
         tierTxt.className = 'aur-party-tier';
-        tierTxt.textContent = t ? `${t.lv}·${t.sub}` : '阶位不明';
+        tierTxt.textContent = npcLv.label;
         const aff = document.createElement('span');
         aff.className = 'aur-affinity';
         const hIco = document.createElement('span');
@@ -9428,24 +11334,1078 @@
     });
   });
 
+  function renderCollapsedSummary(state, panel, curHp, curMp, lvInfo) {
+    const box = document.getElementById('aurCollapsedSummary');
+    if (!box) return;
+    box.replaceChildren();
+    const p = state.玩家;
+
+    const leftGroup = document.createElement('div');
+    leftGroup.className = 'aur-cs-group';
+
+    const hero = document.createElement('span');
+    hero.className = 'aur-cs-hero';
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = p.基础档案?.姓名 || '旅人';
+    const tierSpan = document.createElement('span');
+    tierSpan.className = 'aur-cs-tier';
+    tierSpan.textContent = lvInfo ? `Lv.${lvInfo.lv}/${lvInfo.cap}` : 'Lv.1';
+    hero.append(nameSpan, tierSpan);
+    leftGroup.appendChild(hero);
+
+    const bars = document.createElement('div');
+    bars.className = 'aur-cs-bars';
+    const mkBar = (label, cur, max, cls) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'aur-cs-bar';
+      const lbl = document.createElement('span');
+      lbl.className = 'aur-cs-bar-lbl';
+      lbl.textContent = label;
+      const track = document.createElement('span');
+      track.className = 'aur-cs-bar-track';
+      const fill = document.createElement('span');
+      fill.className = `aur-cs-bar-fill ${cls}`;
+      fill.style.width = `${max > 0 ? Math.min(100, Math.max(0, (cur / max) * 100)) : 0}%`;
+      track.appendChild(fill);
+      const num = document.createElement('span');
+      num.className = 'aur-cs-bar-num';
+      num.textContent = `${cur}/${max}`;
+      wrap.append(lbl, track, num);
+      return wrap;
+    };
+    bars.append(mkBar('HP', curHp, panel.hpMax, 'is-hp'), mkBar('MP', curMp, panel.mpMax, 'is-mp'));
+    leftGroup.appendChild(bars);
+
+    const rightGroup = document.createElement('div');
+    rightGroup.className = 'aur-cs-group';
+
+    // 资产精简速览
+    const ast = p.资产 || {};
+    const curParts = [];
+    if (Number(ast.魔晶)) curParts.push(`${ast.魔晶}魔晶`);
+    if (Number(ast.金币)) curParts.push(`${ast.金币}金`);
+    if (Number(ast.银币)) curParts.push(`${ast.银币}银`);
+    if (Number(ast.铜币) || !curParts.length) curParts.push(`${Number(ast.铜币) || 0}铜`);
+    const curPill = document.createElement('span');
+    curPill.className = 'aur-cs-pill';
+    curPill.textContent = `资产：${curParts.join(' ')}`;
+    rightGroup.appendChild(curPill);
+
+    // 状态效果提醒（有才显示）
+    const effects = Array.isArray(p.战斗资源?.状态效果) ? p.战斗资源.状态效果.filter(Boolean) : [];
+    if (effects.length) {
+      const ef = effects[0];
+      const efPill = document.createElement('span');
+      const isBuff = ef.includes('增益') || ef.includes('祝福') || ef.includes('共鸣');
+      efPill.className = `aur-cs-pill ${isBuff ? 'is-buff' : 'is-alert'}`;
+      efPill.textContent = effects.length > 1 ? `${ef} +${effects.length - 1}` : ef;
+      rightGroup.appendChild(efPill);
+    }
+
+    // 在场角色速览
+    const presentNames = Object.entries(state.角色 || {})
+      .filter(([, v]) => v && v.在场)
+      .map(([k]) => k);
+    const partyPill = document.createElement('span');
+    partyPill.className = 'aur-cs-pill';
+    if (presentNames.length) {
+      const shown = presentNames.slice(0, 3).join('、');
+      partyPill.textContent = presentNames.length > 3
+        ? `在场 ${presentNames.length} 人：${shown}…`
+        : `在场：${shown}`;
+    } else {
+      partyPill.textContent = '在场：独行';
+    }
+    rightGroup.appendChild(partyPill);
+
+    // 折叠态快捷背包钮
+    const bagBtn = document.createElement('button');
+    bagBtn.type = 'button';
+    bagBtn.className = 'aur-cs-bag-btn';
+    bagBtn.textContent = `背包 (${(p.背包物品 || []).length})`;
+    bagBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openBagModal();
+    });
+    rightGroup.appendChild(bagBtn);
+
+    box.append(leftGroup, rightGroup);
+  }
+
+  // ===== 折叠 / 展开状态栏控制（跨楼层记忆偏好） =====
+  const COLLAPSE_STORAGE_KEY = 'aurelian_statusbar_collapsed_v1';
+  const rootEl = document.getElementById('aurRoot');
+  const tavernSceneEl = document.querySelector('.aur-tavern-scene');
+  const collapseBtn = document.getElementById('aurCollapseBtn');
+  const collapseBtnText = document.getElementById('aurCollapseBtnText');
+  const collapsedSummaryEl = document.getElementById('aurCollapsedSummary');
+  let isStatusbarCollapsed = false;
+
+  function setStatusbarCollapsed(collapsed, { persist = true } = {}) {
+    isStatusbarCollapsed = Boolean(collapsed);
+    if (rootEl) rootEl.dataset.collapsed = isStatusbarCollapsed ? 'true' : 'false';
+    if (tavernSceneEl) tavernSceneEl.dataset.collapsed = isStatusbarCollapsed ? 'true' : 'false';
+    if (collapsedSummaryEl) collapsedSummaryEl.hidden = !isStatusbarCollapsed;
+    if (collapseBtn) collapseBtn.setAttribute('aria-expanded', isStatusbarCollapsed ? 'false' : 'true');
+    if (collapseBtnText) collapseBtnText.textContent = isStatusbarCollapsed ? '展开' : '收起';
+    if (persist) {
+      try { localStorage.setItem(COLLAPSE_STORAGE_KEY, isStatusbarCollapsed ? '1' : '0'); } catch (_e) {}
+    }
+    if (!isStatusbarCollapsed) {
+      requestAnimationFrame(redrawVisibleParchments);
+    }
+  }
+
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => setStatusbarCollapsed(!isStatusbarCollapsed));
+  }
+  if (collapsedSummaryEl) {
+    collapsedSummaryEl.addEventListener('click', () => setStatusbarCollapsed(false));
+  }
+  try {
+    if (localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1') {
+      setStatusbarCollapsed(true, { persist: false });
+    }
+  } catch (_e) {}
+
   const personalView = document.getElementById('aurPersonalView');
+  const alchemyView = document.getElementById('aurAlchemyView');
+  const alchemyTopBar = document.getElementById('aurAlchemyTopBar');
   const partyWrap = document.getElementById('aurPartyWrap');
   const quickBar = document.getElementById('aurQuickBar');
   const bizSwitcher = document.getElementById('aurBizSwitcher');
   const mgmtView = document.getElementById('aurManagementView');
   const tabBtns = Array.from(document.querySelectorAll('.aur-tab'));
 
+  // ===== 魔导炼成炉逻辑（拖拽/点击投料 + 独立API/总设置复用 + 奇特搞怪产物 + 本地兜底） =====
+  const ALCH_API_STORAGE_KEY = 'aurelian_alchemy_api_v1';
+  const ALCH_HIST_STORAGE_KEY = 'aurelian_alchemy_history_v1';
+  const ALCH_DEFAULT_CFG = {
+    mode: 'global', // 'global' | 'custom'
+    baseUrl: '',
+    apiKey: '',
+    model: '',
+    temperature: 0.9,
+    maxTokens: 900,
+    allowLocalFallback: true,
+  };
+
+  const alchState = {
+    filter: '全部',
+    allowKeyItems: false,
+    staged: [], // [{ itemName, rawIdx }] 最多 5 个
+    forging: false,
+    statusText: '将左侧背包物品拖入炉槽或点击投入（1～5 件）。',
+    statusTone: '',
+  };
+
+  function getAlchemyStorage() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.localStorage) {
+        return window.parent.localStorage;
+      }
+    } catch (_e) {}
+    try { return window.localStorage; } catch (_e) { return null; }
+  }
+
+  function loadAlchemyApiCfg() {
+    const st = getAlchemyStorage();
+    const out = { ...ALCH_DEFAULT_CFG };
+    if (!st) return out;
+    try {
+      const raw = st.getItem(ALCH_API_STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        out.mode = p.mode === 'custom' ? 'custom' : 'global';
+        out.baseUrl = String(p.baseUrl || '').trim();
+        out.apiKey = String(p.apiKey || '').trim();
+        out.model = String(p.model || '').trim();
+        const t = Number(p.temperature);
+        if (Number.isFinite(t)) out.temperature = Math.min(1.5, Math.max(0, t));
+        const mt = Number(p.maxTokens);
+        if (Number.isFinite(mt)) out.maxTokens = Math.min(4096, Math.max(256, Math.round(mt)));
+        out.allowLocalFallback = p.allowLocalFallback !== false;
+      }
+    } catch (_e) {}
+    return out;
+  }
+
+  function saveAlchemyApiCfg(next) {
+    const st = getAlchemyStorage();
+    if (!st) return;
+    try { st.setItem(ALCH_API_STORAGE_KEY, JSON.stringify(next)); } catch (_e) {}
+  }
+
+  function loadGlobalApiCfg() {
+    try {
+      const hw = window.parent && window.parent !== window ? window.parent : window;
+      if (hw.AurelianApiClient && typeof hw.AurelianApiClient.getConfig === 'function') {
+        return hw.AurelianApiClient.getConfig({ redactKey: false });
+      }
+    } catch (_e) {}
+    const st = getAlchemyStorage();
+    if (!st) return null;
+    try {
+      const raw = st.getItem('aurelian_custom_api_v1');
+      return raw ? JSON.parse(raw) : null;
+    } catch (_e) { return null; }
+  }
+
+  function resolveEffectiveAlchemyApi() {
+    const alchCfg = loadAlchemyApiCfg();
+    if (alchCfg.mode === 'custom') {
+      const ready = Boolean(alchCfg.baseUrl && alchCfg.apiKey && alchCfg.model);
+      return {
+        source: 'custom',
+        ready,
+        baseUrl: alchCfg.baseUrl,
+        apiKey: alchCfg.apiKey,
+        model: alchCfg.model,
+        temperature: alchCfg.temperature,
+        maxTokens: alchCfg.maxTokens,
+        allowLocalFallback: alchCfg.allowLocalFallback,
+      };
+    }
+    const g = loadGlobalApiCfg();
+    const ready = Boolean(g && g.enabled && g.baseUrl && g.apiKey && g.model && (!g.scopes || g.scopes.crafting !== false));
+    return {
+      source: 'global',
+      ready,
+      baseUrl: g?.baseUrl || '',
+      apiKey: g?.apiKey || '',
+      model: g?.model || '',
+      temperature: alchCfg.temperature,
+      maxTokens: alchCfg.maxTokens,
+      allowLocalFallback: alchCfg.allowLocalFallback,
+    };
+  }
+
+  function normalizeChatEndpoint(baseUrl) {
+    let u = String(baseUrl || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    if (/\/chat\/completions$/i.test(u)) return u;
+    if (/\/v\d+$/i.test(u)) return `${u}/chat/completions`;
+    return `${u}/v1/chat/completions`;
+  }
+
+  function normalizeModelsEndpoint(baseUrl) {
+    let u = String(baseUrl || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    u = u.replace(/\/chat\/completions$/i, '');
+    if (/\/models$/i.test(u)) return u;
+    if (/\/v\d+$/i.test(u)) return `${u}/models`;
+    return `${u}/v1/models`;
+  }
+
+  function loadAlchemyHistory() {
+    const st = getAlchemyStorage();
+    if (!st) return [];
+    try {
+      const raw = st.getItem(ALCH_HIST_STORAGE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.slice(0, 20) : [];
+    } catch (_e) { return []; }
+  }
+
+  function pushAlchemyHistory(record) {
+    const st = getAlchemyStorage();
+    if (!st) return;
+    const list = loadAlchemyHistory();
+    list.unshift(record);
+    try { st.setItem(ALCH_HIST_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch (_e) {}
+  }
+
+  function setAlchemyStatus(msg, tone = '') {
+    alchState.statusText = msg;
+    alchState.statusTone = tone;
+    const el = document.getElementById('aurAlchStatusNote');
+    if (el) {
+      el.textContent = msg;
+      el.className = `aur-alch-status-note${tone ? ` is-${tone}` : ''}`;
+    }
+  }
+
+  function reconcileStagedWithBag() {
+    const bag = activeState?.玩家?.背包物品 || [];
+    const usedCount = new Map();
+    const nextStaged = [];
+    for (const s of alchState.staged) {
+      const idx = bag.findIndex(it => it && it.名称 === s.itemName);
+      if (idx < 0) continue;
+      const qty = Math.max(1, Math.trunc(Number(bag[idx].数量 || 1)));
+      const already = usedCount.get(idx) || 0;
+      if (already < qty && nextStaged.length < 5) {
+        usedCount.set(idx, already + 1);
+        nextStaged.push({ itemName: bag[idx].名称, rawIdx: idx });
+      }
+    }
+    alchState.staged = nextStaged;
+  }
+
+  function stageBagItemToFurnace(rawIdx) {
+    if (alchState.forging) return;
+    const bag = activeState?.玩家?.背包物品 || [];
+    const item = bag[rawIdx];
+    if (!item) return;
+    if (item.类型 === '关键物' && !alchState.allowKeyItems) {
+      setAlchemyStatus('关键物默认锁定防误熔，如需投入请先勾选「允许投入关键物」。', 'error');
+      return;
+    }
+    if (alchState.staged.length >= 5) {
+      setAlchemyStatus('魔力炉已满（最多投入 5 件物品），点击炉槽可取出退回。', 'error');
+      return;
+    }
+    const qty = Math.max(1, Math.trunc(Number(item.数量 || 1)));
+    const used = alchState.staged.filter(s => s.itemName === item.名称).length;
+    if (used >= qty) {
+      setAlchemyStatus(`「${item.名称}」已全部投入炉中。`, 'error');
+      return;
+    }
+    alchState.staged.push({ itemName: item.名称, rawIdx });
+    setAlchemyStatus(`已投入「${item.名称}」（当前 ${alchState.staged.length} / 5）。`, '');
+    renderAlchemyView();
+  }
+
+  function unstageFurnaceSlot(slotIdx) {
+    if (alchState.forging) return;
+    if (slotIdx < 0 || slotIdx >= alchState.staged.length) return;
+    const [removed] = alchState.staged.splice(slotIdx, 1);
+    setAlchemyStatus(`已取出「${removed.itemName}」放回行囊。`, '');
+    renderAlchemyView();
+  }
+
+  function renderAlchemyView() {
+    const grid = document.getElementById('aurAlchBagGrid');
+    const slotsEl = document.getElementById('aurFurnaceSlots');
+    const stageEl = document.getElementById('aurFurnaceStage');
+    const filterRow = document.getElementById('aurAlchFilterRow');
+    const forgeBtn = document.getElementById('aurAlchForgeBtn');
+    const clearBtn = document.getElementById('aurAlchClearBtn');
+    const bagCap = document.getElementById('aurAlchBagCap');
+    const apiBadge = document.getElementById('aurAlchApiBadge');
+    const histBadge = document.getElementById('aurAlchemyHistCount');
+    if (!grid || !slotsEl || !activeState?.玩家) return;
+
+    reconcileStagedWithBag();
+    const bag = activeState.玩家.背包物品 || [];
+    if (bagCap) bagCap.textContent = `${bag.length} / 20`;
+    if (histBadge) histBadge.textContent = String(loadAlchemyHistory().length);
+
+    const effApi = resolveEffectiveAlchemyApi();
+    if (apiBadge) {
+      if (effApi.ready) {
+        apiBadge.textContent = effApi.source === 'custom'
+          ? `专属 API · ${effApi.model}`
+          : `总设置 API · ${effApi.model}`;
+      } else {
+        apiBadge.textContent = effApi.allowLocalFallback ? '未配置 API（本地兜底）' : '未配置 API（需设置）';
+      }
+    }
+
+    // 筛选条
+    if (filterRow && !filterRow.childElementCount) {
+      ['全部', '材料', '消耗品', '装备', '关键物'].forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'aur-filter-chip';
+        btn.dataset.alchCat = cat;
+        btn.setAttribute('aria-pressed', cat === alchState.filter ? 'true' : 'false');
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          alchState.filter = cat;
+          filterRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          renderAlchemyView();
+        });
+        filterRow.appendChild(btn);
+      });
+    }
+
+    // 左侧背包选料区
+    grid.replaceChildren();
+    const stagedCounts = new Map();
+    alchState.staged.forEach(s => stagedCounts.set(s.itemName, (stagedCounts.get(s.itemName) || 0) + 1));
+
+    const indexed = bag.map((item, rawIdx) => ({ item, rawIdx })).filter(({ item }) => {
+      if (!item) return false;
+      if (alchState.filter === '全部') return true;
+      if (alchState.filter === '装备') return isEquippableBagItem(item);
+      return item.类型 === alchState.filter;
+    });
+
+    if (!indexed.length) {
+      const empty = document.createElement('div');
+      empty.className = 'aur-empty-inline';
+      empty.style.gridColumn = '1 / -1';
+      empty.textContent = bag.length ? `暂无「${alchState.filter}」类可投料物品` : '随身背包暂无物品';
+      grid.appendChild(empty);
+    } else {
+      indexed.forEach(({ item, rawIdx }) => {
+        const qty = Math.max(1, Math.trunc(Number(item.数量 || 1)));
+        const used = stagedCounts.get(item.名称) || 0;
+        const remain = Math.max(0, qty - used);
+        const lockedKey = item.类型 === '关键物' && !alchState.allowKeyItems;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `aur-alch-item-card${used > 0 ? ' is-staged' : ''}`;
+        card.disabled = remain <= 0 || lockedKey || alchState.forging || alchState.staged.length >= 5;
+        card.draggable = !card.disabled;
+        card.title = lockedKey
+          ? '关键物已锁定（勾选上方允许投入关键物可解锁）'
+          : `${item.名称}（剩余可用 ${remain}）· 点击或拖入右侧魔力炉`;
+
+        const ico = document.createElement('span');
+        ico.innerHTML = getBagItemIconSvg(item, 36);
+        const nm = document.createElement('span');
+        nm.className = 'aur-alch-item-name';
+        nm.textContent = item.名称;
+        const meta = document.createElement('span');
+        meta.className = 'aur-alch-item-meta';
+        meta.textContent = isEquippableBagItem(item)
+          ? `${item.品阶 || '普通'}·${inferEquipSlot(item)}`
+          : (item.类型 || '材料');
+        const badge = document.createElement('span');
+        badge.className = 'aur-alch-item-badge';
+        badge.textContent = `×${remain}`;
+        card.append(ico, nm, meta, badge);
+
+        if (used > 0) {
+          const stTag = document.createElement('span');
+          stTag.className = 'aur-alch-item-staged-tag';
+          stTag.textContent = `炉+${used}`;
+          card.appendChild(stTag);
+        }
+
+        card.addEventListener('dragstart', (ev) => {
+          if (card.disabled) { ev.preventDefault(); return; }
+          try {
+            ev.dataTransfer.effectAllowed = 'copy';
+            ev.dataTransfer.setData('text/plain', String(rawIdx));
+          } catch (_e) {}
+        });
+        card.addEventListener('click', () => stageBagItemToFurnace(rawIdx));
+        grid.appendChild(card);
+      });
+    }
+
+    // 右侧魔力炉 5 槽
+    if (stageEl) {
+      stageEl.dataset.charge = String(alchState.staged.length);
+      stageEl.dataset.forging = String(alchState.forging);
+    }
+    slotsEl.replaceChildren();
+    for (let i = 0; i < 5; i++) {
+      const stagedEntry = alchState.staged[i];
+      const bagItem = stagedEntry ? bag[stagedEntry.rawIdx] : null;
+      const slotBtn = document.createElement('button');
+      slotBtn.type = 'button';
+      slotBtn.className = 'aur-furnace-slot';
+      slotBtn.dataset.filled = bagItem ? 'true' : 'false';
+      slotBtn.dataset.slotIndex = String(i);
+      if (bagItem) {
+        slotBtn.title = `点击取出「${bagItem.名称}」`;
+        const ico = document.createElement('span');
+        ico.innerHTML = getBagItemIconSvg(bagItem, 30);
+        const nm = document.createElement('span');
+        nm.className = 'aur-furnace-slot-name';
+        nm.textContent = bagItem.名称;
+        slotBtn.append(ico, nm);
+        slotBtn.addEventListener('click', () => unstageFurnaceSlot(i));
+      } else {
+        slotBtn.title = '从左侧拖入或点击背包物品投入此槽';
+        const emp = document.createElement('span');
+        emp.className = 'aur-furnace-slot-empty';
+        emp.textContent = `槽 ${i + 1}`;
+        slotBtn.appendChild(emp);
+      }
+      slotsEl.appendChild(slotBtn);
+    }
+
+    if (forgeBtn) {
+      forgeBtn.disabled = alchState.forging || alchState.staged.length < 1;
+      forgeBtn.textContent = alchState.forging
+        ? '魔力炉熔炼中…'
+        : `启炉炼成（${alchState.staged.length} / 5）`;
+    }
+    if (clearBtn) {
+      clearBtn.disabled = alchState.forging || alchState.staged.length < 1;
+    }
+    setAlchemyStatus(alchState.statusText, alchState.statusTone);
+  }
+
+  function sanitizeCraftedResult(raw, player, stagedItems) {
+    const GRADE_ORDER = ['普通', '精良', '稀有', '史诗', '传说'];
+    const lvInfo = resolvePlayerLevel(player?.境界);
+    const rank = levelToCraftTier(lvInfo.lv);
+    const maxRankGradeIdx = rank <= 2 ? 2 : rank <= 4 ? 3 : 4;
+    const inputMaxGradeIdx = stagedItems.reduce((mx, it) => {
+      const idx = GRADE_ORDER.indexOf(it.品阶 || '普通');
+      return Math.max(mx, idx);
+    }, 0);
+    const capGradeIdx = Math.min(4, Math.max(maxRankGradeIdx, inputMaxGradeIdx));
+
+    const rawType = String(raw?.类型 || '').trim();
+    const type = ['消耗品', '材料', '装备'].includes(rawType) ? rawType : '消耗品';
+    const name = String(raw?.名称 || '').trim().slice(0, 24) || '奇异魔导合成物';
+    const rawGradeIdx = GRADE_ORDER.indexOf(String(raw?.品阶 || '').trim());
+    const grade = GRADE_ORDER[rawGradeIdx >= 0 ? Math.min(rawGradeIdx, capGradeIdx) : Math.min(1, capGradeIdx)];
+    const comment = String(raw?.炼成评语 || raw?.评语 || '').trim().slice(0, 120) || '炉火一阵古怪鸣响后，竟真的凝出了一件成型器物。';
+    const isQuirky = Boolean(raw?.是否奇特);
+
+    if (type === '装备') {
+      const slot = ['武器', '防具', '饰品'].includes(raw?.槽位) ? raw.槽位 : inferEquipSlot({ 名称: name, 描述: raw?.描述, 效果: raw?.效果 });
+      const rawBonus = raw?.加成 && typeof raw.加成 === 'object' ? raw.加成 : {};
+      const bonus = {};
+      const maxSingleStat = 2 + rank * 2;
+      let statBudget = 3 + rank * 3;
+      for (const k of SIX_STAT_KEYS) {
+        const v = Math.trunc(Number(rawBonus[k]));
+        if (Number.isFinite(v) && v !== 0) {
+          const clamped = Math.max(-3, Math.min(maxSingleStat, v));
+          if (clamped > 0) {
+            const take = Math.min(clamped, statBudget);
+            if (take > 0) {
+              bonus[k] = take;
+              statBudget -= take;
+            }
+          } else {
+            bonus[k] = clamped;
+          }
+        }
+      }
+      for (const resKey of ['生命上限', '魔力上限']) {
+        const v = Math.trunc(Number(rawBonus[resKey]));
+        if (Number.isFinite(v) && v !== 0) {
+          bonus[resKey] = Math.max(-20, Math.min(15 + rank * 15, v));
+        }
+      }
+      const desc = String(raw?.描述 || raw?.效果 || '').trim().slice(0, 90) || '由魔导炼成炉熔炼出的独特装备';
+      const itemObj = {
+        名称: name,
+        数量: 1,
+        类型: '装备',
+        槽位: slot,
+        品阶: grade,
+        描述: desc,
+        加成: bonus,
+        效果: buildEquipBagEffectText(slot, { 品阶: grade, 加成: bonus, 描述: desc }),
+      };
+      return { item: itemObj, comment, isQuirky };
+    }
+
+    const effect = String(raw?.效果 || raw?.描述 || '').trim().slice(0, 100) || '散发微弱魔力波动的炼成产物';
+    return {
+      item: {
+        名称: name,
+        数量: 1,
+        类型: type,
+        效果: effect,
+      },
+      comment,
+      isQuirky,
+    };
+  }
+
+  function buildLocalFallbackCraft(stagedItems, intent, player) {
+    const types = new Set(stagedItems.map(i => i.类型));
+    const names = stagedItems.map(i => i.名称);
+    const seed = names.join('|').split('').reduce((a, c) => ((a * 31 + c.charCodeAt(0)) >>> 0), 7);
+    const hasEquip = stagedItems.some(isEquippableBagItem) || /剑|杖|刀|袍|甲|戒|坠|盾|饰/.test(intent);
+    const mismatched = types.size >= 3 || (types.has('消耗品') && types.has('装备'));
+    const rank = levelToCraftTier(resolvePlayerLevel(player?.境界).lv);
+
+    if (mismatched) {
+      const quirkyList = [
+        {
+          名称: '会打嗝的星纹魔导壶',
+          类型: '装备',
+          槽位: '饰品',
+          品阶: rank >= 3 ? '稀有' : '精良',
+          加成: { 魔源: 1 + Math.min(3, rank), 魅力: 1 },
+          描述: '把毫不相干的材料硬融在一起后诞生的怪奇挂壶，晃动时会发出满足的打嗝声并溢出一丝温和魔力。',
+          炼成评语: '炉火似乎对你的离谱配方沉默了三秒，最后决定干脆把它们捏成一件能逗乐路人的活宝饰品。',
+          是否奇特: true,
+        },
+        {
+          名称: '彩虹冒泡怪味提神剂',
+          类型: '消耗品',
+          效果: '喝下后立即回复 120 点魔力，但接下来半小时说话末尾会不由自主带出微弱星尘回音。',
+          炼成评语: '几种风马牛不相及的原料在炉里打了一架，奇迹般熬出了一瓶味道像薄荷烤栗子的神奇药水。',
+          是否奇特: true,
+        },
+        {
+          名称: '自带吐槽弹幕的秘银徽章',
+          类型: '装备',
+          槽位: '饰品',
+          品阶: '精良',
+          加成: { 精神: 2, 技艺: 1 },
+          描述: '表面浮现微弱幻象文字的怪奇徽章，遇险时会用夸张感叹号提醒主人躲避。',
+          炼成评语: '魔力炉冒出一缕紫色爱心状青烟，吐出了这块颇有自我意识的古怪徽章。',
+          是否奇特: true,
+        },
+      ];
+      return quirkyList[seed % quirkyList.length];
+    }
+
+    if (hasEquip) {
+      const baseEquip = stagedItems.find(isEquippableBagItem);
+      const slot = baseEquip ? inferEquipSlot(baseEquip) : (/袍|甲|盾/.test(intent) ? '防具' : /剑|杖|刃|刀/.test(intent) ? '武器' : '饰品');
+      const mainStat = slot === '武器' ? '体魄' : slot === '防具' ? '体魄' : '魔源';
+      const subStat = slot === '武器' ? '敏捷' : '技艺';
+      const prefix = ['星辉', '秘银', '赤砧', '翠纹', '流光'][seed % 5];
+      const noun = slot === '武器' ? '炼构短刃' : slot === '防具' ? '魔纹轻甲' : '星尘护符';
+      return {
+        名称: `${prefix}${noun}`,
+        类型: '装备',
+        槽位: slot,
+        品阶: stagedItems.length >= 3 ? '稀有' : '精良',
+        加成: { [mainStat]: 1 + Math.min(3, rank), [subStat]: 1 + Math.min(2, Math.floor(rank / 2)) },
+        描述: `以「${names.slice(0, 2).join('」与「')}」为基底在魔导炉中重铸而成的趁手${slot}。`,
+        炼成评语: '炉火稳健收束，符文回路顺畅闭合，是一件挑不出毛病的扎实成品。',
+        是否奇特: false,
+      };
+    }
+
+    if (types.has('消耗品')) {
+      return {
+        名称: '浓缩魔导复元露',
+        类型: '消耗品',
+        效果: `融合 ${stagedItems.length} 种原料提纯而成，饮用后回复 ${90 + stagedItems.length * 35} 点生命或魔力。`,
+        炼成评语: '药液在炉心澄澈如琥珀，比普通旅店货色效力扎实得多。',
+        是否奇特: false,
+      };
+    }
+
+    return {
+      名称: '精炼魔导复合锭',
+      类型: '材料',
+      效果: `熔合 ${names.slice(0, 3).join('、')} 制得的高纯炼构素材，适合后续锻造高阶装备或出售换金。`,
+      炼成评语: '材料在高温魔焰中完美相融，凝出了一块光泽温润的复合锭。',
+      是否奇特: false,
+    };
+  }
+
+  async function callAlchemyApi(effApi, stagedItems, intent, player, world) {
+    const endpoint = normalizeChatEndpoint(effApi.baseUrl);
+    if (!endpoint) throw new Error('API 地址为空');
+    const systemPrompt = [
+      '你是奇幻世界《奥瑞利安大陆》的魔导炼成炉裁判。',
+      '玩家将 1～5 件背包物品投入魔力炉，你要根据材料特性、玩家阶位与炼成意向，100% 产出一件成型新物品（绝不失败、绝不炸炉返回空）。',
+      '若材料搭配合理，生成契合奥瑞利安奇幻世界观的实用装备、消耗品或精炼材料；',
+      '若材料风马牛不相及或离谱混搭，请脑洞大开，产出一件有趣、带点荒诞风味或奇特小副作用的「奇特搞怪产物」（将 "是否奇特" 设为 true）。',
+      '严格只输出合法 JSON 对象，不要包含 Markdown 代码块之外的任何解释文字，字段如下：',
+      '{"名称":"物品名(<=16字)","类型":"消耗品|材料|装备","槽位":"武器|防具|饰品(仅装备填)","品阶":"普通|精良|稀有|史诗|传说(仅装备填)","加成":{"体魄":0,"魔源":0,"精神":0,"敏捷":0,"技艺":0,"魅力":0,"生命上限":0,"魔力上限":0},"描述":"装备外观与风味(<=60字)","效果":"消耗品或材料效果说明(<=70字)","炼成评语":"炉火成物时的一句有趣短评(<=70字)","是否奇特":false}',
+    ].join('\n');
+
+    const userPayload = {
+      玩家摘要: {
+        等级: resolvePlayerLevel(player?.境界).lv,
+        等级上限: resolvePlayerLevel(player?.境界).cap,
+        主修分支: player?.境界?.主修分支 || '',
+        属性亲和: player?.境界?.属性亲和 || [],
+        技艺: player?.基础六维?.技艺 || 10,
+        所在地点: `${world?.当前大区 || ''} · ${world?.当前地点 || ''}`,
+      },
+      投入材料: stagedItems.map(it => ({
+        名称: it.名称,
+        类型: it.类型,
+        品阶: it.品阶 || undefined,
+        槽位: it.槽位 || undefined,
+        效果或描述: it.描述 || it.效果 || '',
+      })),
+      炼成意向: intent || '无特定意向，任炉火自由发挥',
+    };
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 30000) : 0;
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${effApi.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: effApi.model,
+          temperature: effApi.temperature,
+          max_tokens: effApi.maxTokens,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: JSON.stringify(userPayload) },
+          ],
+        }),
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        throw new Error(`HTTP ${resp.status} ${errText.slice(0, 120)}`);
+      }
+      const data = await resp.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('API 返回内容未包含合法 JSON');
+      return JSON.parse(jsonMatch[0]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function openCraftResultModal(craftedItem, comment, isQuirky, modeLabel, inputNames) {
+    openModal(isQuirky ? `奇特炼成 · ${craftedItem.名称}` : `炼成成功 · ${craftedItem.名称}`, body => {
+      const kv = [
+        ['成物名称', craftedItem.名称],
+        ['类型', isEquippableBagItem(craftedItem) ? `装备（${craftedItem.品阶 || '普通'} · ${inferEquipSlot(craftedItem)}）` : craftedItem.类型],
+        ['消耗材料', inputNames.join(' + ')],
+      ];
+      if (isEquippableBagItem(craftedItem)) {
+        kv.push(['属性加成', formatEquipBonus(craftedItem.加成)]);
+        kv.push(['器物描述', craftedItem.描述 || '无']);
+      } else {
+        kv.push(['效果说明', craftedItem.效果 || '无']);
+      }
+      kv.push(['炉火评语', comment]);
+      kv.push(['炼成方式', modeLabel]);
+      appendKvRows(body, kv);
+
+      const actRow = document.createElement('div');
+      actRow.className = 'aur-equip-action-row';
+      if (isEquippableBagItem(craftedItem)) {
+        const eqBtn = document.createElement('button');
+        eqBtn.type = 'button';
+        eqBtn.className = 'aur-equip-action-btn';
+        eqBtn.textContent = '立即装备此物';
+        eqBtn.addEventListener('click', () => {
+          const bag = activeState.玩家.背包物品 || [];
+          const idx = bag.findIndex(x => x && x.名称 === craftedItem.名称 && isEquippableBagItem(x));
+          if (idx >= 0) {
+            const r = equipBagItem(idx);
+            if (r.ok) closeModal();
+            else setAlchemyStatus(r.message, 'error');
+          }
+        });
+        actRow.appendChild(eqBtn);
+      }
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'aur-equip-action-btn is-secondary';
+      okBtn.textContent = '收好并继续炼成';
+      okBtn.addEventListener('click', closeModal);
+      actRow.appendChild(okBtn);
+      body.appendChild(actRow);
+    });
+  }
+
+  async function runAlchemyForge() {
+    if (alchState.forging || alchState.staged.length < 1) return;
+    reconcileStagedWithBag();
+    if (alchState.staged.length < 1) {
+      setAlchemyStatus('炉槽为空，请先投入至少 1 件物品。', 'error');
+      return;
+    }
+
+    const bag = activeState.玩家.背包物品 || [];
+    const stagedCounts = new Map();
+    const stagedItems = [];
+    for (const s of alchState.staged) {
+      const it = bag[s.rawIdx];
+      if (!it) continue;
+      stagedItems.push(JSON.parse(JSON.stringify(it)));
+      stagedCounts.set(s.rawIdx, (stagedCounts.get(s.rawIdx) || 0) + 1);
+    }
+
+    // 预检背包满格：若当前 20/20 且没有任何被投入物品会完全清空腾出格子，先拦下避免白调 API
+    let freedSlots = 0;
+    for (const [idx, count] of stagedCounts.entries()) {
+      const curQty = Math.max(1, Math.trunc(Number(bag[idx]?.数量 || 1)));
+      if (curQty <= count) freedSlots++;
+    }
+    if (bag.length >= 20 && freedSlots === 0) {
+      setAlchemyStatus('随身背包已满（20 / 20）且本次投入未腾出空位，请先清理 1 格再启炉。', 'error');
+      return;
+    }
+
+    const effApi = resolveEffectiveAlchemyApi();
+    if (!effApi.ready && !effApi.allowLocalFallback) {
+      setAlchemyStatus('尚未配置可用 API，请点击右上角「炼成 API 设置」填写或开启本地兜底。', 'error');
+      openAlchemyApiModal();
+      return;
+    }
+
+    const intentInput = document.getElementById('aurAlchIntentInput');
+    const intent = intentInput ? intentInput.value.trim() : '';
+
+    alchState.forging = true;
+    setAlchemyStatus(effApi.ready ? '炉火轰鸣，正在召唤魔导炼成 API 推演成物…' : '炉火轰鸣，正在使用本地规则熔炼成物…', '');
+    renderAlchemyView();
+
+    try {
+      let rawRes = null;
+      let modeLabel = '独立 API 炼成';
+      if (effApi.ready) {
+        try {
+          rawRes = await callAlchemyApi(effApi, stagedItems, intent, activeState.玩家, activeState.世界);
+        } catch (apiErr) {
+          if (!effApi.allowLocalFallback) {
+            throw apiErr;
+          }
+          rawRes = buildLocalFallbackCraft(stagedItems, intent, activeState.玩家);
+          modeLabel = `本地兜底炼成（API 暂不可用：${String(apiErr?.message || '请求失败').slice(0, 40)}）`;
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 420));
+        rawRes = buildLocalFallbackCraft(stagedItems, intent, activeState.玩家);
+        modeLabel = '本地规则兜底炼成（可在右上角配置独立 API 解锁 AI 脑洞）';
+      }
+
+      const { item: craftedItem, comment, isQuirky } = sanitizeCraftedResult(rawRes, activeState.玩家, stagedItems);
+      const inputNames = stagedItems.map(i => i.名称);
+
+      // 只扣除炉里的材料，并把新成物收入背包 + 落盘 MVU
+      const mutRes = commitInventoryMutation(player => {
+        const nextBag = player.背包物品;
+        for (const [idx, count] of stagedCounts.entries()) {
+          if (!nextBag[idx]) continue;
+          nextBag[idx].数量 = Math.max(0, Math.trunc(Number(nextBag[idx].数量 || 1)) - count);
+        }
+        player.背包物品 = nextBag.filter(it => it && Math.trunc(Number(it.数量 || 0)) > 0);
+        // 若同名同类型非装备已存在，合并数量；装备或新品独立占格
+        const existingIdx = !isEquippableBagItem(craftedItem)
+          ? player.背包物品.findIndex(it => it.名称 === craftedItem.名称 && it.类型 === craftedItem.类型)
+          : -1;
+        if (existingIdx >= 0) {
+          player.背包物品[existingIdx].数量 += 1;
+        } else {
+          player.背包物品.push(craftedItem);
+        }
+        return { ok: true, message: `炼成「${craftedItem.名称}」成功` };
+      });
+
+      if (!mutRes.ok) {
+        throw new Error(mutRes.message || '背包写入失败');
+      }
+
+      pushAlchemyHistory({
+        ts: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+        inputs: inputNames,
+        output: craftedItem.名称,
+        type: craftedItem.类型,
+        isQuirky,
+        comment,
+      });
+
+      alchState.staged = [];
+      if (intentInput) intentInput.value = '';
+      alchState.forging = false;
+      setAlchemyStatus(`炼成成功！获得「${craftedItem.名称}」，已收入随身背包。`, 'ok');
+      renderAlchemyView();
+      openCraftResultModal(craftedItem, comment, isQuirky, modeLabel, inputNames);
+    } catch (err) {
+      alchState.forging = false;
+      setAlchemyStatus(`炼成中断（材料未扣除）：${err?.message || err}`, 'error');
+      renderAlchemyView();
+    }
+  }
+
+  function openAlchemyApiModal() {
+    const cfg = loadAlchemyApiCfg();
+    const globalCfg = loadGlobalApiCfg();
+    openModal('魔导炼成 · 独立 API 设置', body => {
+      const form = document.createElement('div');
+      form.className = 'aur-alch-api-form';
+
+      const globalHint = globalCfg && globalCfg.enabled && globalCfg.baseUrl && globalCfg.model
+        ? `当前总设置已配置：${globalCfg.model}（${globalCfg.baseUrl}）`
+        : '当前悬浮球「总设置」尚未启用独立 API，可切换下方「炼成专属 API」直接填写。';
+
+      form.innerHTML = `
+        <div class="aur-alch-field">
+          <label for="aurAlchModeSel">API 来源模式</label>
+          <select id="aurAlchModeSel">
+            <option value="global" ${cfg.mode === 'global' ? 'selected' : ''}>沿用悬浮球「总设置」独立 API</option>
+            <option value="custom" ${cfg.mode === 'custom' ? 'selected' : ''}>使用「炼成专属」独立 API（单独模型/地址）</option>
+          </select>
+          <div class="aur-alch-status-note">${globalHint}</div>
+        </div>
+        <div id="aurAlchCustomFields" style="display:${cfg.mode === 'custom' ? 'flex' : 'none'};flex-direction:column;gap:8px;">
+          <div class="aur-alch-field">
+            <label for="aurAlchBaseUrl">OpenAI 兼容 Base URL</label>
+            <input id="aurAlchBaseUrl" type="url" placeholder="https://api.openai.com/v1" value="${cfg.baseUrl.replace(/"/g, '&quot;')}" />
+          </div>
+          <div class="aur-alch-field">
+            <label for="aurAlchApiKey">API Key（仅存本机浏览器，绝不写入存档）</label>
+            <input id="aurAlchApiKey" type="password" placeholder="sk-..." value="${cfg.apiKey.replace(/"/g, '&quot;')}" />
+          </div>
+          <div class="aur-alch-field">
+            <label for="aurAlchModel">模型名称</label>
+            <input id="aurAlchModel" type="text" placeholder="如 gpt-4o-mini / gemini-2.5-flash / deepseek-chat" value="${cfg.model.replace(/"/g, '&quot;')}" />
+          </div>
+        </div>
+        <div class="aur-alch-row-2">
+          <div class="aur-alch-field">
+            <label for="aurAlchTemp">创意温度（0.0 ~ 1.5）</label>
+            <input id="aurAlchTemp" type="number" step="0.1" min="0" max="1.5" value="${cfg.temperature}" />
+          </div>
+          <div class="aur-alch-field" style="justify-content:flex-end;">
+            <label class="aur-alch-key-toggle" style="margin-top:20px;">
+              <input id="aurAlchFallbackChk" type="checkbox" ${cfg.allowLocalFallback ? 'checked' : ''} />
+              <span>无 API / 失败时启用本地兜底</span>
+            </label>
+          </div>
+        </div>
+        <div class="aur-alch-status-note" id="aurAlchApiTestMsg"></div>
+      `;
+
+      const modeSel = form.querySelector('#aurAlchModeSel');
+      const customBox = form.querySelector('#aurAlchCustomFields');
+      const testMsg = form.querySelector('#aurAlchApiTestMsg');
+      modeSel.addEventListener('change', () => {
+        customBox.style.display = modeSel.value === 'custom' ? 'flex' : 'none';
+      });
+
+      const readDraft = () => ({
+        mode: modeSel.value === 'custom' ? 'custom' : 'global',
+        baseUrl: form.querySelector('#aurAlchBaseUrl').value.trim(),
+        apiKey: form.querySelector('#aurAlchApiKey').value.trim(),
+        model: form.querySelector('#aurAlchModel').value.trim(),
+        temperature: Math.min(1.5, Math.max(0, Number(form.querySelector('#aurAlchTemp').value) || 0.9)),
+        maxTokens: 900,
+        allowLocalFallback: Boolean(form.querySelector('#aurAlchFallbackChk').checked),
+      });
+
+      const actRow = document.createElement('div');
+      actRow.className = 'aur-equip-action-row';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'aur-equip-action-btn';
+      saveBtn.textContent = '保存设置';
+      saveBtn.addEventListener('click', () => {
+        saveAlchemyApiCfg(readDraft());
+        renderAlchemyView();
+        closeModal();
+      });
+
+      const testBtn = document.createElement('button');
+      testBtn.type = 'button';
+      testBtn.className = 'aur-equip-action-btn is-secondary';
+      testBtn.textContent = '测试连通性';
+      testBtn.addEventListener('click', async () => {
+        const draft = readDraft();
+        const url = draft.mode === 'custom' ? draft.baseUrl : (globalCfg?.baseUrl || '');
+        const key = draft.mode === 'custom' ? draft.apiKey : (globalCfg?.apiKey || '');
+        if (!url || !key) {
+          testMsg.textContent = '请先填写 Base URL 与 API Key。';
+          testMsg.className = 'aur-alch-status-note is-error';
+          return;
+        }
+        testMsg.textContent = '正在探测模型列表…';
+        testMsg.className = 'aur-alch-status-note';
+        try {
+          const r = await fetch(normalizeModelsEndpoint(url), {
+            headers: { 'Authorization': `Bearer ${key}` },
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const d = await r.json().catch(() => ({}));
+          const count = Array.isArray(d?.data) ? d.data.length : 0;
+          testMsg.textContent = count > 0 ? `连通成功（发现 ${count} 个可用模型）。` : '连通成功。';
+          testMsg.className = 'aur-alch-status-note is-ok';
+        } catch (err) {
+          testMsg.textContent = `连通失败（可能是 CORS 或密钥错误）：${err?.message || err}`;
+          testMsg.className = 'aur-alch-status-note is-error';
+        }
+      });
+
+      actRow.append(saveBtn, testBtn);
+      form.appendChild(actRow);
+      body.appendChild(form);
+    });
+  }
+
+  function openAlchemyHistoryModal() {
+    const list = loadAlchemyHistory();
+    openModal(`炼成手札（最近 ${list.length} 条）`, body => {
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'aur-empty-inline';
+        empty.textContent = '尚未进行过魔导炼成，投入材料启炉即可记录于此。';
+        body.appendChild(empty);
+        return;
+      }
+      list.forEach(rec => {
+        const card = document.createElement('div');
+        card.className = 'aur-modal-list-card';
+        const top = document.createElement('div');
+        top.className = 'aur-modal-list-top';
+        top.innerHTML = `<strong>${rec.output}</strong><span>${rec.isQuirky ? '奇特 · ' : ''}${rec.type} · ${rec.ts || ''}</span>`;
+        const sub = document.createElement('div');
+        sub.className = 'aur-modal-list-sub';
+        sub.textContent = `原料：${(rec.inputs || []).join(' + ')} ｜ ${rec.comment || ''}`;
+        card.append(top, sub);
+        body.appendChild(card);
+      });
+    });
+  }
+
+  // 绑定魔力炉拖放与按钮事件
+  const furnaceStageEl = document.getElementById('aurFurnaceStage');
+  if (furnaceStageEl) {
+    furnaceStageEl.addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      furnaceStageEl.classList.add('is-dragover');
+    });
+    furnaceStageEl.addEventListener('dragleave', () => {
+      furnaceStageEl.classList.remove('is-dragover');
+    });
+    furnaceStageEl.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      furnaceStageEl.classList.remove('is-dragover');
+      try {
+        const rawIdx = Number(ev.dataTransfer.getData('text/plain'));
+        if (Number.isInteger(rawIdx) && rawIdx >= 0) {
+          stageBagItemToFurnace(rawIdx);
+        }
+      } catch (_e) {}
+    });
+  }
+  const allowKeyChk = document.getElementById('aurAlchAllowKeyItems');
+  if (allowKeyChk) {
+    allowKeyChk.addEventListener('change', () => {
+      alchState.allowKeyItems = Boolean(allowKeyChk.checked);
+      renderAlchemyView();
+    });
+  }
+  const alchForgeBtn = document.getElementById('aurAlchForgeBtn');
+  if (alchForgeBtn) alchForgeBtn.addEventListener('click', runAlchemyForge);
+  const alchClearBtn = document.getElementById('aurAlchClearBtn');
+  if (alchClearBtn) {
+    alchClearBtn.addEventListener('click', () => {
+      if (alchState.forging) return;
+      alchState.staged = [];
+      setAlchemyStatus('已清空魔力炉全部投料槽。', '');
+      renderAlchemyView();
+    });
+  }
+  const alchApiBtn = document.getElementById('aurAlchemyApiBtn');
+  if (alchApiBtn) alchApiBtn.addEventListener('click', openAlchemyApiModal);
+  const alchHistBtn = document.getElementById('aurAlchemyHistoryBtn');
+  if (alchHistBtn) alchHistBtn.addEventListener('click', openAlchemyHistoryModal);
+
   function setTab(tabName) {
-    activeTab = tabName === 'management' ? 'management' : 'personal';
+    activeTab = tabName === 'management' ? 'management' : tabName === 'alchemy' ? 'alchemy' : 'personal';
     tabBtns.forEach(btn => {
       btn.setAttribute('aria-selected', btn.dataset.tab === activeTab ? 'true' : 'false');
     });
     const isPersonal = activeTab === 'personal';
+    const isAlchemy = activeTab === 'alchemy';
+    const isMgmt = activeTab === 'management';
     personalView.style.display = isPersonal ? '' : 'none';
     partyWrap.style.display = isPersonal ? '' : 'none';
     quickBar.style.display = isPersonal ? '' : 'none';
-    bizSwitcher.style.display = isPersonal ? 'none' : 'flex';
-    mgmtView.style.display = isPersonal ? 'none' : 'block';
+    if (alchemyView) alchemyView.style.display = isAlchemy ? 'grid' : 'none';
+    if (alchemyTopBar) alchemyTopBar.style.display = isAlchemy ? 'flex' : 'none';
+    bizSwitcher.style.display = isMgmt ? 'flex' : 'none';
+    mgmtView.style.display = isMgmt ? 'block' : 'none';
+    if (isAlchemy) renderAlchemyView();
     requestAnimationFrame(redrawVisibleParchments);
   }
   tabBtns.forEach((btn, idx) => {
@@ -9560,6 +12520,28 @@
     requestAnimationFrame(drawFrame);
   }
 
+  // ===== 同步总设置字体方案（默认典籍体 / 缝合像素，跨 iframe 实时联动） =====
+  function syncStatusbarFontProfile() {
+    let profile = 'default';
+    try {
+      const st = getAlchemyStorage();
+      const raw = st ? st.getItem('aurelian_settings_v1') : null;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.fontProfile === 'fusion' || parsed.fontProfile === 'pixel' || parsed.fontProfile === 'ark')) profile = 'fusion';
+      }
+    } catch (_e) {}
+    document.documentElement.dataset.aurFont = profile;
+  }
+  syncStatusbarFontProfile();
+  try {
+    const hw = window.parent && window.parent !== window ? window.parent : window;
+    hw.addEventListener('aurelian:settings-updated', syncStatusbarFontProfile);
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'aurelian_settings_v1') syncStatusbarFontProfile();
+    });
+  } catch (_e) {}
+
   
   const runtimeBannerEl = document.getElementById('aurRuntimeBanner');
   function setRuntimeBanner(msg) {
@@ -9634,6 +12616,69 @@
 
   let lastSig = '';
   let refreshTimer = 0;
+
+  persistStatDataHook = async function persistLiveInventoryChange(nextState) {
+    const hw = hostWin();
+    const mvu = window.Mvu || hw.Mvu;
+    let msgId = 'latest';
+    try {
+      if (typeof window.getCurrentMessageId === 'function') {
+        const cid = window.getCurrentMessageId();
+        if (typeof cid === 'number' && Number.isFinite(cid)) msgId = cid;
+      }
+    } catch (_e) {}
+
+    const mergeInto = (rawStat) => {
+      const merged = rawStat && typeof rawStat === 'object' ? JSON.parse(JSON.stringify(rawStat)) : {};
+      if (!merged.玩家 || typeof merged.玩家 !== 'object') merged.玩家 = {};
+      merged.玩家.装备栏 = JSON.parse(JSON.stringify(nextState.玩家.装备栏 || { 武器: null, 防具: null, 饰品: [] }));
+      merged.玩家.背包物品 = JSON.parse(JSON.stringify(nextState.玩家.背包物品 || []));
+      if (nextState.玩家.战斗资源) {
+        merged.玩家.战斗资源 = {
+          ...(merged.玩家.战斗资源 || {}),
+          ...JSON.parse(JSON.stringify(nextState.玩家.战斗资源)),
+        };
+      }
+      return merged;
+    };
+
+    try {
+      if (mvu && typeof mvu.getMvuData === 'function' && typeof mvu.replaceMvuData === 'function') {
+        let targetId = msgId;
+        let oldMvu = mvu.getMvuData({ type: 'message', message_id: targetId });
+        if (!oldMvu || !oldMvu.stat_data) {
+          targetId = 'latest';
+          oldMvu = mvu.getMvuData({ type: 'message', message_id: 'latest' });
+        }
+        if (oldMvu && oldMvu.stat_data) {
+          const mergedStat = mergeInto(oldMvu.stat_data);
+          await mvu.replaceMvuData(
+            { ...oldMvu, stat_data: mergedStat },
+            { type: 'message', message_id: targetId }
+          );
+          const norm = normalizeForRender(mergedStat);
+          if (norm) lastSig = JSON.stringify(norm);
+          return true;
+        }
+      }
+    } catch (_e) {}
+
+    try {
+      const assignFn = typeof window.insertOrAssignVariables === 'function'
+        ? window.insertOrAssignVariables
+        : hw.insertOrAssignVariables;
+      if (typeof assignFn === 'function') {
+        const curVars = readLiveStatData() || nextState;
+        const mergedStat = mergeInto(curVars);
+        await assignFn({ stat_data: mergedStat }, { type: 'message', message_id: msgId });
+        const norm = normalizeForRender(mergedStat);
+        if (norm) lastSig = JSON.stringify(norm);
+        return true;
+      }
+    } catch (_e) {}
+    return false;
+  };
+
   function syncFromMvu(force = false) {
     const data = readLiveStatData();
     if (!data) {

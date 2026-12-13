@@ -2753,6 +2753,8 @@
     position: absolute;
     left: 0;
     top: 0;
+    width: 1600px;
+    height: 900px;
     transform-origin: 0 0;
     will-change: transform;
   }
@@ -2783,7 +2785,10 @@
 
   .aur-omap-pin {
     position: absolute;
-    transform: translate(-50%, -50%);
+    top: 0;
+    left: 0;
+    transform: translate3d(0, 0, 0) translate(-50%, -50%);
+    will-change: transform;
     pointer-events: auto;
     border: 0;
     background: transparent;
@@ -2793,19 +2798,28 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    transition: opacity 0.18s ease, transform 0.16s ease;
+    transition: opacity 0.18s ease;
   }
 
   .aur-omap-pin:hover,
   .aur-omap-pin:focus-visible {
     z-index: 30;
-    transform: translate(-50%, -50%) scale(1.1);
     outline: none;
   }
 
+  .aur-omap-pin:hover .aur-omap-icon,
+  .aur-omap-pin:focus-visible .aur-omap-icon {
+    transform: scale(1.1);
+  }
+
   .aur-omap-pin[data-hidden="true"] {
+    display: none;
     opacity: 0;
     pointer-events: none;
+  }
+
+  .aur-omap-pin[data-label-hidden="true"] .aur-omap-label {
+    display: none;
   }
 
   .aur-omap-pin[data-dimmed="true"] {
@@ -3168,7 +3182,7 @@
             </button>
             <button type="button" class="aur-mode-tab" role="tab" data-mode="newborn" aria-selected="false">
               <span class="aur-mode-tab-title">从零开始</span>
-              <span class="aur-mode-tab-desc">初生起手，一阶幼年低基线起跑</span>
+              <span class="aur-mode-tab-desc">初生起手，Lv.1 幼年低基线起跑</span>
             </button>
             <button type="button" class="aur-mode-tab" role="tab" data-mode="preset" aria-selected="false">
               <span class="aur-mode-tab-title">既定出身</span>
@@ -4092,7 +4106,7 @@
         ],
       },
       玩家: {
-        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: '二阶驭能旅人', 声望: 145 },
+        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: 'Lv.20 驭能旅人', 声望: 145 },
         外观: { 外貌简述: '深褐短发年轻旅人，琥珀眼眸', 当前穿着: '深棕镶金边风尘旅袍' },
       },
       角色: {
@@ -4100,7 +4114,7 @@
           在场: true,
           现场立场: '同行',
           身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
-          战力简档: { 魔力阶位: 3, 分支属性: '体魔 · 守御', 代表能力: ['银盾冲锋'] },
+          战力简档: { 等级: 26, 等级上限: 55, 分支属性: '体魔 · 守御', 代表能力: ['银盾冲锋'] },
           当前状态: '陪你在灰麦镇酒馆落脚，顺道打探北路军情',
           所在地点: '灰麦镇',
           关系定位: '挚友',
@@ -4111,7 +4125,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
-          战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 水光', 代表能力: ['镜面缚阵'] },
+          战力简档: { 等级: 56, 等级上限: 68, 分支属性: '炼构 · 水光', 代表能力: ['镜面缚阵'] },
           当前状态: '正在星穹总院主持高阶铭纹复审',
           所在地点: '星穹总院',
           关系定位: '导师',
@@ -4122,18 +4136,18 @@
           在场: false,
           现场立场: '离场',
           身份势力: '维斯塔法域 · 星穹总院高阶学徒',
-          战力简档: { 魔力阶位: 2, 分支属性: '驭能 · 雷', 代表能力: ['星弧电矢'] },
+          战力简档: { 等级: 34, 等级上限: 78, 分支属性: '驭能 · 雷', 代表能力: ['星弧电矢'] },
           当前状态: '在碎砖巷旧货摊淘二手稳流魔晶',
           所在地点: '碎砖巷',
           关系定位: '同门',
           好感度: 54,
-          近况暗线: '想攒钱换一根二阶星纹短杖',
+          近况暗线: '想攒钱换一根稀有星纹短杖',
         },
         蕾丝娜: {
           在场: false,
           现场立场: '离场',
           身份势力: '洛伦圣城 · 白羽大圣堂修女',
-          战力简档: { 魔力阶位: 3, 分支属性: '生机 · 光', 代表能力: ['白羽愈光'] },
+          战力简档: { 等级: 22, 等级上限: 58, 分支属性: '生机 · 光', 代表能力: ['白羽愈光'] },
           当前状态: '于慈光济世院协助照护北境转送伤员',
           所在地点: '慈光济世院',
           关系定位: '旧识',
@@ -4144,7 +4158,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜',
-          战力简档: { 魔力阶位: 2, 分支属性: '炼构 · 风', 代表能力: ['快修阵钳'] },
+          战力简档: { 等级: 24, 等级上限: 36, 分支属性: '炼构 · 风', 代表能力: ['快修阵钳'] },
           当前状态: '在百铃自由城清点新到的炉心矮人货箱',
           所在地点: '百铃自由城',
           关系定位: '盟友',
@@ -4203,7 +4217,7 @@
         ],
       },
       玩家: {
-        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: '四阶星纹大法师', 声望: 680 },
+        基础档案: { 姓名: '艾伦', 性别: '男', 种族: '人类', 身份头衔: 'Lv.50 星纹大法师', 声望: 680 },
         外观: { 外貌简述: '深褐短发青年法师，琥珀眼眸', 当前穿着: '深蓝鎏金星纹法袍' },
       },
       角色: {
@@ -4211,7 +4225,7 @@
           在场: true,
           现场立场: '同行',
           身份势力: '奥斯兰王国 · 银盾骑士团副团长',
-          战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 光', 代表能力: ['辉盾壁垒'] },
+          战力简档: { 等级: 38, 等级上限: 55, 分支属性: '体魔 · 光', 代表能力: ['辉盾壁垒'] },
           当前状态: '随你出使镜湖悬塔都，防备七塔议会夜谈生变',
           所在地点: '镜湖悬塔都',
           关系定位: '恋人',
@@ -4222,7 +4236,7 @@
           在场: true,
           现场立场: '友方',
           身份势力: '维斯塔法域 · 星穹总院首席导师',
-          战力简档: { 魔力阶位: 5, 分支属性: '炼构 · 水', 代表能力: ['七曜镜牢'] },
+          战力简档: { 等级: 56, 等级上限: 68, 分支属性: '炼构 · 水', 代表能力: ['七曜镜牢'] },
           当前状态: '正在悬塔议事厅外候你商议古林枯根协查令',
           所在地点: '镜湖悬塔都',
           关系定位: '挚友',
@@ -4233,7 +4247,7 @@
           在场: true,
           现场立场: '友方',
           身份势力: '维斯塔法域 · 星穹总院助教',
-          战力简档: { 魔力阶位: 3, 分支属性: '驭能 · 雷', 代表能力: ['穹雷连弧'] },
+          战力简档: { 等级: 40, 等级上限: 78, 分支属性: '驭能 · 雷', 代表能力: ['穹雷连弧'] },
           当前状态: '帮你们整理悬塔文献卷宗',
           所在地点: '镜湖悬塔都',
           关系定位: '师妹',
@@ -4244,7 +4258,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '布兰德帝国 · 北境防务上校',
-          战力简档: { 魔力阶位: 4, 分支属性: '体魔 · 冰', 代表能力: ['霜棘枪阵'] },
+          战力简档: { 等级: 58, 等级上限: 76, 分支属性: '体魔 · 冰', 代表能力: ['霜棘枪阵'] },
           当前状态: '坐镇霜牙关督办冬防合击演训',
           所在地点: '霜牙关',
           关系定位: '宿敌',
@@ -4255,7 +4269,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '苍穹古林 · 药圃精灵药师',
-          战力简档: { 魔力阶位: 3, 分支属性: '生机 · 木', 代表能力: ['浮孢清愈'] },
+          战力简档: { 等级: 46, 等级上限: 66, 分支属性: '生机 · 木', 代表能力: ['浮孢清愈'] },
           当前状态: '在荧光浮孢谷采集对抗枯根病的灵孢样本',
           所在地点: '荧光浮孢谷',
           关系定位: '盟友',
@@ -4266,7 +4280,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '炉心山脊 · 矮人锻造大师',
-          战力简档: { 魔力阶位: 4, 分支属性: '炼构 · 火土', 代表能力: ['悬日锻锤'] },
+          战力简档: { 等级: 70, 等级上限: 80, 分支属性: '炼构 · 火土', 代表能力: ['悬日锻锤'] },
           当前状态: '于地心悬日熔炉赶制一批防魔砂护甲',
           所在地点: '地心悬日熔炉',
           关系定位: '匠友',
@@ -4277,7 +4291,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '洛伦圣城 · 白羽大圣堂高阶修女',
-          战力简档: { 魔力阶位: 4, 分支属性: '生机 · 光', 代表能力: ['晨曦祈幕'] },
+          战力简档: { 等级: 42, 等级上限: 58, 分支属性: '生机 · 光', 代表能力: ['晨曦祈幕'] },
           当前状态: '在白羽大圣堂主持秋末祈光大典',
           所在地点: '白羽大圣堂',
           关系定位: '挚友',
@@ -4288,7 +4302,7 @@
           在场: false,
           现场立场: '离场',
           身份势力: '梅尔维自由同盟 · 晶海商会理事',
-          战力简档: { 魔力阶位: 3, 分支属性: '炼构 · 风', 代表能力: ['商契护盾'] },
+          战力简档: { 等级: 30, 等级上限: 36, 分支属性: '炼构 · 风', 代表能力: ['商契护盾'] },
           当前状态: '亲赴金沙蜃楼城洽谈烈阳晶矿长约',
           所在地点: '金沙蜃楼城',
           关系定位: '合伙人',
@@ -4299,7 +4313,7 @@
           在场: false,
           现场立场: '敌对',
           身份势力: '失魔裂谷 · 魔族魔王',
-          战力简档: { 魔力阶位: 6, 分支属性: '渊魔 · 极暗', 代表能力: ['死脉崩域'] },
+          战力简档: { 等级: 108, 等级上限: 135, 分支属性: '渊魔 · 极暗', 代表能力: ['死脉崩域'] },
           当前状态: '深居黑曜王庭冷观各国动向',
           所在地点: '黑曜王庭',
           关系定位: '强敌',
@@ -4564,7 +4578,7 @@
     {
       id: 'squire',
       name: '边境见习骑士',
-      desc: '奥斯兰王国 · 灰麦镇 · 一阶体魔/驭能',
+      desc: '奥斯兰王国 · 灰麦镇 · Lv.1 体魔/驭能',
       region: '奥斯兰王国',
       location: '灰麦镇',
       race: '人类',
@@ -4587,7 +4601,7 @@
     {
       id: 'apprentice',
       name: '悬塔边缘学徒',
-      desc: '维斯塔法域 · 碎砖巷 · 一阶驭能/炼构',
+      desc: '维斯塔法域 · 碎砖巷 · Lv.5 驭能/炼构',
       region: '维斯塔法域',
       location: '碎砖巷',
       race: '人类',
@@ -4610,7 +4624,7 @@
     {
       id: 'merchant',
       name: '自由城行商旅人',
-      desc: '梅尔维自由同盟 · 百铃自由城 · 一阶灵识',
+      desc: '梅尔维自由同盟 · 百铃自由城 · Lv.6 灵识',
       region: '梅尔维自由同盟',
       location: '百铃自由城',
       race: '混居亚人',
@@ -4633,7 +4647,7 @@
     {
       id: 'scout',
       name: '帝国退役斥候',
-      desc: '布兰德帝国 · 灰桦配给镇 · 二阶体魔/冰',
+      desc: '布兰德帝国 · 灰桦配给镇 · Lv.16 体魔/冰',
       region: '布兰德帝国',
       location: '灰桦配给镇',
       race: '人类',
@@ -4656,7 +4670,7 @@
     {
       id: 'healer',
       name: '巡游草药修士',
-      desc: '洛伦圣城 · 晨钟修道院 · 一阶生机',
+      desc: '洛伦圣城 · 晨钟修道院 · Lv.4 生机',
       region: '洛伦圣城',
       location: '晨钟修道院',
       race: '精灵',
@@ -5069,8 +5083,9 @@
             当前穿着: d.wear.trim() || '朴素旅行便服',
           },
           境界: {
-            魔力阶位: 1,
-            阶位进度: 0,
+            等级: 1,
+            等级上限: 30,
+            经验值: 0,
             主修分支: '待首轮推演',
             属性亲和: ['无'],
           },
@@ -5104,7 +5119,7 @@
       ];
       if (wish) msgParts.push(`开局情境愿望：${wish}`);
       msgParts.push(
-        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与人生走马灯经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、魔力阶位(1~6)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项)、初始技能(1~3个)、起手装备与合理盘缠（生命/魔力上限由脚本自动派生，勿手写上限）。`
+        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与人生走马灯经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项)、初始技能(1~3个)、起手装备与合理盘缠（生命/魔力上限由脚本自动派生，勿手写上限）。`
       );
 
       return {
@@ -5143,8 +5158,9 @@
             当前穿着: fam.newbornWear || '素布襁褓',
           },
           境界: {
-            魔力阶位: 1,
-            阶位进度: 0,
+            等级: 1,
+            等级上限: 30,
+            经验值: 0,
             主修分支: '未定',
             属性亲和: ['未觉醒'],
           },
@@ -5177,12 +5193,12 @@
       if (wish) msgParts.push(`开局氛围愿望：${wish}`);
       msgParts.push(
         isCustomFam
-          ? `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，并依据上述自定义家庭背景，在首轮变量更新中对幼年基础六维（建议每项 3~7）与 0~2 项先天潜质天赋（Lv.0~Lv.1）做轻微契合调整；保持魔力阶位为 1 阶未启蒙状态。`
-          : `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，结合家庭氛围写出真实的成长起点（初始幼年六维与先天潜质已就位，保持魔力阶位为 1 阶未启蒙状态）。`
+          ? `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，并依据上述自定义家庭背景，在首轮变量更新中对幼年基础六维（建议每项 3~7）与 0~2 项先天潜质天赋（Lv.0~Lv.1）做轻微契合调整；保持等级为 Lv.1 未启蒙状态，可据血脉设定初始才能限界。`
+          : `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，结合家庭氛围写出真实的成长起点（初始幼年六维与先天潜质已就位，保持等级为 Lv.1 未启蒙状态）。`
       );
 
       return {
-        modeLabel: '从零开始（刚出生 · 一阶低基线）',
+        modeLabel: '从零开始（刚出生 · Lv.1 低基线）',
         statData,
         openingUserMessage: msgParts.join('\n\n'),
       };
@@ -5243,8 +5259,9 @@
           当前穿着: d.wear.trim() || '朴素麻布旅人服',
         },
         境界: {
-          魔力阶位: clampInt(d.tier, 1, 6, 1),
-          阶位进度: 0,
+          等级: Math.max(1, Math.trunc(Number(d.level ?? d.tier ?? 1) || 1)),
+          等级上限: Math.max(Math.max(1, Math.trunc(Number(d.level ?? d.tier ?? 1) || 1)), Math.trunc(Number(d.levelCap ?? 35) || 35)),
+          经验值: 0,
           主修分支: d.branch.trim() || '驭能系',
           属性亲和: elements,
         },
@@ -5271,7 +5288,7 @@
     const msgParts = [
       `【自定义开局 · 既定出身】`,
       `姓名：${name}｜性别：${gender}｜种族：${race}｜身份：${statData.玩家.基础档案.身份头衔}`,
-      `实力：${statData.玩家.境界.魔力阶位}阶 · ${statData.玩家.境界.主修分支}（属性亲和：${elements.join('、')}）`,
+      `实力：Lv.${statData.玩家.境界.等级} / 限界 ${statData.玩家.境界.等级上限} · ${statData.玩家.境界.主修分支}（属性亲和：${elements.join('、')}）`,
       `起始位置：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
       `外观与穿着：${statData.玩家.外观.外貌简述}；身着${statData.玩家.外观.当前穿着}。`,
     ];
@@ -5707,19 +5724,51 @@
       mapState.ty = c.ty;
       const dispW = MapData.MAP_WIDTH * mapState.scale;
       const dispH = MapData.MAP_HEIGHT * mapState.scale;
-      stage.style.width = `${Math.round(dispW)}px`;
-      stage.style.height = `${Math.round(dispH)}px`;
-      stage.style.transform = `translate3d(${Math.round(mapState.tx)}px, ${Math.round(mapState.ty)}px, 0)`;
+      stage.style.transform = `translate3d(${mapState.tx.toFixed(1)}px, ${mapState.ty.toFixed(1)}px, 0) scale(${mapState.scale.toFixed(4)})`;
 
-      const allPins = [...regionButtons, ...locButtons];
-      for (const pin of allPins) {
+      syncVisualSelection();
+      const compact = shell.classList.contains('is-mobile') || shell.classList.contains('is-narrow');
+      const shouldDeclutter = dispW < (compact ? 1180 : 960);
+      const minDx = compact ? 64 : 74;
+      const minDy = compact ? 22 : 26;
+      const locCandidates = [];
+
+      for (const pin of regionButtons) {
         const mx = Number(pin.dataset.mx);
         const my = Number(pin.dataset.my);
-        pin.style.left = `${Math.round(mapState.tx + (mx / 100) * dispW)}px`;
-        pin.style.top = `${Math.round(mapState.ty + (my / 100) * dispH)}px`;
+        const sx = Math.round(mapState.tx + (mx / 100) * dispW);
+        const sy = Math.round(mapState.ty + (my / 100) * dispH);
+        pin.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+      }
+      for (const pin of locButtons) {
+        if (pin.dataset.hidden === 'true') continue;
+        const mx = Number(pin.dataset.mx);
+        const my = Number(pin.dataset.my);
+        const sx = Math.round(mapState.tx + (mx / 100) * dispW);
+        const sy = Math.round(mapState.ty + (my / 100) * dispH);
+        pin.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+        if (!shouldDeclutter) {
+          pin.dataset.labelHidden = 'false';
+        } else {
+          const prio = pin.dataset.selected === 'true' ? 2 : 1;
+          locCandidates.push({ pin, sx, sy, prio });
+        }
+      }
+      if (shouldDeclutter && locCandidates.length) {
+        locCandidates.sort((a, b) => b.prio - a.prio);
+        const placed = [];
+        for (const item of locCandidates) {
+          if (item.prio === 2) {
+            item.pin.dataset.labelHidden = 'false';
+            placed.push(item);
+            continue;
+          }
+          const overlaps = placed.some((p) => Math.abs(p.sx - item.sx) < minDx && Math.abs(p.sy - item.sy) < minDy);
+          item.pin.dataset.labelHidden = overlaps ? 'true' : 'false';
+          if (!overlaps) placed.push(item);
+        }
       }
       zoomReadout.textContent = `${Math.round(getRelZoom() * 100)}%`;
-      syncVisualSelection();
     }
 
     function cancelAnim() {
@@ -6100,7 +6149,7 @@
 
       children.push(
         el('div', { class: 'aur-derived-bar' }, [
-          el('span', {}, ['魔力阶位：', el('strong', { text: '1 阶（幼年未启蒙）' })]),
+          el('span', {}, ['初始等级：', el('strong', { text: 'Lv.1 / 限界 30（幼年未启蒙）' })]),
           el('span', {}, ['派生生命/魔力：', el('strong', { text: `${hpMax} / ${mpMax}` })]),
           el('span', {}, ['先天潜质：', el('strong', { text: talentText })]),
         ]),
@@ -6454,7 +6503,7 @@
     return el('div', { class: 'aur-section' }, [
       el('div', { class: 'aur-section-head' }, [
         el('h2', { class: 'aur-section-title', text: `记忆走马灯（已落笔 ${filledCount}/${d.memories.length} 段）` }),
-        el('span', { class: 'aur-section-hint', text: '全交由 AI 按经历推演阶位、六维、天赋与技能；至少写一段即可翻到末页启程' }),
+        el('span', { class: 'aur-section-hint', text: '全交由 AI 按经历推演等级、才能限界、六维、天赋与技能；至少写一段即可翻到末页启程' }),
       ]),
       el('div', { class: 'aur-lantern-rail', role: 'tablist', 'aria-label': '走马灯时间轴' }, railNodes),
       stageCard,
@@ -6489,7 +6538,7 @@
       `初生名号：${d.name.trim() || '未命名'}（${d.gender || '未定'} · ${d.race || '人类'} · 0 岁）`,
       `降生之地：${d.region} · ${d.location}`,
       `出身家庭：${famTxt}`,
-      `一阶幼年基线：生命 ${hpMax} / 魔力 ${mpMax} ｜ 先天潜质：${talentText}`,
+      `Lv.1 幼年基线：生命 ${hpMax} / 魔力 ${mpMax} ｜ 先天潜质：${talentText}`,
     ];
 
     return el('div', { class: 'aur-section' }, [
@@ -6651,17 +6700,35 @@
           ]),
           el('div', { class: 'aur-grid-2' }, [
             el('div', { class: 'aur-field' }, [
-              el('label', { class: 'aur-label', for: 'aurPresetTier', text: '魔力阶位（1~6 阶）' }),
-              el('select', {
-                class: 'aur-select',
-                id: 'aurPresetTier',
-                onchange: e => { d.tier = clampInt(e.target.value, 1, 6, 1); saveDraft(d); },
-              }, [1, 2, 3, 4, 5, 6].map(t => {
-                const labels = ['', '一阶（学徒）', '二阶（正式）', '三阶（资深）', '四阶（魔导）', '五阶（大魔导）', '六阶（传奇）'];
-                const o = el('option', { value: String(t), text: labels[t] });
-                if (d.tier === t) o.selected = true;
-                return o;
-              })),
+              el('label', { class: 'aur-label', for: 'aurPresetLevel', text: '初始等级 / 才能限界（无全局封顶）' }),
+              el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;' }, [
+                el('input', {
+                  class: 'aur-input',
+                  id: 'aurPresetLevel',
+                  type: 'number',
+                  min: '1',
+                  value: String(Math.max(1, Math.trunc(Number(d.level ?? d.tier ?? 1) || 1))),
+                  placeholder: '当前等级',
+                  oninput: e => {
+                    d.level = Math.max(1, Math.trunc(Number(e.target.value) || 1));
+                    if (!d.levelCap || d.levelCap < d.level) d.levelCap = Math.max(25, d.level + 15);
+                    saveDraft(d);
+                  },
+                }),
+                el('input', {
+                  class: 'aur-input',
+                  id: 'aurPresetLevelCap',
+                  type: 'number',
+                  min: '1',
+                  value: String(Math.max(Math.max(1, Math.trunc(Number(d.level ?? d.tier ?? 1) || 1)), Math.trunc(Number(d.levelCap ?? 35) || 35))),
+                  placeholder: '才能限界',
+                  oninput: e => {
+                    const lv = Math.max(1, Math.trunc(Number(d.level ?? d.tier ?? 1) || 1));
+                    d.levelCap = Math.max(lv, Math.trunc(Number(e.target.value) || lv));
+                    saveDraft(d);
+                  },
+                }),
+              ]),
             ]),
             el('div', { class: 'aur-field' }, [
               el('label', { class: 'aur-label', for: 'aurPresetBranch', text: '主修分支（兼容五大职能与自填）' }),
@@ -6994,9 +7061,9 @@
     if (d.mode === 'lantern') {
       folioSubEl.textContent = '按页写下启程前的几段记忆，余下数值、天赋与技能交由命运在首轮为你推演。';
     } else if (d.mode === 'newborn') {
-      folioSubEl.textContent = '从零降生，仅定出身家庭与降生之地，一阶幼年低基线起跑。';
+      folioSubEl.textContent = '从零降生，仅定出身家庭与降生之地，Lv.1 幼年低基线起跑。';
     } else {
-      folioSubEl.textContent = '选用现成出身模板，或逐页精配阶位、六维、天赋、技能与起手盘缠。';
+      folioSubEl.textContent = '选用现成出身模板，或逐页精配等级、才能限界、六维、天赋、技能与起手盘缠。';
     }
 
     pageCounterEl.textContent = `第 ${ROMAN_NUMS[state.pageIndex] || state.pageIndex + 1} / ${ROMAN_NUMS[pages.length - 1] || pages.length} 页`;

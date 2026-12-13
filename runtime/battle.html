@@ -2583,7 +2583,32 @@
   // 1. 常量与世界观规则（严格对齐 zod_schema.js / WB-01d / WB-02a / WB-02b）
   // =========================================================================
   const SIX_STAT_KEYS = ['体魄', '魔源', '精神', '敏捷', '技艺', '魅力'];
-  const RANK_NAMES = ['', '一阶', '二阶', '三阶', '四阶', '五阶', '六阶'];
+  const LEGACY_RANK_TO_LEVEL = [1, 1, 15, 30, 48, 68, 92];
+  const LEGACY_RANK_TO_CAP = [25, 25, 40, 55, 75, 95, 130];
+  function legacyRankToLevel(r) { return LEGACY_RANK_TO_LEVEL[clampInt(r, 1, 6, 1)] || 1; }
+  function getExpToNextLevel(lv) { return 100 + (Math.max(1, toInt(lv, 1)) - 1) * 20; }
+  function computeLevelBaseline(level) {
+    const lv = Math.max(1, toInt(level, 1));
+    return {
+      hp: Math.round(120 + lv * 10 + Math.pow(lv, 1.15) * 1.4),
+      mp: Math.round(90 + lv * 6.5 + Math.pow(lv, 1.12) * 0.9),
+      atk: Math.round(20 + lv * 1.45),
+      mag: Math.round(20 + lv * 1.45),
+      def: Math.round(11 + lv * 0.88),
+      mdef: Math.round(11 + lv * 0.88),
+      spd: Math.round(11 + lv * 0.45),
+    };
+  }
+  function getLevelUpStatGrowth(branch, newLevel) {
+    const b = String(branch || '');
+    const isThird = newLevel % 3 === 0;
+    if (b.includes('体魔')) return isThird ? ['体魄', '精神'] : ['体魄', '敏捷'];
+    if (b.includes('驭能')) return isThird ? ['魔源', '敏捷'] : ['魔源', '精神'];
+    if (b.includes('炼构')) return isThird ? ['技艺', '体魄'] : ['技艺', '魔源'];
+    if (b.includes('生机')) return isThird ? ['精神', '魅力'] : ['精神', '体魄'];
+    if (b.includes('灵识')) return isThird ? ['精神', '魅力'] : ['精神', '魔源'];
+    return isThird ? ['精神', '敏捷'] : ['体魄', '魔源'];
+  }
   const CUSTOM_AVATAR_STORAGE_KEY = 'aurelian_custom_avatars_v1';
   const SETTLED_STORAGE_PREFIX = 'aurelian_battle_settled_v1:';
 
@@ -2611,15 +2636,6 @@
 
   const TIER_POWER_MULT = { 低: 1.05, 中: 1.38, 高: 1.78, 必杀: 2.28 };
   const ENEMY_TIER_MULT = { 杂兵: 0.72, 精英: 1.02, 头目: 1.48 };
-
-  const RANK_BASELINE = {
-    1: { hp: 135, mp: 100, atk: 24, mag: 24, def: 13, mdef: 13, spd: 12 },
-    2: { hp: 230, mp: 150, atk: 38, mag: 38, def: 21, mdef: 21, spd: 17 },
-    3: { hp: 360, mp: 220, atk: 56, mag: 56, def: 32, mdef: 32, spd: 23 },
-    4: { hp: 540, mp: 320, atk: 78, mag: 78, def: 46, mdef: 46, spd: 30 },
-    5: { hp: 780, mp: 460, atk: 106, mag: 106, def: 64, mdef: 64, spd: 38 },
-    6: { hp: 1120, mp: 640, atk: 142, mag: 142, def: 86, mdef: 86, spd: 48 },
-  };
 
   const ROLE_MODIFIERS = {
     体魔系: { hp: 1.18, mp: 0.82, atk: 1.18, mag: 0.82, def: 1.16, mdef: 0.92, spd: 1.04 },
@@ -3159,7 +3175,7 @@
     玩家: {
       基础档案: { 姓名: '林恩', 性别: '男', 种族: '人类', 身份头衔: '游历魔导学徒', 声望: 14 },
       外观: { 外貌简述: '黑发灰眸的年轻旅人', 当前穿着: '灰蓝防风魔导外套' },
-      境界: { 魔力阶位: 2, 阶位进度: 45, 主修分支: '驭能系', 属性亲和: ['火', '风'] },
+      境界: { 等级: 20, 等级上限: 45, 经验值: 220, 主修分支: '驭能系', 属性亲和: ['火', '风'] },
       基础六维: { 体魄: 14, 魔源: 18, 精神: 15, 敏捷: 16, 技艺: 15, 魅力: 13 },
       战斗资源: { 当前生命: 215, 生命上限: 220, 当前魔力: 210, 魔力上限: 250, 状态效果: [] },
       天赋: { 焰纹感应: 'Lv.2', 临战洞察: 'Lv.1', 剑术基础: 'Lv.0' },
@@ -3190,21 +3206,21 @@
         在场: true, 现场立场: '同行',
         身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
         外貌衣着: '纯白色长发束成高马尾，琥珀金瞳，穿银白镶蓝边轻甲配修身骑士服',
-        战力简档: { 魔力阶位: 2, 分支属性: '体魔系·光', 代表能力: ['银盾突刺', '圣光壁垒', '战意鼓舞'] },
+        战力简档: { 等级: 26, 等级上限: 55, 分支属性: '体魔系·光', 代表能力: ['银盾突刺', '圣光壁垒', '战意鼓舞'] },
         当前状态: '持剑戒备', 所在地点: '灰麦镇西郊', 关系定位: '同行同伴', 好感度: 52, 近况暗线: '', 对玩家认知: [], 关联人物: {},
       },
       蕾丝娜: {
         在场: true, 现场立场: '同行',
         身份势力: '洛伦圣城 · 白羽大圣堂修女',
         外貌衣着: '淡金色长发及腰，天蓝色眼睛，戴白羽大圣堂修女头纱，穿白底金边长袖修女袍',
-        战力简档: { 魔力阶位: 2, 分支属性: '生机系·光', 代表能力: ['慈光愈合', '生机庇护', '净光惩戒'] },
+        战力简档: { 等级: 22, 等级上限: 58, 分支属性: '生机系·光', 代表能力: ['慈光愈合', '生机庇护', '净光惩戒'] },
         当前状态: '轻握圣徽祈祷', 所在地点: '灰麦镇西郊', 关系定位: '同行同伴', 好感度: 48, 近况暗线: '', 对玩家认知: [], 关联人物: {},
       },
       赛琳: {
         在场: false, 现场立场: '离场',
         身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
         外貌衣着: '雾蓝色长发垂至腰侧，浅绿眼眸，披深蓝金纹宽大导师袍',
-        战力简档: { 魔力阶位: 3, 分支属性: '灵识系·光', 代表能力: ['星轨射线', '星盘禁锢', '星盾折射'] },
+        战力简档: { 等级: 56, 等级上限: 68, 分支属性: '灵识系·光', 代表能力: ['星轨射线', '星盘禁锢', '星盾折射'] },
         当前状态: '在星穹总院授课', 所在地点: '星穹总院', 关系定位: '学院导师', 好感度: 36, 近况暗线: '', 对玩家认知: [], 关联人物: {},
       },
     },
@@ -3221,8 +3237,8 @@
         canRetreat: true,
         summary: '四阶裂谷影魔领主携黑曜魔偶截断归途',
         enemies: [
-          { name: '裂谷影魔领主', rank: 4, role: '驭能系', element: '暗', tier: '头目', species: '魔族', skills: ['暗蚀冲击', '裂谷魔潮', '影缚咒'] },
-          { name: '黑曜魔偶', rank: 2, role: '炼构系', element: '土', tier: '精英', species: '构装', skills: ['岩壁护盾', '重拳震击'] },
+          { name: '裂谷影魔领主', level: 48, role: '驭能系', element: '暗', tier: '头目', species: '魔族', skills: ['暗蚀冲击', '裂谷魔潮', '影缚咒'] },
+          { name: '黑曜魔偶', level: 24, role: '炼构系', element: '土', tier: '精英', species: '构装', skills: ['岩壁护盾', '重拳震击'] },
         ],
       }, null, 2),
     },
@@ -3235,18 +3251,18 @@
         canRetreat: true,
         summary: '三只霜爪魔狼借暮色扑出麦田',
         enemies: [
-          { name: '霜爪幼狼甲', rank: 1, role: '体魔系', element: '冰', tier: '杂兵', species: '魔兽', skills: ['迅捷扑咬'] },
-          { name: '霜爪狼王', rank: 2, role: '体魔系', element: '冰', tier: '精英', species: '魔兽', skills: ['寒爪撕裂', '霜息咆哮'] },
-          { name: '霜爪幼狼乙', rank: 1, role: '体魔系', element: '风', tier: '杂兵', species: '魔兽', skills: ['旋风撕咬'] },
+          { name: '霜爪幼狼甲', level: 12, role: '体魔系', element: '冰', tier: '杂兵', species: '魔兽', skills: ['迅捷扑咬'] },
+          { name: '霜爪狼王', level: 22, role: '体魔系', element: '冰', tier: '精英', species: '魔兽', skills: ['寒爪撕裂', '霜息咆哮'] },
+          { name: '霜爪幼狼乙', level: 12, role: '体魔系', element: '风', tier: '杂兵', species: '魔兽', skills: ['旋风撕咬'] },
         ],
       }, null, 2),
     },
     spar: {
       statOverride: (base) => {
         const d = JSON.parse(JSON.stringify(base));
-        d.角色.阿黛拉.在场 = false; d.角色.阿黛拉.现场立场 = '离场';
-        d.角色.蕾丝娜.在场 = false; d.角色.蕾丝娜.现场立场 = '离场';
-        d.角色.赛琳.在场 = true; d.角色.赛琳.现场立场 = '敌对';
+        d.角色.阿黛拉.在场 = true; d.角色.阿黛拉.现场立场 = '同行';
+        d.角色.蕾丝娜.在场 = true; d.角色.蕾丝娜.现场立场 = '友方';
+        d.角色.赛琳.在场 = true; d.角色.赛琳.现场立场 = '友方';
         return d;
       },
       rawPayload: JSON.stringify({
@@ -3256,7 +3272,7 @@
         canRetreat: true,
         summary: '赛琳导师检验学徒的实战施法掌控力',
         enemies: [
-          { name: '赛琳', rank: 3, role: '灵识系', element: '光', tier: '头目', species: '人类', skills: ['星轨射线', '星盘禁锢', '星盾折射'] },
+          { name: '赛琳', level: 32, role: '灵识系', element: '光', tier: '头目', species: '人类', skills: ['星轨射线', '星盘禁锢', '星盾折射'] },
         ],
       }, null, 2),
     },
@@ -3290,7 +3306,7 @@
       .filter(isPlainObj).slice(0, 4)
       .map((e, idx) => ({
         name: String(e.name || `敌方单位${idx + 1}`).trim().slice(0, 24),
-        rank: clampInt(e.rank, 1, 6, 1),
+        level: e.level !== undefined ? Math.max(1, toInt(e.level, 1)) : legacyRankToLevel(e.rank),
         role: ROLE_MODIFIERS[e.role] ? e.role : '体魔系',
         element: String(e.element || '无').trim() || '无',
         tier: ENEMY_TIER_MULT[e.tier] ? e.tier : '杂兵',
@@ -3320,30 +3336,33 @@
     return { role, element };
   }
 
-  function buildSkillFromRepName(name, role, element, rank) {
+  function buildSkillFromRepName(name, role, element, level) {
     const s = String(name || '魔力冲击');
-    let type = '攻击', tier = rank >= 4 ? '高' : '中', mpCost = 14 + rank * 4;
-    if (/愈|治|回春|祈|生机/.test(s)) { type = '治疗'; mpCost = 16 + rank * 4; }
-    else if (/盾|壁垒|护|障壁|庇护/.test(s)) { type = '防御'; mpCost = 14 + rank * 3; }
-    else if (/鼓舞|祝福|强化|战意/.test(s)) { type = '增益'; mpCost = 14 + rank * 3; }
-    else if (/禁锢|束缚|震慑|咆哮|冰封|咒/.test(s)) { type = '控制'; mpCost = 16 + rank * 3; }
+    const tierScale = Math.min(6, Math.max(1, Math.ceil(level / 15)));
+    let type = '攻击', tier = level >= 45 ? '高' : '中', mpCost = 14 + tierScale * 4;
+    if (/愈|治|回春|祈|生机/.test(s)) { type = '治疗'; mpCost = 16 + tierScale * 4; }
+    else if (/盾|壁垒|护|障壁|庇护/.test(s)) { type = '防御'; mpCost = 14 + tierScale * 3; }
+    else if (/鼓舞|祝福|强化|战意/.test(s)) { type = '增益'; mpCost = 14 + tierScale * 3; }
+    else if (/禁锢|束缚|震慑|咆哮|冰封|咒/.test(s)) { type = '控制'; mpCost = 16 + tierScale * 3; }
     if (/必杀|终焉|裁决|魔潮/.test(s)) { tier = '高'; mpCost += 12; }
-    return { 名称: s, 等级: Math.min(10, rank + 1), 熟练度: 0, 消耗魔力: mpCost, 类型: type, 属性: element || '无', 威力档: tier, 效果简述: `${role}代表能力` };
+    return { 名称: s, 等级: Math.min(10, tierScale + 1), 熟练度: 0, 消耗魔力: mpCost, 类型: type, 属性: element || '无', 威力档: tier, 效果简述: `${role}代表能力` };
   }
 
   function buildPlayerUnit(statData) {
     const p = statData.玩家 || {};
     const { effective, 生命上限, 魔力上限 } = computeEffectiveStats(p);
-    const rank = clampInt(p.境界?.魔力阶位, 1, 6, 1);
+    const level = p.境界?.等级 !== undefined ? Math.max(1, toInt(p.境界.等级, 1)) : legacyRankToLevel(p.境界?.魔力阶位);
+    const levelCap = p.境界?.等级上限 !== undefined ? Math.max(level, toInt(p.境界.等级上限, level)) : Math.max(level, LEGACY_RANK_TO_CAP[clampInt(p.境界?.魔力阶位, 1, 6, 1)] || Math.max(25, level + 15));
+    const exp = Math.max(0, toInt(p.境界?.经验值 ?? p.境界?.阶位进度 ?? 0, 0));
     const curHp = clampInt(p.战斗资源?.当前生命, 1, 生命上限, 生命上限);
     const curMp = clampInt(p.战斗资源?.当前魔力, 0, 魔力上限, 魔力上限);
     const role = ROLE_MODIFIERS[p.境界?.主修分支] ? p.境界.主修分支 : '驭能系';
     const affinities = Array.isArray(p.境界?.属性亲和) ? p.境界.属性亲和 : [];
-    const rb = RANK_BASELINE[rank] || RANK_BASELINE[1];
+    const rb = computeLevelBaseline(level);
     return {
       id: 'ally_player', isPlayer: true, side: 'ally',
       name: String(p.基础档案?.姓名 || '旅人').trim() || '旅人',
-      rank, role, element: affinities[0] || '无', affinities, tier: '主角',
+      level, levelCap, exp, role, element: affinities[0] || '无', affinities, tier: '主角',
       species: String(p.基础档案?.种族 || '人类'),
       portraitUrl: typeof p.外观?.立绘 === 'string' ? p.外观.立绘.trim() : '',
       appearanceHint: { 基础档案: p.基础档案 || {}, 外观: p.外观 || {} },
@@ -3367,39 +3386,61 @@
   }
 
   function buildAllyNpcUnit(name, roleData, idx) {
-    const rank = clampInt(roleData.战力简档?.魔力阶位, 1, 6, 1);
+    const level = roleData.战力简档?.等级 !== undefined ? Math.max(1, toInt(roleData.战力简档.等级, 1)) : legacyRankToLevel(roleData.战力简档?.魔力阶位);
     const { role, element } = extractRoleAndElement(roleData.战力简档?.分支属性);
-    const rb = RANK_BASELINE[rank] || RANK_BASELINE[1];
+    const rb = computeLevelBaseline(level);
     const mod = ROLE_MODIFIERS[role] || ROLE_MODIFIERS.体魔系;
     const maxHp = Math.round(rb.hp * mod.hp);
     const maxMp = Math.round(rb.mp * mod.mp);
     const rep = Array.isArray(roleData.战力简档?.代表能力) ? roleData.战力简档.代表能力 : [];
     return {
-      id: `ally_npc_${idx}`, isPlayer: false, side: 'ally', name, rank, role, element,
+      id: `ally_npc_${idx}`, isPlayer: false, side: 'ally', name, level, role, element,
       affinities: element === '无' ? [] : [element], tier: '同行', species: '人类',
       portraitUrl: typeof roleData.立绘 === 'string' ? roleData.立绘.trim() : '',
       appearanceHint: roleData,
       hp: maxHp, maxHp, initialHp: maxHp, mp: maxMp, maxMp, initialMp: maxMp,
       atk: Math.round(rb.atk * mod.atk), mag: Math.round(rb.mag * mod.mag),
       def: Math.round(rb.def * mod.def), mdef: Math.round(rb.mdef * mod.mdef),
-      spd: Math.round(rb.spd * mod.spd), crit: 0.1 + rank * 0.02, dodge: 0.06 + rank * 0.015,
-      charm: 10, spirit: 10 + rank * 4,
-      skills: (rep.length ? rep.slice(0, 3) : ['魔力突击']).map(sn => buildSkillFromRepName(sn, role, element, rank)),
+      spd: Math.round(rb.spd * mod.spd), crit: Math.min(0.35, 0.08 + level * 0.002), dodge: Math.min(0.25, 0.05 + level * 0.0015),
+      charm: 10, spirit: Math.round(10 + level * 0.6),
+      skills: (rep.length ? rep.slice(0, 3) : ['魔力突击']).map(sn => buildSkillFromRepName(sn, role, element, level)),
       consumables: [], statuses: {}, shield: 0, alive: true,
     };
   }
 
+  function normalizeCombatantName(raw) {
+    return String(raw || '').trim().replace(/[（(][^）)]*[）)]/g, '').trim();
+  }
+
+  function isListedAsEnemy(roleName, enemyList) {
+    const rn = normalizeCombatantName(roleName);
+    if (!rn || !Array.isArray(enemyList)) return false;
+    const rBase = rn.split(/[·・\s]/)[0];
+    return enemyList.some((e) => {
+      const en = normalizeCombatantName(e && e.name);
+      if (!en) return false;
+      if (en === rn) return true;
+      const eBase = en.split(/[·・\s]/)[0];
+      return Boolean(rBase && eBase && rBase.length >= 2 && rBase === eBase);
+    });
+  }
+
   function buildEnemyUnit(cfg, roleTable, idx) {
-    const rb = RANK_BASELINE[cfg.rank] || RANK_BASELINE[1];
+    const lv = Math.max(1, toInt(cfg.level, 1));
+    const rb = computeLevelBaseline(lv);
     const mod = ROLE_MODIFIERS[cfg.role] || ROLE_MODIFIERS.体魔系;
     const tm = ENEMY_TIER_MULT[cfg.tier] || 1.0;
-    const linked = isPlainObj(roleTable) ? roleTable[cfg.name] : null;
+    let linked = isPlainObj(roleTable) ? roleTable[cfg.name] : null;
+    if (!linked && isPlainObj(roleTable)) {
+      const matchedKey = Object.keys(roleTable).find((k) => isListedAsEnemy(k, [cfg]));
+      if (matchedKey) linked = roleTable[matchedKey];
+    }
     const maxHp = Math.round(rb.hp * mod.hp * tm);
     const maxMp = Math.round(rb.mp * mod.mp * tm);
     const names = cfg.skills.length ? cfg.skills : (Array.isArray(linked?.战力简档?.代表能力) && linked.战力简档.代表能力.length ? linked.战力简档.代表能力.slice(0, 3) : ['猛烈突击']);
     return {
       id: `enemy_${idx}`, isPlayer: false, side: 'enemy', name: cfg.name,
-      rank: cfg.rank, role: cfg.role, element: cfg.element,
+      level: lv, role: cfg.role, element: cfg.element,
       affinities: cfg.element === '无' ? [] : [cfg.element], tier: cfg.tier, species: cfg.species,
       portraitUrl: typeof linked?.立绘 === 'string' ? linked.立绘.trim() : '',
       appearanceHint: linked || { 外貌衣着: `${cfg.species} ${cfg.role}`, 身份势力: '' },
@@ -3407,8 +3448,8 @@
       atk: Math.round(rb.atk * mod.atk * (0.85 + tm * 0.18)), mag: Math.round(rb.mag * mod.mag * (0.85 + tm * 0.18)),
       def: Math.round(rb.def * mod.def * (0.86 + tm * 0.15)), mdef: Math.round(rb.mdef * mod.mdef * (0.86 + tm * 0.15)),
       spd: Math.round(rb.spd * mod.spd * (cfg.tier === '头目' ? 1.08 : 1.0)),
-      crit: 0.08 + cfg.rank * 0.015, dodge: 0.05 + cfg.rank * 0.01, charm: 8, spirit: 10 + cfg.rank * 4,
-      skills: names.map(sn => buildSkillFromRepName(sn, cfg.role, cfg.element, cfg.rank)),
+      crit: Math.min(0.35, 0.06 + lv * 0.002), dodge: Math.min(0.24, 0.04 + lv * 0.0012), charm: 8, spirit: Math.round(10 + lv * 0.6),
+      skills: names.map(sn => buildSkillFromRepName(sn, cfg.role, cfg.element, lv)),
       consumables: [], statuses: {}, shield: 0, alive: true,
     };
   }
@@ -3420,12 +3461,14 @@
     return { mult: 1, tag: '' };
   }
 
-  function getRankPressureMult(a, b) {
-    const d = a - b;
-    if (d >= 2) return 1.32;
-    if (d === 1) return 1.14;
-    if (d === -1) return 0.88;
-    if (d <= -2) return 0.70;
+  function getLevelPressureMult(atkLv, defLv) {
+    const d = (atkLv || 1) - (defLv || 1);
+    if (d >= 20) return 1.48;
+    if (d >= 10) return 1.24;
+    if (d >= 5) return 1.10;
+    if (d <= -20) return 0.58;
+    if (d <= -10) return 0.76;
+    if (d <= -5) return 0.90;
     return 1.0;
   }
 
@@ -3968,11 +4011,29 @@
 
     const player = buildPlayerUnit(statData);
     const allies = [player];
+    const isSparMode = cfg.mode === '切磋';
+    const isOneVsOneSpar = isSparMode && cfg.enemies.length === 1;
+    const explicitAllies = Array.isArray(cfg.allies) ? cfg.allies.map(normalizeCombatantName).filter(Boolean) : null;
     if (isPlainObj(statData.角色)) {
       let idx = 0;
       for (const [name, entry] of Object.entries(statData.角色)) {
         if (!isPlainObj(entry) || !entry.在场) continue;
-        if (entry.现场立场 === '同行' || entry.现场立场 === '友方') {
+        // 严禁把已在敌方/切磋对手名单中的友方或同行角色拉入己方阵营
+        if (isListedAsEnemy(name, cfg.enemies)) continue;
+        const normName = normalizeCombatantName(name);
+        let shouldJoinAlly = false;
+        if (explicitAllies && explicitAllies.length) {
+          shouldJoinAlly = explicitAllies.includes(normName);
+        } else if (isOneVsOneSpar) {
+          // 1v1 切磋默认不自动拉入围观友方或同行队友围殴对手
+          shouldJoinAlly = false;
+        } else if (isSparMode) {
+          // 多人切磋仅拉入同行队友，不拉入场边友方
+          shouldJoinAlly = entry.现场立场 === '同行';
+        } else {
+          shouldJoinAlly = entry.现场立场 === '同行' || entry.现场立场 === '友方';
+        }
+        if (shouldJoinAlly) {
           if (allies.length >= 4) break;
           allies.push(buildAllyNpcUnit(name, entry, idx++));
         }
@@ -3989,9 +4050,9 @@
       skillUseCounts: {}, logs: [], committed: false,
     };
 
-    const maxEnemyRank = Math.max(...enemies.map(e => e.rank));
-    if (maxEnemyRank >= player.rank + 2) {
-      showBanner(`阶位压制警告：敌方存在${RANK_NAMES[maxEnemyRank]}强敌（高于你 ${maxEnemyRank - player.rank} 阶），硬拼风险偏高，注意防御与撤退契机。`, false);
+    const maxEnemyLv = Math.max(...enemies.map(e => e.level));
+    if (maxEnemyLv >= player.level + 15) {
+      showBanner(`等级压制警告：敌方存在 Lv.${maxEnemyLv} 强敌（高于你 ${maxEnemyLv - player.level} 级），硬拼风险极高，注意克制、防御或撤退契机。`, false);
     } else {
       showBanner('');
     }
@@ -4175,7 +4236,7 @@
     const el = skill ? skill.属性 : (isMagic ? actor.element : '无');
     const { mult: elMult, tag: elTag } = getElementMultiplier(el, target.element);
     const affBonus = (el !== '无' && actor.affinities.includes(el)) ? 1.12 : 1.0;
-    const rankMult = getRankPressureMult(actor.rank, target.rank);
+    const rankMult = getLevelPressureMult(actor.level, target.level);
     const buffMult = (actor.statuses.鼓舞 ? 1.22 : 1.0) * (actor.statuses.虚弱 ? 0.8 : 1.0);
     const critChance = actor.crit + (skill && /风刃|突刺|迅/.test(skill.名称) ? 0.1 : 0);
     const isCrit = Math.random() < critChance;
@@ -4327,7 +4388,7 @@
     const player = battle.units.find(u => u.isPlayer);
     const allies = battle.units.filter(u => u.side === 'ally');
     const enemies = battle.units.filter(u => u.side === 'enemy');
-    const defeated = enemies.filter(e => !e.alive).map(e => `${e.name}（${RANK_NAMES[e.rank]}${e.tier}）`);
+    const defeated = enemies.filter(e => !e.alive).map(e => `${e.name}（Lv.${e.level} ${e.tier}）`);
     const remaining = enemies.filter(e => e.alive).map(e => `${e.name}（剩余生命 ${e.hp}/${e.maxHp}）`);
     const usedItems = player.consumables.filter(it => it.初始数量 > it.剩余数量).map(it => ({ 名称: it.名称, 消耗: it.初始数量 - it.剩余数量, 剩余: it.剩余数量 }));
     const skillChanges = [];
@@ -4349,6 +4410,61 @@
       nextStatData.玩家.战斗资源.当前生命 = player.hp;
       nextStatData.玩家.战斗资源.当前魔力 = player.mp;
     }
+
+    // 战后自动经验结算与兰斯式自动升级（升级需求随等级递增：100 + (等级 - 1) * 20）
+    let gainedExp = 0;
+    const defeatedUnits = enemies.filter(e => !e.alive);
+    for (const e of defeatedUnits) {
+      const diff = e.level - player.level;
+      const tierBonus = e.tier === '头目' ? 1.55 : e.tier === '精英' ? 1.2 : 0.85;
+      const diffMult = Math.max(0.15, Math.min(2.4, 1 + diff * 0.045));
+      const baseEnemyExp = getExpToNextLevel(e.level) * 0.34;
+      gainedExp += Math.max(10, Math.round(baseEnemyExp * tierBonus * diffMult));
+    }
+    if (mode === '切磋' && gainedExp === 0 && battle.round >= 2) {
+      gainedExp = Math.max(18, Math.round(getExpToNextLevel(player.level) * 0.16));
+    }
+    const oldLv = player.level;
+    const oldExp = player.exp;
+    let newLv = oldLv;
+    let newExp = oldExp + gainedExp;
+    const cap = player.levelCap || Math.max(25, oldLv + 15);
+    const statGains = {};
+    if (isPlainObj(nextStatData.玩家?.境界)) {
+      const branch = nextStatData.玩家.境界.主修分支 || '';
+      while (newLv < cap) {
+        const needed = getExpToNextLevel(newLv);
+        if (newExp < needed) break;
+        newExp -= needed;
+        newLv += 1;
+        const gains = getLevelUpStatGrowth(branch, newLv);
+        for (const k of gains) {
+          statGains[k] = (statGains[k] || 0) + 1;
+          if (isPlainObj(nextStatData.玩家.基础六维)) {
+            nextStatData.玩家.基础六维[k] = Math.max(0, toInt(nextStatData.玩家.基础六维[k], 10) + 1);
+          }
+        }
+      }
+      if (newLv >= cap) newExp = Math.min(getExpToNextLevel(newLv), newExp);
+      nextStatData.玩家.境界.等级 = newLv;
+      nextStatData.玩家.境界.等级上限 = cap;
+      nextStatData.玩家.境界.经验值 = newExp;
+      delete nextStatData.玩家.境界.魔力阶位;
+      delete nextStatData.玩家.境界.阶位进度;
+      if (newLv > oldLv && isPlainObj(nextStatData.玩家.战斗资源)) {
+        const recalculated = computeEffectiveStats(nextStatData.玩家);
+        nextStatData.玩家.战斗资源.生命上限 = recalculated.生命上限;
+        nextStatData.玩家.战斗资源.魔力上限 = recalculated.魔力上限;
+      }
+    }
+    const nextNeed = getExpToNextLevel(newLv);
+    const expSummaryText = gainedExp > 0
+      ? (newLv > oldLv
+          ? `EXP +${gainedExp}（LEVEL UP! Lv.${oldLv} → Lv.${newLv}/${cap}，自动成长：${Object.entries(statGains).map(([k, v]) => `${k}+${v}`).join('、')}，余 ${newExp}/${nextNeed}）`
+          : (newLv >= cap
+              ? `EXP +${gainedExp}（已达才能限界 Lv.${cap}，需剧情限界突破）`
+              : `EXP +${gainedExp}（Lv.${newLv}/${cap} · 经验 ${newExp}/${nextNeed}）`))
+      : `无新增经验（Lv.${oldLv}/${cap}）`;
     if (Array.isArray(nextStatData.玩家?.背包物品)) {
       const map = new Map(usedItems.map(u => [u.名称, u.剩余]));
       nextStatData.玩家.背包物品 = nextStatData.玩家.背包物品
@@ -4371,10 +4487,11 @@
       `- 击败敌方：${defeated.length ? defeated.join('、') : '无'}`,
       remaining.length ? `- 场上残敌：${remaining.join('、')}` : null,
       `- 已消耗道具：${usedText}`,
+      `- 实战经验与等级：${expSummaryText}`,
       `- 实战技能熟练度：${skText}`,
       directWritten
-        ? '- 【MVU 精准分权声明】上述玩家剩余血蓝、已用消耗品与技能熟练度已由战斗前端写入当前状态，本轮 \x3cUpdateVariable> 严禁重复扣除或重复叠加；请仅按剧情补写新增战利品、资产、阶位进度、持续性状态效果、NPC 伤势/好感及一次性杂兵删档。'
-        : '- 【MVU 兜底声明】本次前端未直接写入 MVU，请本轮 \x3cUpdateVariable> 按上述残值一次性同步玩家血蓝、已用消耗品、技能熟练度与战利品/伤势变化。',
+        ? '- 【MVU 精准分权声明】上述玩家剩余血蓝、经验升级、已用消耗品与技能熟练度已由战斗前端写入当前状态，本轮 \x3cUpdateVariable> 严禁重复扣除或重复叠加；请仅按剧情补写新增战利品、资产、持续性状态效果、NPC 伤势/好感及一次性杂兵删档。'
+        : '- 【MVU 兜底声明】本次前端未直接写入 MVU，请本轮 \x3cUpdateVariable> 按上述残值一次性同步玩家血蓝、经验等级、已用消耗品、技能熟练度与战利品/伤势变化。',
       '',
       '请承接以上战斗结果，继续描写战后收尾与剧情推进。',
     ].filter(Boolean).join('\n');
@@ -4407,7 +4524,7 @@
     dom.aiFollowList.textContent = '';
     for (const line of [
       s.defeated.length ? `战利品与掉落：按击败「${s.defeated.join('、')}」合理结算` : '无击败掉落，按撤退或战败剧情收束',
-      '阶位进度与突破契机：交由 AI 依战斗烈度判定增长',
+      '战利品、伤势好感与限界突破契机：交由 AI 依剧情判定',
       '队友伤势、好感变化与一次性杂兵删档：由 AI 同步更新',
     ]) {
       const li = document.createElement('li'); li.textContent = `· ${line}`; dom.aiFollowList.appendChild(li);
@@ -4606,7 +4723,7 @@
       const np = document.createElement('div');
       np.className = 'rm-enemy-nameplate';
       const nm = document.createElement('span');
-      nm.textContent = `${enemy.name} · ${RANK_NAMES[enemy.rank]}`;
+      nm.textContent = `${enemy.name} · Lv.${enemy.level}`;
       np.appendChild(nm);
       if (enemy.element && enemy.element !== '无') {
         const elDot = document.createElement('span');
