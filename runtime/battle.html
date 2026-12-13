@@ -309,6 +309,25 @@
   }
 
   /* 程序化 RPG Maker 战场全景背景画布 */
+  .rm-bg-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .rm-bg-photo.is-loaded {
+    opacity: 1;
+  }
+
   .rm-bg-canvas {
     position: absolute;
     inset: 0;
@@ -411,6 +430,54 @@
     font-size: 11.5px;
     color: #e2e8f5;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  }
+
+  .rm-turn-order {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+
+  .rm-turn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    border: 1px solid rgba(180, 198, 224, 0.35);
+    background: rgba(16, 22, 34, 0.78);
+    color: #dbe8ff;
+    text-shadow: 0 1px 1px #000;
+    white-space: nowrap;
+  }
+
+  .rm-turn-chip.is-ally {
+    border-color: rgba(114, 196, 255, 0.56);
+    background: rgba(18, 42, 68, 0.82);
+    color: #d7efff;
+  }
+
+  .rm-turn-chip.is-enemy {
+    border-color: rgba(235, 108, 108, 0.56);
+    background: rgba(58, 18, 22, 0.82);
+    color: #ffd8d8;
+  }
+
+  .rm-turn-chip.is-now {
+    border-color: #ffe294;
+    box-shadow: 0 0 6px rgba(255, 220, 128, 0.55);
+    color: #fff8e2;
+  }
+
+  .rm-turn-sep {
+    font-size: 10px;
+    color: rgba(220, 226, 238, 0.55);
+    user-select: none;
   }
 
   .rm-pill {
@@ -1021,7 +1088,7 @@
     border-radius: 2px;
     overflow: hidden;
     border: 1px solid rgba(214, 224, 242, 0.36);
-    background: #141824;
+    background: transparent;
   }
 
   .rm-face-avatar svg,
@@ -1032,8 +1099,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center top;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
+    image-rendering: auto;
     display: block;
   }
 
@@ -1211,6 +1277,34 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .rm-battler.is-charging .rm-battler-sprite {
+    filter: drop-shadow(0 0 12px rgba(255, 72, 72, 0.92)) drop-shadow(0 0 22px rgba(255, 172, 72, 0.65));
+  }
+
+  .rm-charge-badge {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(168, 28, 32, 0.95) 0%, rgba(92, 12, 16, 0.96) 100%);
+    border: 1px solid #ffcf7d;
+    color: #fff4d6;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 0 10px rgba(255, 72, 72, 0.72), 0 2px 6px rgba(0, 0, 0, 0.75);
+    animation: rmChargePulse 1.05s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes rmChargePulse {
+    from { transform: translateX(-50%) scale(0.97); opacity: 0.88; }
+    to { transform: translateX(-50%) scale(1.04); opacity: 1; }
   }
 
   .rm-cmd-list {
@@ -1527,7 +1621,7 @@
   }
 
   .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded) .rm-cmd-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded) .rm-cmd-btn {
@@ -1567,7 +1661,7 @@
     .aur-btl-cabinet:not(.is-expanded) .rm-face-name { font-size: 12.5px; }
     .aur-btl-cabinet:not(.is-expanded) .rm-status-icons,
     .aur-btl-cabinet:not(.is-expanded) .rm-col-ap { display: none; }
-    .aur-btl-cabinet:not(.is-expanded) .rm-cmd-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .aur-btl-cabinet:not(.is-expanded) .rm-cmd-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .aur-btl-cabinet:not(.is-expanded) .rm-cmd-btn { padding: 4px 2px; text-align: center; font-size: 12.5px; }
     .aur-btl-cabinet:not(.is-expanded) .rm-cmd-btn::before { display: none; }
     .aur-btl-cabinet:not(.is-expanded) .rm-settle-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1630,6 +1724,7 @@
       <div id="aurActiveView" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;">
         <!-- 上半部：RPG Maker 主视角战场（背景画布 + 敌方立绘 + 左上透明台词 + 右上按钮） -->
         <div class="rm-stage" id="rmStage">
+          <img class="rm-bg-photo" id="rmBgPhoto" alt="" aria-hidden="true" />
           <canvas class="rm-bg-canvas" id="rmBgCanvas" aria-hidden="true"></canvas>
           <div class="rm-stage-vignette" aria-hidden="true"></div>
           <div class="rm-hit-vignette" id="rmHitVignette" aria-hidden="true"></div>
@@ -1642,6 +1737,7 @@
                 <span class="rm-pill" id="aurBattleModeTag" data-mode="常规实战">常规实战</span>
                 <span id="aurBattleTitleMeta">裂谷边缘 · 第 1 回合</span>
               </div>
+              <div class="rm-turn-order" id="aurTurnOrderBar" aria-label="行动顺位预览"></div>
             </div>
             <div class="rm-stage-tools">
               <button type="button" class="rm-tool-btn" id="aurAllyControlBtn" aria-pressed="false">队友自动</button>
@@ -1676,7 +1772,8 @@
               <button type="button" class="rm-cmd-btn" data-cmd="skill">技能</button>
               <button type="button" class="rm-cmd-btn" data-cmd="item">道具</button>
               <button type="button" class="rm-cmd-btn" data-cmd="guard">防御</button>
-              <button type="button" class="rm-cmd-btn is-wide" data-cmd="retreat" id="aurRetreatBtn">撤退</button>
+              <button type="button" class="rm-cmd-btn" data-cmd="evade">闪避</button>
+              <button type="button" class="rm-cmd-btn" data-cmd="retreat" id="aurRetreatBtn">撤退</button>
             </div>
           </div>
         </div>
@@ -2341,138 +2438,37 @@
 
   const PIX_SVG_CACHE = new Map();
 
+  function escapeSvgText(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function extractInitialGlyph(rawName) {
+    const clean = String(rawName || '')
+      .trim()
+      .replace(/^[·•\s「」『』【】《》()（）\[\]“”"']+/, '');
+    if (!clean) return '？';
+    return Array.from(clean)[0];
+  }
+
   function renderPixelAvatarSvg(rawName, hintObj, opts) {
     const o = isPlainObj(opts) ? opts : {};
-    const gridH = Number(o.gridH) || 32;
     const displayW = Number(o.displayW || o.size) || 70;
     const displayH = Number(o.displayH || o.size) || displayW;
-    const par = o.preserveAspectRatio || 'xMidYMid slice';
 
     const baseName = resolveBaseName(rawName);
-    const profile = parseAppearanceProfile(baseName, hintObj);
-    const cacheKey = `${baseName}|${gridH}|${displayW}|${displayH}|${par}|${JSON.stringify(profile)}`;
+    const glyph = extractInitialGlyph(baseName || rawName);
+    const cacheKey = `${baseName}|${glyph}|${displayW}|${displayH}`;
     if (PIX_SVG_CACHE.has(cacheKey)) return PIX_SVG_CACHE.get(cacheKey);
 
-    const w = 32;
-    const h = gridH;
-    const grid = Array.from({ length: h }, () => Array(w).fill(null));
-    const paint = (ox, oy, rows, legend) => {
-      for (let y = 0; y < rows.length; y++) {
-        const line = rows[y];
-        for (let x = 0; x < line.length; x++) {
-          const ch = line[x];
-          if (ch === '.' || ch === ' ') continue;
-          const gx = ox + x;
-          const gy = oy + y;
-          if (gy >= 0 && gy < h && gx >= 0 && gx < w) grid[gy][gx] = legend[ch] || ch;
-        }
-      }
-    };
-
-    const H = PIX_HAIR_RAMPS[profile.hairColor] || PIX_HAIR_RAMPS.brown;
-    const E = PIX_EYE_RAMPS[profile.eyeColor] || PIX_EYE_RAMPS.dark;
-    const C = PIX_OUTFIT_RAMPS[profile.outfitColor] || PIX_OUTFIT_RAMPS.green;
-    const T = PIX_TRIM_RAMPS[profile.trimColor] || PIX_TRIM_RAMPS.leather;
-    const R = PIX_TRIM_RAMPS[profile.accentColor] || PIX_TRIM_RAMPS.crimson;
-
-    const hairMap = { '0': H.h0, '1': H.h1, '2': H.h2, '3': H.h3, '4': H.h4 };
-    const skinMap = { '0': PIX_SKIN.s0, '1': PIX_SKIN.s1, '2': PIX_SKIN.s2, '3': PIX_SKIN.s3, O: PIX_SKIN.O };
-    const eyeMap  = { '0': E.e0, '1': E.e1, '2': E.e2, O: PIX_SKIN.O };
-    const bodyMap = {
-      '0': C.c0, '1': C.c1, '2': C.c2, '3': C.c3,
-      d: T.t0, t: T.t1, T: T.t2, u: PIX_SKIN.u1, U: PIX_SKIN.u0, s: PIX_SKIN.s2, R: R.t2, O: PIX_SKIN.O,
-    };
-
-    const hairSpec = PIX_HAIRS[profile.hairStyle] || PIX_HAIRS.short_messy;
-
-    // 1. 修女头纱底层 / 后发层
-    if (profile.acc.veil) {
-      paint(5, 3, [
-        '.....111111111111.....', '....12222222222221....', '...1222222222222221...', '...122............221...',
-        '..122..............221..', '..121..............121..', '..121..............121..', '..121..............121..',
-        '..121..............121..', '..121..............121..', '..121..............121..', '..111..............111..',
-        '...11..............11...', '...11..............11...',
-      ], { '1': '#c7bba6', '2': '#f2eadc' });
-    }
-    paint(hairSpec.backOx, hairSpec.backOy, hairSpec.back, hairMap);
-
-    // 2. 纤细外展服饰层
-    paint(3, 23, PIX_OUTFITS[profile.outfit] || PIX_OUTFITS.adventurer, bodyMap);
-
-    // 3. 脖子与 12px 瘦鹅蛋脸
-    paint(13, 22, PIX_NECK_SLIM, skinMap);
-    paint(8, 11, PIX_HEAD_SLIM, skinMap);
-
-    // 精灵尖耳
-    if (profile.acc.elf) {
-      paint(6, 14, ['32................23', '21................12'], skinMap);
-    }
-
-    // 4. 眼睛（含单边眼镜与胡须）
-    if (profile.gender === 'female') {
-      paint(11, 14, PIX_EYES_F, eyeMap);
-    } else {
-      paint(12, 14, PIX_EYES_M, eyeMap);
-    }
-    if (profile.acc.glasses) {
-      paint(17, 13, ['TTT', 'T.T', 'T.T', 'TTT'], { T: PIX_TRIM_RAMPS.gold.t2 });
-    }
-    if (profile.acc.beard) {
-      paint(11, 18, ['..111111..', '.12222221.', '..011110..'], hairMap);
-    }
-
-    // 5. 前发与刘海
-    paint(hairSpec.frontOx, hairSpec.frontOy, hairSpec.front, hairMap);
-
-    // 6. 顶饰：兽耳 / 魔角 / 巫师帽 / 蝴蝶结
-    if (profile.acc.beastEars) {
-      paint(7, 2, ['12..............21', '12p............p21', '122p..........p221'], { '1': H.h1, '2': H.h2, p: '#e8a5a8' });
-    }
-    if (profile.acc.horns) {
-      paint(6, 1, ['2...............2', '21.............12', '.21...........12.', '..10.........01..'], { '0': '#7a685c', '1': '#b8a596', '2': '#e8dfd5' });
-    }
-    if (profile.acc.witchHat) {
-      paint(5, 0, [
-        '..........21..........', '.........221..........', '........22211.........', '.......2222111........',
-        '......222221111.......', '.....1TTTTTTTT11......', '..122222222222222221..',
-      ], { '1': C.c1, '2': C.c2, T: PIX_TRIM_RAMPS.gold.t2 });
-    } else if (profile.acc.ribbon) {
-      paint(18, 5, ['.22.22', '21T212', '.2112.', '..1.1.'], { '1': R.t1, '2': R.t2, T: PIX_TRIM_RAMPS.gold.t2 });
-    }
-
-    // 7. 自动 1px 外轮廓深描边
-    const toOutline = [];
-    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        if (grid[y][x] !== null) continue;
-        for (const [dx, dy] of dirs) {
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx >= 0 && nx < w && ny >= 0 && ny < h && grid[ny][nx] !== null && grid[ny][nx] !== PIX_SKIN.O) {
-            toOutline.push([x, y]);
-            break;
-          }
-        }
-      }
-    }
-    for (const [x, y] of toOutline) grid[y][x] = PIX_SKIN.O;
-
-    const rects = [];
-    for (let y = 0; y < h; y++) {
-      let x = 0;
-      while (x < w) {
-        const c = grid[y][x];
-        if (!c) { x++; continue; }
-        let run = 1;
-        while (x + run < w && grid[y][x + run] === c) run++;
-        rects.push(`<rect x="${x}" y="${y}" width="${run}" height="1" fill="${c}"/>`);
-        x += run;
-      }
-    }
-
-    const gid = `aurpx_${hashNameStr(cacheKey).toString(36)}`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="aur-pixel-svg" viewBox="0 0 ${w} ${h}" width="${displayW}" height="${displayH}" preserveAspectRatio="${par}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${profile.bgGrad[0]}"/><stop offset="100%" stop-color="${profile.bgGrad[1]}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${gid})"/>${rects.join('')}</svg>`;
+    const hashId = hashNameStr(glyph).toString(36);
+    const gid = `aurpx_${hashId}`;
+    const fid = `aurpx_s${hashId}`;
+    const safeGlyph = escapeSvgText(glyph);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="aur-pixel-svg aur-initial-svg" style="image-rendering:auto;shape-rendering:geometricPrecision;" viewBox="0 0 100 100" width="${displayW}" height="${displayH}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fbff"/><stop offset="48%" stop-color="#d5dde9"/><stop offset="100%" stop-color="#919db2"/></linearGradient><filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.72"/></filter></defs><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="url(#${gid})" filter="url(#${fid})" font-family="'Noto Serif SC','Songti SC','STSong','Microsoft YaHei',serif" font-size="60" font-weight="700">${safeGlyph}</text></svg>`;
     if (PIX_SVG_CACHE.size > 200) PIX_SVG_CACHE.clear();
     PIX_SVG_CACHE.set(cacheKey, svg);
     return svg;
@@ -2616,6 +2612,13 @@
   const CHAR_PORTRAIT_URLS = {};
   const ENEMY_PORTRAIT_URLS = {};
   const BATTLE_BG_URLS = {};
+  const BATTLE_BG_LOCAL_URLS = {
+    dusk: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle-bg/bg-dusk.webp',
+    abyss: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle-bg/bg-abyss.webp',
+    astral: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle-bg/bg-astral.webp',
+    frost: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle-bg/bg-frost.webp',
+    forest: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle-bg/bg-forest.webp',
+  };
 
   const ELEMENT_ADVANTAGE = {
     火: ['风', '冰', '木'],
@@ -2685,14 +2688,36 @@
   // =========================================================================
   // 2. RPG Maker 程序化全景战场画布（暗红裂谷漩涡 / 暮色麦田 / 星穹演武台 / 月夜遗迹）
   // =========================================================================
-  const bgState = { theme: 'abyss', raf: 0, particles: [], t: 0 };
+  const bgState = { theme: 'abyss', raf: 0, particles: [], t: 0, photoReady: false };
 
   function detectBgTheme(envText, titleText) {
     const s = `${envText || ''} ${titleText || ''}`;
     if (/裂谷|影魔|暗|深渊|魔王|血|魔雾/.test(s)) return 'abyss';
     if (/星穹|演武|学院|高塔|圣堂|神谕|大厅/.test(s)) return 'astral';
     if (/冰原|雪|霜|寒/.test(s)) return 'frost';
+    if (/古林|森林|林间|树海|苍穹古林|树桥|密林|灌木|林地/.test(s)) return 'forest';
     return 'dusk';
+  }
+
+  function applyBattleBackground(theme) {
+    const imgEl = dom.bgPhoto;
+    if (!imgEl) return;
+    const url = BATTLE_BG_URLS[theme] || BATTLE_BG_LOCAL_URLS[theme] || BATTLE_BG_LOCAL_URLS.dusk;
+    bgState.photoReady = false;
+    imgEl.classList.remove('is-loaded');
+    imgEl.onload = () => {
+      bgState.photoReady = true;
+      imgEl.classList.add('is-loaded');
+    };
+    imgEl.onerror = () => {
+      bgState.photoReady = false;
+      imgEl.classList.remove('is-loaded');
+    };
+    imgEl.src = url;
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      bgState.photoReady = true;
+      imgEl.classList.add('is-loaded');
+    }
   }
 
   function initBgParticles(w, h) {
@@ -2719,6 +2744,33 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // 若实绘 2K 战场背景图已就绪，画布仅叠加轻柔环境微粒（火星/星尘/雪花/林间光点）营造呼吸感
+    if (bgState.photoReady) {
+      const pColor = theme === 'abyss'
+        ? 'rgba(255, 118, 92, '
+        : theme === 'astral'
+          ? 'rgba(235, 214, 152, '
+          : theme === 'frost'
+            ? 'rgba(220, 246, 255, '
+            : theme === 'forest'
+              ? 'rgba(204, 248, 168, '
+              : 'rgba(255, 224, 150, ';
+      for (const p of bgState.particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+        if (p.x < -6) p.x = w + 6;
+        if (p.x > w + 6) p.x = -6;
+        const pulse = 0.45 + 0.55 * Math.sin(t * 2.1 + p.x * 0.03);
+        ctx.fillStyle = `${pColor}${(p.a * pulse * 0.72).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
 
     if (theme === 'abyss') {
       // 深绯红黑曜深渊漩涡（致敬参考图强烈暗红诡谲张力）
@@ -3180,11 +3232,12 @@
       战斗资源: { 当前生命: 215, 生命上限: 220, 当前魔力: 210, 魔力上限: 250, 状态效果: [] },
       天赋: { 焰纹感应: 'Lv.2', 临战洞察: 'Lv.1', 剑术基础: 'Lv.0' },
       技能: [
-        { 名称: '炽焰火球', 等级: 3, 熟练度: 88, 消耗魔力: 20, 类型: '攻击', 属性: '火', 威力档: '中', 效果简述: '凝结炽烈火球轰击单体，概率附加灼烧' },
-        { 名称: '风刃连斩', 等级: 2, 熟练度: 42, 消耗魔力: 16, 类型: '攻击', 属性: '风', 威力档: '低', 效果简述: '两道高速风刃切割目标，暴击率小幅提高' },
-        { 名称: '星辉魔盾', 等级: 2, 熟练度: 30, 消耗魔力: 22, 类型: '防御', 属性: '光', 威力档: '中', 效果简述: '为一名友军套上吸收伤害的魔力护盾' },
-        { 名称: '圣光破暗', 等级: 2, 熟练度: 54, 消耗魔力: 34, 类型: '攻击', 属性: '光', 威力档: '高', 效果简述: '光系贯魔射线，对暗属性魔族造成显著克制伤害' },
-        { 名称: '灵压震慑', 等级: 1, 熟练度: 15, 消耗魔力: 18, 类型: '控制', 属性: '无', 威力档: '低', 效果简述: '冲击敌方心神，有概率令目标陷入眩晕或虚弱' },
+        { 名称: '炽焰火球', 等级: 3, 熟练度: 88, 消耗魔力: 20, 类型: '攻击', 属性: '火', 威力档: '中', 范围: '单体', 效果简述: '凝结炽烈火球轰击单体，概率附加灼烧' },
+        { 名称: '烈焰风暴', 等级: 2, 熟练度: 35, 消耗魔力: 28, 类型: '攻击', 属性: '火', 威力档: '中', 范围: '群体', 效果简述: '席卷敌方全体的炽热火焰旋风，概率附加灼烧' },
+        { 名称: '风刃连斩', 等级: 2, 熟练度: 42, 消耗魔力: 16, 类型: '攻击', 属性: '风', 威力档: '低', 范围: '单体', 效果简述: '两道高速风刃切割目标，暴击率小幅提高' },
+        { 名称: '星辉魔盾', 等级: 2, 熟练度: 30, 消耗魔力: 22, 类型: '防御', 属性: '光', 威力档: '中', 范围: '单体', 效果简述: '为一名友军套上吸收伤害的魔力护盾' },
+        { 名称: '圣光破暗', 等级: 2, 熟练度: 54, 消耗魔力: 34, 类型: '攻击', 属性: '光', 威力档: '高', 范围: '单体', 效果简述: '光系贯魔射线，对暗属性魔族造成显著克制伤害' },
+        { 名称: '灵压震慑', 等级: 1, 熟练度: 15, 消耗魔力: 18, 类型: '控制', 属性: '无', 威力档: '低', 范围: '单体', 效果简述: '冲击敌方心神，有概率令目标陷入眩晕或虚弱' },
       ],
       装备栏: {
         武器: { 名称: '余烬短杖', 品阶: '精良', 描述: '嵌有赤晶碎片的制式魔导杖', 加成: { 魔源: 2, 技艺: 1 } },
@@ -3312,6 +3365,7 @@
         tier: ENEMY_TIER_MULT[e.tier] ? e.tier : '杂兵',
         species: String(e.species || '人类').trim() || '人类',
         skills: Array.isArray(e.skills) ? e.skills.map(s => String(s || '').trim()).filter(Boolean).slice(0, 3) : [],
+        openingLine: String(e.openingLine || e.开场台词 || e.intro || '').trim().slice(0, 120),
       }));
     if (!enemies.length) return { ok: false, error: '战局配置中缺少有效敌方名单（enemies 为空）。' };
     return {
@@ -3336,6 +3390,20 @@
     return { role, element };
   }
 
+  // 预留：部分特殊敌人/头目的固定开场台词表（按敌方名称匹配，优先于空台词；战局 JSON 中直接给 openingLine/开场台词 时优先使用标签值）
+  const ENEMY_OPENING_LINES = {
+    // 示例：'卡莉丝塔': '……别挡路。',
+  };
+
+  function isAoeSkill(skill) {
+    if (!skill) return false;
+    if (skill.aoe === true || skill.范围 === '群体' || skill.目标 === '全体') return true;
+    if (skill.范围 === '单体') return false;
+    return /群体|全体|范围|AOE|横扫|全员|所有敌|多名|风暴|暴风|火雨|流星|陨石|冰环|震荡波|冲击波|雷暴|地震|漫天|扩散|席卷|魔潮/i.test(
+      `${skill.名称 || ''} ${skill.效果简述 || ''}`,
+    );
+  }
+
   function buildSkillFromRepName(name, role, element, level) {
     const s = String(name || '魔力冲击');
     const tierScale = Math.min(6, Math.max(1, Math.ceil(level / 15)));
@@ -3345,7 +3413,8 @@
     else if (/鼓舞|祝福|强化|战意/.test(s)) { type = '增益'; mpCost = 14 + tierScale * 3; }
     else if (/禁锢|束缚|震慑|咆哮|冰封|咒/.test(s)) { type = '控制'; mpCost = 16 + tierScale * 3; }
     if (/必杀|终焉|裁决|魔潮/.test(s)) { tier = '高'; mpCost += 12; }
-    return { 名称: s, 等级: Math.min(10, tierScale + 1), 熟练度: 0, 消耗魔力: mpCost, 类型: type, 属性: element || '无', 威力档: tier, 效果简述: `${role}代表能力` };
+    const scope = isAoeSkill({ 名称: s }) ? '群体' : '单体';
+    return { 名称: s, 等级: Math.min(10, tierScale + 1), 熟练度: 0, 消耗魔力: mpCost, 类型: type, 属性: element || '无', 威力档: tier, 范围: scope, 效果简述: `${role}代表能力` };
   }
 
   function buildPlayerUnit(statData) {
@@ -3450,6 +3519,7 @@
       spd: Math.round(rb.spd * mod.spd * (cfg.tier === '头目' ? 1.08 : 1.0)),
       crit: Math.min(0.35, 0.06 + lv * 0.002), dodge: Math.min(0.24, 0.04 + lv * 0.0012), charm: 8, spirit: Math.round(10 + lv * 0.6),
       skills: names.map(sn => buildSkillFromRepName(sn, cfg.role, cfg.element, lv)),
+      openingLine: cfg.openingLine || ENEMY_OPENING_LINES[cfg.name] || '',
       consumables: [], statuses: {}, shield: 0, alive: true,
     };
   }
@@ -3509,12 +3579,14 @@
     replayPreviewBtn: document.getElementById('aurReplayPreviewBtn'),
     activeView: document.getElementById('aurActiveView'),
     stage: document.getElementById('rmStage'),
+    bgPhoto: document.getElementById('rmBgPhoto'),
     bgCanvas: document.getElementById('rmBgCanvas'),
     vfxCanvas: document.getElementById('rmVfxCanvas'),
     hitVignette: document.getElementById('rmHitVignette'),
     tickerText: document.getElementById('aurTickerText'),
     modeTag: document.getElementById('aurBattleModeTag'),
     titleMeta: document.getElementById('aurBattleTitleMeta'),
+    turnOrderBar: document.getElementById('aurTurnOrderBar'),
     allyControlBtn: document.getElementById('aurAllyControlBtn'),
     logToggleBtn: document.getElementById('aurLogToggleBtn'),
     logDrawer: document.getElementById('aurLogDrawer'),
@@ -3954,27 +4026,103 @@
     setTimeout(() => el.classList.remove(cls), 460);
   }
 
-  function buildRoundQueue(units) {
-    return units.filter(u => u.alive)
+  const ACTION_GAUGE_MAX = 100;
+
+  function getEffectiveSpeed(u) {
+    if (!u) return 10;
+    const chillMult = u.statuses?.冰缓 ? 0.72 : 1;
+    const hasteMult = u.statuses?.鼓舞 ? 1.12 : 1;
+    return Math.max(4, Math.round((u.spd || 10) * chillMult * hasteMult));
+  }
+
+  function initActionGauges(units) {
+    const alive = units.filter(u => u.alive);
+    const maxSpd = Math.max(10, ...alive.map(u => getEffectiveSpeed(u)));
+    for (const u of units) {
+      if (!u.alive) { u.actionGauge = 0; continue; }
+      if (u.isPlayer) {
+        // 严格禁止敌方先手，首动固定由玩家开始，先完整展示敌人信息与开场台词
+        u.actionGauge = ACTION_GAUGE_MAX;
+      } else if (u.side === 'ally') {
+        u.actionGauge = Math.min(82, Math.round(50 + (getEffectiveSpeed(u) / maxSpd) * 30));
+      } else {
+        u.actionGauge = Math.min(48, Math.round(12 + (getEffectiveSpeed(u) / maxSpd) * 32));
+      }
+    }
+  }
+
+  function advanceToNextActor() {
+    if (!battle || battle.finished) return null;
+    const alive = battle.units.filter(u => u.alive);
+    if (!alive.length) return null;
+
+    const ready = alive.filter(u => u.actionGauge >= ACTION_GAUGE_MAX - 1e-6);
+    if (!ready.length) {
+      const minDt = Math.min(...alive.map(u => Math.max(0, ACTION_GAUGE_MAX - u.actionGauge) / getEffectiveSpeed(u)));
+      for (const u of alive) {
+        u.actionGauge += getEffectiveSpeed(u) * minDt;
+      }
+    }
+
+    const candidates = alive
+      .filter(u => u.actionGauge >= ACTION_GAUGE_MAX - 1e-4)
       .sort((a, b) => {
-        const sA = a.spd * (a.statuses.冰缓 ? 0.78 : 1);
-        const sB = b.spd * (b.statuses.冰缓 ? 0.78 : 1);
-        if (sB !== sA) return sB - sA;
-        return a.side === 'ally' ? -1 : 1;
-      })
-      .map(u => u.id);
+        if (Math.abs(b.actionGauge - a.actionGauge) > 1e-4) return b.actionGauge - a.actionGauge;
+        const sDiff = getEffectiveSpeed(b) - getEffectiveSpeed(a);
+        if (sDiff !== 0) return sDiff;
+        if (a.side !== b.side) return a.side === 'ally' ? -1 : 1;
+        return a.isPlayer ? -1 : 1;
+      });
+    const next = candidates[0] || alive[0];
+    next.actionGauge = Math.max(0, next.actionGauge - ACTION_GAUGE_MAX);
+    battle.activeActorId = next.id;
+    battle.turnCount = (battle.turnCount || 0) + 1;
+    if (battle.turnCount > 1) {
+      const playerAlive = alive.some(u => u.isPlayer);
+      if ((playerAlive && next.isPlayer) || (!playerAlive && battle.turnCount % alive.length === 1)) {
+        battle.round += 1;
+      }
+    }
+    return next;
+  }
+
+  function predictTurnOrder(limit = 6) {
+    if (!battle || battle.finished) return [];
+    const alive = battle.units.filter(u => u.alive);
+    if (!alive.length) return [];
+    const result = [];
+    const cur = getCurrentActor();
+    if (cur) result.push({ id: cur.id, name: cur.name, side: cur.side, isNow: true });
+
+    const sim = alive.map(u => ({
+      id: u.id, name: u.name, side: u.side, isPlayer: u.isPlayer,
+      spd: getEffectiveSpeed(u), gauge: u.actionGauge,
+    }));
+    while (result.length < limit) {
+      const ready = sim.filter(u => u.gauge >= ACTION_GAUGE_MAX - 1e-6);
+      if (!ready.length) {
+        const minDt = Math.min(...sim.map(u => Math.max(0, ACTION_GAUGE_MAX - u.gauge) / u.spd));
+        for (const u of sim) u.gauge += u.spd * minDt;
+      }
+      sim.sort((a, b) => {
+        if (Math.abs(b.gauge - a.gauge) > 1e-4) return b.gauge - a.gauge;
+        if (b.spd !== a.spd) return b.spd - a.spd;
+        if (a.side !== b.side) return a.side === 'ally' ? -1 : 1;
+        return a.isPlayer ? -1 : 1;
+      });
+      const pick = sim[0];
+      pick.gauge = Math.max(0, pick.gauge - ACTION_GAUGE_MAX);
+      result.push({ id: pick.id, name: pick.name, side: pick.side, isNow: false });
+    }
+    return result;
   }
 
   function getUnitById(id) { return battle ? (battle.units.find(u => u.id === id) || null) : null; }
 
   function getCurrentActor() {
-    if (!battle || battle.finished) return null;
-    while (battle.queue.length > 0) {
-      const u = getUnitById(battle.queue[0]);
-      if (u && u.alive) return u;
-      battle.queue.shift();
-    }
-    return null;
+    if (!battle || battle.finished || !battle.activeActorId) return null;
+    const u = getUnitById(battle.activeActorId);
+    return (u && u.alive) ? u : null;
   }
 
   function isUnitPlayerControlled(u) { return Boolean(u && u.side === 'ally' && (u.isPlayer || battle.manualAllies)); }
@@ -4007,6 +4155,7 @@
 
     const cfg = parsed.config;
     bgState.theme = detectBgTheme(cfg.environment, cfg.title);
+    applyBattleBackground(bgState.theme);
     startBgLoop(dom.bgCanvas);
 
     const player = buildPlayerUnit(statData);
@@ -4042,9 +4191,11 @@
     const enemies = cfg.enemies.map((e, idx) => buildEnemyUnit(e, statData.角色, idx));
     const units = [...allies, ...enemies];
 
+    initActionGauges(units);
+
     battle = {
       persistKey, rawPayload, statData: JSON.parse(JSON.stringify(statData)),
-      config: cfg, units, round: 1, queue: buildRoundQueue(units),
+      config: cfg, units, round: 1, turnCount: 0, activeActorId: null,
       manualAllies: false, busy: false, finished: false, outcome: null,
       selectedCmd: null, selectedSkillIdx: -1, selectedItemIdx: -1,
       skillUseCounts: {}, logs: [], committed: false,
@@ -4064,7 +4215,17 @@
     dom.allyControlBtn.textContent = '队友自动';
     dom.retreatBtn.textContent = cfg.mode === '切磋' ? '认输收手' : (cfg.canRetreat ? '尝试撤退' : '不可撤退');
 
-    pushLog(`${cfg.title}——${cfg.summary}！`);
+    const enemyBrief = enemies
+      .map(e => `${e.name}（Lv.${e.level}·速${e.spd}·${e.tier}·${e.role}${e.element && e.element !== '无' ? `/${e.element}` : ''}）`)
+      .join('、');
+    const openingSpeakers = enemies.filter(e => e.openingLine);
+    pushLog(`${cfg.title}——${cfg.summary}`);
+    if (openingSpeakers.length) {
+      const firstLine = `${openingSpeakers[0].name}：「${openingSpeakers[0].openingLine}」`;
+      pushLog(`敌方现身：${enemyBrief} ｜ ${firstLine}`);
+    } else {
+      pushLog(`敌方现身：${enemyBrief}！`);
+    }
     renderAll();
     beginCurrentTurn();
   }
@@ -4089,14 +4250,12 @@
     if (!battle || battle.finished) return;
     let actor = getCurrentActor();
     if (!actor) {
-      battle.round += 1;
-      battle.queue = buildRoundQueue(battle.units);
-      actor = getCurrentActor();
+      actor = advanceToNextActor();
       if (!actor) return;
-      pushLog(`第 ${battle.round} 回合开始！`);
     }
 
     if (actor.statuses.防御) delete actor.statuses.防御;
+    if (actor.statuses.闪避) delete actor.statuses.闪避;
 
     if (actor.statuses.灼烧) {
       const burn = Math.max(6, Math.round(actor.maxHp * 0.06));
@@ -4122,7 +4281,9 @@
     if (actor.statuses.眩晕) {
       actor.statuses.眩晕 -= 1;
       if (actor.statuses.眩晕 <= 0) delete actor.statuses.眩晕;
-      pushLog(`${actor.name} 陷入眩晕，本回合无法行动！`);
+      const brokeCharge = Boolean(actor.charging);
+      actor.charging = null;
+      pushLog(brokeCharge ? `${actor.name} 陷入眩晕，蓄力被迫中断！` : `${actor.name} 陷入眩晕，本回合无法行动！`);
       renderAll();
       battle.busy = true;
       aiTimer = setTimeout(() => { battle.busy = false; finishCurrentTurn(); }, 650);
@@ -4147,7 +4308,7 @@
 
   function finishCurrentTurn() {
     if (!battle || battle.finished) return;
-    if (battle.queue.length > 0) battle.queue.shift();
+    battle.activeActorId = null;
     if (checkBattleEnd()) return;
     battle.busy = true;
     aiTimer = setTimeout(() => {
@@ -4160,6 +4321,7 @@
   function applyDamage(target, rawAmount, { isSpar = false, isCrit = false, isWeak = false } = {}) {
     let amt = Math.max(1, Math.round(rawAmount));
     if (target.statuses.防御) amt = Math.max(1, Math.round(amt * 0.55));
+    else if (target.statuses.闪避) amt = Math.max(1, Math.round(amt * 0.80));
     let absorbed = 0;
     if (target.shield > 0) {
       absorbed = Math.min(target.shield, amt);
@@ -4177,8 +4339,9 @@
     return { actualLost: lost, absorbed, popTxt, popCls };
   }
 
-  function executeAttackOrSkill(actor, target, skill = null) {
+  function executeAttackOrSkill(actor, target, skill = null, { isCharged = false } = {}) {
     const isSpar = battle.config.mode === '切磋';
+    const chargeMult = isCharged ? 1.45 : 1.0;
 
     if (skill) {
       actor.mp = Math.max(0, actor.mp - toInt(skill.消耗魔力, 0));
@@ -4188,42 +4351,152 @@
       if (regen > 0) actor.mp += regen;
     }
 
+    const isAoe = Boolean(skill && isAoeSkill(skill));
+
     if (skill && ['治疗', '防御', '增益'].includes(skill.类型)) {
-      const mult = TIER_POWER_MULT[skill.威力档] || 1.25;
+      const targets = isAoe
+        ? battle.units.filter(u => u.side === actor.side && u.alive)
+        : [target];
+      const aoeMult = (isAoe && targets.length > 1) ? 0.85 : 1.0;
+      const mult = (TIER_POWER_MULT[skill.威力档] || 1.25) * aoeMult;
       const lvScale = 1 + (toInt(skill.等级, 1) - 1) * 0.08;
-      let popTxt = '', popCls = 'is-heal';
       const vfxSpec = classifyActionVfx(actor, skill, true, false);
-      if (skill.类型 === '治疗') {
-        const healAmt = Math.round((actor.mag * 0.95 + actor.spirit * 1.4) * mult * lvScale);
-        const before = target.hp;
-        target.hp = Math.min(target.maxHp, target.hp + healAmt);
-        const real = target.hp - before;
-        popTxt = `+${real}`; popCls = 'is-heal';
-        pushLog(`${actor.name} 咏唱了『${skill.名称}』，${target.name} 回复 ${real} 点生命！`);
-      } else if (skill.类型 === '防御') {
-        const shieldAmt = Math.round((actor.mag * 0.7 + actor.def * 1.1) * mult * lvScale);
-        target.shield = Math.min(Math.round(target.maxHp * 0.55), target.shield + shieldAmt);
-        popTxt = `护盾 +${shieldAmt}`; popCls = 'is-mp';
-        pushLog(`${actor.name} 展开『${skill.名称}』，${target.name} 获得 ${shieldAmt} 点魔力护盾！`);
+      const effects = [];
+      for (const tgt of targets) {
+        let popTxt = '', popCls = 'is-heal';
+        if (skill.类型 === '治疗') {
+          const healAmt = Math.round((actor.mag * 0.95 + actor.spirit * 1.4) * mult * lvScale);
+          const before = tgt.hp;
+          tgt.hp = Math.min(tgt.maxHp, tgt.hp + healAmt);
+          const real = tgt.hp - before;
+          popTxt = `+${real}`; popCls = 'is-heal';
+          effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} +${real} HP` });
+        } else if (skill.类型 === '防御') {
+          const shieldAmt = Math.round((actor.mag * 0.7 + actor.def * 1.1) * mult * lvScale);
+          tgt.shield = Math.min(Math.round(tgt.maxHp * 0.55), tgt.shield + shieldAmt);
+          popTxt = `护盾 +${shieldAmt}`; popCls = 'is-mp';
+          effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 护盾 +${shieldAmt}` });
+        } else {
+          tgt.statuses.鼓舞 = 2;
+          popTxt = '鼓舞!'; popCls = 'is-heal';
+          effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 攻势提振` });
+        }
+      }
+      if (isAoe) {
+        pushLog(`${actor.name} 咏唱群体技『${skill.名称}』（${effects.map(x => x.detail).join('，')}）！`);
       } else {
-        target.statuses.鼓舞 = 2;
-        popTxt = '鼓舞!'; popCls = 'is-heal';
-        pushLog(`${actor.name} 咏唱了『${skill.名称}』，${target.name} 攻势提振！`);
+        const one = effects[0];
+        if (skill.类型 === '治疗') pushLog(`${actor.name} 咏唱了『${skill.名称}』，${one.tgt.name} 回复 ${one.popTxt.slice(1)} 点生命！`);
+        else if (skill.类型 === '防御') pushLog(`${actor.name} 展开『${skill.名称}』，${one.tgt.name} 获得 ${one.popTxt.replace('护盾 +', '')} 点魔力护盾！`);
+        else pushLog(`${actor.name} 咏唱了『${skill.名称}』，${one.tgt.name} 攻势提振！`);
       }
       renderAll();
-      triggerAnim(target.id, 'anim-heal');
-      spawnFloatNum(target.id, popTxt, popCls);
-      playVfx({ unitId: target.id, targetSide: target.side, kind: vfxSpec.kind, color: vfxSpec.color });
+      effects.forEach((ef, idx) => {
+        const fire = () => {
+          triggerAnim(ef.tgt.id, 'anim-heal');
+          spawnFloatNum(ef.tgt.id, ef.popTxt, ef.popCls);
+          playVfx({ unitId: ef.tgt.id, targetSide: ef.tgt.side, kind: vfxSpec.kind, color: vfxSpec.color });
+        };
+        if (idx === 0) fire();
+        else setTimeout(fire, idx * 65);
+      });
       finishCurrentTurn();
       return;
     }
 
-    const dodgeChance = Math.max(0.02, Math.min(0.28, target.dodge - actor.crit * 0.25));
-    if (!skill && Math.random() < dodgeChance) {
-      pushLog(`${actor.name} 发动攻击，但被 ${target.name} 灵巧闪避！`);
+    if (isAoe) {
+      const targets = battle.units.filter(u => u.side !== actor.side && u.alive);
+      if (!targets.length) { finishCurrentTurn(); return; }
+      const aoeMult = targets.length > 1 ? 0.85 : 1.0;
+      const isMagic = skill.属性 !== '无' || actor.role === '驭能系' || actor.role === '灵识系';
+      const offStat = isMagic ? actor.mag : actor.atk;
+      const tierMult = (TIER_POWER_MULT[skill.威力档] || 1.2) * aoeMult;
+      const lvScale = 1 + (toInt(skill.等级, 1) - 1) * 0.07;
+      const el = skill.属性 || (isMagic ? actor.element : '无');
+      const affBonus = (el !== '无' && actor.affinities.includes(el)) ? 1.12 : 1.0;
+      const buffMult = (actor.statuses.鼓舞 ? 1.22 : 1.0) * (actor.statuses.虚弱 ? 0.8 : 1.0);
+      const critChance = actor.crit + (/风刃|突刺|迅/.test(skill.名称) ? 0.1 : 0);
+
+      const hits = [];
+      let anyHeavy = false;
+      for (const tgt of targets) {
+        if (tgt.statuses.闪避) {
+          const evadeRoll = Math.min(0.82, 0.55 + (tgt.dodge || 0.05) * 0.6);
+          if (Math.random() < evadeRoll) {
+            const mpGain = Math.min(tgt.maxMp - tgt.mp, 12);
+            tgt.mp += mpGain;
+            tgt.actionGauge = Math.min(ACTION_GAUGE_MAX, (tgt.actionGauge || 0) + 25);
+            hits.push({
+              tgt, dodged: true,
+              dmgRes: { actualLost: 0, popTxt: '完美闪避!', popCls: 'is-miss' },
+              vfxSpec: { kind: 'shield', color: '#7ce8ff' }, isCrit: false,
+              detail: `${tgt.name}(完美闪避)`,
+            });
+            continue;
+          }
+        }
+        const defStat = isMagic ? tgt.mdef : tgt.def;
+        const { mult: elMult, tag: elTag } = getElementMultiplier(el, tgt.element);
+        const rankMult = getLevelPressureMult(actor.level, tgt.level);
+        const isCrit = Math.random() < critChance;
+        const finalDmg = Math.max(4, Math.round(Math.max(8, offStat * 1.45 - defStat * 0.62) * tierMult * chargeMult * lvScale * elMult * affBonus * rankMult * buffMult * (isCrit ? 1.48 : 1) * (0.92 + Math.random() * 0.16)));
+        const dmgRes = applyDamage(tgt, finalDmg, { isSpar, isCrit, isWeak: elTag === 'weak' });
+        const vfxSpec = classifyActionVfx(actor, skill, isMagic, isCrit);
+
+        let extra = '';
+        if (skill.类型 === '控制' && tgt.alive) {
+          if (Math.random() < Math.min(0.65, 0.40 + (actor.spirit - tgt.spirit) * 0.015)) {
+            tgt.statuses.眩晕 = 1;
+            if (tgt.charging) { tgt.charging = null; extra = '·眩晕打断'; }
+            else extra = '·眩晕';
+          } else {
+            tgt.statuses.虚弱 = 2; extra = '·虚弱';
+          }
+        } else if (el === '火' && tgt.alive && Math.random() < 0.30) {
+          tgt.statuses.灼烧 = 2; extra = '·灼烧';
+        } else if (el === '冰' && tgt.alive && Math.random() < 0.32) {
+          tgt.statuses.冰缓 = 2; extra = '·冰缓';
+        }
+        if (isCrit || elTag === 'weak' || isCharged || skill.威力档 === '高' || skill.威力档 === '必杀') anyHeavy = true;
+        const down = !tgt.alive ? (isSpar ? '(退场)' : '(击倒)') : '';
+        hits.push({ tgt, dodged: false, dmgRes, vfxSpec, isCrit, detail: `${tgt.name} -${dmgRes.actualLost}${extra}${down}` });
+      }
+
+      const prefix = isCharged ? '蓄力爆发' : '咏唱群体技';
+      pushLog(`${actor.name} ${prefix}『${skill.名称}』席卷全体：${hits.map(h => h.detail).join('，')}！`);
       renderAll();
       if (actor.side === 'enemy') triggerAnim(actor.id, 'anim-attack');
-      spawnFloatNum(target.id, 'MISS', 'is-miss');
+      hits.forEach((h, idx) => {
+        const fire = () => {
+          if (!h.dodged) triggerAnim(h.tgt.id, 'anim-hit');
+          spawnFloatNum(h.tgt.id, h.dmgRes.popTxt, h.dmgRes.popCls);
+          if (!h.dodged) playVfx({ unitId: h.tgt.id, targetSide: h.tgt.side, kind: h.vfxSpec.kind, color: h.vfxSpec.color, isCrit: h.isCrit });
+        };
+        if (idx === 0) fire();
+        else setTimeout(fire, idx * 60);
+      });
+      triggerStageImpact(targets[0].side === 'ally', anyHeavy || targets.length > 1);
+      finishCurrentTurn();
+      return;
+    }
+
+    const baseDodge = Math.max(0.02, Math.min(0.28, target.dodge - actor.crit * 0.25));
+    const isEvading = Boolean(target.statuses.闪避);
+    const effectiveDodge = isEvading
+      ? Math.min(0.85, (skill ? 0.58 : 0.65) + target.dodge * 0.5)
+      : (skill ? 0 : baseDodge);
+    if (effectiveDodge > 0 && Math.random() < effectiveDodge) {
+      if (isEvading) {
+        const mpGain = Math.min(target.maxMp - target.mp, 12);
+        target.mp += mpGain;
+        target.actionGauge = Math.min(ACTION_GAUGE_MAX, (target.actionGauge || 0) + 25);
+        pushLog(`【完美闪避】${target.name} 侧身避开了 ${actor.name} 的${isCharged ? '蓄力强袭' : (skill ? `『${skill.名称}』` : '攻击')}（回蓝 +${mpGain}、行动条 +25%）！`);
+      } else {
+        pushLog(`${actor.name} 发动攻击，但被 ${target.name} 灵巧闪避！`);
+      }
+      renderAll();
+      if (actor.side === 'enemy') triggerAnim(actor.id, 'anim-attack');
+      spawnFloatNum(target.id, isEvading ? '完美闪避!' : 'MISS', 'is-miss');
       finishCurrentTurn();
       return;
     }
@@ -4240,7 +4513,7 @@
     const buffMult = (actor.statuses.鼓舞 ? 1.22 : 1.0) * (actor.statuses.虚弱 ? 0.8 : 1.0);
     const critChance = actor.crit + (skill && /风刃|突刺|迅/.test(skill.名称) ? 0.1 : 0);
     const isCrit = Math.random() < critChance;
-    const finalDmg = Math.max(4, Math.round(Math.max(8, offStat * 1.45 - defStat * 0.62) * tierMult * lvScale * elMult * affBonus * rankMult * buffMult * (isCrit ? 1.48 : 1) * (0.92 + Math.random() * 0.16)));
+    const finalDmg = Math.max(4, Math.round(Math.max(8, offStat * 1.45 - defStat * 0.62) * tierMult * chargeMult * lvScale * elMult * affBonus * rankMult * buffMult * (isCrit ? 1.48 : 1) * (0.92 + Math.random() * 0.16)));
 
     const dmgRes = applyDamage(target, finalDmg, { isSpar, isCrit, isWeak: elTag === 'weak' });
     const vfxSpec = classifyActionVfx(actor, skill, isMagic, isCrit);
@@ -4249,7 +4522,9 @@
     if (skill) {
       if (skill.类型 === '控制' && target.alive) {
         if (Math.random() < Math.min(0.75, 0.48 + (actor.spirit - target.spirit) * 0.015)) {
-          target.statuses.眩晕 = 1; extra = '，目标陷入眩晕';
+          target.statuses.眩晕 = 1;
+          if (target.charging) { target.charging = null; extra = '，目标陷入眩晕并打断蓄力'; }
+          else extra = '，目标陷入眩晕';
         } else {
           target.statuses.虚弱 = 2; extra = '，目标陷入虚弱';
         }
@@ -4261,7 +4536,7 @@
     }
 
     const eff = elTag === 'weak' ? '（弱点克制）' : (elTag === 'resist' ? '（属性受阻）' : '');
-    const move = skill ? `咏唱了『${skill.名称}』` : '发动攻击';
+    const move = isCharged ? `蓄力爆发『${skill.名称}』` : (skill ? `咏唱了『${skill.名称}』` : '发动攻击');
     const down = !target.alive ? (isSpar ? `，${target.name} 点到为止退场` : `，击倒了 ${target.name}`) : '';
     pushLog(`${actor.name} 对 ${target.name} ${move}${eff}，造成 ${dmgRes.actualLost} 点伤害${extra}${down}！`);
 
@@ -4295,6 +4570,7 @@
 
   function executeGuard(actor) {
     actor.statuses.防御 = 1;
+    delete actor.statuses.闪避;
     const gain = Math.min(actor.maxMp - actor.mp, Math.max(10, Math.round(actor.maxMp * 0.14 + actor.spirit * 0.4)));
     actor.mp += gain;
     if (actor.statuses.虚弱) delete actor.statuses.虚弱;
@@ -4303,6 +4579,17 @@
     triggerAnim(actor.id, 'anim-heal');
     spawnFloatNum(actor.id, `+${gain} MP`, 'is-mp');
     playVfx({ unitId: actor.id, targetSide: actor.side, kind: 'shield', color: '#7cc4ff' });
+    finishCurrentTurn();
+  }
+
+  function executeEvade(actor) {
+    actor.statuses.闪避 = 1;
+    delete actor.statuses.防御;
+    pushLog(`${actor.name} 压低身形进入闪避姿态（大幅提升闪避率，成功躲避可回蓝并加速行动条）！`);
+    renderAll();
+    triggerAnim(actor.id, 'anim-heal');
+    spawnFloatNum(actor.id, '闪避姿态', 'is-mp');
+    playVfx({ unitId: actor.id, targetSide: actor.side, kind: 'wind', color: '#7ce8ff' });
     finishCurrentTurn();
   }
 
@@ -4360,13 +4647,40 @@
     const friends = battle.units.filter(u => u.side === actor.side && u.alive);
     const foes = battle.units.filter(u => u.side !== actor.side && u.alive);
     if (!foes.length) { checkBattleEnd(); return; }
+
+    // 若上一次行动已进入强敌蓄力预警，本动立即释放蓄力强袭（1.45×）
+    if (actor.charging) {
+      const ch = actor.charging;
+      actor.charging = null;
+      const lockedTarget = foes.find(f => f.id === ch.targetId) || foes[Math.floor(Math.random() * foes.length)];
+      executeAttackOrSkill(actor, lockedTarget, ch.skill, { isCharged: true });
+      return;
+    }
+
     const healSk = actor.skills.find(s => s.类型 === '治疗' && actor.mp >= s.消耗魔力);
     const injured = [...friends].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
     if (healSk && injured && injured.hp / injured.maxHp < 0.62) { executeAttackOrSkill(actor, injured, healSk); return; }
     const guardSk = actor.skills.find(s => (s.类型 === '防御' || s.类型 === '增益') && actor.mp >= s.消耗魔力);
     if (guardSk && Math.random() < 0.28) { executeAttackOrSkill(actor, injured || actor, guardSk); return; }
     if (actor.mp < actor.maxMp * 0.2 && Math.random() < 0.35) { executeGuard(actor); return; }
+
     const offSks = actor.skills.filter(s => (s.类型 === '攻击' || s.类型 === '控制') && actor.mp >= s.消耗魔力);
+
+    // 强敌（头目/精英）蓄力预警机制：提前 1 动亮出危险警标，给玩家留出闪避、防御或控制打断窗口
+    const chargeProb = actor.tier === '头目' ? 0.36 : (actor.tier === '精英' ? 0.22 : 0);
+    if (actor.side === 'enemy' && chargeProb > 0 && offSks.length && Math.random() < chargeProb) {
+      const burstSk = offSks.find(s => isAoeSkill(s)) || offSks.find(s => s.威力档 === '高' || s.威力档 === '必杀') || offSks[0];
+      const lockTarget = foes[Math.floor(Math.random() * foes.length)];
+      actor.charging = { skill: burstSk, targetId: lockTarget.id, isAoe: isAoeSkill(burstSk) };
+      pushLog(`【危险预警】${actor.name} 正在蓄力『${burstSk.名称}』（${actor.charging.isAoe ? '全体强袭' : `锁定 ${lockTarget.name}`}），下一动即将爆发！建议闪避、防御或控制打断！`);
+      renderAll();
+      triggerAnim(actor.id, 'anim-attack');
+      spawnFloatNum(actor.id, '⚡ 蓄力中!', 'is-weak');
+      playVfx({ unitId: actor.id, targetSide: actor.side, kind: 'dark', color: '#ff5c5c' });
+      finishCurrentTurn();
+      return;
+    }
+
     const chosen = offSks.length && Math.random() < 0.65 ? offSks[Math.floor(Math.random() * offSks.length)] : null;
     let target = foes[Math.floor(Math.random() * foes.length)];
     if (chosen) { const wk = foes.find(f => getElementMultiplier(chosen.属性, f.element).tag === 'weak'); if (wk) target = wk; }
@@ -4493,7 +4807,14 @@
         ? '- 【MVU 精准分权声明】上述玩家剩余血蓝、经验升级、已用消耗品与技能熟练度已由战斗前端写入当前状态，本轮 \x3cUpdateVariable> 严禁重复扣除或重复叠加；请仅按剧情补写新增战利品、资产、持续性状态效果、NPC 伤势/好感及一次性杂兵删档。'
         : '- 【MVU 兜底声明】本次前端未直接写入 MVU，请本轮 \x3cUpdateVariable> 按上述残值一次性同步玩家血蓝、经验等级、已用消耗品、技能熟练度与战利品/伤势变化。',
       '',
-      '请承接以上战斗结果，继续描写战后收尾与剧情推进。',
+      '请承接以上战斗结果，先完成战后收尾与剧情描写，并在战斗描写结束后、\x3cUpdateVariable> 之前固定输出如下战利品结算块（按本次实际收获填写，未获得项写无）：',
+      '\x3cBattleLoot>',
+      `战果：${outcomeLabel}`,
+      `经验：${expSummaryText}`,
+      '资产：……',
+      '物品：……',
+      '其他：……',
+      '\x3c/BattleLoot>',
     ].filter(Boolean).join('\n');
 
     return { outcomeLabel, player, usedItems, skillChanges, defeated, remaining, nextStatData, buildReportText };
@@ -4614,7 +4935,7 @@
       const sk = actor.skills[battle.selectedSkillIdx];
       if (!sk) return null;
       const sup = ['治疗', '防御', '增益'].includes(sk.类型);
-      return { side: sup ? 'ally' : 'enemy', element: sk.属性, kind: sup ? 'support' : 'damage' };
+      return { side: sup ? 'ally' : 'enemy', element: sk.属性, kind: sup ? 'support' : 'damage', isAoe: isAoeSkill(sk) };
     }
     if (battle.selectedCmd === 'item' && battle.selectedItemIdx >= 0) {
       const p = battle.units.find(u => u.isPlayer);
@@ -4643,6 +4964,7 @@
     container.textContent = '';
     if (unit.shield > 0) container.appendChild(makeStatusIcon('盾', 'is-shield', unit.shield));
     if (unit.statuses.防御) container.appendChild(makeStatusIcon('防', 'is-buff', ''));
+    if (unit.statuses.闪避) container.appendChild(makeStatusIcon('闪', 'is-shield', ''));
     if (unit.statuses.鼓舞) container.appendChild(makeStatusIcon('攻', 'is-buff', unit.statuses.鼓舞));
     if (unit.statuses.灼烧) container.appendChild(makeStatusIcon('燃', 'is-debuff', unit.statuses.灼烧));
     if (unit.statuses.冰缓) container.appendChild(makeStatusIcon('缓', 'is-warn', unit.statuses.冰缓));
@@ -4672,6 +4994,13 @@
       if (enemies.length >= 3 && idx !== 1) wrap.classList.add('is-back');
       if (!enemy.alive) wrap.classList.add('is-down');
       if (enemy.id === actorId && !battle.finished) wrap.classList.add('is-acting');
+      if (enemy.charging && enemy.alive && !battle.finished) {
+        wrap.classList.add('is-charging');
+        const chBadge = document.createElement('div');
+        chBadge.className = 'rm-charge-badge';
+        chBadge.textContent = `⚡ 蓄力：${enemy.charging.skill.名称}`;
+        wrap.appendChild(chBadge);
+      }
       wrap.dataset.unitId = enemy.id;
 
       const targetable = Boolean(targetReq && enemy.alive && targetReq.side === 'enemy');
@@ -4690,7 +5019,11 @@
         const { tag } = getElementMultiplier(targetReq.element, enemy.element);
         const tg = document.createElement('span');
         tg.className = 'rm-target-tag' + (tag === 'weak' ? ' is-weak' : (tag === 'resist' ? ' is-resist' : ''));
-        tg.textContent = tag === 'weak' ? '弱点 ×1.35' : (tag === 'resist' ? '抵抗 ×0.8' : '点此锁定');
+        if (targetReq.isAoe) {
+          tg.textContent = tag === 'weak' ? '群体·弱点 ×1.35' : (tag === 'resist' ? '群体·抵抗 ×0.8' : '群体锁定');
+        } else {
+          tg.textContent = tag === 'weak' ? '弱点 ×1.35' : (tag === 'resist' ? '抵抗 ×0.8' : '点此锁定');
+        }
         const arr = document.createElement('span');
         arr.className = 'rm-target-arrow';
         arr.textContent = '▼';
@@ -4788,12 +5121,13 @@
       mpG.className = 'rm-gauge';
       mpG.innerHTML = `<div class="rm-gauge-top"><span class="rm-gauge-lbl is-mp">MP</span><span class="rm-gauge-num">${ally.mp} / ${ally.maxMp}</span></div><div class="rm-gauge-bar"><div class="rm-gauge-fill is-mp" style="width:${mpPct}%"></div></div>`;
 
-      // 5. 行动条（当前回合顺位就绪度，复刻参考图右侧绿条）
-      const qIdx = battle.queue.indexOf(ally.id);
-      const apPct = !ally.alive ? 0 : (qIdx === 0 ? 100 : (qIdx > 0 ? Math.max(20, Math.round(((totalAlive - qIdx) / totalAlive) * 92)) : 18));
+      // 5. 实时速度行动条（CTB 行动值 0~100%，速度翻倍则行动频率翻倍）
+      const apPct = !ally.alive
+        ? 0
+        : (ally.id === actorId ? 100 : Math.max(0, Math.min(99, Math.round(ally.actionGauge || 0))));
       const apG = document.createElement('div');
       apG.className = 'rm-gauge rm-col-ap';
-      apG.innerHTML = `<div class="rm-gauge-top"><span class="rm-gauge-lbl is-ap">速</span><span class="rm-gauge-num">${apPct}%</span></div><div class="rm-gauge-bar"><div class="rm-gauge-fill is-ap" style="width:${apPct}%"></div></div>`;
+      apG.innerHTML = `<div class="rm-gauge-top"><span class="rm-gauge-lbl is-ap">速${getEffectiveSpeed(ally)}</span><span class="rm-gauge-num">${apPct}%</span></div><div class="rm-gauge-bar"><div class="rm-gauge-fill is-ap" style="width:${apPct}%"></div></div>`;
 
       row.append(face, stBox, hpG, mpG, apG);
       dom.partyRows.appendChild(row);
@@ -4846,16 +5180,22 @@
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'rm-sub-item'; btn.disabled = !ok;
         const top = document.createElement('div'); top.className = 'rm-sub-item-top';
-        const nm = document.createElement('span'); nm.textContent = `${sk.名称} · Lv.${sk.等级}`;
+        const isAoe = isAoeSkill(sk);
+        const nm = document.createElement('span'); nm.textContent = `${sk.名称} · Lv.${sk.等级}${isAoe ? ' [群体]' : ''}`;
         const cost = document.createElement('span'); cost.className = 'rm-sub-cost' + (ok ? '' : ' is-short');
         cost.textContent = ok ? `${sk.消耗魔力} MP` : `缺蓝 (${sk.消耗魔力})`;
         top.append(nm, cost);
         const desc = document.createElement('div'); desc.className = 'rm-sub-desc';
-        desc.textContent = `${sk.类型}·${sk.属性}·${sk.威力档}档 ｜ ${sk.效果简述 || '魔导招式'}`;
+        desc.textContent = `${isAoe ? '群体' : '单体'}·${sk.类型}·${sk.属性}·${sk.威力档}档 ｜ ${sk.效果简述 || '魔导招式'}`;
         btn.append(top, desc);
         btn.addEventListener('click', () => {
           battle.selectedSkillIdx = idx;
-          pushLog(`已选择『${sk.名称}』，请点击${['治疗', '防御', '增益'].includes(sk.类型) ? '下方我方成员' : '上方敌方立绘'}释放！`);
+          const isSup = ['治疗', '防御', '增益'].includes(sk.类型);
+          pushLog(
+            isAoe
+              ? `已选择群体技『${sk.名称}』，请点击任意${isSup ? '我方成员' : '敌方立绘'}对全体释放！`
+              : `已选择『${sk.名称}』，请点击${isSup ? '下方我方成员' : '上方敌方立绘'}释放！`,
+          );
           renderAll();
         });
         dom.subGrid.appendChild(btn);
@@ -4888,7 +5228,27 @@
     }
   }
 
+  function renderTurnOrder() {
+    if (!dom.turnOrderBar) return;
+    dom.turnOrderBar.textContent = '';
+    if (!battle || battle.finished) return;
+    const order = predictTurnOrder(6);
+    order.forEach((slot, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'rm-turn-sep';
+        sep.textContent = '›';
+        dom.turnOrderBar.appendChild(sep);
+      }
+      const chip = document.createElement('span');
+      chip.className = `rm-turn-chip ${slot.side === 'ally' ? 'is-ally' : 'is-enemy'}${slot.isNow ? ' is-now' : ''}`;
+      chip.textContent = slot.isNow ? `▶ ${slot.name}` : slot.name;
+      dom.turnOrderBar.appendChild(chip);
+    });
+  }
+
   function renderAll() {
+    renderTurnOrder();
     renderEnemies();
     renderParty();
     renderCommands();
@@ -4925,6 +5285,7 @@
     if (!actor || !isUnitPlayerControlled(actor)) return;
     const cmd = btn.dataset.cmd;
     if (cmd === 'guard') { battle.selectedCmd = null; executeGuard(actor); return; }
+    if (cmd === 'evade') { battle.selectedCmd = null; executeEvade(actor); return; }
     if (cmd === 'retreat') { battle.selectedCmd = null; executeRetreat(actor); return; }
     battle.selectedCmd = battle.selectedCmd === cmd ? null : cmd;
     battle.selectedSkillIdx = -1;

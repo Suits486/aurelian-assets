@@ -3,7 +3,7 @@
 当前版本：`v0.9.7-preview` ｜ 仓库：`Suits486/aurelian-assets` ｜ 引用：`@main`
 
 ## 目录说明
-- `assets/ui/`：74 份透明 UI、4K 世界地图、12 枚建筑图章、开场魔法书/手稿、酒馆状态栏与魔力炉、异闻录古书/魔物立绘、魔导留声匣与总控台 WebP 素材
+- `assets/ui/`：79 份透明 UI、4K 世界地图、12 枚建筑图章、5 份实绘战斗背景、开场魔法书/手稿、酒馆状态栏与魔力炉、异闻录古书/魔物立绘、魔导留声匣与总控台 WebP 素材
 - `runtime/statusbar.html`：个人/经营双板块状态栏（经 jsDelivr 加载）
 - `runtime/opening.html`：自定义开局手稿面板（第一～三幕）
 - `runtime/battle.html`：正文可互动 RPG 回合制战斗战屏

@@ -2051,6 +2051,101 @@
     gap: 7px;
   }
 
+  .aur-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .aur-st-shell.is-narrow .aur-mini-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .aur-st-shell.is-mobile .aur-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aur-mini-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .aur-mini-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aur-paper-ink-soft);
+    line-height: 1.2;
+  }
+
+  .aur-mini-field .aur-input,
+  .aur-mini-field .aur-select {
+    width: 100%;
+    padding: 5px 7px;
+    font-size: 12.5px;
+  }
+
+  .aur-equip-card {
+    padding: 10px 11px;
+    border-radius: 4px;
+    background: rgba(255, 251, 240, 0.62);
+    border: 1px solid rgba(112, 74, 36, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .aur-equip-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .aur-equip-card-title {
+    font-family: var(--aur-open-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-bonus-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .aur-st-shell.is-mobile .aur-bonus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aur-bonus-cell {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    background: rgba(244, 232, 204, 0.56);
+    border: 1px solid rgba(112, 74, 36, 0.2);
+  }
+
+  .aur-bonus-cell-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aur-paper-ink-soft);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .aur-bonus-cell .aur-input {
+    width: 100%;
+    min-width: 0;
+    padding: 3px 5px;
+    font-size: 12px;
+    text-align: center;
+  }
+
   /* 通用复古墨水链接按钮 */
   .aur-ink-link {
     background: transparent;
@@ -2182,6 +2277,10 @@
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(84, 20, 22, 0.18), inset 0 1px 0 rgba(255, 248, 232, 0.5);
     transition: transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .aur-wax-cta[hidden] {
+    display: none;
   }
 
   .aur-wax-cta:hover,
@@ -2756,6 +2855,9 @@
     width: 1600px;
     height: 900px;
     transform-origin: 0 0;
+  }
+
+  .aur-origin-map-wrap.is-perf-map .aur-origin-map-stage {
     will-change: transform;
   }
 
@@ -2787,8 +2889,6 @@
     position: absolute;
     top: 0;
     left: 0;
-    transform: translate3d(0, 0, 0) translate(-50%, -50%);
-    will-change: transform;
     pointer-events: auto;
     border: 0;
     background: transparent;
@@ -2798,7 +2898,12 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    transition: opacity 0.18s ease;
+    transition: opacity 0.16s ease;
+  }
+
+  .aur-origin-map-wrap.is-perf-map .aur-omap-pin {
+    transform: translate3d(0, 0, 0) translate(-50%, -50%);
+    will-change: transform;
   }
 
   .aur-omap-pin:hover,
@@ -2809,7 +2914,7 @@
 
   .aur-omap-pin:hover .aur-omap-icon,
   .aur-omap-pin:focus-visible .aur-omap-icon {
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
 
   .aur-omap-pin[data-hidden="true"] {
@@ -2831,41 +2936,60 @@
   }
 
   .aur-omap-icon {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.82));
   }
 
   .aur-omap-pin.is-loc .aur-omap-icon {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .aur-origin-map-wrap.is-perf-map .aur-omap-icon {
+    width: 28px;
+    height: 28px;
+    filter: none;
+  }
+
+  .aur-origin-map-wrap.is-perf-map .aur-omap-pin.is-loc .aur-omap-icon {
+    width: 22px;
+    height: 22px;
   }
 
   .aur-omap-pin[data-selected="true"] .aur-omap-icon {
-    filter: drop-shadow(0 0 6px rgba(255, 224, 128, 0.95)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
+    filter: drop-shadow(0 0 6px rgba(255, 224, 128, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
   }
 
   .aur-omap-label {
-    padding: 1px 6px;
+    padding: 2px 7px;
     border-radius: 3px;
-    background: rgba(24, 15, 8, 0.88);
-    border: 1px solid rgba(212, 174, 108, 0.56);
-    color: #f7e9cc;
-    font-family: var(--aur-open-serif);
-    font-size: 11px;
+    background: rgba(20, 12, 6, 0.92);
+    border: 1px solid rgba(220, 182, 114, 0.68);
+    color: #fff3da;
+    font-family: var(--aur-open-ui);
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.3;
+    letter-spacing: 0.02em;
     white-space: nowrap;
-    text-shadow: 0 1px 2px #000;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.56);
+    text-shadow: 0 1px 1px #000;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+    -webkit-font-smoothing: auto;
   }
 
   .aur-omap-pin.is-loc .aur-omap-label {
+    font-size: 11.5px;
+    padding: 1px 6px;
+    background: rgba(24, 15, 8, 0.92);
+  }
+
+  .aur-origin-map-wrap.is-perf-map .aur-omap-label {
     font-size: 10.5px;
     padding: 1px 5px;
-    background: rgba(30, 19, 11, 0.9);
+    box-shadow: none;
   }
 
   .aur-omap-pin[data-selected="true"] .aur-omap-label {
@@ -3177,7 +3301,7 @@
         <div class="aur-desk-topbar">
           <div class="aur-mode-tabs" role="tablist" aria-label="开局方式">
             <button type="button" class="aur-mode-tab" role="tab" data-mode="lantern" aria-selected="true">
-              <span class="aur-mode-tab-title">人生走马灯 <span class="aur-mode-badge">默认</span></span>
+              <span class="aur-mode-tab-title">过往回忆 <span class="aur-mode-badge">默认</span></span>
               <span class="aur-mode-tab-desc">写下启程前经历，由 AI 首轮推演面板</span>
             </button>
             <button type="button" class="aur-mode-tab" role="tab" data-mode="newborn" aria-selected="false">
@@ -4438,10 +4562,13 @@
 
   const RACES = ['人类', '精灵', '矮人', '兽人', '海裔', '混居亚人'];
   const BRANCHES = ['体魔系', '炼构系', '生机系', '驭能系', '灵识系'];
-  const ELEMENTS = ['火', '水', '风', '土', '冰', '雷', '木', '光', '暗'];
+  const ELEMENTS = ['火', '水', '风', '土', '冰', '雷', '木', '光', '暗', '无'];
   const SIX_KEYS = ['体魄', '魔源', '精神', '敏捷', '技艺', '魅力'];
+  const EQUIP_GRADES = ['普通', '精良', '稀有', '史诗', '传说'];
+  const EQUIP_BONUS_KEYS = ['体魄', '魔源', '精神', '敏捷', '技艺', '魅力', '生命上限', '魔力上限'];
   const SKILL_TYPES = ['攻击', '防御', '治疗', '增益', '控制'];
   const SKILL_TIERS = ['低', '中', '高', '必杀'];
+  const SKILL_SCOPES = ['单体', '群体'];
   const TALENT_LEVELS = ['Lv.0', 'Lv.1', 'Lv.2', 'Lv.3'];
   const TIME_SLOTS = ['清晨', '上午', '正午', '午后', '黄昏', '夜晚', '深夜'];
 
@@ -4836,19 +4963,42 @@
       elements: ['风'],
       stats: { 体魄: 13, 魔源: 9, 精神: 10, 敏捷: 11, 技艺: 9, 魅力: 10 },
       talents: [
-        { name: '剑术体魔', level: 'Lv.1' },
-        { name: '骑乘行军', level: 'Lv.1' },
-        { name: '危机直觉', level: 'Lv.0' },
+        { name: '剑术体魔', level: 'Lv.1', effect: '' },
+        { name: '骑乘行军', level: 'Lv.1', effect: '' },
+        { name: '危机直觉', level: 'Lv.0', effect: '' },
       ],
       skills: [
         { 名称: '风行斩击', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '攻击', 属性: '风', 威力档: '低', 效果简述: '以体魔裹挟轻风挥出迅疾斜斩' },
         { 名称: '盾姿格挡', 等级: 1, 熟练度: 0, 消耗魔力: 10, 类型: '防御', 属性: '无', 威力档: '低', 效果简述: '稳住下盘并以魔力加固招架' },
       ],
-      weaponName: '制式练习长剑',
-      weaponDesc: '王国边境铁匠铺打造的平衡钢剑',
-      armorName: '轻铆钉皮甲',
-      armorDesc: '便于长途跋涉的制式轻甲',
+      weapon: { 名称: '制式练习长剑', 品阶: '普通', 描述: '王国边境铁匠铺打造的平衡钢剑', 加成: { 体魄: 1 } },
+      armor: { 名称: '轻铆钉皮甲', 品阶: '普通', 描述: '便于长途跋涉的制式轻甲', 加成: { 生命上限: 10 } },
+      accessories: [],
       currency: { 魔晶: 0, 金币: 2, 银币: 4, 铜币: 0 },
+    };
+  }
+
+  function normalizeDraftEquip(raw, fallbackName = '', fallbackDesc = '') {
+    if (raw && typeof raw === 'object') {
+      const bonus = {};
+      if (raw.加成 && typeof raw.加成 === 'object') {
+        for (const k of EQUIP_BONUS_KEYS) {
+          const v = Number(raw.加成[k]);
+          if (Number.isFinite(v) && Math.trunc(v) !== 0) bonus[k] = Math.trunc(v);
+        }
+      }
+      return {
+        名称: typeof raw.名称 === 'string' ? raw.名称 : '',
+        品阶: EQUIP_GRADES.includes(raw.品阶) ? raw.品阶 : '普通',
+        描述: typeof raw.描述 === 'string' ? raw.描述 : '',
+        加成: bonus,
+      };
+    }
+    return {
+      名称: typeof fallbackName === 'string' ? fallbackName : '',
+      品阶: '普通',
+      描述: typeof fallbackDesc === 'string' ? fallbackDesc : '',
+      加成: {},
     };
   }
 
@@ -4859,6 +5009,22 @@
         const parsed = JSON.parse(rawV2);
         if (parsed && typeof parsed === 'object') {
           const base = createDefaultDraft();
+          const weapon = parsed.weapon !== undefined
+            ? normalizeDraftEquip(parsed.weapon)
+            : (parsed.weaponName !== undefined ? normalizeDraftEquip(null, parsed.weaponName, parsed.weaponDesc) : base.weapon);
+          const armor = parsed.armor !== undefined
+            ? normalizeDraftEquip(parsed.armor)
+            : (parsed.armorName !== undefined ? normalizeDraftEquip(null, parsed.armorName, parsed.armorDesc) : base.armor);
+          const accessories = Array.isArray(parsed.accessories)
+            ? parsed.accessories.slice(0, 4).map(item => normalizeDraftEquip(item))
+            : [];
+          const talents = Array.isArray(parsed.talents)
+            ? parsed.talents.slice(0, 6).map(t => ({
+                name: typeof t?.name === 'string' ? t.name : '',
+                level: TALENT_LEVELS.includes(t?.level) ? t.level : 'Lv.0',
+                effect: typeof t?.effect === 'string' ? t.effect : '',
+              }))
+            : base.talents;
           return {
             ...base,
             ...parsed,
@@ -4867,8 +5033,11 @@
             memories: Array.isArray(parsed.memories) && parsed.memories.length > 0
               ? parsed.memories.slice(0, 4)
               : base.memories,
-            talents: Array.isArray(parsed.talents) ? parsed.talents.slice(0, 6) : base.talents,
+            talents,
             skills: Array.isArray(parsed.skills) ? parsed.skills.slice(0, 10) : base.skills,
+            weapon,
+            armor,
+            accessories,
             elements: Array.isArray(parsed.elements) && parsed.elements.length > 0 ? parsed.elements : base.elements,
           };
         }
@@ -4930,7 +5099,7 @@
     return [
       { id: 'identity', label: '旅人印记' },
       { id: 'family', label: '出身家庭' },
-      { id: 'lantern', label: '记忆走马灯' },
+      { id: 'lantern', label: '过往回忆' },
       { id: 'finish', label: '落笔启程' },
     ];
   }
@@ -5007,6 +5176,56 @@
       hpMax: Math.max(1, 60 + phy * 10 + bonusHp),
       mpMax: Math.max(0, 50 + mana * 10 + bonusMp),
     };
+  }
+
+  function cleanEquipForCommit(raw, fallbackDesc) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = String(raw.名称 || '').trim();
+    if (!name) return null;
+    const bonus = {};
+    if (raw.加成 && typeof raw.加成 === 'object') {
+      for (const k of EQUIP_BONUS_KEYS) {
+        const v = Number(raw.加成[k]);
+        if (Number.isFinite(v) && Math.trunc(v) !== 0) {
+          bonus[k] = Math.trunc(v);
+        }
+      }
+    }
+    return {
+      名称: name,
+      品阶: EQUIP_GRADES.includes(raw.品阶) ? raw.品阶 : '普通',
+      描述: String(raw.描述 || '').trim() || fallbackDesc,
+      加成: bonus,
+    };
+  }
+
+  function computeEffectivePreview(d) {
+    const effective = {};
+    for (const k of SIX_KEYS) {
+      effective[k] = Math.max(0, toInt(d?.stats?.[k], 10));
+    }
+    let hpBonus = 0;
+    let mpBonus = 0;
+    const items = [];
+    if (d?.weapon?.名称?.trim()) items.push(d.weapon);
+    if (d?.armor?.名称?.trim()) items.push(d.armor);
+    if (Array.isArray(d?.accessories)) {
+      for (const acc of d.accessories.slice(0, 4)) {
+        if (acc?.名称?.trim()) items.push(acc);
+      }
+    }
+    for (const item of items) {
+      const b = item.加成 || {};
+      for (const k of SIX_KEYS) {
+        if (b[k] !== undefined && b[k] !== '') {
+          effective[k] = Math.max(0, effective[k] + toInt(b[k], 0));
+        }
+      }
+      if (b.生命上限 !== undefined && b.生命上限 !== '') hpBonus += toInt(b.生命上限, 0);
+      if (b.魔力上限 !== undefined && b.魔力上限 !== '') mpBonus += toInt(b.魔力上限, 0);
+    }
+    const { hpMax, mpMax } = computeHpMp(effective, hpBonus, mpBonus);
+    return { effective, hpMax, mpMax };
   }
 
   function getSelectedFamily(d) {
@@ -5110,20 +5329,20 @@
       };
 
       const msgParts = [
-        `【自定义开局 · 人生走马灯】`,
+        `【自定义开局 · 过往回忆】`,
         `姓名：${name}｜性别：${gender}｜种族：${race}｜开局年龄：${clampInt(d.age, 10, 80, 18)}岁`,
         `起始位置：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
         `外观与穿着：${statData.玩家.外观.外貌简述}；身着${statData.玩家.外观.当前穿着}。`,
         `出身家庭：${famTxt}`,
-        `人生走马灯经历：\n${memLines.join('\n')}`,
+        `过往回忆经历：\n${memLines.join('\n')}`,
       ];
       if (wish) msgParts.push(`开局情境愿望：${wish}`);
       msgParts.push(
-        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与人生走马灯经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项)、初始技能(1~3个)、起手装备与合理盘缠（生命/魔力上限由脚本自动派生，勿手写上限）。`
+        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与过往回忆经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项)、初始技能(1~3个)、起手装备与合理资金（生命/魔力上限由脚本自动派生，勿手写上限）。`
       );
 
       return {
-        modeLabel: '人生走马灯（AI 首轮推演面板）',
+        modeLabel: '过往回忆（AI 首轮推演面板）',
         statData,
         openingUserMessage: msgParts.join('\n\n'),
       };
@@ -5209,17 +5428,21 @@
     for (const k of SIX_KEYS) {
       stats[k] = Math.max(0, toInt(d.stats?.[k], 10));
     }
-    const weapon = d.weaponName.trim()
-      ? { 名称: d.weaponName.trim(), 品阶: '普通', 描述: d.weaponDesc.trim() || '随身携带的起手武器', 加成: {} }
-      : null;
-    const armor = d.armorName.trim()
-      ? { 名称: d.armorName.trim(), 品阶: '普通', 描述: d.armorDesc.trim() || '随身穿着的起手防具', 加成: {} }
-      : null;
-    const { hpMax, mpMax } = computeHpMp(stats);
+    const weapon = cleanEquipForCommit(d.weapon, '随身携带的起手武器');
+    const armor = cleanEquipForCommit(d.armor, '随身穿着的起手防具');
+    const accessories = Array.isArray(d.accessories)
+      ? d.accessories.slice(0, 4).map(a => cleanEquipForCommit(a, '随身佩戴的饰品')).filter(Boolean)
+      : [];
+    const { hpMax, mpMax } = computeEffectivePreview({ stats, weapon, armor, accessories });
     const talentsObj = {};
+    const customTalentNotes = [];
     d.talents.slice(0, 6).forEach(t => {
       const k = String(t.name || '').trim();
-      if (k) talentsObj[k] = TALENT_LEVELS.includes(t.level) ? t.level : 'Lv.0';
+      if (!k) return;
+      const lv = TALENT_LEVELS.includes(t.level) ? t.level : 'Lv.0';
+      const eff = String(t.effect || '').trim();
+      talentsObj[k] = eff ? { 等级: lv, 效果: eff } : lv;
+      if (eff) customTalentNotes.push(`${k}（${lv}）：${eff}`);
     });
     const skillsArr = d.skills
       .slice(0, 10)
@@ -5232,6 +5455,7 @@
         类型: SKILL_TYPES.includes(s.类型) ? s.类型 : '攻击',
         属性: String(s.属性 || '无').trim() || '无',
         威力档: SKILL_TIERS.includes(s.威力档) ? s.威力档 : '低',
+        范围: SKILL_SCOPES.includes(s.范围) ? s.范围 : '单体',
         效果简述: String(s.效果简述 || '').trim(),
       }));
     const currency = normalizeCurrency(d.currency);
@@ -5275,7 +5499,7 @@
         },
         天赋: talentsObj,
         技能: skillsArr,
-        装备栏: { 武器: weapon, 防具: armor, 饰品: [] },
+        装备栏: { 武器: weapon, 防具: armor, 饰品: accessories },
         资产: currency,
         背包物品: [],
         当前委托: [],
@@ -5292,8 +5516,21 @@
       `起始位置：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
       `外观与穿着：${statData.玩家.外观.外貌简述}；身着${statData.玩家.外观.当前穿着}。`,
     ];
-    if (wish) msgParts.push(`开局情境愿望：${wish}`);
-    msgParts.push(`请以此身份与起始位置直接展开第一幕剧情（初始角色面板已写入第 0 层变量，无需重复修改已定基础数值）。`);
+    if (customTalentNotes.length) {
+      msgParts.push(`自定义天赋效果：\n- ${customTalentNotes.join('\n- ')}`);
+    }
+    const equipNotes = [weapon, armor, ...accessories]
+      .filter(Boolean)
+      .map(eq => {
+        const bText = Object.entries(eq.加成 || {}).map(([k, v]) => `${k}${v > 0 ? `+${v}` : v}`).join(' ');
+        return `${eq.名称}（${eq.品阶}${bText ? ` · ${bText}` : ''}）：${eq.描述}`;
+      });
+    if (equipNotes.length) {
+      msgParts.push(`起手装备：\n- ${equipNotes.join('\n- ')}`);
+    }
+    if (wish) msgParts.push(`开局情境：${wish}`);
+    msgParts.push(`**初始角色面板已写入第 0 层变量，无需重复修改已定基础数值**。`);
+    msgParts.push(`根据以上信息生成开场。`);
 
     return {
       modeLabel: '既定出身（面板已直写）',
@@ -5319,7 +5556,7 @@
       const hasAny = d.memories.some(m => String(m.text || '').trim().length > 0);
       if (!hasAny) {
         return {
-          message: '人生走马灯至少需要填写一段过往经历（也可点快捷事件签或随机来一段）。',
+          message: '过往回忆至少需要填写一段过往经历（也可点快捷事件签或随机来一段）。',
           pageId: 'lantern',
         };
       }
@@ -5364,15 +5601,20 @@
     d.look = p.look;
     d.wear = p.wear;
     d.tier = p.tier;
+    d.level = p.level ?? (p.id === 'scout' ? 16 : p.id === 'merchant' ? 6 : p.id === 'apprentice' ? 5 : p.id === 'healer' ? 4 : 1);
+    d.levelCap = p.levelCap ?? Math.max(35, d.level + 24);
     d.branch = p.branch;
     d.elements = [...p.elements];
     d.stats = { ...p.stats };
-    d.talents = Object.entries(p.talents).map(([name, level]) => ({ name, level }));
+    d.talents = Object.entries(p.talents).map(([name, val]) =>
+      (val && typeof val === 'object')
+        ? { name, level: val.等级 || 'Lv.0', effect: val.效果 || '' }
+        : { name, level: val, effect: '' }
+    );
     d.skills = p.skills.map(s => ({ ...s }));
-    d.weaponName = p.weapon ? p.weapon.名称 : '';
-    d.weaponDesc = p.weapon ? p.weapon.描述 : '';
-    d.armorName = p.armor ? p.armor.名称 : '';
-    d.armorDesc = p.armor ? p.armor.描述 : '';
+    d.weapon = normalizeDraftEquip(p.weapon);
+    d.armor = normalizeDraftEquip(p.armor);
+    d.accessories = Array.isArray(p.accessories) ? p.accessories.slice(0, 4).map(a => normalizeDraftEquip(a)) : [];
     d.currency = { ...p.currency };
     saveDraft(d);
     renderFolio();
@@ -5718,16 +5960,54 @@
       }
     }
 
+    function isMobilePerfMode() {
+      if (shellEl.classList.contains('is-mobile')) return true;
+      const vw = viewport.clientWidth || window.innerWidth || 680;
+      if (vw <= 540 || window.innerWidth <= 560) return true;
+      const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+      return coarse && vw < 720;
+    }
+
+    function placePin(pin, sx, sy, perfMode) {
+      if (perfMode) {
+        pin.style.left = '0px';
+        pin.style.top = '0px';
+        pin.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+      } else {
+        const w = pin.offsetWidth || 0;
+        const h = pin.offsetHeight || 0;
+        pin.style.transform = 'none';
+        pin.style.left = `${sx - Math.round(w / 2)}px`;
+        pin.style.top = `${sy - Math.round(h / 2)}px`;
+      }
+    }
+
     function applyTransform() {
       const c = clampTransform(mapState.tx, mapState.ty, mapState.scale);
       mapState.tx = c.tx;
       mapState.ty = c.ty;
       const dispW = MapData.MAP_WIDTH * mapState.scale;
       const dispH = MapData.MAP_HEIGHT * mapState.scale;
-      stage.style.transform = `translate3d(${mapState.tx.toFixed(1)}px, ${mapState.ty.toFixed(1)}px, 0) scale(${mapState.scale.toFixed(4)})`;
+      const perfMode = isMobilePerfMode();
+      wrap.classList.toggle('is-perf-map', perfMode);
+
+      if (perfMode) {
+        stage.style.width = `${MapData.MAP_WIDTH}px`;
+        stage.style.height = `${MapData.MAP_HEIGHT}px`;
+        stage.style.left = '0px';
+        stage.style.top = '0px';
+        stage.style.transform = `translate3d(${mapState.tx.toFixed(1)}px, ${mapState.ty.toFixed(1)}px, 0) scale(${mapState.scale.toFixed(4)})`;
+      } else {
+        // 电脑端高清：直接按实际显示像素尺寸铺开，让浏览器从 4K 底图原生采样，避免 GPU scale 拉伸发糊
+        stage.style.transform = 'none';
+        stage.style.left = `${Math.round(mapState.tx)}px`;
+        stage.style.top = `${Math.round(mapState.ty)}px`;
+        stage.style.width = `${Math.round(dispW)}px`;
+        stage.style.height = `${Math.round(dispH)}px`;
+      }
 
       syncVisualSelection();
-      const compact = shell.classList.contains('is-mobile') || shell.classList.contains('is-narrow');
+      const compact = shellEl.classList.contains('is-mobile') || shellEl.classList.contains('is-narrow');
       const shouldDeclutter = dispW < (compact ? 1180 : 960);
       const minDx = compact ? 64 : 74;
       const minDy = compact ? 22 : 26;
@@ -5738,7 +6018,7 @@
         const my = Number(pin.dataset.my);
         const sx = Math.round(mapState.tx + (mx / 100) * dispW);
         const sy = Math.round(mapState.ty + (my / 100) * dispH);
-        pin.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+        placePin(pin, sx, sy, perfMode);
       }
       for (const pin of locButtons) {
         if (pin.dataset.hidden === 'true') continue;
@@ -5746,13 +6026,13 @@
         const my = Number(pin.dataset.my);
         const sx = Math.round(mapState.tx + (mx / 100) * dispW);
         const sy = Math.round(mapState.ty + (my / 100) * dispH);
-        pin.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
         if (!shouldDeclutter) {
           pin.dataset.labelHidden = 'false';
         } else {
           const prio = pin.dataset.selected === 'true' ? 2 : 1;
           locCandidates.push({ pin, sx, sy, prio });
         }
+        placePin(pin, sx, sy, perfMode);
       }
       if (shouldDeclutter && locCandidates.length) {
         locCandidates.sort((a, b) => b.prio - a.prio);
@@ -5761,10 +6041,12 @@
           if (item.prio === 2) {
             item.pin.dataset.labelHidden = 'false';
             placed.push(item);
+            if (!perfMode) placePin(item.pin, item.sx, item.sy, false);
             continue;
           }
           const overlaps = placed.some((p) => Math.abs(p.sx - item.sx) < minDx && Math.abs(p.sy - item.sy) < minDy);
           item.pin.dataset.labelHidden = overlaps ? 'true' : 'false';
+          if (!perfMode) placePin(item.pin, item.sx, item.sy, false);
           if (!overlaps) placed.push(item);
         }
       }
@@ -5869,7 +6151,7 @@
     btnAllLocs.addEventListener('click', () => {
       mapState.showAllLocs = !mapState.showAllLocs;
       btnAllLocs.setAttribute('aria-pressed', String(mapState.showAllLocs));
-      syncVisualSelection();
+      applyTransform();
     });
     btnZoomIn.addEventListener('click', () => zoomCenter(1.32));
     btnZoomOut.addEventListener('click', () => zoomCenter(1 / 1.32));
@@ -5974,7 +6256,7 @@
     return {
       el: wrap,
       syncAndFly: (animate = true, customTarget = null) => focusCurrentSelection(animate, customTarget),
-      syncOnly: () => syncVisualSelection(),
+      syncOnly: () => applyTransform(),
     };
   }
 
@@ -6263,7 +6545,7 @@
         },
       });
       topFields.push(el('div', { class: 'aur-field' }, [
-        el('label', { class: 'aur-label', for: 'aurFolioAge', text: '开局年龄（自动调整走马灯节点岁数）' }),
+        el('label', { class: 'aur-label', for: 'aurFolioAge', text: '开局年龄（自动调整回忆节点岁数）' }),
         ageNum,
       ]));
     }
@@ -6502,10 +6784,10 @@
 
     return el('div', { class: 'aur-section' }, [
       el('div', { class: 'aur-section-head' }, [
-        el('h2', { class: 'aur-section-title', text: `记忆走马灯（已落笔 ${filledCount}/${d.memories.length} 段）` }),
+        el('h2', { class: 'aur-section-title', text: `过往回忆（已落笔 ${filledCount}/${d.memories.length} 段）` }),
         el('span', { class: 'aur-section-hint', text: '全交由 AI 按经历推演等级、才能限界、六维、天赋与技能；至少写一段即可翻到末页启程' }),
       ]),
-      el('div', { class: 'aur-lantern-rail', role: 'tablist', 'aria-label': '走马灯时间轴' }, railNodes),
+      el('div', { class: 'aur-lantern-rail', role: 'tablist', 'aria-label': '过往回忆时间轴' }, railNodes),
       stageCard,
     ]);
   }
@@ -6681,10 +6963,15 @@
           'aria-pressed': active ? 'true' : 'false',
           text: elem,
           onclick: () => {
-            if (d.elements.includes(elem)) {
-              if (d.elements.length > 1) d.elements = d.elements.filter(x => x !== elem);
+            if (elem === '无') {
+              d.elements = ['无'];
             } else {
-              d.elements.push(elem);
+              const cleaned = d.elements.filter(x => x !== '无');
+              if (cleaned.includes(elem)) {
+                if (cleaned.length > 1) d.elements = cleaned.filter(x => x !== elem);
+              } else {
+                d.elements = [...cleaned, elem];
+              }
             }
             saveDraft(d);
             renderFolio();
@@ -6763,28 +7050,37 @@
     }
 
     if (pageId === 'abilities') {
-      const talentRows = d.talents.map((t, idx) => el('div', { class: 'aur-inline-row' }, [
+      const talentRows = d.talents.map((t, idx) => el('div', { class: 'aur-skill-card' }, [
+        el('div', { class: 'aur-inline-row', style: 'padding:0;border:0;background:transparent;' }, [
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            value: t.name,
+            placeholder: '天赋名（如：魔纹推演、剑术体魔）',
+            oninput: e => { t.name = e.target.value; saveDraft(d); },
+          }),
+          el('select', {
+            class: 'aur-select',
+            style: 'flex:0 0 92px;',
+            onchange: e => { t.level = e.target.value; saveDraft(d); },
+          }, TALENT_LEVELS.map(lv => {
+            const o = el('option', { value: lv, text: lv });
+            if (t.level === lv) o.selected = true;
+            return o;
+          })),
+          el('button', {
+            type: 'button',
+            class: 'aur-btn aur-btn-sm aur-btn-danger',
+            text: '删除',
+            onclick: () => { d.talents.splice(idx, 1); saveDraft(d); renderFolio(); },
+          }),
+        ]),
         el('input', {
           class: 'aur-input',
           type: 'text',
-          value: t.name,
-          placeholder: '天赋名（如：魔纹推演）',
-          oninput: e => { t.name = e.target.value; saveDraft(d); },
-        }),
-        el('select', {
-          class: 'aur-select',
-          style: 'flex:0 0 92px;',
-          onchange: e => { t.level = e.target.value; saveDraft(d); },
-        }, TALENT_LEVELS.map(lv => {
-          const o = el('option', { value: lv, text: lv });
-          if (t.level === lv) o.selected = true;
-          return o;
-        })),
-        el('button', {
-          type: 'button',
-          class: 'aur-btn aur-btn-sm aur-btn-danger',
-          text: '删除',
-          onclick: () => { d.talents.splice(idx, 1); saveDraft(d); renderFolio(); },
+          value: t.effect || '',
+          placeholder: '自定义天赋效果（选填，如：火系施法耗蓝 -15%、剑术对抗占优；留空按等级默认解释）',
+          oninput: e => { t.effect = e.target.value; saveDraft(d); },
         }),
       ]));
 
@@ -6794,34 +7090,8 @@
             class: 'aur-input',
             type: 'text',
             value: s.名称,
-            placeholder: '技能名称',
+            placeholder: '技能名称（如：烈焰斩、圣光庇护）',
             oninput: e => { s.名称 = e.target.value; saveDraft(d); },
-          }),
-          el('select', {
-            class: 'aur-select',
-            style: 'flex:0 0 88px;',
-            onchange: e => { s.类型 = e.target.value; saveDraft(d); },
-          }, SKILL_TYPES.map(tp => {
-            const o = el('option', { value: tp, text: tp });
-            if (s.类型 === tp) o.selected = true;
-            return o;
-          })),
-          el('input', {
-            class: 'aur-input',
-            type: 'text',
-            style: 'flex:0 0 72px;',
-            value: s.属性,
-            placeholder: '属性',
-            oninput: e => { s.属性 = e.target.value; saveDraft(d); },
-          }),
-          el('input', {
-            class: 'aur-input',
-            type: 'number',
-            min: '0',
-            style: 'flex:0 0 82px;',
-            value: String(s.消耗魔力),
-            title: '消耗魔力',
-            oninput: e => { s.消耗魔力 = Math.max(0, toInt(e.target.value, 0)); saveDraft(d); },
           }),
           el('button', {
             type: 'button',
@@ -6830,11 +7100,77 @@
             onclick: () => { d.skills.splice(idx, 1); saveDraft(d); renderFolio(); },
           }),
         ]),
+        el('div', { class: 'aur-mini-grid' }, [
+          el('label', { class: 'aur-mini-field' }, [
+            el('span', { class: 'aur-mini-label', text: '类型' }),
+            el('select', {
+              class: 'aur-select',
+              onchange: e => { s.类型 = e.target.value; saveDraft(d); },
+            }, SKILL_TYPES.map(tp => {
+              const o = el('option', { value: tp, text: tp });
+              if (s.类型 === tp) o.selected = true;
+              return o;
+            })),
+          ]),
+          el('label', { class: 'aur-mini-field' }, [
+            el('span', { class: 'aur-mini-label', text: '范围' }),
+            el('select', {
+              class: 'aur-select',
+              onchange: e => { s.范围 = e.target.value; saveDraft(d); },
+            }, SKILL_SCOPES.map(sc => {
+              const o = el('option', { value: sc, text: sc });
+              if ((s.范围 || '单体') === sc) o.selected = true;
+              return o;
+            })),
+          ]),
+          el('label', { class: 'aur-mini-field' }, [
+            el('span', { class: 'aur-mini-label', text: '威力档' }),
+            el('select', {
+              class: 'aur-select',
+              onchange: e => { s.威力档 = e.target.value; saveDraft(d); },
+            }, SKILL_TIERS.map(tier => {
+              const o = el('option', { value: tier, text: tier });
+              if ((s.威力档 || '低') === tier) o.selected = true;
+              return o;
+            })),
+          ]),
+          el('label', { class: 'aur-mini-field' }, [
+            el('span', { class: 'aur-mini-label', text: '属性' }),
+            el('input', {
+              class: 'aur-input',
+              type: 'text',
+              value: s.属性,
+              placeholder: '火/风/无',
+              oninput: e => { s.属性 = e.target.value; saveDraft(d); },
+            }),
+          ]),
+          el('label', { class: 'aur-mini-field' }, [
+            el('span', { class: 'aur-mini-label', text: '技能等级 (1-10)' }),
+            el('input', {
+              class: 'aur-input',
+              type: 'number',
+              min: '1',
+              max: '10',
+              value: String(clampInt(s.等级, 1, 10, 1)),
+              oninput: e => { s.等级 = clampInt(e.target.value, 1, 10, 1); saveDraft(d); },
+            }),
+          ]),
+          el('label', { class: 'aur-mini-field' }, [
+            el('span', { class: 'aur-mini-label', text: '消耗魔力' }),
+            el('input', {
+              class: 'aur-input',
+              type: 'number',
+              min: '0',
+              value: String(Math.max(0, toInt(s.消耗魔力, 0))),
+              oninput: e => { s.消耗魔力 = Math.max(0, toInt(e.target.value, 0)); saveDraft(d); },
+            }),
+          ]),
+        ]),
         el('input', {
           class: 'aur-input',
           type: 'text',
           value: s.效果简述,
-          placeholder: '技能效果简述',
+          placeholder: '自定义效果与机制（如：附带灼烧、破防、护盾值、吸血、冷却或特殊条件）',
           oninput: e => { s.效果简述 = e.target.value; saveDraft(d); },
         }),
       ]));
@@ -6849,7 +7185,7 @@
                     type: 'button',
                     class: 'aur-btn aur-btn-sm',
                     text: '＋ 添加天赋',
-                    onclick: () => { d.talents.push({ name: '', level: 'Lv.1' }); saveDraft(d); renderFolio(); },
+                    onclick: () => { d.talents.push({ name: '', level: 'Lv.1', effect: '' }); saveDraft(d); renderFolio(); },
                   })
                 : null,
               d.skills.length < 10
@@ -6858,7 +7194,7 @@
                     class: 'aur-btn aur-btn-sm',
                     text: '＋ 添加技能',
                     onclick: () => {
-                      d.skills.push({ 名称: '', 等级: 1, 熟练度: 0, 消耗魔力: 15, 类型: '攻击', 属性: d.elements[0] || '火', 威力档: '低', 效果简述: '' });
+                      d.skills.push({ 名称: '', 等级: 1, 熟练度: 0, 消耗魔力: 15, 类型: '攻击', 属性: d.elements[0] || '火', 威力档: '低', 范围: '单体', 效果简述: '' });
                       saveDraft(d);
                       renderFolio();
                     },
@@ -6872,35 +7208,134 @@
       ];
     }
 
+    if (!d.weapon || typeof d.weapon !== 'object') d.weapon = normalizeDraftEquip(null);
+    if (!d.armor || typeof d.armor !== 'object') d.armor = normalizeDraftEquip(null);
+    if (!Array.isArray(d.accessories)) d.accessories = [];
+
+    function refreshGearDerived() {
+      const box = document.getElementById('aurGearDerivedSummary');
+      if (!box) return;
+      const { effective, hpMax, mpMax } = computeEffectivePreview(d);
+      const statStr = SIX_KEYS.map(k => `${k}${effective[k]}`).join(' · ');
+      box.textContent = `生命 ${hpMax} / 魔力 ${mpMax} ｜ ${statStr}`;
+    }
+
+    function buildEquipEditorCard(cardTitle, eqObj, { onRemove = null, namePlaceholder = '留空则不装备', descPlaceholder = '可自由填写特效、附魔效果、被动能力或来历' } = {}) {
+      if (!eqObj.加成 || typeof eqObj.加成 !== 'object') eqObj.加成 = {};
+      return el('div', { class: 'aur-equip-card' }, [
+        el('div', { class: 'aur-equip-card-head' }, [
+          el('span', { class: 'aur-equip-card-title', text: cardTitle }),
+          onRemove
+            ? el('button', {
+                type: 'button',
+                class: 'aur-btn aur-btn-sm aur-btn-danger',
+                text: '移除',
+                onclick: onRemove,
+              })
+            : null,
+        ]),
+        el('div', { class: 'aur-inline-row', style: 'padding:0;border:0;background:transparent;' }, [
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            value: eqObj.名称 || '',
+            placeholder: namePlaceholder,
+            oninput: e => {
+              eqObj.名称 = e.target.value;
+              saveDraft(d);
+              refreshGearDerived();
+            },
+          }),
+          el('select', {
+            class: 'aur-select',
+            style: 'flex:0 0 96px;',
+            title: '装备品阶',
+            onchange: e => { eqObj.品阶 = e.target.value; saveDraft(d); },
+          }, EQUIP_GRADES.map(g => {
+            const o = el('option', { value: g, text: g });
+            if ((eqObj.品阶 || '普通') === g) o.selected = true;
+            return o;
+          })),
+        ]),
+        el('input', {
+          class: 'aur-input',
+          type: 'text',
+          value: eqObj.描述 || '',
+          placeholder: descPlaceholder,
+          oninput: e => { eqObj.描述 = e.target.value; saveDraft(d); },
+        }),
+        el('div', { class: 'aur-bonus-grid' }, EQUIP_BONUS_KEYS.map(bk =>
+          el('label', { class: 'aur-bonus-cell' }, [
+            el('span', { class: 'aur-bonus-cell-name', text: bk }),
+            el('input', {
+              class: 'aur-input',
+              type: 'number',
+              value: eqObj.加成[bk] !== undefined && eqObj.加成[bk] !== 0 ? String(eqObj.加成[bk]) : '',
+              placeholder: '0',
+              oninput: e => {
+                const raw = e.target.value.trim();
+                const val = raw === '' ? 0 : Math.trunc(Number(raw) || 0);
+                if (val === 0) delete eqObj.加成[bk];
+                else eqObj.加成[bk] = val;
+                saveDraft(d);
+                refreshGearDerived();
+              },
+            }),
+          ])
+        )),
+      ]);
+    }
+
+    const gearPreview = computeEffectivePreview(d);
+    const gearSummaryText = `生命 ${gearPreview.hpMax} / 魔力 ${gearPreview.mpMax} ｜ ${SIX_KEYS.map(k => `${k}${gearPreview.effective[k]}`).join(' · ')}`;
+
     return [
       el('div', { class: 'aur-section' }, [
         el('div', { class: 'aur-section-head' }, [
-          el('h2', { class: 'aur-section-title', text: '起手装备与盘缠' }),
-          el('span', { class: 'aur-section-hint', text: '留空即空手上路；铜银金自动按 100/10 进位' }),
+          el('h2', { class: 'aur-section-title', text: '起手装备、特效与加成' }),
+          el('span', { class: 'aur-section-hint', text: '留空名称即不装备；品阶、特效描述与属性加成均可自由填写' }),
         ]),
-        el('div', { class: 'aur-grid-2' }, [
-          el('div', { class: 'aur-field' }, [
-            el('label', { class: 'aur-label', for: 'aurWeaponName', text: '初始武器（选填）' }),
-            el('input', {
-              class: 'aur-input',
-              id: 'aurWeaponName',
-              type: 'text',
-              value: d.weaponName,
-              placeholder: '留空则无武器',
-              oninput: e => { d.weaponName = e.target.value; saveDraft(d); },
-            }),
-          ]),
-          el('div', { class: 'aur-field' }, [
-            el('label', { class: 'aur-label', for: 'aurArmorName', text: '初始防具（选填）' }),
-            el('input', {
-              class: 'aur-input',
-              id: 'aurArmorName',
-              type: 'text',
-              value: d.armorName,
-              placeholder: '留空则无防具',
-              oninput: e => { d.armorName = e.target.value; saveDraft(d); },
-            }),
-          ]),
+        el('div', { class: 'aur-derived-bar' }, [
+          el('span', {}, ['含装备加成实时面板：', el('strong', { id: 'aurGearDerivedSummary', text: gearSummaryText })]),
+        ]),
+        el('div', { class: 'aur-list-stack' }, [
+          buildEquipEditorCard('初始武器（选填）', d.weapon, {
+            namePlaceholder: '武器名称（留空则无武器）',
+            descPlaceholder: '武器描述或特殊效果（如：挥砍附带火焰伤害、对魔物暴击提升等）',
+          }),
+          buildEquipEditorCard('初始防具（选填）', d.armor, {
+            namePlaceholder: '防具名称（留空则无防具）',
+            descPlaceholder: '防具描述或特殊效果（如：抵御寒霜侵袭、轻盈不减敏捷等）',
+          }),
+        ]),
+        el('div', { class: 'aur-section-head', style: 'margin-top:4px;' }, [
+          el('h3', { class: 'aur-section-title', style: 'font-size:13.5px;', text: `初始饰品（${d.accessories.length}/4）` }),
+          d.accessories.length < 4
+            ? el('button', {
+                type: 'button',
+                class: 'aur-btn aur-btn-sm',
+                text: '＋ 添加饰品',
+                onclick: () => {
+                  d.accessories.push(normalizeDraftEquip(null));
+                  saveDraft(d);
+                  renderFolio();
+                },
+              })
+            : null,
+        ]),
+        el('div', { class: 'aur-list-stack' }, d.accessories.length
+          ? d.accessories.map((acc, idx) => buildEquipEditorCard(`饰品 #${idx + 1}`, acc, {
+              namePlaceholder: '饰品名称（如：赤铜护符、星辉戒）',
+              descPlaceholder: '饰品描述或特殊效果（如：每秒缓慢回蓝、魅惑抗性提升等）',
+              onRemove: () => { d.accessories.splice(idx, 1); saveDraft(d); renderFolio(); },
+            }))
+          : [el('span', { class: 'aur-section-hint', text: '暂无饰品，可按需添加最多 4 件。' })]
+        ),
+      ]),
+      el('div', { class: 'aur-section' }, [
+        el('div', { class: 'aur-section-head' }, [
+          el('h2', { class: 'aur-section-title', text: '起手资金' }),
+          el('span', { class: 'aur-section-hint', text: '铜银金自动按 100/10 进位，魔晶独立计存' }),
         ]),
         el('div', { class: 'aur-grid-4' }, ['魔晶', '金币', '银币', '铜币'].map(coin =>
           el('div', { class: 'aur-field' }, [
@@ -7063,7 +7498,7 @@
     } else if (d.mode === 'newborn') {
       folioSubEl.textContent = '从零降生，仅定出身家庭与降生之地，Lv.1 幼年低基线起跑。';
     } else {
-      folioSubEl.textContent = '选用现成出身模板，或逐页精配等级、才能限界、六维、天赋、技能与起手盘缠。';
+      folioSubEl.textContent = '选用现成出身模板，或逐页精配等级、才能限界、六维、天赋、技能与起手资金。';
     }
 
     pageCounterEl.textContent = `第 ${ROMAN_NUMS[state.pageIndex] || state.pageIndex + 1} / ${ROMAN_NUMS[pages.length - 1] || pages.length} 页`;
@@ -7098,11 +7533,13 @@
 
     if (isLast) {
       nextPageBtn.hidden = true;
+      openPreviewBtn.hidden = false;
       openPreviewBtn.classList.add('is-featured');
       openPreviewLabelEl.textContent = '盖印封缄 · 预览启程';
     } else {
       nextPageBtn.hidden = false;
       nextPageBtn.textContent = `翻至「${pages[state.pageIndex + 1].label}」 →`;
+      openPreviewBtn.hidden = true;
       openPreviewBtn.classList.remove('is-featured');
       openPreviewLabelEl.textContent = '预览启程';
     }
