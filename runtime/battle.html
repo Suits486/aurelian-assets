@@ -1742,7 +1742,6 @@
             <div class="rm-stage-tools">
               <button type="button" class="rm-tool-btn" id="aurAllyControlBtn" aria-pressed="false">队友自动</button>
               <button type="button" class="rm-tool-btn" id="aurLogToggleBtn" aria-expanded="false">战报 (0)</button>
-              <button type="button" class="rm-tool-btn is-expand" id="aurExpandBtn" aria-pressed="false" title="放大独立窗口">⛶ 放大窗口</button>
             </div>
           </div>
 
@@ -1796,6 +1795,7 @@
           </div>
           <pre class="rm-report-pre" id="aurSettleReportPre" hidden></pre>
           <div class="rm-settle-actions">
+            <button type="button" class="rm-btn-secondary" id="aurRetryBattleBtn" hidden>↻ 战败重来</button>
             <button type="button" class="rm-btn-secondary" id="aurToggleReportPreBtn">查看战报全文</button>
             <button type="button" class="rm-btn-secondary" id="aurCopyReportBtn">复制战报兜底</button>
             <button type="button" class="rm-btn-primary" id="aurConfirmSettleBtn">确认战果并续写剧情</button>
@@ -3775,7 +3775,6 @@
     shell: document.getElementById('aurShell'),
     cabinet: document.getElementById('aurBattleCabinet'),
     backdrop: document.getElementById('aurExpandBackdrop'),
-    expandBtn: document.getElementById('aurExpandBtn'),
     banner: document.getElementById('aurBattleBanner'),
     bannerText: document.getElementById('aurBattleBannerText'),
     committedCard: document.getElementById('aurCommittedCard'),
@@ -3814,6 +3813,7 @@
     aiFollowList: document.getElementById('aurAiFollowList'),
     settleReportPre: document.getElementById('aurSettleReportPre'),
     toggleReportPreBtn: document.getElementById('aurToggleReportPreBtn'),
+    retryBattleBtn: document.getElementById('aurRetryBattleBtn'),
     copyReportBtn: document.getElementById('aurCopyReportBtn'),
     confirmSettleBtn: document.getElementById('aurConfirmSettleBtn'),
     jsonTester: document.getElementById('aurJsonTester'),
@@ -3822,48 +3822,11 @@
     applyJsonBtn: document.getElementById('aurApplyJsonBtn'),
   };
 
-  let isExpanded = false;
-  let savedFrameStyle = null;
-
-  function setExpandedWindow(next) {
-    isExpanded = Boolean(next);
-    dom.cabinet.classList.toggle('is-expanded', isExpanded);
-    dom.backdrop.classList.toggle('is-open', isExpanded);
-    document.body.classList.toggle('is-modal-locked', isExpanded);
-    dom.expandBtn.setAttribute('aria-pressed', String(isExpanded));
-    dom.expandBtn.textContent = isExpanded ? '✕ 还原内嵌' : '⛶ 放大窗口';
-
-    // 如果运行在 SillyTavern 同源消息 iframe 中，同步将外层 iframe 扩为全视口浮窗并支持完整复原
-    try {
-      const fe = window.frameElement;
-      if (fe && fe.style) {
-        if (isExpanded) {
-          savedFrameStyle = fe.getAttribute('style') || '';
-          fe.style.position = 'fixed';
-          fe.style.inset = '10px';
-          fe.style.width = 'calc(100vw - 20px)';
-          fe.style.height = 'calc(100dvh - 20px)';
-          fe.style.maxWidth = 'none';
-          fe.style.zIndex = '99999';
-          fe.style.borderRadius = '8px';
-          fe.style.boxShadow = '0 24px 68px rgba(0,0,0,0.9)';
-        } else if (savedFrameStyle !== null) {
-          fe.setAttribute('style', savedFrameStyle);
-          savedFrameStyle = null;
-        }
-      }
-    } catch (_e) {}
-
-    requestAnimationFrame(() => drawBattleback(dom.bgCanvas, bgState.theme, bgState.t));
-  }
-
-  dom.expandBtn.addEventListener('click', () => setExpandedWindow(!isExpanded));
-  dom.backdrop.addEventListener('click', () => { if (isExpanded) setExpandedWindow(false); });
-
   // =========================================================================
   // 7. 战斗状态流转与动画特效
   // =========================================================================
   let battle = null;
+  let lastBattleInit = null;
   let aiTimer = 0;
 
   function clearTimers() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = 0; } }
@@ -4336,6 +4299,15 @@
 
   function initBattle(rawPayload, statData, persistKey = '') {
     clearTimers();
+    try {
+      lastBattleInit = {
+        rawPayload,
+        statData: statData ? JSON.parse(JSON.stringify(statData)) : statData,
+        persistKey,
+      };
+    } catch (_e) {
+      lastBattleInit = { rawPayload, statData, persistKey };
+    }
     const parsed = parseBattlePayload(rawPayload);
     dom.logDrawer.textContent = '';
     dom.logDrawer.hidden = true;
@@ -4439,7 +4411,6 @@
 
   function showCommittedState(rec, rawPayload, statData, persistKey) {
     showBanner('');
-    if (isExpanded) setExpandedWindow(false);
     dom.activeView.style.display = 'none';
     dom.committedCard.hidden = false;
     dom.committedTitle.textContent = rec.title || '战斗已结算';
@@ -5061,6 +5032,9 @@
     dom.settleReportPre.textContent = s.buildReportText(true);
     dom.settleReportPre.hidden = true;
     dom.toggleReportPreBtn.textContent = '查看战报全文';
+    if (dom.retryBattleBtn) {
+      dom.retryBattleBtn.hidden = outcome !== 'defeat';
+    }
     dom.confirmSettleBtn.disabled = false;
     dom.confirmSettleBtn.textContent = '确认战果并续写剧情';
 
@@ -5512,8 +5486,6 @@
       if (battle && battle.selectedCmd) {
         battle.selectedCmd = null; battle.selectedSkillIdx = -1; battle.selectedItemIdx = -1;
         renderAll();
-      } else if (isExpanded) {
-        setExpandedWindow(false);
       }
     }
   });
@@ -5563,6 +5535,14 @@
   });
 
   dom.confirmSettleBtn.addEventListener('click', () => commitBattleSettlement());
+
+  if (dom.retryBattleBtn) {
+    dom.retryBattleBtn.addEventListener('click', () => {
+      if (!lastBattleInit || (battle && battle.committed)) return;
+      const snap = lastBattleInit.statData ? JSON.parse(JSON.stringify(lastBattleInit.statData)) : lastBattleInit.statData;
+      initBattle(lastBattleInit.rawPayload, snap, lastBattleInit.persistKey);
+    });
+  }
 
   // ===== 酒馆实机桥接启动（读取本楼层 AurelianBattle 战局块 + 真实 MVU stat_data） =====
   function syncBattleResponsiveWidth() {

@@ -3321,6 +3321,7 @@
             </button>
           </div>
           <div class="aur-desk-actions">
+            <button type="button" class="aur-desk-link" id="aurPresetsBtn">我的预设</button>
             <button type="button" class="aur-desk-link" id="aurBackDreamBtn">回看梦境</button>
             <button type="button" class="aur-desk-link" id="aurBackBookBtn">重翻封面</button>
           </div>
@@ -3362,6 +3363,7 @@
                 <div class="aur-footer-bar">
                   <div class="aur-btn-row">
                     <button type="button" class="aur-btn" id="aurPrevPageBtn">← 上一页</button>
+                    <button type="button" class="aur-btn aur-btn-sm" id="aurSavePresetBtn">保存预设</button>
                     <button type="button" class="aur-ink-link" id="aurResetDraftBtn">清空重填</button>
                   </div>
                   <div class="aur-btn-row">
@@ -3403,6 +3405,30 @@
       <div class="aur-whiteout" id="aurWhiteout" aria-hidden="true"></div>
     </section>
   </main>
+
+  <!-- 自定义开局预设管理弹窗（保存 / 载入 / 删除，存于本机浏览器） -->
+  <div class="aur-modal-backdrop" id="aurPresetModal" hidden role="dialog" aria-modal="true" aria-labelledby="aurPresetModalTitle">
+    <div class="aur-modal" style="max-width:580px;">
+      <div class="aur-modal-head">
+        <div class="aur-modal-title-wrap">
+          <img class="aur-modal-seal" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+          <h2 class="aur-modal-title" id="aurPresetModalTitle">旅人手稿 · 自定义预设</h2>
+        </div>
+        <button type="button" class="aur-btn aur-btn-sm" id="aurClosePresetModalBtn">关闭</button>
+      </div>
+      <div class="aur-modal-body" style="gap:12px;">
+        <div class="aur-section-hint">
+          将当前三轨手稿配置（含名字、出身、地点、六维、天赋、技能与装备）保存至本机浏览器，后续新开档可一键载入。
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" class="aur-input" id="aurPresetNameInput" style="flex:1;min-width:180px;" maxlength="40" placeholder="输入预设名称（如：星穹法师起手）" />
+          <button type="button" class="aur-btn" id="aurConfirmSavePresetBtn">保存当前预设</button>
+        </div>
+        <div class="aur-section-hint" id="aurPresetFeedback" style="min-height:18px;"></div>
+        <div id="aurPresetList" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- 只读提交预览弹窗（羊皮纸卷轴 + 火漆封缄确认） -->
   <div class="aur-modal-backdrop" id="aurPreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="aurModalTitle">
@@ -4700,6 +4726,7 @@
 
   const DRAFT_KEY_V1 = 'aurelian_opening_draft_v1';
   const DRAFT_KEY_V2 = 'aurelian_opening_draft_v2';
+  const PRESETS_KEY_V1 = 'aurelian_opening_presets_v1';
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* =========================================================
@@ -4741,7 +4768,7 @@
       desc: '家族守着一小块边境麦田与旧盾徽，家风讲求体魄操练与体面礼节。',
       summary: '生于奥斯兰边境的没落骑士偏枝，院里常年摆着磨损的木剑与旧盾。',
       newbornStats: { 体魄: 6, 魔源: 4, 精神: 5, 敏捷: 5, 技艺: 4, 魅力: 5 },
-      newbornTalents: { 剑术体魔: 'Lv.1' },
+      newbornTalents: { 剑术: 'Lv.1' },
       newbornWear: '素色细麻襁褓与一枚磨亮的旧银盾挂坠',
     },
     {
@@ -4752,7 +4779,7 @@
       desc: '父母是替法师塔抄录旧卷与整理试剂的底层文书，家里堆满发黄的笔记。',
       summary: '生于维斯塔法域碎砖巷的底层抄书人家，摇篮边总散着淡淡墨水与魔晶粉味。',
       newbornStats: { 体魄: 4, 魔源: 6, 精神: 6, 敏捷: 4, 技艺: 5, 魅力: 4 },
-      newbornTalents: { 魔纹推演: 'Lv.1' },
+      newbornTalents: { 魔法: 'Lv.1' },
       newbornWear: '印着褪色星纹的旧棉布襁褓',
     },
     {
@@ -4763,7 +4790,7 @@
       desc: '家业靠倒腾魔导小件与跨国货路起家，从小听着算盘声与各族口音长大。',
       summary: '生于百铃自由城热闹商街的行商人家，账本与香料味是最初的记忆。',
       newbornStats: { 体魄: 4, 魔源: 4, 精神: 5, 敏捷: 5, 技艺: 5, 魅力: 6 },
-      newbornTalents: { 商贸话术: 'Lv.1' },
+      newbornTalents: { 商贸: 'Lv.1' },
       newbornWear: '织着细金边的柔软驼绒襁褓',
     },
     {
@@ -4774,7 +4801,7 @@
       desc: '父母一打农具一采药草，日子朴实安稳，手脚勤快、皮实耐折腾。',
       summary: '生于寻常边境镇的铁匠与药农之家，门前有风炉火星，屋后晾满干草药。',
       newbornStats: { 体魄: 6, 魔源: 4, 精神: 4, 敏捷: 5, 技艺: 6, 魅力: 4 },
-      newbornTalents: { 器物修补: 'Lv.1', 辨识草药: 'Lv.0' },
+      newbornTalents: { 炼构: 'Lv.1', 魔药: 'Lv.0' },
       newbornWear: '洗得发软的粗麻小襁褓',
     },
     {
@@ -4785,7 +4812,7 @@
       desc: '不知亲生父母是谁，在钟声与祈祷里被修女拉扯大，性情沉静或格外早熟。',
       summary: '被留在洛伦圣城晨钟修道院门阶上的弃婴，在微温的生机祷光中睁开眼。',
       newbornStats: { 体魄: 4, 魔源: 5, 精神: 6, 敏捷: 5, 技艺: 4, 魅力: 5 },
-      newbornTalents: { 生机亲和: 'Lv.1' },
+      newbornTalents: { 医术: 'Lv.1' },
       newbornWear: '修道院统一缝制的洁白麻布襁褓',
     },
     {
@@ -4796,7 +4823,7 @@
       desc: '逐暖泉与雪兽迁徙的部族家庭，崇尚直率与抗寒耐力。',
       summary: '生于霜冠冰原边缘的游猎氏族帐中，初啼声混在呼啸的雪风与炉火噼啪里。',
       newbornStats: { 体魄: 6, 魔源: 5, 精神: 4, 敏捷: 6, 技艺: 4, 魅力: 4 },
-      newbornTalents: { 严寒耐受: 'Lv.1' },
+      newbornTalents: { 生存: 'Lv.1' },
       newbornWear: '厚实暖和的雪兔绒皮襁褓',
     },
     {
@@ -4807,7 +4834,7 @@
       desc: '居住在古林外缘树桥之间的采集与灵植家庭，习惯与枝叶和魔虫打交道。',
       summary: '生于苍穹古林外客树桥镇的木屋，窗外夜夜飘着淡蓝色的浮孢微光。',
       newbornStats: { 体魄: 4, 魔源: 6, 精神: 5, 敏捷: 6, 技艺: 4, 魅力: 5 },
-      newbornTalents: { 林间感知: 'Lv.1' },
+      newbornTalents: { 潜行: 'Lv.1' },
       newbornWear: '染着草木清香的浅绿亚麻襁褓',
     },
     {
@@ -4818,7 +4845,7 @@
       desc: '世代与地热魔晶矿和法阵器械为伴，手稳心细、讲究真材实料。',
       summary: '生于炉心山脊栈道旁的匠户石屋，摇篮下隔着石板都能听见矿轨轰鸣。',
       newbornStats: { 体魄: 6, 魔源: 5, 精神: 4, 敏捷: 4, 技艺: 6, 魅力: 4 },
-      newbornTalents: { 炼构手作: 'Lv.1' },
+      newbornTalents: { 炼构: 'Lv.1' },
       newbornWear: '耐脏暖厚的红褐绒布襁褓',
     },
     {
@@ -4875,7 +4902,7 @@
       branch: '体魔系',
       elements: ['风'],
       stats: { 体魄: 13, 魔源: 9, 精神: 10, 敏捷: 11, 技艺: 9, 魅力: 10 },
-      talents: { 剑术体魔: 'Lv.1', 骑乘行军: 'Lv.1', 危机直觉: 'Lv.0' },
+      talents: { 剑术: 'Lv.1', 骑术: 'Lv.1', 直觉: 'Lv.0' },
       skills: [
         { 名称: '风行斩击', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '攻击', 属性: '风', 威力档: '低', 效果简述: '以体魔裹挟轻风挥出迅疾斜斩' },
         { 名称: '盾姿格挡', 等级: 1, 熟练度: 0, 消耗魔力: 10, 类型: '防御', 属性: '无', 威力档: '低', 效果简述: '稳住下盘并以魔力加固招架' },
@@ -4898,7 +4925,7 @@
       branch: '驭能系',
       elements: ['火', '风'],
       stats: { 体魄: 8, 魔源: 14, 精神: 12, 敏捷: 10, 技艺: 11, 魅力: 9 },
-      talents: { 元素操控: 'Lv.2', 魔纹识读: 'Lv.1' },
+      talents: { 魔法: 'Lv.2', 阵法: 'Lv.1' },
       skills: [
         { 名称: '基础火球术', 等级: 1, 熟练度: 15, 消耗魔力: 15, 类型: '攻击', 属性: '火', 威力档: '低', 效果简述: '凝聚火球投向单体目标' },
         { 名称: '微风护幕', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '防御', 属性: '风', 威力档: '低', 效果简述: '在身前织起偏转飞矢的轻风屏障' },
@@ -4921,7 +4948,7 @@
       branch: '灵识系',
       elements: ['风', '土'],
       stats: { 体魄: 9, 魔源: 10, 精神: 11, 敏捷: 11, 技艺: 11, 魅力: 13 },
-      talents: { 商贸话术: 'Lv.2', 器物鉴定: 'Lv.1', 讨价还价: 'Lv.1' },
+      talents: { 商贸: 'Lv.2', 鉴宝: 'Lv.1', 交涉: 'Lv.1' },
       skills: [
         { 名称: '察言观色', 等级: 1, 熟练度: 10, 消耗魔力: 10, 类型: '增益', 属性: '无', 威力档: '低', 效果简述: '借灵识捕捉对方细微情绪波动' },
         { 名称: '沙尘致盲', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '控制', 属性: '土', 威力档: '低', 效果简述: '卷起一阵细沙干扰敌方视线' },
@@ -4944,7 +4971,7 @@
       branch: '体魔系',
       elements: ['冰', '土'],
       stats: { 体魄: 16, 魔源: 12, 精神: 13, 敏捷: 15, 技艺: 12, 魅力: 9 },
-      talents: { 潜行侦查: 'Lv.2', 弓弩体魔: 'Lv.2', 野外求生: 'Lv.1' },
+      talents: { 潜行: 'Lv.2', 箭术: 'Lv.2', 生存: 'Lv.1' },
       skills: [
         { 名称: '霜簇穿刺', 等级: 2, 熟练度: 10, 消耗魔力: 18, 类型: '攻击', 属性: '冰', 威力档: '中', 效果简述: '凝冰附刃刺出附带迟缓效果的精准一击' },
         { 名称: '雪步闪避', 等级: 1, 熟练度: 25, 消耗魔力: 14, 类型: '增益', 属性: '冰', 威力档: '低', 效果简述: '短时提升闪避身法并隐匿脚步声' },
@@ -4967,7 +4994,7 @@
       branch: '生机系',
       elements: ['木', '光'],
       stats: { 体魄: 9, 魔源: 13, 精神: 13, 敏捷: 10, 技艺: 11, 魅力: 11 },
-      talents: { 生机疗愈: 'Lv.2', 草药调配: 'Lv.1' },
+      talents: { 医术: 'Lv.2', 魔药: 'Lv.1' },
       skills: [
         { 名称: '微光愈合', 等级: 1, 熟练度: 20, 消耗魔力: 16, 类型: '治疗', 属性: '光', 威力档: '低', 效果简述: '引导温和生机魔力抚平外伤与疲劳' },
         { 名称: '荆蔓缠足', 等级: 1, 熟练度: 0, 消耗魔力: 14, 类型: '控制', 属性: '木', 威力档: '低', 效果简述: '催生柔韧藤蔓束缚敌方脚步' },
@@ -5109,9 +5136,9 @@
       elements: ['风'],
       stats: { 体魄: 13, 魔源: 9, 精神: 10, 敏捷: 11, 技艺: 9, 魅力: 10 },
       talents: [
-        { name: '剑术体魔', level: 'Lv.1', effect: '' },
-        { name: '骑乘行军', level: 'Lv.1', effect: '' },
-        { name: '危机直觉', level: 'Lv.0', effect: '' },
+        { name: '剑术', level: 'Lv.1', effect: '' },
+        { name: '骑术', level: 'Lv.1', effect: '' },
+        { name: '直觉', level: 'Lv.0', effect: '' },
       ],
       skills: [
         { 名称: '风行斩击', 等级: 1, 熟练度: 0, 消耗魔力: 12, 类型: '攻击', 属性: '风', 威力档: '低', 效果简述: '以体魔裹挟轻风挥出迅疾斜斩' },
@@ -5484,7 +5511,7 @@
       ];
       if (wish) msgParts.push(`开局情境愿望：${wish}`);
       msgParts.push(
-        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与过往回忆经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项)、初始技能(1~3个)、起手装备与合理资金（生命/魔力上限由脚本自动派生，勿手写上限）。`
+        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与过往回忆经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项，键名统一用2字笼统大类词如剑术/魔法/商贸/家政/政治)、初始技能(1~3个)、起手装备与合理资金（生命/魔力上限由脚本自动派生，勿手写上限）。`
       );
 
       return {
@@ -7291,7 +7318,7 @@
             class: 'aur-input',
             type: 'text',
             value: t.name,
-            placeholder: '天赋名（如：魔纹推演、剑术体魔）',
+            placeholder: '天赋名（推荐2字，如：剑术、魔法、商贸、家政、政治）',
             oninput: e => { t.name = e.target.value; saveDraft(d); },
           }),
           el('select', {
@@ -8397,6 +8424,130 @@
   skipBtn.addEventListener('click', event => {
     event.stopPropagation();
     enterFolio();
+  });
+
+  function loadSavedPresets() {
+    try {
+      const raw = localStorage.getItem(PRESETS_KEY_V1);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x === 'object' && x.name && x.draft) : [];
+    } catch (_err) {
+      return [];
+    }
+  }
+
+  function writeSavedPresets(list) {
+    try {
+      localStorage.setItem(PRESETS_KEY_V1, JSON.stringify((list || []).slice(0, 20)));
+    } catch (_err) {}
+  }
+
+  const presetModalEl = document.getElementById('aurPresetModal');
+  const presetNameInputEl = document.getElementById('aurPresetNameInput');
+  const presetFeedbackEl = document.getElementById('aurPresetFeedback');
+  const presetListEl = document.getElementById('aurPresetList');
+  const MODE_LABEL_MAP = { lantern: '过往回忆', newborn: '从零开始', preset: '既定出身' };
+
+  function renderPresetList() {
+    const list = loadSavedPresets();
+    presetListEl.textContent = '';
+    if (!list.length) {
+      const empty = el('div', {
+        class: 'aur-section-hint',
+        style: 'padding:14px;text-align:center;border:1px dashed rgba(122,82,42,0.4);border-radius:6px;',
+        text: '尚无已保存的自定义预设。填写上方名称并点击「保存当前预设」即可留存。',
+      });
+      presetListEl.appendChild(empty);
+      return;
+    }
+    list.forEach(item => {
+      const modeName = MODE_LABEL_MAP[item.draft?.mode] || '自定义';
+      const meta = [
+        modeName,
+        item.draft?.name ? `主角：${item.draft.name}` : '',
+        item.draft?.region ? `${item.draft.region}${item.draft?.location ? '·' + item.draft.location : ''}` : '',
+        item.draft?.mode === 'preset' && item.draft?.level ? `Lv.${item.draft.level}` : '',
+        item.savedAt || '',
+      ].filter(Boolean).join(' ｜ ');
+
+      const row = el('div', {
+        style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid rgba(126,84,42,0.42);background:rgba(255,248,232,0.58);border-radius:6px;flex-wrap:wrap;',
+      }, [
+        el('div', { style: 'min-width:0;flex:1;' }, [
+          el('div', { style: 'font-weight:800;color:#3d2410;font-size:13.5px;', text: item.name }),
+          el('div', { style: 'font-size:11.5px;color:#6e4d2d;margin-top:2px;', text: meta }),
+        ]),
+        el('div', { class: 'aur-btn-row', style: 'gap:6px;' }, [
+          el('button', {
+            type: 'button',
+            class: 'aur-btn aur-btn-sm',
+            text: '载入',
+            onclick: () => {
+              state.draft = { ...createDefaultDraft(), ...JSON.parse(JSON.stringify(item.draft)) };
+              saveDraft(state.draft);
+              closePresetModal();
+              goToPage(0, { animate: false, preserveStatus: true });
+              footerStatusEl.className = 'aur-footer-status';
+              footerStatusEl.textContent = `已载入自定义预设「${item.name}」。`;
+            },
+          }),
+          el('button', {
+            type: 'button',
+            class: 'aur-ink-link',
+            text: '删除',
+            onclick: () => {
+              const next = loadSavedPresets().filter(p => p.id !== item.id);
+              writeSavedPresets(next);
+              presetFeedbackEl.textContent = `已删除预设「${item.name}」。`;
+              renderPresetList();
+            },
+          }),
+        ]),
+      ]);
+      presetListEl.appendChild(row);
+    });
+  }
+
+  function openPresetModal() {
+    const modeName = MODE_LABEL_MAP[state.draft.mode] || '自定义';
+    const defName = `${(state.draft.name || '无名旅人').trim()} · ${modeName}`;
+    presetNameInputEl.value = defName;
+    presetFeedbackEl.textContent = '';
+    renderPresetList();
+    presetModalEl.hidden = false;
+    requestAnimationFrame(() => presetNameInputEl.select());
+  }
+
+  function closePresetModal() {
+    presetModalEl.hidden = true;
+  }
+
+  document.getElementById('aurPresetsBtn').addEventListener('click', openPresetModal);
+  document.getElementById('aurSavePresetBtn').addEventListener('click', openPresetModal);
+  document.getElementById('aurClosePresetModalBtn').addEventListener('click', closePresetModal);
+  presetModalEl.addEventListener('click', ev => {
+    if (ev.target === presetModalEl) closePresetModal();
+  });
+  document.getElementById('aurConfirmSavePresetBtn').addEventListener('click', () => {
+    const name = (presetNameInputEl.value || '').trim();
+    if (!name) {
+      presetFeedbackEl.textContent = '请先输入预设名称。';
+      return;
+    }
+    const list = loadSavedPresets();
+    const now = new Date();
+    const ts = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const snap = JSON.parse(JSON.stringify(state.draft));
+    const idx = list.findIndex(p => p.name === name);
+    const rec = { id: idx >= 0 ? list[idx].id : `p_${Date.now()}`, name, savedAt: ts, draft: snap };
+    if (idx >= 0) list[idx] = rec;
+    else list.unshift(rec);
+    writeSavedPresets(list);
+    presetFeedbackEl.textContent = idx >= 0 ? `已覆盖更新预设「${name}」。` : `已保存预设「${name}」。`;
+    renderPresetList();
+    footerStatusEl.className = 'aur-footer-status';
+    footerStatusEl.textContent = `已保存自定义预设「${name}」。`;
   });
 
   document.getElementById('aurBackBookBtn').addEventListener('click', resetToBook);
