@@ -3104,6 +3104,129 @@
     return svg;
   }
 
+  // 6 位固定头目厚涂立绘与战斗真相表（图 1 × 3 + 图 2 × 3；命中名称或别名时自动接管专属立绘、固定等级、强度倍率、技能池与开场词）
+  const FIXED_BOSS_ROSTER = [
+    {
+      key: 'golem',
+      name: '铁骸守望者',
+      aliases: ['碎誓魔像', '古核守卫'],
+      level: 42,
+      role: '炼构系',
+      element: '土',
+      species: '构装',
+      tier: '头目',
+      spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-golem.webp',
+      statMult: { hp: 1.38, atk: 1.18, mag: 1.05, def: 1.32, mdef: 1.15, spd: 0.92 },
+      openingLine: '入侵者。千载戒律未绝，以尔残躯，试此古核余威。',
+      skills: [
+        { 名称: '裂地重锤', 等级: 5, 熟练度: 0, 消耗魔力: 22, 类型: '攻击', 属性: '土', 威力档: '高', 范围: '单体', 效果简述: '沉重战锤正面砸碎护甲' },
+        { 名称: '过载震荡', 等级: 5, 熟练度: 0, 消耗魔力: 28, 类型: '攻击', 属性: '雷', 威力档: '中', 范围: '群体', 效果简述: '古核过载掀起全场冲击波' },
+        { 名称: '古核聚能', 等级: 6, 熟练度: 0, 消耗魔力: 36, 类型: '攻击', 属性: '雷', 威力档: '必杀', 范围: '单体', 效果简述: '胸口古核聚能爆发毁灭光束' },
+      ],
+    },
+    {
+      key: 'leviathan',
+      name: '雾渊噬海兽',
+      aliases: ['雾海守门巨兽', '迷雾守海兽'],
+      level: 86,
+      role: '驭能系',
+      element: '水',
+      species: '魔兽',
+      tier: '头目',
+      spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-leviathan.webp',
+      statMult: { hp: 1.52, atk: 1.24, mag: 1.28, def: 1.18, mdef: 1.22, spd: 1.05 },
+      openingLine: '……敢以三核惊扰雾海者，连同船骨一并沉入无底暗潮！',
+      skills: [
+        { 名称: '黑潮怒卷', 等级: 8, 熟练度: 0, 消耗魔力: 38, 类型: '攻击', 属性: '水', 威力档: '高', 范围: '群体', 效果简述: '裹挟暗流巨浪席卷全员' },
+        { 名称: '深渊撕咬', 等级: 8, 熟练度: 0, 消耗魔力: 28, 类型: '攻击', 属性: '暗', 威力档: '高', 范围: '单体', 效果简述: '漆黑巨颚碾碎单体目标' },
+        { 名称: '吞雾灭航', 等级: 9, 熟练度: 0, 消耗魔力: 52, 类型: '攻击', 属性: '暗', 威力档: '必杀', 范围: '群体', 效果简述: '吞尽浓雾爆发毁灭暗潮冲击' },
+      ],
+    },
+    {
+      key: 'calista',
+      name: '卡莉丝塔',
+      aliases: ['魔王卡莉丝塔', '黑曜魔王', '失魔裂谷魔王'],
+      level: 108,
+      role: '驭能系',
+      element: '暗',
+      species: '魔族',
+      tier: '头目',
+      spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-calista.webp',
+      statMult: { hp: 1.62, atk: 1.32, mag: 1.38, def: 1.22, mdef: 1.28, spd: 1.16 },
+      openingLine: '哦？居然能一路踩着尸骨站到黑曜王座面前。来吧，可别让我太早觉得无聊了哦。',
+      skills: [
+        { 名称: '暗焰风暴', 等级: 9, 熟练度: 0, 消耗魔力: 44, 类型: '攻击', 属性: '火', 威力档: '高', 范围: '群体', 效果简述: '黑紫暗焰化作风暴吞没全场' },
+        { 名称: '重力碾压', 等级: 9, 熟练度: 0, 消耗魔力: 36, 类型: '控制', 属性: '暗', 威力档: '高', 范围: '单体', 效果简述: '王威重力压垮目标并致眩晕' },
+        { 名称: '魔源吞噬领域', 等级: 10, 熟练度: 0, 消耗魔力: 60, 类型: '攻击', 属性: '暗', 威力档: '必杀', 范围: '群体', 效果简述: '展开黑曜死脉领域粉碎全员防线' },
+      ],
+    },
+    {
+      key: 'bloodwraith',
+      name: '血河哀骸',
+      aliases: ['猩红泣影'],
+      level: 98,
+      role: '灵识系',
+      element: '暗',
+      species: '魔族',
+      tier: '头目',
+      spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-bloodwraith.webp',
+      statMult: { hp: 1.48, atk: 1.26, mag: 1.34, def: 1.14, mdef: 1.26, spd: 1.24 },
+      openingLine: '踏过此桥者，皆须以沸血偿还旧日之债……沉入泪湖吧。',
+      skills: [
+        { 名称: '泣血狂澜', 等级: 9, 熟练度: 0, 消耗魔力: 42, 类型: '攻击', 属性: '暗', 威力档: '高', 范围: '群体', 效果简述: '猩红血浪席卷断桥全员' },
+        { 名称: '骸骨锁渊', 等级: 9, 熟练度: 0, 消耗魔力: 34, 类型: '控制', 属性: '水', 威力档: '高', 范围: '单体', 效果简述: '血骨巨镰锁缚目标并汲取生机' },
+        { 名称: '猩红断桥崩', 等级: 10, 熟练度: 0, 消耗魔力: 56, 类型: '攻击', 属性: '暗', 威力档: '必杀', 范围: '群体', 效果简述: '引动血河怨念掀起毁灭血潮' },
+      ],
+    },
+    {
+      key: 'eve',
+      name: '夏娃',
+      aliases: ['原初之母', '枯萎禁树之主'],
+      level: 130,
+      role: '生机系',
+      element: '暗',
+      species: '魔族',
+      tier: '头目',
+      spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-eve.webp',
+      statMult: { hp: 1.85, atk: 1.38, mag: 1.48, def: 1.26, mdef: 1.36, spd: 1.18 },
+      openingLine: '……好温暖的生机……你是谁？不重要……别离开我……把你的生命，全都给我！！',
+      skills: [
+        { 名称: '掠生血藤', 等级: 10, 熟练度: 0, 消耗魔力: 48, 类型: '攻击', 属性: '木', 威力档: '高', 范围: '群体', 效果简述: '疯狂血根横扫全员并掠夺生机' },
+        { 名称: '枯果哀恸', 等级: 10, 熟练度: 0, 消耗魔力: 42, 类型: '控制', 属性: '暗', 威力档: '高', 范围: '单体', 效果简述: '诅咒哀鸣重创心神并压制行动' },
+        { 名称: '伊甸终焉吞噬', 等级: 10, 熟练度: 0, 消耗魔力: 68, 类型: '攻击', 属性: '暗', 威力档: '必杀', 范围: '群体', 效果简述: '爆发枯萎禁树全域生机吞噬' },
+      ],
+    },
+    {
+      key: 'serpent',
+      name: '蜕变黑蛇',
+      aliases: ['黑蛇', '原初吞世之蛇', '终焉黑蛇', '原初之蛇'],
+      level: 145,
+      role: '驭能系',
+      element: '暗',
+      species: '魔族',
+      tier: '头目',
+      spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-serpent.webp',
+      statMult: { hp: 2.05, atk: 1.48, mag: 1.56, def: 1.34, mdef: 1.42, spd: 1.32 },
+      openingLine: '嘶哈哈哈……多谢你亲手替我摘下这枚以夏娃万年血肉与生机养熟的果实！万载布局今日功成，现在，连同你的灵魂一起归我吧！',
+      skills: [
+        { 名称: '原罪毒牙', 等级: 10, 熟练度: 0, 消耗魔力: 46, 类型: '攻击', 属性: '暗', 威力档: '高', 范围: '单体', 效果简述: '漆黑巨牙撕裂防御并附原罪诅咒' },
+        { 名称: '黑鳞蚀雾', 等级: 10, 熟练度: 0, 消耗魔力: 52, 类型: '攻击', 属性: '暗', 威力档: '高', 范围: '群体', 效果简述: '血暗诅咒黑雾席卷腐蚀全员' },
+        { 名称: '吞世蛇影', 等级: 10, 熟练度: 0, 消耗魔力: 74, 类型: '攻击', 属性: '暗', 威力档: '必杀', 范围: '群体', 效果简述: '催动成熟诅咒之果降下终焉灭世一击' },
+      ],
+    },
+  ];
+
+  function findFixedBoss(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return null;
+    for (const boss of FIXED_BOSS_ROSTER) {
+      if (raw === boss.name || raw.includes(boss.name) || boss.aliases.some(a => raw === a || raw.includes(a))) {
+        return boss;
+      }
+    }
+    return null;
+  }
+
   // 8 类通用像素敌方立绘路径表（将原图放入 assets/raw/enemy-xxx-raw.* 并运行 process-ui-assets.py 即自动生效）
   const GENERIC_ENEMY_ARCHETYPE_URLS = {
     bandit: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-bandit.webp',
@@ -3167,10 +3290,11 @@
       if (elFilter && wrap.firstElementChild) wrap.firstElementChild.style.filter = elFilter;
     };
 
-    const mountImg = (srcUrl, onFail) => {
+    const mountImg = (srcUrl, onFail, isPainted = false) => {
       const img = document.createElement('img');
       img.src = srcUrl;
       img.alt = unit.name;
+      if (isPainted) img.style.imageRendering = 'auto';
       if (elFilter) img.style.filter = elFilter;
       img.onerror = () => {
         MISSING_ASSET_URLS.add(srcUrl);
@@ -3179,7 +3303,14 @@
       wrap.appendChild(img);
     };
 
-    if (namedUrl && /^https?:|^data:image\//i.test(namedUrl) && !MISSING_ASSET_URLS.has(namedUrl)) {
+    const bossSprite = unit.bossSpriteUrl || '';
+    if (bossSprite && !MISSING_ASSET_URLS.has(bossSprite)) {
+      mountImg(bossSprite, () => {
+        wrap.textContent = '';
+        if (genericUrl && !MISSING_ASSET_URLS.has(genericUrl)) mountImg(genericUrl, mountFallback);
+        else mountFallback();
+      }, true);
+    } else if (namedUrl && /^https?:|^data:image\//i.test(namedUrl) && !MISSING_ASSET_URLS.has(namedUrl)) {
       mountImg(namedUrl, () => {
         wrap.textContent = '';
         if (genericUrl && !MISSING_ASSET_URLS.has(genericUrl)) mountImg(genericUrl, mountFallback);
@@ -3281,6 +3412,72 @@
   };
 
   const DEMO_SCENES = {
+    boss_golem: {
+      statOverride: null,
+      rawPayload: JSON.stringify({
+        title: '古纪元遗迹深处 · 一阶猎核守关',
+        mode: '死战',
+        environment: '古遗迹星穹石殿',
+        canRetreat: false,
+        summary: '踏入古纪元遗迹石殿，沉睡千年的铁骸守望者轰然苏醒！',
+        enemies: [{ name: '铁骸守望者', level: 42, role: '炼构系', element: '土', tier: '头目', species: '构装' }],
+      }),
+    },
+    boss_leviathan: {
+      statOverride: null,
+      rawPayload: JSON.stringify({
+        title: '东南迷雾航道 · 三阶破雾终关',
+        mode: '死战',
+        environment: '东南浓雾死海暗潮',
+        canRetreat: false,
+        summary: '三枚太古灵核共鸣撕开雾墙，雾渊噬海兽破浪而出！',
+        enemies: [{ name: '雾渊噬海兽', level: 86, role: '驭能系', element: '水', tier: '头目', species: '魔兽' }],
+      }),
+    },
+    boss_calista: {
+      statOverride: null,
+      rawPayload: JSON.stringify({
+        title: '黑曜王庭正殿 · 魔王死斗',
+        mode: '死战',
+        environment: '失魔裂谷黑曜王庭深渊',
+        canRetreat: false,
+        summary: '直面奥瑞利安本陆顶点，黑曜魔王卡莉丝塔亲自下场！',
+        enemies: [{ name: '卡莉丝塔', level: 108, role: '驭能系', element: '暗', tier: '头目', species: '魔族' }],
+      }),
+    },
+    boss_bloodwraith: {
+      statOverride: null,
+      rawPayload: JSON.stringify({
+        title: '猩红泪湖 · 血河断桥天堑',
+        mode: '死战',
+        environment: '伊甸残墟血河断桥深渊',
+        canRetreat: false,
+        summary: '暗红血浪翻涌而起，血河哀骸挥镰阻断通往东岸之路！',
+        enemies: [{ name: '血河哀骸', level: 98, role: '灵识系', element: '暗', tier: '头目', species: '魔族' }],
+      }),
+    },
+    boss_eve: {
+      statOverride: null,
+      rawPayload: JSON.stringify({
+        title: '枯萎禁树台 · 原初之母',
+        mode: '死战',
+        environment: '伊甸残墟枯萎禁树深渊',
+        canRetreat: false,
+        summary: '血根震颤，失忆疯狂的夏娃自枯萎禁树深处缓步浮起！',
+        enemies: [{ name: '夏娃', level: 130, role: '生机系', element: '暗', tier: '头目', species: '魔族' }],
+      }),
+    },
+    boss_serpent: {
+      statOverride: null,
+      rawPayload: JSON.stringify({
+        title: '枯萎禁树台 · 终焉真最终战',
+        mode: '死战',
+        environment: '伊甸残墟血暗深渊终局',
+        canRetreat: false,
+        summary: '夏娃倒下瞬间，黑蛇吞噬成熟诅咒之果完成终极蜕变！',
+        enemies: [{ name: '蜕变黑蛇', level: 145, role: '驭能系', element: '暗', tier: '头目', species: '魔族' }],
+      }),
+    },
     boss: {
       statOverride: null,
       rawPayload: JSON.stringify({
@@ -3495,31 +3692,41 @@
   }
 
   function buildEnemyUnit(cfg, roleTable, idx) {
-    const lv = Math.max(1, toInt(cfg.level, 1));
+    const fixedBoss = findFixedBoss(cfg.name);
+    const lv = fixedBoss ? fixedBoss.level : Math.max(1, toInt(cfg.level, 1));
+    const role = fixedBoss ? fixedBoss.role : cfg.role;
+    const element = fixedBoss ? fixedBoss.element : cfg.element;
+    const tier = fixedBoss ? fixedBoss.tier : cfg.tier;
+    const species = fixedBoss ? fixedBoss.species : cfg.species;
     const rb = computeLevelBaseline(lv);
-    const mod = ROLE_MODIFIERS[cfg.role] || ROLE_MODIFIERS.体魔系;
-    const tm = ENEMY_TIER_MULT[cfg.tier] || 1.0;
+    const mod = ROLE_MODIFIERS[role] || ROLE_MODIFIERS.体魔系;
+    const tm = ENEMY_TIER_MULT[tier] || 1.0;
+    const bm = fixedBoss ? fixedBoss.statMult : { hp: 1, atk: 1, mag: 1, def: 1, mdef: 1, spd: 1 };
     let linked = isPlainObj(roleTable) ? roleTable[cfg.name] : null;
     if (!linked && isPlainObj(roleTable)) {
       const matchedKey = Object.keys(roleTable).find((k) => isListedAsEnemy(k, [cfg]));
       if (matchedKey) linked = roleTable[matchedKey];
     }
-    const maxHp = Math.round(rb.hp * mod.hp * tm);
-    const maxMp = Math.round(rb.mp * mod.mp * tm);
+    const maxHp = Math.round(rb.hp * mod.hp * tm * bm.hp);
+    const maxMp = Math.round(rb.mp * mod.mp * tm * 1.25);
     const names = cfg.skills.length ? cfg.skills : (Array.isArray(linked?.战力简档?.代表能力) && linked.战力简档.代表能力.length ? linked.战力简档.代表能力.slice(0, 3) : ['猛烈突击']);
+    const skills = fixedBoss
+      ? fixedBoss.skills.map(s => ({ ...s }))
+      : names.map(sn => buildSkillFromRepName(sn, role, element, lv));
     return {
-      id: `enemy_${idx}`, isPlayer: false, side: 'enemy', name: cfg.name,
-      level: lv, role: cfg.role, element: cfg.element,
-      affinities: cfg.element === '无' ? [] : [cfg.element], tier: cfg.tier, species: cfg.species,
+      id: `enemy_${idx}`, isPlayer: false, side: 'enemy', name: fixedBoss ? fixedBoss.name : cfg.name,
+      level: lv, role, element,
+      affinities: element === '无' ? [] : [element], tier, species,
+      bossSpriteUrl: fixedBoss ? fixedBoss.spriteUrl : '',
       portraitUrl: typeof linked?.立绘 === 'string' ? linked.立绘.trim() : '',
-      appearanceHint: linked || { 外貌衣着: `${cfg.species} ${cfg.role}`, 身份势力: '' },
+      appearanceHint: linked || { 外貌衣着: `${species} ${role}`, 身份势力: '' },
       hp: maxHp, maxHp, initialHp: maxHp, mp: maxMp, maxMp, initialMp: maxMp,
-      atk: Math.round(rb.atk * mod.atk * (0.85 + tm * 0.18)), mag: Math.round(rb.mag * mod.mag * (0.85 + tm * 0.18)),
-      def: Math.round(rb.def * mod.def * (0.86 + tm * 0.15)), mdef: Math.round(rb.mdef * mod.mdef * (0.86 + tm * 0.15)),
-      spd: Math.round(rb.spd * mod.spd * (cfg.tier === '头目' ? 1.08 : 1.0)),
-      crit: Math.min(0.35, 0.06 + lv * 0.002), dodge: Math.min(0.24, 0.04 + lv * 0.0012), charm: 8, spirit: Math.round(10 + lv * 0.6),
-      skills: names.map(sn => buildSkillFromRepName(sn, cfg.role, cfg.element, lv)),
-      openingLine: cfg.openingLine || ENEMY_OPENING_LINES[cfg.name] || '',
+      atk: Math.round(rb.atk * mod.atk * (0.85 + tm * 0.18) * bm.atk), mag: Math.round(rb.mag * mod.mag * (0.85 + tm * 0.18) * bm.mag),
+      def: Math.round(rb.def * mod.def * (0.86 + tm * 0.15) * bm.def), mdef: Math.round(rb.mdef * mod.mdef * (0.86 + tm * 0.15) * bm.mdef),
+      spd: Math.round(rb.spd * mod.spd * (tier === '头目' ? 1.08 : 1.0) * bm.spd),
+      crit: Math.min(0.38, 0.06 + lv * 0.002), dodge: Math.min(0.24, 0.04 + lv * 0.0012), charm: 8, spirit: Math.round(10 + lv * 0.6),
+      skills,
+      openingLine: cfg.openingLine || (fixedBoss ? fixedBoss.openingLine : '') || ENEMY_OPENING_LINES[cfg.name] || '',
       consumables: [], statuses: {}, shield: 0, alive: true,
     };
   }

@@ -2929,69 +2929,142 @@
     color: var(--aur-cream-soft);
   }
 
-  /* 传闻详情页：正方形羊皮纸告示排布 */
-  .aur-rumor-board {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 260px));
-    justify-content: center;
-    gap: 16px;
-    padding: 10px 6px 6px;
-  }
-
-  .aur-rumor-sheet {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/rumor-parchment.webp');
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    padding: 36px 28px 26px;
+  /* 神谕弹窗：无框纯净特效正文（白色圣光泛光 + 高清晰黑红恐怖特效） */
+  .aur-oracle-stage {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    color: #241105;
-    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
-    transition: transform 0.16s ease, filter 0.16s ease;
+    align-items: stretch;
+    justify-content: center;
+    gap: 24px;
+    min-height: 180px;
+    padding: 26px 24px 28px;
   }
 
-  .aur-rumor-sheet:nth-child(odd) { transform: rotate(-0.7deg); }
-  .aur-rumor-sheet:nth-child(even) { transform: rotate(0.65deg); }
-  .aur-rumor-sheet:hover {
-    transform: rotate(0deg) translateY(-2px);
-    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.82));
+  .aur-oracle-entry {
+    position: relative;
+    padding: 4px 6px;
+    text-align: center;
   }
 
-  .aur-rumor-sheet-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 5px;
-    border-bottom: 1px solid rgba(92, 50, 18, 0.42);
-    font-size: 12px;
-    font-weight: 900;
-    color: #4f280c;
-    letter-spacing: 0.8px;
+  .aur-oracle-divider {
+    width: 68%;
+    height: 1px;
+    margin: 0 auto;
+    background: linear-gradient(90deg, transparent 0%, rgba(212, 178, 122, 0.34) 50%, transparent 100%);
   }
 
-  .aur-rumor-sheet-text {
-    flex: 1;
-    overflow-y: auto;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.65;
-    color: #210f04;
-    text-shadow: 0 1px 0 rgba(255, 244, 214, 0.45);
+  .aur-oracle-text {
+    width: 100%;
+    font-size: 16px;
+    line-height: 1.95;
+    letter-spacing: 1px;
     word-break: break-word;
+    white-space: pre-wrap;
   }
 
-  @media (max-width: 600px) {
+  .aur-oracle-text.is-god-text {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.94),
+      0 0 16px rgba(255, 248, 224, 0.72),
+      0 0 28px rgba(212, 232, 255, 0.44);
+    animation: aurGodGlow 3.6s ease-in-out infinite;
+  }
+
+  .aur-oracle-text.is-snake-text {
+    color: #ff3d4d;
+    font-weight: 900;
+    text-shadow:
+      1px 1px 0 #050001,
+      -1px -1px 0 #050001,
+      1px -1px 0 #050001,
+      -1px 1px 0 #050001,
+      0 2px 4px #000000,
+      0 0 10px rgba(215, 12, 30, 0.85),
+      0 0 22px rgba(120, 0, 12, 0.92);
+    animation: aurSnakePulse 4.4s ease-in-out infinite;
+  }
+
+  .aur-oracle-empty {
+    padding: 36px 12px;
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: rgba(218, 198, 166, 0.56);
+  }
+
+  @keyframes aurGodGlow {
+    0%, 100% {
+      text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.92),
+        0 0 16px rgba(255, 248, 224, 0.68),
+        0 0 26px rgba(212, 232, 255, 0.4);
+    }
+    50% {
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 1),
+        0 0 22px rgba(255, 250, 232, 0.88),
+        0 0 36px rgba(224, 238, 255, 0.58);
+    }
+  }
+
+  @keyframes aurSnakePulse {
+    0%, 88%, 100% {
+      transform: translate(0, 0);
+      color: #ff3d4d;
+      text-shadow:
+        1px 1px 0 #050001,
+        -1px -1px 0 #050001,
+        1px -1px 0 #050001,
+        -1px 1px 0 #050001,
+        0 2px 4px #000000,
+        0 0 10px rgba(215, 12, 30, 0.84),
+        0 0 22px rgba(120, 0, 12, 0.9);
+    }
+    45% {
+      transform: translate(0, 0);
+      color: #ff5260;
+      text-shadow:
+        1px 1px 0 #050001,
+        -1px -1px 0 #050001,
+        1px -1px 0 #050001,
+        -1px 1px 0 #050001,
+        0 3px 6px #000000,
+        0 0 14px rgba(240, 20, 40, 0.96),
+        0 0 28px rgba(155, 4, 18, 0.96);
+    }
+    91% {
+      transform: translate(-0.7px, 0.4px);
+    }
+    94% {
+      transform: translate(0.7px, -0.4px);
+    }
+    97% {
+      transform: translate(-0.3px, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aur-oracle-text.is-god-text,
+    .aur-oracle-text.is-snake-text {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 640px) {
     .aur-bag-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       padding: 8px;
     }
-    .aur-rumor-board {
-      grid-template-columns: minmax(0, 268px);
+    .aur-oracle-stage {
+      padding: 20px 10px 22px;
+      gap: 20px;
+    }
+    .aur-oracle-text {
+      font-size: 15px;
+      line-height: 1.9;
     }
   }
 
@@ -5229,6 +5302,27 @@
     text-shadow: 1px 1px 0 #120803;
   }
 
+  .aur-rumor-btn[data-oracle-state="god"] {
+    border-color: #ebe6d4;
+    box-shadow:
+      0 0 0 1px #100703,
+      0 0 10px rgba(255, 252, 236, 0.42),
+      inset 0 2px 0 rgba(255, 255, 255, 0.42),
+      inset 0 -2px 0 rgba(10, 5, 2, 0.78),
+      0 3px 0 rgba(12, 6, 3, 0.82);
+  }
+
+  .aur-rumor-btn[data-oracle-state="snake"],
+  .aur-rumor-btn[data-oracle-state="both"] {
+    border-color: #c93244;
+    box-shadow:
+      0 0 0 1px #100703,
+      0 0 12px rgba(214, 24, 42, 0.56),
+      inset 0 2px 0 rgba(255, 130, 142, 0.34),
+      inset 0 -2px 0 rgba(18, 3, 5, 0.84),
+      0 3px 0 rgba(12, 6, 3, 0.82);
+  }
+
   .aur-quick-btn:hover,
   .aur-quick-btn:focus-visible,
   .aur-rumor-btn:hover,
@@ -5709,15 +5803,15 @@
           <img src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/frame-crest-bottom.webp" alt="" />
         </div>
 
-        <!-- 1. 顶部世界栏 + 酒馆纹章盾徽 + 传闻弹窗按钮 -->
+        <!-- 1. 顶部世界栏 + 酒馆纹章盾徽 + 双引导神谕按钮 -->
         <div class="aur-topbar-wrap">
           <div class="aur-topbar">
             <img class="aur-topbar-crest" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/guild-crest.webp" alt="" aria-hidden="true" />
             <div class="aur-topbar-info" id="aurTopbarInfo"></div>
             <div class="aur-topbar-actions">
-              <button type="button" class="aur-rumor-btn" id="aurRumorBtn">
+              <button type="button" class="aur-rumor-btn" id="aurRumorBtn" data-oracle-state="none" title="查看神谕">
                 <span data-svg="rumorIcon"></span>
-                <span>传闻</span>
+                <span>神谕</span>
                 <span class="aur-count-badge" id="aurRumorCount">0</span>
               </button>
               <button type="button" class="aur-collapse-btn" id="aurCollapseBtn" aria-expanded="true" title="折叠或展开状态栏主体">
@@ -7287,6 +7381,10 @@
         '星穹总院下月将举行春季公开演法试，七塔议会多名执事已抵镜湖悬塔都。',
         '碎砖巷近期流出数批刻有旧纪元星纹的残片，真假难辨。',
       ],
+      神谕: {
+        上帝圣谕: '星穹总院的演法试将近，去镜湖深处见一见那些执着于真理的法师，莫让旅途停在浅岸。',
+        黑蛇指引: '东南浓雾正低声呼唤着旧日的血脉……集齐渡雾之契，穿过迷雾航道，去那片被诅咒的伊甸园吧。',
+      },
     },
     玩家: {
       基础档案: {
@@ -7521,6 +7619,10 @@
       当前大区: '奥斯兰王国',
       当前地点: '灰麦镇',
       近期动向: [],
+      神谕: {
+        上帝圣谕: '',
+        黑蛇指引: '',
+      },
     },
     玩家: {
       基础档案: { 姓名: '旅人', 性别: '未定', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
@@ -7572,7 +7674,7 @@
         对玩家认知: ['意外有趣的人类法师，暂未列入必杀名单'], 关联人物: { 维尔娜: '北境死敌', 莉露米亚: '宿命棋盘' },
       },
       莉露米亚: {
-        在场: false, 现场立场: '离场', 身份势力: '天界 · 至上神（微服偶遇）',
+        在场: false, 现场立场: '离场', 身份势力: '天界云殿 · 代管上位神（微服偶遇）',
         外貌衣着: '银白及腰长发星辉紫瞳，轻纱礼裙，气质灵动莫测',
         战力简档: { 等级: 999, 分支属性: '至高法则 · 星辉', 代表能力: ['命运拨弦', '因果微调'] },
         当前状态: '化作街角吃甜饼的神秘少女观察旅途', 所在地点: '未知（游历大陆）',
@@ -7729,12 +7831,10 @@
       <rect x="7" y="11" width="2" height="3" fill="#211208"/>
     </svg>`,
     rumorIcon: `<svg class="aur-pixel-svg" viewBox="0 0 14 14" width="14" height="14">
-      <rect x="2" y="1" width="10" height="12" fill="#f0d9ab"/>
-      <rect x="3" y="2" width="8" height="10" fill="#422614"/>
-      <rect x="4" y="4" width="6" height="1" fill="#ffe8b8"/>
-      <rect x="4" y="6" width="5" height="1" fill="#d4ad72"/>
-      <rect x="4" y="8" width="6" height="1" fill="#d4ad72"/>
-      <rect x="4" y="10" width="3" height="1" fill="#f2c45e"/>
+      <rect x="6" y="1" width="2" height="12" fill="#fff8dc"/>
+      <rect x="1" y="6" width="12" height="2" fill="#fff8dc"/>
+      <rect x="4" y="4" width="6" height="6" fill="#e6c47a"/>
+      <rect x="5" y="5" width="4" height="4" fill="#ffffff"/>
     </svg>`,
     bagIcon: `<svg class="aur-pixel-svg" viewBox="0 0 16 16" width="15" height="15">
       <rect x="5" y="2" width="6" height="2" fill="#f5cc6c"/>
@@ -10607,38 +10707,51 @@
   }
 
   function openRumorsModal() {
-    const list = (activeState.世界.近期动向 || []).slice(0, 3);
-    const cnNums = ['壹', '贰', '叁'];
-    openModal(`酒馆传闻布告（${list.length} / 3）`, body => {
-      if (!list.length) {
+    const oracle = (activeState.世界 && typeof activeState.世界.神谕 === 'object' && activeState.世界.神谕) || {};
+    const godText = String(oracle.上帝圣谕 || '').trim();
+    const snakeText = String(oracle.黑蛇指引 || '').trim();
+
+    openModal('神谕', body => {
+      if (!godText && !snakeText) {
         const empty = document.createElement('div');
-        empty.className = 'aur-empty-inline';
-        empty.textContent = '近期风平浪静，布告栏上暂无新传闻';
+        empty.className = 'aur-oracle-empty';
+        empty.textContent = '此刻寂静无声，未闻任何指引。';
         body.appendChild(empty);
         return;
       }
-      const board = document.createElement('div');
-      board.className = 'aur-rumor-board';
-      list.forEach((txt, i) => {
-        const sheet = document.createElement('article');
-        sheet.className = 'aur-rumor-sheet';
-        const head = document.createElement('div');
-        head.className = 'aur-rumor-sheet-head';
-        const tag = document.createElement('span');
-        tag.textContent = `传闻 · ${cnNums[i] || (i + 1)}`;
-        const mark = document.createElement('span');
-        mark.textContent = '✦';
-        head.append(tag, mark);
 
-        const textEl = document.createElement('div');
-        textEl.className = 'aur-rumor-sheet-text';
-        textEl.textContent = String(txt || '');
+      const stage = document.createElement('div');
+      stage.className = 'aur-oracle-stage';
 
-        sheet.append(head, textEl);
-        board.appendChild(sheet);
-      });
-      body.appendChild(board);
-    }, { wide: list.length >= 2 });
+      if (godText) {
+        const godWrap = document.createElement('div');
+        godWrap.className = 'aur-oracle-entry';
+        const godEl = document.createElement('div');
+        godEl.className = 'aur-oracle-text is-god-text';
+        godEl.textContent = godText;
+        godWrap.appendChild(godEl);
+        stage.appendChild(godWrap);
+      }
+
+      if (godText && snakeText) {
+        const divider = document.createElement('div');
+        divider.className = 'aur-oracle-divider';
+        divider.setAttribute('aria-hidden', 'true');
+        stage.appendChild(divider);
+      }
+
+      if (snakeText) {
+        const snakeWrap = document.createElement('div');
+        snakeWrap.className = 'aur-oracle-entry';
+        const snakeEl = document.createElement('div');
+        snakeEl.className = 'aur-oracle-text is-snake-text';
+        snakeEl.textContent = snakeText;
+        snakeWrap.appendChild(snakeEl);
+        stage.appendChild(snakeWrap);
+      }
+
+      body.appendChild(stage);
+    });
   }
 
   // ===== 6. 主渲染管线 =====
@@ -10679,7 +10792,21 @@
       el.textContent = String(count);
       el.dataset.active = count > 0 ? 'true' : 'false';
     };
-    setBadge('aurRumorCount', (w.近期动向 || []).length);
+    const oracleObj = (w && typeof w.神谕 === 'object' && w.神谕) || {};
+    const hasGodOracle = Boolean(String(oracleObj.上帝圣谕 || '').trim());
+    const hasSnakeOracle = Boolean(String(oracleObj.黑蛇指引 || '').trim());
+    const oracleCount = (hasGodOracle ? 1 : 0) + (hasSnakeOracle ? 1 : 0);
+    setBadge('aurRumorCount', oracleCount);
+    const oracleBtn = document.getElementById('aurRumorBtn');
+    if (oracleBtn) {
+      oracleBtn.dataset.oracleState = hasGodOracle && hasSnakeOracle
+        ? 'both'
+        : hasSnakeOracle
+          ? 'snake'
+          : hasGodOracle
+            ? 'god'
+            : 'none';
+    }
     setBadge('aurBagCount', (p.背包物品 || []).length);
     setBadge('aurQuestCount', (p.当前委托 || []).length);
     setBadge('aurContractCount', (p.灵识契约 || []).length);

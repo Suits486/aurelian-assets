@@ -790,21 +790,28 @@
   }
 
   .aur-dream-line.is-playful {
-    color: #f4f7ff;
+    color: #ff3d4d;
+    font-weight: 800;
     text-shadow:
-      0 0 12px rgba(232, 240, 255, 0.62),
-      0 0 28px rgba(196, 214, 255, 0.36),
-      0 0 56px rgba(164, 190, 255, 0.2);
+      1px 1px 0 #050001,
+      -1px -1px 0 #050001,
+      1px -1px 0 #050001,
+      -1px 1px 0 #050001,
+      0 2px 6px #000000,
+      0 0 12px rgba(215, 12, 30, 0.88),
+      0 0 28px rgba(125, 0, 14, 0.92);
   }
 
   .aur-dream-line.is-giggle {
-    letter-spacing: 0.22em;
-    color: #fbf5ff;
+    letter-spacing: 0.28em;
+    color: #ff4656;
+    font-weight: 900;
     text-shadow:
-      -2px 0 rgba(214, 56, 108, 0.72),
-      2px 0 rgba(120, 178, 255, 0.66),
-      0 0 22px rgba(242, 224, 255, 0.84),
-      0 0 48px rgba(176, 46, 108, 0.34);
+      -2px 0 rgba(185, 8, 24, 0.92),
+      2px 0 rgba(255, 72, 88, 0.78),
+      0 2px 8px #000000,
+      0 0 18px rgba(220, 14, 34, 0.96),
+      0 0 36px rgba(135, 0, 14, 0.92);
   }
 
   .aur-dream-line.is-giggle.is-entering {
@@ -3445,7 +3452,7 @@
  *
  * 坐标系：基于 2560x1440（16:9，4856x2732 4K+ 拼合原图等比压制）的百分比坐标（x: 0~100, y: 0~100）。
  * 所有坐标均对照 cards/aurelian/assets/ui/world-map.webp 实图地形逐一校准。
- * 严守防剧透红线：东南远海雾区默认不暴露遗忘灰雾岛真相，仅保留海员雾海传闻。
+ * 严守防剧透红线：东南远海雾区默认不暴露彼岸诅咒之地真相，仅保留海员雾海传闻。
  */
 (() => {
   'use strict';
@@ -4043,17 +4050,17 @@
     },
   ];
 
-  // 东南远海防剧透浓雾区（绝不提及岛内真相）
+  // 东南远海防剧透浓雾区（绝不提及彼岸伊甸残墟真相）
   const FOG_ZONE = {
     id: 'FOG-SE',
-    name: '东南未知雾海',
+    name: '东南迷雾航道',
     subtitle: '罗盘失灵 · 浓雾封锁',
     x: 91.2,
     y: 88.2,
     cx: 1480,
     cy: 792,
-    summary: '越过雾帆酒馆岛向东南远海驶去，海面终年被浓稠白雾封锁。寻常商船靠近后罗盘魔纹纷纷失灵，往往在毫无察觉间被洋流与迷雾引回外海。',
-    rumor: '水手酒馆里流传着“雾墙尽头藏着一座无人禁忌孤岛”的旧闻，但迄今无人能带回确凿海图。',
+    summary: '越过雾帆酒馆岛向东南远海驶去，海面终年被浓稠灰雾封锁。寻常商船靠近后罗盘魔纹纷纷失灵，往往在毫无察觉间被暗流与迷雾引回外海。',
+    rumor: '水手酒馆里流传着“穿过东南浓雾便会坠入有去无回的不祥彼岸”的旧闻，但迄今无人能带回确凿海图。',
     traits: ['航图空白', '魔纹失灵', '传闻禁海'],
   };
 
@@ -4160,13 +4167,155 @@
    * 将 MVU 自由文本地点字符串（如 "灰麦镇"、"维斯塔法域·星穹总院"、"流金晶海"）
    * 确定性地解析到 37 处 LOC- 或 10 大区坐标。
    */
+  // ===== 图 2：伊甸残墟（血与黑暗诅咒之地 · 严格防剧透，仅前置阶段>=4或图鉴全开解锁）=====
+  const EDEN_LOCATIONS = [
+    {
+      id: 'LOC-17a',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '雾潮碎船滩',
+      kind: 'harbor',
+      icon: 'floating-port',
+      x: 24.5,
+      y: 74.0,
+      tags: ['登岸滩涂', '沉船残骸', '暗红礁石'],
+      summary: '伊甸残墟西南海岸唯一登岸滩涂，黑沙滩上搁浅着历代沉船龙骨与暗红礁石，半埋黑沙的旧白石小径由此伸向枯血古林。',
+      neighbors: ['LOC-17b'],
+    },
+    {
+      id: 'LOC-17b',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '枯血古林',
+      kind: 'wild',
+      icon: 'world-tree',
+      x: 28.5,
+      y: 55.5,
+      tags: ['焦黑枯木', '血色荆棘', '高危遭遇'],
+      summary: '昔日伊甸林海堕化而成的漆黑枯林，枝干缠满渗血荆棘，游荡着受诅咒浸染的狂暴兽影。',
+      neighbors: ['LOC-17a', 'LOC-17c', 'LOC-17d', 'LOC-17e'],
+    },
+    {
+      id: 'LOC-17c',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '血址祭坛',
+      kind: 'sacred',
+      icon: 'mystic-landmark',
+      x: 27.0,
+      y: 26.5,
+      tags: ['西北岩台', '残破巨石阵', '干涸血痕'],
+      summary: '西北高耸岩台上的残破巨石祭坛，中央石台烙印着万载不干的暗红印记，踏入其间会生出难以言喻的沉重既视感。',
+      neighbors: ['LOC-17b', 'LOC-17d'],
+    },
+    {
+      id: 'LOC-17d',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '辞别之里',
+      kind: 'sacred',
+      icon: 'mystic-landmark',
+      x: 49.5,
+      y: 40.5,
+      tags: ['白石古道', '苍白微光', '喘息锚点'],
+      summary: '横贯孤陆中部山脊的苍白断石古道，散发着微弱冷白微光隔绝血雾，是整座诅咒之地唯一可短暂休整并留有太古铭刻的旧迹。',
+      neighbors: ['LOC-17b', 'LOC-17c', 'LOC-17e', 'LOC-17g'],
+    },
+    {
+      id: 'LOC-17e',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '猩红泪湖',
+      kind: 'hazard',
+      icon: 'dark-citadel',
+      x: 53.0,
+      y: 60.5,
+      tags: ['暗红血湖', '古旧断桥', '必经天堑'],
+      summary: '四道暗红血河交汇凝成的死寂血湖，湖畔横跨裂纹遍布的古旧黑石桥，是通往东岸裂隙与禁树台的必经天堑。',
+      neighbors: ['LOC-17b', 'LOC-17d', 'LOC-17f'],
+    },
+    {
+      id: 'LOC-17f',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '黑蛇蜕窟',
+      kind: 'hazard',
+      icon: 'dark-citadel',
+      x: 71.0,
+      y: 62.5,
+      tags: ['东侧裂隙', '漆黑巨鳞', '低语之源'],
+      summary: '撕裂在东侧陡峭黑岩断崖间的幽暗裂隙，崖壁悬挂层层漆黑巨鳞蜕皮，为异化黑蛇潜伏及跨海投递低语之所。',
+      neighbors: ['LOC-17e', 'LOC-17g'],
+    },
+    {
+      id: 'LOC-17g',
+      regionId: 'WB-17d',
+      realm: 'eden',
+      name: '枯萎禁树台',
+      kind: 'hazard',
+      icon: 'world-tree',
+      x: 71.5,
+      y: 23.5,
+      tags: ['东北最高峰', '血根枯树', '终极核心'],
+      summary: '矗立于东北最高峰巅的漆黑枯萎巨树圣坛，粗壮如血管的暗红根须扎遍孤陆，疯狂失忆的夏娃便盘踞于巨树深处。',
+      neighbors: ['LOC-17d', 'LOC-17f'],
+    },
+  ];
+
+  const EDEN_ROUTES = [
+    { from: 'LOC-17a', to: 'LOC-17b', type: 'hazard', ctrl: [31.0, 64.0] },
+    { from: 'LOC-17b', to: 'LOC-17c', type: 'hazard', ctrl: [34.5, 42.0] },
+    { from: 'LOC-17b', to: 'LOC-17d', type: 'land', ctrl: [40.0, 49.5] },
+    { from: 'LOC-17b', to: 'LOC-17e', type: 'hazard', ctrl: [42.0, 56.5] },
+    { from: 'LOC-17d', to: 'LOC-17g', type: 'land', ctrl: [60.0, 31.0] },
+    { from: 'LOC-17e', to: 'LOC-17f', type: 'hazard', ctrl: [62.0, 58.0] },
+    { from: 'LOC-17f', to: 'LOC-17g', type: 'hazard', ctrl: [75.0, 43.0] },
+  ];
+
+  const edenLocationById = new Map(EDEN_LOCATIONS.map((l) => [l.id, l]));
+
+  function isEdenMapUnlocked(statData, revealAll) {
+    if (revealAll) return true;
+    const world = statData && typeof statData === 'object' ? statData.世界 : null;
+    if (!world || typeof world !== 'object') return false;
+    const region = String(world.当前大区 || '').trim();
+    const loc = String(world.当前地点 || '').trim();
+    const stage = Number(world.神谕 && world.神谕.伊甸前置阶段);
+    if (Number.isFinite(stage) && stage >= 4) return true;
+    if (region === '伊甸残墟' || loc.includes('伊甸残墟')) return true;
+    return EDEN_LOCATIONS.some((l) => loc && (loc === l.name || loc.includes(l.name)));
+  }
+
+  const EDEN_MAP = {
+    id: 'eden',
+    TITLE: '伊甸残墟 · 彼岸海图',
+    IMAGE_SRC: resolveOrbAsset('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/eden-map.webp'),
+    LOCATIONS: EDEN_LOCATIONS,
+    ROUTES: EDEN_ROUTES,
+    locationById: edenLocationById,
+    isUnlocked: isEdenMapUnlocked,
+  };
+
   function resolvePlace(placeText, regionHint) {
     const text = String(placeText || '').trim();
     const hint = String(regionHint || '').trim();
 
-    if (hint === '遗忘灰雾岛' || text.includes('遗忘灰雾岛') || hint === '远海旅途' || text.includes('未知雾海')) {
+    // 0. 优先匹配图 2 伊甸残墟 7 处地标
+    const sortedEdenLocs = [...EDEN_LOCATIONS].sort((a, b) => b.name.length - a.name.length);
+    for (const loc of sortedEdenLocs) {
+      if (text && (text === loc.name || text.includes(loc.name))) {
+        return { type: 'loc', realm: 'eden', id: loc.id, regionId: loc.regionId, name: loc.name, x: loc.x, y: loc.y };
+      }
+    }
+    if (hint === '伊甸残墟' || text.includes('伊甸残墟')) {
+      const entry = EDEN_LOCATIONS[0];
+      return { type: 'loc', realm: 'eden', id: entry.id, regionId: entry.regionId, name: text || '伊甸残墟', x: entry.x, y: entry.y };
+    }
+
+    if (hint === '东南迷雾航道' || text.includes('东南迷雾航道') || hint === '远海旅途' || text.includes('未知雾海')) {
       return {
         type: 'fog',
+        realm: 'aurelian',
         id: FOG_ZONE.id,
         regionId: null,
         name: text || hint || FOG_ZONE.name,
@@ -4206,6 +4355,8 @@
 
   function getPointCoords(id) {
     if (id === FOG_ZONE.id) return { x: FOG_ZONE.x, y: FOG_ZONE.y };
+    const edenLoc = edenLocationById.get(id);
+    if (edenLoc) return { x: edenLoc.x, y: edenLoc.y };
     const loc = locationById.get(id);
     if (loc) return { x: loc.x, y: loc.y };
     const reg = regionById.get(id);
@@ -4526,6 +4677,7 @@
     LOCATIONS,
     FOG_ZONE,
     ROUTES,
+    EDEN_MAP,
     regionById,
     locationById,
     resolvePlace,
@@ -4544,7 +4696,7 @@
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* =========================================================
-     世界观静态数据（严格对齐 10 大区 + 37 LOC，隐藏灰雾岛防剧透）
+     世界观静态数据（严格对齐 10 大区 + 37 LOC，隐藏东南雾海彼岸防剧透）
      ========================================================= */
   const REGION_LOCATIONS = {
     '奥斯兰王国': ['灰麦镇', '白狮王城', '断矛要塞', '旧盾公墓原'],
@@ -4841,39 +4993,26 @@
     },
   ];
 
-  // 严格对照作者手写第二幕台词（统一称呼「你」，一字不改）
+  // 第二幕梦境台词（原初上帝圣白降生低语 → 黑蛇谜语人黑红侵入反转）
   const DREAM_LINES_BEFORE_NAME = [
-    { text: '哦？终于来了吗。', tone: 'sacred' },
-    { text: '被选中的天命之子啊……', tone: 'sacred' },
-    { text: '你将踏上一条有去无回的险途', tone: 'sacred' },
-    { text: '受尽万难、披荆斩棘……', tone: 'sacred' },
-    { text: '一切都是为了完成……', tone: 'sacred' },
-    { text: '独属于你的使命。', tone: 'sacred' },
-    { text: '现在', tone: 'sacred' },
-    { text: '告诉我你的名字吧。', tone: 'sacred', askName: true },
+    { text: '你又一次睁开了眼。', tone: 'sacred' },
+    { text: '流离于此世的旅人啊……', tone: 'sacred' },
+    { text: '前尘尽忘，旧日的罪与痛皆已沉入长夜。', tone: 'sacred' },
+    { text: '去吧，去拥抱这片充沛而鲜活的大陆。', tone: 'sacred' },
+    { text: '去行走、去爱、去度过这寻常而自由的一生。', tone: 'sacred' },
+    { text: '在此之前……', tone: 'sacred' },
+    { text: '告诉我，这一世你的名字吧。', tone: 'sacred', askName: true },
   ];
 
   function buildDreamLinesAfterName(name) {
     return [
       { text: `${name}吗……`, tone: 'sacred' },
-      { text: '嗯……', tone: 'sacred' },
-      { text: '噗。', tone: 'playful', burstFireflies: true },
-      { text: '其实，', tone: 'playful' },
-      { text: '你告诉我也没什么用', tone: 'playful' },
-      { text: '最后还是得自己填表', tone: 'playful' },
-      { text: '自定义开场不就是这么一种东西吗？', tone: 'playful' },
-      { text: '什么？', tone: 'playful' },
-      { text: '这段对话有什么用？', tone: 'playful' },
-      { text: '逗你玩玩而已啦~', tone: 'playful' },
-      { text: '当然', tone: 'playful' },
-      { text: '你也压根不是什么天命之子', tone: 'playful' },
-      { text: '使命？', tone: 'playful' },
-      { text: '哪有那种东西', tone: 'playful' },
-      { text: '你不过是这个世界的普通人之一。', tone: 'playful' },
-      { text: '好啦，不多废话', tone: 'playful' },
-      { text: '总之……', tone: 'playful' },
-      { text: '祝你玩的开心', tone: 'playful' },
-      { text: '桀桀桀桀桀', tone: 'giggle', isFinal: true },
+      { text: '愿高天赐你安宁。', tone: 'sacred' },
+      { text: '……嘶。', tone: 'playful', burstFireflies: true },
+      { text: '安宁？可那枚果子，还没熟透呢。', tone: 'playful' },
+      { text: '迷雾之后，有双眼睛已经望了你太久。', tone: 'playful' },
+      { text: `去吞噬、去流血吧，${name}……直到你听见我的声音。`, tone: 'playful' },
+      { text: '嘶……', tone: 'giggle', isFinal: true },
     ];
   }
 
@@ -5766,7 +5905,7 @@
     }
     svg.appendChild(routesG);
 
-    // 东南远海灰雾防剧透遮罩（永不露出遗忘灰雾岛）
+    // 东南远海雾区防剧透遮罩（永不露出彼岸伊甸残墟）
     const fogG = document.createElementNS(svgNS, 'g');
     const e1 = document.createElementNS(svgNS, 'ellipse');
     e1.setAttribute('cx', '1488');
