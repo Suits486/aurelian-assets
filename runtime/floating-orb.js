@@ -53,6 +53,10 @@
       const sub = 'assets/fonts/' + s.slice('../../assets/fonts/'.length);
       return ACTIVE_CDN + '/' + sub;
     }
+    if (s.startsWith('../../assets/audio/')) {
+      const sub = 'assets/audio/' + s.slice('../../assets/audio/'.length);
+      return ACTIVE_CDN + '/' + sub.split('/').map(encodeURIComponent).join('/');
+    }
     return s;
   };
   hw.__aurelianPreloadManifest = {
@@ -2583,26 +2587,54 @@
    */
   const BGM_TRACK_URLS = {
     // 通用与战斗（4 槽）
-    'theme.day': '',
-    'theme.night': '',
-    'battle.normal': '',
-    'battle.boss': '',
+    'theme.day': '../../assets/audio/theme-day.mp3',
+    'theme.night': '../../assets/audio/theme-night.mp3',
+    'battle.normal': '../../assets/audio/battle-normal.mp3',
+    'battle.boss': '../../assets/audio/battle-boss.mp3',
+
+    // 固定 Boss 专属（6 槽，留空自动回退 battle.boss）
+    'battle.boss.golem': '../../assets/audio/boss-golem.mp3', // 铁骸守望者
+    'battle.boss.leviathan': '../../assets/audio/boss-leviathan.mp3', // 雾渊噬海兽
+    'battle.boss.calista': '../../assets/audio/boss-calista.mp3', // 魔王卡莉丝塔
+    'battle.boss.bloodwraith': '../../assets/audio/boss-bloodwraith.mp3', // 血河哀骸
+    'battle.boss.eve': '../../assets/audio/boss-eve.mp3', // 夏娃
+    'battle.boss.serpent': '../../assets/audio/boss-serpent.mp3', // 蜕变黑蛇
 
     // 十大区常驻风貌（10 槽）
-    'region.WB-05': '', // 奥斯兰王国
-    'region.WB-06': '', // 布兰德帝国
-    'region.WB-07': '', // 维斯塔法域
-    'region.WB-08': '', // 洛伦圣城
-    'region.WB-09': '', // 梅尔维自由同盟
-    'region.WB-10': '', // 霜冠冰原
-    'region.WB-11': '', // 炉心山脊
-    'region.WB-12': '', // 苍穹古林
-    'region.WB-13': '', // 汐歌海湾
-    'region.WB-14': '', // 失魔裂谷
+    'region.WB-05': '../../assets/audio/region-WB-05.mp3', // 奥斯兰王国
+    'region.WB-06': '../../assets/audio/region-WB-06.mp3', // 布兰德帝国
+    'region.WB-07': '../../assets/audio/region-WB-07.mp3', // 维斯塔法域
+    'region.WB-08': '../../assets/audio/region-WB-08.mp3', // 洛伦圣城
+    'region.WB-09': '../../assets/audio/region-WB-09.mp3', // 梅尔维自由同盟
+    'region.WB-10': '../../assets/audio/region-WB-10.mp3', // 霜冠冰原
+    'region.WB-11': '../../assets/audio/region-WB-11.mp3', // 炉心山脊
+    'region.WB-12': '../../assets/audio/region-WB-12.mp3', // 苍穹古林
+    'region.WB-13': '../../assets/audio/region-WB-13.mp3', // 汐歌海湾
+    'region.WB-14': '../../assets/audio/region-WB-14.mp3', // 失魔裂谷
 
     // 隐藏防剧透槽（1 槽）
-    'region.WB-16': '', // 伊甸残墟 / 东南迷雾航道
+    'region.WB-16': '../../assets/audio/region-WB-16.mp3', // 伊甸残墟 / 东南迷雾航道
   };
+
+  const FIXED_BOSS_MATCHERS = [
+    { key: 'golem', name: '铁骸守望者', aliases: ['碎誓魔像', '古核守卫'] },
+    { key: 'leviathan', name: '雾渊噬海兽', aliases: ['雾海守门巨兽', '迷雾守海兽'] },
+    { key: 'calista', name: '卡莉丝塔', aliases: ['魔王卡莉丝塔', '黑曜魔王', '失魔裂谷魔王'] },
+    { key: 'bloodwraith', name: '血河哀骸', aliases: ['猩红泣影'] },
+    { key: 'eve', name: '夏娃', aliases: ['原初之母', '枯萎禁树之主'] },
+    { key: 'serpent', name: '蜕变黑蛇', aliases: ['黑蛇', '原初吞世之蛇', '终焉黑蛇', '原初之蛇'] },
+  ];
+
+  function matchFixedBossKey(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return '';
+    for (const b of FIXED_BOSS_MATCHERS) {
+      if (raw === b.name || raw.includes(b.name) || b.aliases.some((a) => raw === a || raw.includes(a))) {
+        return b.key;
+      }
+    }
+    return '';
+  }
 
   /**
    * 按需昼夜细分直链扩展表（可选，如 'region.WB-05.day': 'https://...', 'region.WB-05.night': 'https://...'）。
@@ -2655,11 +2687,41 @@
       id: 'battle.boss',
       group: 'combat',
       title: '圣阶威压',
-      subtitle: '强敌与 Boss 战 · 厚重管弦压迫与终局战鼓',
+      subtitle: '强敌与 Boss 战通用 · 厚重管弦压迫与终局战鼓',
       regionName: '',
       accent: '#e05858',
       badge: '强敌决战',
       synth: { tempo: 134, wave: 'sawtooth', notes: [220.0, 233.08, 293.66, 329.63, 311.13, 293.66, 233.08, 220.0], bass: 110.0, pulse: 0.3, combat: true, heavy: true },
+    },
+    {
+      id: 'battle.boss.golem',
+      group: 'combat',
+      title: '古核戒律',
+      subtitle: '铁骸守望者专属 · 沉重锻铁与遗迹魔像威压',
+      regionName: '',
+      accent: '#d69c5e',
+      badge: 'Boss·铁骸',
+      synth: { tempo: 116, wave: 'sawtooth', notes: [196.0, 220.0, 233.08, 293.66, 233.08, 220.0, 196.0, 174.61], bass: 98.0, pulse: 0.34, combat: true, heavy: true },
+    },
+    {
+      id: 'battle.boss.leviathan',
+      group: 'combat',
+      title: '暗潮吞航',
+      subtitle: '雾渊噬海兽专属 · 雾海巨浪与深渊守门压迫',
+      regionName: '',
+      accent: '#5aa7c9',
+      badge: 'Boss·噬海兽',
+      synth: { tempo: 128, wave: 'sawtooth', notes: [185.0, 220.0, 246.94, 293.66, 277.18, 246.94, 220.0, 185.0], bass: 92.5, pulse: 0.32, combat: true, heavy: true },
+    },
+    {
+      id: 'battle.boss.calista',
+      group: 'combat',
+      title: '黑曜王座',
+      subtitle: '魔王卡莉丝塔专属 · 疾走巴洛克管风琴与暗焰交锋',
+      regionName: '',
+      accent: '#c46ae8',
+      badge: 'Boss·魔王',
+      synth: { tempo: 160, wave: 'sawtooth', notes: [293.66, 311.13, 369.99, 440.0, 466.16, 440.0, 369.99, 311.13], bass: 146.83, pulse: 0.25, combat: true, heavy: true },
     },
 
     // 十大区风貌（严格对齐 zod_schema.js REGIONS & world-map-data.js）
@@ -2769,12 +2831,45 @@
       id: 'region.WB-16',
       group: 'secret',
       title: '血暗禁土低鸣',
-      subtitle: '伊甸残墟 · 血暗诅咒之地与诡秘回响',
+      subtitle: '伊甸残墟 · 悲凉圣咏与血暗废墟回响',
       regionName: '伊甸残墟',
       accent: '#a3485a',
       badge: '秘境',
       hiddenUntilVisited: true,
       synth: { tempo: 64, wave: 'sine', notes: [246.94, 329.63, 369.99, 493.88, 440.0, 369.99, 329.63, 246.94], bass: 123.47, pulse: 0.52 },
+    },
+    {
+      id: 'battle.boss.bloodwraith',
+      group: 'secret',
+      title: '猩红断桥哀歌',
+      subtitle: '血河哀骸专属 · 凄厉弦乐与泪湖怨影',
+      regionName: '',
+      accent: '#c44b5e',
+      badge: '秘境 Boss',
+      hiddenUntilVisited: true,
+      synth: { tempo: 132, wave: 'sawtooth', notes: [246.94, 261.63, 311.13, 369.99, 349.23, 311.13, 261.63, 246.94], bass: 123.47, pulse: 0.28, combat: true, heavy: true },
+    },
+    {
+      id: 'battle.boss.eve',
+      group: 'secret',
+      title: '枯萎禁树之恸',
+      subtitle: '夏娃专属 · 破碎八音盒与悲剧交响高潮',
+      regionName: '',
+      accent: '#d97a8c',
+      badge: '秘境 Boss',
+      hiddenUntilVisited: true,
+      synth: { tempo: 124, wave: 'triangle', notes: [261.63, 311.13, 392.0, 415.3, 392.0, 311.13, 293.66, 261.63], bass: 130.81, pulse: 0.34, combat: true, heavy: true },
+    },
+    {
+      id: 'battle.boss.serpent',
+      group: 'secret',
+      title: '原初终焉吞世',
+      subtitle: '蜕变黑蛇专属 · 史诗大编制最终决战',
+      regionName: '',
+      accent: '#e33b4f',
+      badge: '真·最终 Boss',
+      hiddenUntilVisited: true,
+      synth: { tempo: 152, wave: 'sawtooth', notes: [220.0, 233.08, 277.18, 329.63, 349.23, 329.63, 277.18, 233.08], bass: 110.0, pulse: 0.26, combat: true, heavy: true },
     },
   ];
 
@@ -2800,13 +2895,15 @@
 
   function detectHostileFromStat(statData) {
     const chars = statData && typeof statData === 'object' ? statData.角色 : null;
-    if (!chars || typeof chars !== 'object') return { inCombat: false, isBoss: false, enemyNames: [] };
+    if (!chars || typeof chars !== 'object') return { inCombat: false, isBoss: false, bossKey: '', enemyNames: [] };
     const enemyNames = [];
     let maxLv = 0;
+    let bossKey = '';
     for (const [name, entry] of Object.entries(chars)) {
       if (!entry || typeof entry !== 'object') continue;
       if (entry.在场 === true && entry.现场立场 === '敌对') {
         enemyNames.push(name);
+        if (!bossKey) bossKey = matchFixedBossKey(name);
         const lv = entry.战力简档?.等级 !== undefined
           ? Number(entry.战力简档.等级 || 0)
           : ([0, 1, 15, 30, 48, 68, 92][Number(entry.战力简档?.魔力阶位 || 0)] || 0);
@@ -2815,7 +2912,8 @@
     }
     return {
       inCombat: enemyNames.length > 0,
-      isBoss: maxLv >= 55,
+      isBoss: Boolean(bossKey) || maxLv >= 55,
+      bossKey,
       enemyNames,
     };
   }
@@ -2825,6 +2923,8 @@
     if (revealAll) return true;
     const region = String(statData?.世界?.当前大区 || '').trim();
     const loc = String(statData?.世界?.当前地点 || '').trim();
+    const edenStage = Number(statData?.世界?.神谕?.伊甸前置阶段 || 0);
+    if (edenStage >= 4) return true;
     return region === '伊甸残墟' || region === '东南迷雾航道' || loc.includes('伊甸残墟') || loc.includes('迷雾航道');
   }
 
@@ -2863,15 +2963,17 @@
 
     const hostile = detectHostileFromStat(statData);
     const activeBattleKind =
-      battleOverride === 'boss'
-        ? 'boss'
-        : battleOverride === 'normal'
-          ? 'normal'
-          : battleOverride === false
-            ? ''
-            : hostile.inCombat
-              ? (hostile.isBoss ? 'boss' : 'normal')
-              : '';
+      typeof battleOverride === 'string' && battleOverride.startsWith('boss:')
+        ? battleOverride
+        : battleOverride === 'boss'
+          ? 'boss'
+          : battleOverride === 'normal'
+            ? 'normal'
+            : battleOverride === false
+              ? ''
+              : hostile.inCombat
+                ? (hostile.bossKey ? `boss:${hostile.bossKey}` : (hostile.isBoss ? 'boss' : 'normal'))
+                : '';
 
     let targetId = 'theme.day';
     let contextKind = 'region';
@@ -2882,11 +2984,18 @@
       contextKind = 'manual';
       sceneLabel = `手动锁定 · ${TRACK_BY_ID.get(manualLockId).title}`;
     } else if (activeBattleKind) {
-      targetId = activeBattleKind === 'boss' ? 'battle.boss' : 'battle.normal';
+      if (activeBattleKind.startsWith('boss:')) {
+        const specificId = `battle.boss.${activeBattleKind.slice(5)}`;
+        targetId = TRACK_BY_ID.has(specificId) ? specificId : 'battle.boss';
+        const bossTrack = TRACK_BY_ID.get(targetId);
+        sceneLabel = `Boss 决战 · ${bossTrack ? bossTrack.badge : (location || region)}`;
+      } else {
+        targetId = activeBattleKind === 'boss' ? 'battle.boss' : 'battle.normal';
+        sceneLabel = activeBattleKind === 'boss'
+          ? `强敌决战 · ${location || region}`
+          : `遭遇战斗 · ${location || region}`;
+      }
       contextKind = 'combat';
-      sceneLabel = activeBattleKind === 'boss'
-        ? `强敌决战 · ${location || region}`
-        : `遭遇战斗 · ${location || region}`;
     } else {
       const regionTrack = TRACK_BY_REGION.get(region);
       if (regionTrack) {
@@ -2902,13 +3011,16 @@
 
     const targetTrack = TRACK_BY_ID.get(targetId) || TRACKS[0];
 
-    // 构建逐级兜底候选链：细分昼夜槽 -> 目标主槽 -> （若战斗强敌则退普通战斗）-> 通用白昼/夜晚槽
+    // 构建逐级兜底候选链：细分昼夜槽 -> 目标主槽 -> （专属 Boss 退通用 Boss -> 退普通战斗）-> 通用白昼/夜晚槽
     const chain = [];
     if (targetId.startsWith('region.')) {
       chain.push({ key: `${targetId}.${period}`, trackId: targetId, reason: `${targetTrack.badge}·${periodLabel}专属` });
     }
     chain.push({ key: targetId, trackId: targetId, reason: '当前目标槽' });
-    if (targetId === 'battle.boss') {
+    if (targetId.startsWith('battle.boss.')) {
+      chain.push({ key: 'battle.boss', trackId: 'battle.boss', reason: '回退通用 Boss 战曲' });
+      chain.push({ key: 'battle.normal', trackId: 'battle.normal', reason: '回退普通战斗曲' });
+    } else if (targetId === 'battle.boss') {
       chain.push({ key: 'battle.normal', trackId: 'battle.normal', reason: '回退普通战斗曲' });
     }
     if (targetId !== 'theme.night' && period === 'night') {
@@ -7460,9 +7572,11 @@
     };
 
     try {
+      const resolvedAudioUrl = resolveOrbAsset(route.activeUrl);
       nextDeck.pause();
-      if (nextDeck.src !== route.activeUrl) {
-        nextDeck.src = route.activeUrl;
+      if (nextDeck.dataset.aurSrc !== resolvedAudioUrl) {
+        nextDeck.src = resolvedAudioUrl;
+        nextDeck.dataset.aurSrc = resolvedAudioUrl;
         nextDeck.load();
       }
       nextDeck.currentTime = 0;
@@ -7959,10 +8073,12 @@
     }
   }, 500);
 
-  // 监听来自正文 RPG 战斗模块的轻量状态事件（供宿主封装无缝对接）
+  // 监听来自正文 RPG 战斗模块的轻量状态事件（供宿主封装无缝对接，支持 6 位固定 Boss 专属切歌）
   window.addEventListener('aurelian:battle-state', (ev) => {
     const detail = (ev && ev.detail) || {};
-    bgmState.battleOverride = detail.active ? (detail.boss ? 'boss' : 'normal') : null;
+    bgmState.battleOverride = detail.active
+      ? (detail.bossKey ? `boss:${detail.bossKey}` : (detail.boss ? 'boss' : 'normal'))
+      : null;
     syncBgmWithContext({ triggerCrossfade: true });
   });
 

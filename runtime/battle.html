@@ -4297,6 +4297,18 @@
 
   function isUnitPlayerControlled(u) { return Boolean(u && u.side === 'ally' && (u.isPlayer || battle.manualAllies)); }
 
+  function notifyHostBattleBgm(active, boss = false, bossKey = '') {
+    const detail = { active: Boolean(active), boss: Boolean(boss), bossKey: String(bossKey || '') };
+    const targets = [];
+    try { if (window.top && window.top !== window) targets.push(window.top); } catch (_e) {}
+    try { if (window.parent && window.parent !== window && !targets.includes(window.parent)) targets.push(window.parent); } catch (_e) {}
+    targets.push(window);
+    for (const w of targets) {
+      try { w.dispatchEvent(new CustomEvent('aurelian:battle-state', { detail })); } catch (_e) {}
+    }
+  }
+  window.addEventListener('pagehide', () => notifyHostBattleBgm(false, false, ''));
+
   function initBattle(rawPayload, statData, persistKey = '') {
     clearTimers();
     try {
@@ -4381,6 +4393,9 @@
     };
 
     const maxEnemyLv = Math.max(...enemies.map(e => e.level));
+    const matchedBoss = enemies.map(e => findFixedBoss(e.name)).find(Boolean);
+    const isBossBattle = Boolean(matchedBoss) || enemies.some(e => e.tier === '头目' || e.level >= 55);
+    notifyHostBattleBgm(true, isBossBattle, matchedBoss ? matchedBoss.key : '');
     if (maxEnemyLv >= player.level + 15) {
       showBanner(`等级压制警告：敌方存在 Lv.${maxEnemyLv} 强敌（高于你 ${maxEnemyLv - player.level} 级），硬拼风险极高，注意克制、防御或撤退契机。`, false);
     } else {
@@ -5000,6 +5015,7 @@
 
   function endBattle(outcome) {
     clearTimers();
+    notifyHostBattleBgm(false, false, '');
     battle.finished = true;
     battle.outcome = outcome;
     battle.selectedCmd = null;
