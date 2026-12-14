@@ -2857,22 +2857,27 @@
 
   .aur-origin-map-stage {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 1600px;
-    height: 900px;
-    transform-origin: 0 0;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
   }
 
-  .aur-origin-map-wrap.is-perf-map .aur-origin-map-stage {
-    will-change: transform;
+  .aur-origin-map-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
   }
 
   .aur-origin-map-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
     pointer-events: none;
     user-select: none;
   }
@@ -2906,11 +2911,6 @@
     align-items: center;
     gap: 2px;
     transition: opacity 0.16s ease;
-  }
-
-  .aur-origin-map-wrap.is-perf-map .aur-omap-pin {
-    transform: translate3d(0, 0, 0) translate(-50%, -50%);
-    will-change: transform;
   }
 
   .aur-omap-pin:hover,
@@ -4375,9 +4375,11 @@
         当前大区: '奥斯兰王国',
         当前地点: '灰麦镇',
         近期动向: [
-          '断矛要塞近旬截获两股自失魔裂谷外逸的游荡魔潮，北行商路盘查收紧。',
-          '星穹总院秋季新生魔源测验放榜，碎砖巷魔导耗材价格小幅上扬。',
-          '潮汐浮港迎来大魔潮商汛，来自百铃自由城的晶石商队陆续抵港。',
+          '【世界事件·断矛要塞】北境守军近旬截获两股自失魔裂谷外逸的游荡魔潮，北行商路盘查收紧。',
+          '【人物动向·白狮王城】奥斯兰国王莱因哈特·白狮召见银盾骑士团高层，秘密商议秋末北线增防。',
+          '【世界事件·星穹总院】秋季新生魔源测验放榜，碎砖巷一带魔导耗材价格小幅上扬。',
+          '【人物动向·镜湖悬塔都】七塔首席薇奥拉·星枢结束闭关，传闻正为西北裂谷异象调阅古星图。',
+          '【世界事件·潮汐浮港】大魔潮商汛将至，来自梅尔维自由同盟的晶石商队陆续抵港。',
         ],
       },
       玩家: {
@@ -4486,9 +4488,11 @@
         当前大区: '维斯塔法域',
         当前地点: '镜湖悬塔都',
         近期动向: [
-          '布兰德帝国霜牙关与白毛皮集市间因寒冬燃晶配额起争执，边贸暂缓。',
-          '苍穹古林东北枯根禁林范围略有外扩，长老议会正悬赏高阶生机药师。',
-          '黑曜王庭外围魔压异动，灰烬前哨探魔风标连续三日鸣警。',
+          '【世界事件·霜牙关】布兰德帝国与寒地商帮因寒冬燃晶配额起争执，北境边贸暂缓。',
+          '【人物动向·炉心山脊】矮人炉心王索林·赤砧亲赴深炉监造破魔重弩，传言将高价售予北境诸国。',
+          '【世界事件·苍穹古林】东北枯根禁林范围略有外扩，精灵长老议会正悬赏高阶生机药师。',
+          '【人物动向·洛伦圣城】诸神教会大教宗奥古斯都·圣辉颁下巡礼令，圣殿骑士团已向西境开拔。',
+          '【世界事件·黑曜王庭】外围魔压持续异动，灰烬前哨探魔风标连续三日鸣警。',
         ],
       },
       玩家: {
@@ -4656,7 +4660,10 @@
         天气: '晴朗',
         当前大区: '奥斯兰王国',
         当前地点: '灰麦镇',
-        近期动向: ['春耕将至，灰麦镇田埂间的丰饶法阵刚由过路法师修补完毕。'],
+        近期动向: [
+          '【世界事件·灰麦镇】春耕将至，田埂间的丰饶法阵刚由过路法师修补完毕。',
+          '【人物动向·百铃自由城】冒险者总公会会长凯撒琳·金铃签发春季悬赏令，悬赏清剿北路魔兽。',
+        ],
       },
       玩家: {
         基础档案: { 姓名: '旅人', 性别: '未定', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
@@ -5856,6 +5863,8 @@
     });
 
     const stage = el('div', { class: 'aur-origin-map-stage' });
+    const canvas = el('canvas', { class: 'aur-origin-map-canvas', 'aria-hidden': 'true' });
+    const ctx = canvas.getContext('2d');
     const img = el('img', {
       class: 'aur-origin-map-img',
       src: ORIGIN_MAP_IMG_SRC,
@@ -5867,6 +5876,7 @@
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('class', 'aur-origin-map-svg');
     svg.setAttribute('viewBox', `0 0 ${MapData.MAP_WIDTH} ${MapData.MAP_HEIGHT}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
 
     // 矢量商路 + 东南远海防剧透浓雾 + 选中红金坐标圈
@@ -5901,6 +5911,7 @@
       pathEl.setAttribute('stroke', rt.sea ? 'rgba(92,168,202,0.52)' : 'rgba(124,78,34,0.46)');
       pathEl.setAttribute('stroke-width', rt.sea ? '2.2' : '2');
       pathEl.setAttribute('stroke-dasharray', rt.sea ? '8 6' : '5 4');
+      pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
       routesG.appendChild(pathEl);
     }
     svg.appendChild(routesG);
@@ -5938,6 +5949,7 @@
     selG.appendChild(selRing);
     svg.appendChild(selG);
 
+    stage.appendChild(canvas);
     stage.appendChild(img);
     stage.appendChild(svg);
 
@@ -6107,21 +6119,59 @@
       return coarse && vw < 720;
     }
 
-    function placePin(pin, sx, sy, perfMode) {
-      if (perfMode) {
-        pin.style.left = '0px';
-        pin.style.top = '0px';
-        pin.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
-      } else {
-        const w = pin.offsetWidth || 0;
-        const h = pin.offsetHeight || 0;
-        pin.style.transform = 'none';
-        pin.style.left = `${sx - Math.round(w / 2)}px`;
-        pin.style.top = `${sy - Math.round(h / 2)}px`;
-      }
+    let transformRaf = 0;
+    function scheduleTransform() {
+      if (transformRaf) return;
+      transformRaf = requestAnimationFrame(() => {
+        transformRaf = 0;
+        applyTransform();
+      });
     }
 
+    function drawOriginCanvas(vw, vh, dispW, dispH) {
+      if (!ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(vw * dpr));
+      const ch = Math.max(1, Math.round(vh * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+      ctx.clearRect(0, 0, cw, ch);
+      if (!img.complete || !img.naturalWidth || !img.naturalHeight) return;
+      const dstX0 = Math.max(0, mapState.tx);
+      const dstY0 = Math.max(0, mapState.ty);
+      const dstX1 = Math.min(vw, mapState.tx + dispW);
+      const dstY1 = Math.min(vh, mapState.ty + dispH);
+      if (dstX1 <= dstX0 || dstY1 <= dstY0) return;
+
+      const natW = img.naturalWidth;
+      const natH = img.naturalHeight;
+      const srcX = ((dstX0 - mapState.tx) / dispW) * natW;
+      const srcY = ((dstY0 - mapState.ty) / dispH) * natH;
+      const srcW = ((dstX1 - dstX0) / dispW) * natW;
+      const srcH = ((dstY1 - dstY0) / dispH) * natH;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        img,
+        srcX,
+        srcY,
+        srcW,
+        srcH,
+        dstX0 * dpr,
+        dstY0 * dpr,
+        (dstX1 - dstX0) * dpr,
+        (dstY1 - dstY0) * dpr,
+      );
+    }
+
+    img.addEventListener('load', () => scheduleTransform());
+
     function applyTransform() {
+      const vw = viewport.clientWidth || 680;
+      const vh = viewport.clientHeight || 300;
       const c = clampTransform(mapState.tx, mapState.ty, mapState.scale);
       mapState.tx = c.tx;
       mapState.ty = c.ty;
@@ -6130,19 +6180,13 @@
       const perfMode = isMobilePerfMode();
       wrap.classList.toggle('is-perf-map', perfMode);
 
-      if (perfMode) {
-        stage.style.width = `${MapData.MAP_WIDTH}px`;
-        stage.style.height = `${MapData.MAP_HEIGHT}px`;
-        stage.style.left = '0px';
-        stage.style.top = '0px';
-        stage.style.transform = `translate3d(${mapState.tx.toFixed(1)}px, ${mapState.ty.toFixed(1)}px, 0) scale(${mapState.scale.toFixed(4)})`;
-      } else {
-        // 电脑端高清：直接按实际显示像素尺寸铺开，让浏览器从 4K 底图原生采样，避免 GPU scale 拉伸发糊
-        stage.style.transform = 'none';
-        stage.style.left = `${Math.round(mapState.tx)}px`;
-        stage.style.top = `${Math.round(mapState.ty)}px`;
-        stage.style.width = `${Math.round(dispW)}px`;
-        stage.style.height = `${Math.round(dispH)}px`;
+      drawOriginCanvas(vw, vh, dispW, dispH);
+      if (mapState.scale > 0) {
+        const vx0 = -mapState.tx / mapState.scale;
+        const vy0 = -mapState.ty / mapState.scale;
+        const vW = vw / mapState.scale;
+        const vH = vh / mapState.scale;
+        svg.setAttribute('viewBox', `${vx0.toFixed(2)} ${vy0.toFixed(2)} ${vW.toFixed(2)} ${vH.toFixed(2)}`);
       }
 
       syncVisualSelection();
@@ -6150,43 +6194,95 @@
       const shouldDeclutter = dispW < (compact ? 1180 : 960);
       const minDx = compact ? 64 : 74;
       const minDy = compact ? 22 : 26;
+      const cullPad = 88;
+      const visibleItems = [];
       const locCandidates = [];
+      const needMeasure = [];
 
       for (const pin of regionButtons) {
         const mx = Number(pin.dataset.mx);
         const my = Number(pin.dataset.my);
         const sx = Math.round(mapState.tx + (mx / 100) * dispW);
         const sy = Math.round(mapState.ty + (my / 100) * dispH);
-        placePin(pin, sx, sy, perfMode);
+        if (sx < -cullPad || sx > vw + cullPad || sy < -cullPad || sy > vh + cullPad) {
+          if (!pin._aurCulled) {
+            pin.style.visibility = 'hidden';
+            pin._aurCulled = true;
+          }
+          continue;
+        }
+        if (pin._aurCulled) {
+          pin.style.visibility = '';
+          pin._aurCulled = false;
+        }
+        visibleItems.push({ pin, sx, sy });
       }
       for (const pin of locButtons) {
-        if (pin.dataset.hidden === 'true') continue;
+        if (pin.dataset.hidden === 'true') {
+          pin._aurW = 0;
+          pin._aurX = null;
+          continue;
+        }
         const mx = Number(pin.dataset.mx);
         const my = Number(pin.dataset.my);
         const sx = Math.round(mapState.tx + (mx / 100) * dispW);
         const sy = Math.round(mapState.ty + (my / 100) * dispH);
+        if (sx < -cullPad || sx > vw + cullPad || sy < -cullPad || sy > vh + cullPad) {
+          if (!pin._aurCulled) {
+            pin.style.visibility = 'hidden';
+            pin._aurCulled = true;
+          }
+          continue;
+        }
+        if (pin._aurCulled) {
+          pin.style.visibility = '';
+          pin._aurCulled = false;
+        }
+        visibleItems.push({ pin, sx, sy });
         if (!shouldDeclutter) {
-          pin.dataset.labelHidden = 'false';
+          if (pin.dataset.labelHidden !== 'false') {
+            pin.dataset.labelHidden = 'false';
+            pin._aurW = 0;
+          }
         } else {
           const prio = pin.dataset.selected === 'true' ? 2 : 1;
           locCandidates.push({ pin, sx, sy, prio });
         }
-        placePin(pin, sx, sy, perfMode);
       }
       if (shouldDeclutter && locCandidates.length) {
         locCandidates.sort((a, b) => b.prio - a.prio);
         const placed = [];
         for (const item of locCandidates) {
+          let nextHidden = 'false';
           if (item.prio === 2) {
-            item.pin.dataset.labelHidden = 'false';
             placed.push(item);
-            if (!perfMode) placePin(item.pin, item.sx, item.sy, false);
-            continue;
+          } else {
+            const overlaps = placed.some((p) => Math.abs(p.sx - item.sx) < minDx && Math.abs(p.sy - item.sy) < minDy);
+            if (overlaps) nextHidden = 'true';
+            else placed.push(item);
           }
-          const overlaps = placed.some((p) => Math.abs(p.sx - item.sx) < minDx && Math.abs(p.sy - item.sy) < minDy);
-          item.pin.dataset.labelHidden = overlaps ? 'true' : 'false';
-          if (!perfMode) placePin(item.pin, item.sx, item.sy, false);
-          if (!overlaps) placed.push(item);
+          if (item.pin.dataset.labelHidden !== nextHidden) {
+            item.pin.dataset.labelHidden = nextHidden;
+            item.pin._aurW = 0;
+          }
+        }
+      }
+
+      for (const item of visibleItems) {
+        if (!item.pin._aurW || !item.pin._aurH) needMeasure.push(item.pin);
+      }
+      for (const pin of needMeasure) {
+        pin._aurW = pin.offsetWidth || 0;
+        pin._aurH = pin.offsetHeight || 0;
+      }
+      for (const item of visibleItems) {
+        const { pin, sx, sy } = item;
+        const x = Math.round(sx - (pin._aurW || 0) / 2);
+        const y = Math.round(sy - (pin._aurH || 0) / 2);
+        if (pin._aurX !== x || pin._aurY !== y) {
+          pin._aurX = x;
+          pin._aurY = y;
+          pin.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         }
       }
       zoomReadout.textContent = `${Math.round(getRelZoom() * 100)}%`;
@@ -6279,7 +6375,7 @@
       mapState.tx = vx - (vx - mapState.tx) * ratio;
       mapState.ty = vy - (vy - mapState.ty) * ratio;
       mapState.scale = nextScale;
-      applyTransform();
+      scheduleTransform();
     }
 
     function zoomCenter(factor) {
@@ -6352,7 +6448,7 @@
           cancelAnim();
           mapState.tx = mapState.dragOrigTx + dx;
           mapState.ty = mapState.dragOrigTy + dy;
-          applyTransform();
+          scheduleTransform();
         }
       }
     });
