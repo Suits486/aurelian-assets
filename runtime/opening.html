@@ -8104,8 +8104,19 @@
     if (target !== 'dream') stageEl.classList.remove('is-eerie');
     skipBtn.hidden = target === 'form' || target === 'committed';
     if (target === 'committed') syncOpeningBgm(null, false);
+    else if (target === 'book' || target === 'dream') syncOpeningBgm('dream', false);
     window.requestAnimationFrame(resizeCanvas);
   }
+
+  function unlockOpeningBgmOnGesture() {
+    if (state.act === 'book' || state.act === 'opening' || state.act === 'dream') {
+      syncOpeningBgm('dream', true);
+    } else if (state.act === 'form') {
+      syncOpeningBgm('creation', true);
+    }
+  }
+  document.addEventListener('pointerdown', unlockOpeningBgmOnGesture, { passive: true });
+  document.addEventListener('keydown', unlockOpeningBgmOnGesture, { passive: true });
 
   function resetBookClosedSilently() {
     actBookEl.classList.add('is-reset-instant');
