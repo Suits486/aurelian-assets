@@ -234,7 +234,7 @@
   }
 
   /* =========================================================
-     第一幕 · 真实 3D 魔法典籍（实绘内封 + 5 页双面柔韧翻页 + 升腾星环 + 白蝶）
+     第一幕 · 真实 3D 魔法典籍（实绘内封 + 直接摊开双页 + 升腾星环 + 白蝶）
      ========================================================= */
   .aur-act-book {
     z-index: 10;
@@ -496,118 +496,13 @@
     transform: scale(1.72) translateZ(20px);
   }
 
-  /* 5 张双面柔韧实绘翻页（带自然拱曲阴影 + 翻过 90° 显露真实背面图文落于左页） */
-  .aur-book-leaf {
-    position: absolute;
-    inset: 2.9% 3.5% 2.9% 8.5%;
-    transform-origin: 0% 50%;
-    transform-style: preserve-3d;
-    transform: rotateY(0deg) translateZ(0px);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform, opacity;
-  }
-
-  .aur-book-leaf.l1 { z-index: 6; }
-  .aur-book-leaf.l2 { z-index: 5; }
-  .aur-book-leaf.l3 { z-index: 4; }
-  .aur-book-leaf.l4 { z-index: 3; }
-  .aur-book-leaf.l5 { z-index: 2; }
-
-  .aur-leaf-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px 9px 9px 2px;
-    background-size: 100% 100%;
-    background-position: center;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    overflow: hidden;
-  }
-
-  .aur-leaf-front {
-    box-shadow:
-      inset 18px 0 26px rgba(34, 20, 8, 0.44),
-      inset -3px 0 8px rgba(108, 76, 36, 0.25),
-      0 2px 10px rgba(0, 0, 0, 0.36);
-  }
-
-  .aur-leaf-back {
-    transform: rotateY(180deg);
-    border-radius: 9px 2px 2px 9px;
-    box-shadow:
-      inset -20px 0 28px rgba(28, 16, 6, 0.5),
-      inset 3px 0 8px rgba(110, 78, 36, 0.26),
-      0 2px 12px rgba(0, 0, 0, 0.38);
-  }
-
-  .aur-leaf-face.is-arcane {
-    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-arcane.webp');
-  }
-
-  .aur-leaf-face.is-starlight {
-    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-starlight.webp');
-  }
-
-  .aur-leaf-back::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(270deg, rgba(24, 14, 6, 0.42) 0%, rgba(120, 86, 44, 0.08) 18%, rgba(255, 246, 224, 0.06) 62%, rgba(92, 62, 26, 0.16) 100%);
-    pointer-events: none;
-  }
-
-  /* 模拟翻页弧面受光与折痕阴影扫过 */
-  .aur-leaf-shade {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(
-      90deg,
-      rgba(20, 11, 4, 0.48) 0%,
-      rgba(255, 248, 222, 0.24) 38%,
-      rgba(255, 252, 238, 0.46) 56%,
-      rgba(48, 28, 10, 0.22) 100%
-    );
-  }
-
-  .aur-act-book.is-opening .aur-book-leaf {
-    opacity: 1;
-  }
-
-  .aur-act-book.is-opening .aur-book-leaf.l1 {
-    animation: aurLeafTurn1 1.45s cubic-bezier(0.32, 0.08, 0.22, 1) 0.42s forwards;
-  }
-  .aur-act-book.is-opening .aur-book-leaf.l2 {
-    animation: aurLeafTurn2 1.48s cubic-bezier(0.32, 0.08, 0.22, 1) 0.72s forwards;
-  }
-  .aur-act-book.is-opening .aur-book-leaf.l3 {
-    animation: aurLeafTurn3 1.52s cubic-bezier(0.32, 0.08, 0.22, 1) 1.04s forwards;
-  }
-  .aur-act-book.is-opening .aur-book-leaf.l4 {
-    animation: aurLeafTurn4 1.55s cubic-bezier(0.32, 0.08, 0.22, 1) 1.38s forwards;
-  }
-  .aur-act-book.is-opening .aur-book-leaf.l5 {
-    animation: aurLeafTurn5 1.58s cubic-bezier(0.32, 0.08, 0.22, 1) 1.72s forwards;
-  }
-
-  .aur-act-book.is-opening .aur-book-leaf .aur-leaf-shade {
-    animation: aurLeafSheen 1.45s ease-in-out forwards;
-  }
-  .aur-act-book.is-opening .aur-book-leaf.l1 .aur-leaf-shade { animation-delay: 0.42s; }
-  .aur-act-book.is-opening .aur-book-leaf.l2 .aur-leaf-shade { animation-delay: 0.72s; }
-  .aur-act-book.is-opening .aur-book-leaf.l3 .aur-leaf-shade { animation-delay: 1.04s; }
-  .aur-act-book.is-opening .aur-book-leaf.l4 .aur-leaf-shade { animation-delay: 1.38s; }
-  .aur-act-book.is-opening .aur-book-leaf.l5 .aur-leaf-shade { animation-delay: 1.72s; }
-
   .aur-book-cover-leaf {
     position: absolute;
     inset: 0;
     transform-origin: 8.5% 50%;
     transform-style: preserve-3d;
     z-index: 12;
-    transition: transform 1.65s cubic-bezier(0.24, 0.78, 0.24, 1);
+    transition: transform 1.25s cubic-bezier(0.22, 0.78, 0.24, 1);
   }
 
   .aur-act-book.is-reset-instant .aur-book-scene,
@@ -803,7 +698,7 @@
   }
 
   .aur-dream-line.is-giggle {
-    letter-spacing: 0.28em;
+    letter-spacing: 0.1em;
     color: #ff4656;
     font-weight: 900;
     text-shadow:
@@ -812,6 +707,10 @@
       0 2px 8px #000000,
       0 0 18px rgba(220, 14, 34, 0.96),
       0 0 36px rgba(135, 0, 14, 0.92);
+  }
+
+  .aur-dream-line.is-giggle.is-final {
+    letter-spacing: 0.28em;
   }
 
   .aur-dream-line.is-giggle.is-entering {
@@ -2687,41 +2586,13 @@
     100% { opacity: 0; }
   }
 
-  /* ===== 魔法书 5 页柔韧翻页关键帧（模拟拱曲扬起 -> 过中线反光 -> 轻落左叠） ===== */
-  @keyframes aurLeafTurn1 {
+  /* ===== 魔法书直接摊开关键帧（随封面一次自然平摊至左页，不再连续翻页） ===== */
+  @keyframes aurLeafOpenFlat {
     0% { transform: rotateY(0deg) translateZ(1px) skewY(0deg); }
-    18% { transform: rotateY(-24deg) translateZ(6px) skewY(-2.4deg); }
-    52% { transform: rotateY(-98deg) translateZ(14px) skewY(-3.2deg); }
-    84% { transform: rotateY(-160deg) translateZ(5px) skewY(-1deg); }
-    100% { transform: rotateY(-171deg) translateZ(-2px) skewY(0deg); }
-  }
-  @keyframes aurLeafTurn2 {
-    0% { transform: rotateY(0deg) translateZ(0px) skewY(0deg); }
-    18% { transform: rotateY(-22deg) translateZ(6px) skewY(-2.4deg); }
-    52% { transform: rotateY(-95deg) translateZ(14px) skewY(-3.1deg); }
-    84% { transform: rotateY(-157deg) translateZ(6px) skewY(-1deg); }
-    100% { transform: rotateY(-168deg) translateZ(-1px) skewY(0deg); }
-  }
-  @keyframes aurLeafTurn3 {
-    0% { transform: rotateY(0deg) translateZ(-1px) skewY(0deg); }
-    18% { transform: rotateY(-20deg) translateZ(6px) skewY(-2.3deg); }
-    52% { transform: rotateY(-92deg) translateZ(13px) skewY(-3deg); }
-    84% { transform: rotateY(-153deg) translateZ(6px) skewY(-0.9deg); }
-    100% { transform: rotateY(-165deg) translateZ(0px) skewY(0deg); }
-  }
-  @keyframes aurLeafTurn4 {
-    0% { transform: rotateY(0deg) translateZ(-2px) skewY(0deg); }
-    18% { transform: rotateY(-19deg) translateZ(6px) skewY(-2.2deg); }
-    52% { transform: rotateY(-88deg) translateZ(13px) skewY(-2.9deg); }
-    84% { transform: rotateY(-148deg) translateZ(6px) skewY(-0.8deg); }
-    100% { transform: rotateY(-161deg) translateZ(1px) skewY(0deg); }
-  }
-  @keyframes aurLeafTurn5 {
-    0% { transform: rotateY(0deg) translateZ(-3px) skewY(0deg); }
-    18% { transform: rotateY(-18deg) translateZ(6px) skewY(-2.1deg); }
-    52% { transform: rotateY(-84deg) translateZ(12px) skewY(-2.8deg); }
-    84% { transform: rotateY(-140deg) translateZ(6px) skewY(-0.8deg); }
-    100% { transform: rotateY(-154deg) translateZ(2px) skewY(0deg); }
+    22% { transform: rotateY(-28deg) translateZ(5px) skewY(-1.8deg); }
+    56% { transform: rotateY(-98deg) translateZ(11px) skewY(-2.2deg); }
+    86% { transform: rotateY(-160deg) translateZ(4px) skewY(-0.6deg); }
+    100% { transform: rotateY(-171deg) translateZ(-1px) skewY(0deg); }
   }
   @keyframes aurLeafSheen {
     0% { opacity: 0; }
@@ -3207,7 +3078,7 @@
       <!-- 跳过演出按钮（仅第一/二幕显示） -->
       <button type="button" class="aur-skip-btn" id="aurSkipBtn">跳过开场</button>
 
-      <!-- 第一幕：真实 3D 魔法典籍（厚书脊/金边书口 + 午夜星穹实绘内封 + 5 张双面柔韧实绘翻页 + 升腾魔纹星环 + 白蝶） -->
+      <!-- 第一幕：真实 3D 魔法典籍（厚书脊/金边书口 + 午夜星穹实绘内封 + 直接摊开双页 + 升腾魔纹星环 + 白蝶） -->
       <div class="aur-act aur-act-book is-active" id="aurActBook" aria-hidden="false">
         <div class="aur-book-aura" aria-hidden="true"></div>
         <div class="aur-book-scene" id="aurBookScene">
@@ -3229,26 +3100,6 @@
                   <polygon points="110,190 41,70 179,70" stroke="rgba(204,228,255,0.58)" stroke-width="0.9" fill="none" />
                   <circle cx="110" cy="110" r="14" stroke="rgba(255,250,228,0.9)" stroke-width="1.4" fill="rgba(255,252,238,0.16)" />
                 </svg>
-              </span>
-              <span class="aur-book-leaf l1">
-                <span class="aur-leaf-face aur-leaf-front is-starlight"><span class="aur-leaf-shade"></span></span>
-                <span class="aur-leaf-face aur-leaf-back is-arcane"></span>
-              </span>
-              <span class="aur-book-leaf l2">
-                <span class="aur-leaf-face aur-leaf-front is-arcane"><span class="aur-leaf-shade"></span></span>
-                <span class="aur-leaf-face aur-leaf-back is-starlight"></span>
-              </span>
-              <span class="aur-book-leaf l3">
-                <span class="aur-leaf-face aur-leaf-front is-starlight"><span class="aur-leaf-shade"></span></span>
-                <span class="aur-leaf-face aur-leaf-back is-arcane"></span>
-              </span>
-              <span class="aur-book-leaf l4">
-                <span class="aur-leaf-face aur-leaf-front is-arcane"><span class="aur-leaf-shade"></span></span>
-                <span class="aur-leaf-face aur-leaf-back is-starlight"></span>
-              </span>
-              <span class="aur-book-leaf l5">
-                <span class="aur-leaf-face aur-leaf-front is-starlight"><span class="aur-leaf-shade"></span></span>
-                <span class="aur-leaf-face aur-leaf-back is-arcane"></span>
               </span>
               <span class="aur-book-cover-leaf">
                 <span class="aur-cover-front">
@@ -3446,21 +3297,21 @@
         </div>
         <div class="aur-field">
           <div class="aur-label">
-            <span>即将发出的真实玩家开局消息</span>
+            <span>即将发出的开局启程信</span>
             <button type="button" class="aur-ink-link" id="aurCopyMsgBtn">复制文本</button>
           </div>
           <pre class="aur-preview-pre" id="aurModalMsgPre"></pre>
         </div>
         <div class="aur-field">
           <div class="aur-label">
-            <span>即将写入第 0 层 stat_data（已过公式派生与规范化预览）</span>
+            <span>初始人物与世界状态一览</span>
           </div>
           <pre class="aur-preview-pre is-code" id="aurModalJsonPre"></pre>
         </div>
         <div class="aur-footer-error" id="aurModalError" role="alert"></div>
       </div>
       <div class="aur-modal-foot">
-        <span class="aur-section-hint" id="aurModalModeTag">酒馆实机开局事务（写第 0 层变量并发送首条消息）</span>
+        <span class="aur-section-hint" id="aurModalModeTag">请核对启程手稿</span>
         <div class="aur-btn-row">
           <button type="button" class="aur-btn" id="aurCancelModalBtn">取消</button>
           <button type="button" class="aur-wax-cta is-featured" id="aurConfirmCommitBtn">
@@ -7064,7 +6915,7 @@
     return el('div', { class: 'aur-section' }, [
       el('div', { class: 'aur-section-head' }, [
         el('h2', { class: 'aur-section-title', text: '前传手稿成文' }),
-        el('span', { class: 'aur-section-hint', text: `启程地：${d.region} · ${d.location}（翻回前页可随时修订）` }),
+        el('span', { class: 'aur-section-hint', text: `启程地：${d.region} · ${d.location}，翻回前页可随时修改` }),
       ]),
       chroniclePre,
     ]);
@@ -8162,6 +8013,79 @@
   /* =========================================================
      幕次切换与一二三幕流转
      ========================================================= */
+  /* =========================================================
+     开场双段 BGM 同步（宿主留声匣优先，离线单页预览自动本地兜底）
+     ========================================================= */
+  const OPENING_BGM_URLS = {
+    dream: '../../assets/audio/opening-dream.mp3',
+    creation: '../../assets/audio/opening-creation.mp3',
+  };
+  let localOpeningAudio = null;
+  let localOpeningPhase = null;
+
+  function getOpeningHostWindow() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.AurelianBgmController) return window.parent;
+    } catch (_e) {}
+    try {
+      if (window.top && window.top !== window && window.top.AurelianBgmController) return window.top;
+    } catch (_e) {}
+    if (window.AurelianBgmController) return window;
+    try {
+      if (window.parent && window.parent !== window && typeof window.parent.__aurelianResolveOrbAsset === 'function') return window.parent;
+    } catch (_e) {}
+    return null;
+  }
+
+  function stopLocalOpeningAudio() {
+    if (localOpeningAudio) {
+      try { localOpeningAudio.pause(); localOpeningAudio.currentTime = 0; } catch (_e) {}
+      localOpeningAudio = null;
+    }
+    localOpeningPhase = null;
+  }
+
+  function syncOpeningBgm(phase, userGesture = false) {
+    const normalized = (phase === 'dream' || phase === 'creation') ? phase : null;
+    const hw = getOpeningHostWindow();
+    if (hw) {
+      stopLocalOpeningAudio();
+      try {
+        hw.__aurelianOpeningBgmPhase = normalized;
+        hw.dispatchEvent(new CustomEvent('aurelian:opening-state', {
+          detail: { phase: normalized, userGesture: Boolean(userGesture) },
+        }));
+      } catch (_e) {}
+      return;
+    }
+    // 离线单页预览兜底播放（仅在无宿主留声匣时启用）
+    if (!normalized) {
+      stopLocalOpeningAudio();
+      return;
+    }
+    if (localOpeningPhase === normalized && localOpeningAudio) {
+      if (localOpeningAudio.paused && userGesture) {
+        const pr = localOpeningAudio.play();
+        if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+      }
+      return;
+    }
+    stopLocalOpeningAudio();
+    const url = OPENING_BGM_URLS[normalized];
+    if (!url || typeof Audio === 'undefined') return;
+    try {
+      const a = new Audio(url);
+      a.loop = true;
+      a.volume = 0.45;
+      localOpeningAudio = a;
+      localOpeningPhase = normalized;
+      const pr = a.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+    } catch (_e) {}
+  }
+
+  window.addEventListener('pagehide', () => syncOpeningBgm(null, false));
+
   function setVisibleAct(target) {
     const map = {
       book: actBookEl,
@@ -8179,6 +8103,7 @@
     stageEl.classList.toggle('is-committed-mode', target === 'committed');
     if (target !== 'dream') stageEl.classList.remove('is-eerie');
     skipBtn.hidden = target === 'form' || target === 'committed';
+    if (target === 'committed') syncOpeningBgm(null, false);
     window.requestAnimationFrame(resizeCanvas);
   }
 
@@ -8211,6 +8136,7 @@
 
   function triggerOpenBook() {
     if (state.act !== 'book') return;
+    syncOpeningBgm('dream', true);
     resizeCanvas();
     state.act = 'opening';
     actBookEl.classList.add('is-opening');
@@ -8220,29 +8146,28 @@
     const originX = (bookRect.left - stageRect.left) + bookRect.width * 0.56;
     const originY = (bookRect.top - stageRect.top) + bookRect.height * 0.48;
 
-    addTimer(() => spawnWhiteButterflies(originX, originY, 38), REDUCED_MOTION ? 60 : 720);
-    addTimer(() => spawnWhiteButterflies(originX + 24, originY - 14, 34), REDUCED_MOTION ? 100 : 1580);
-    addTimer(() => spawnWhiteButterflies(originX + 6, originY + 8, 22), REDUCED_MOTION ? 140 : 2320);
+    addTimer(() => spawnWhiteButterflies(originX, originY, 40), REDUCED_MOTION ? 60 : 440);
+    addTimer(() => spawnWhiteButterflies(originX + 20, originY - 10, 32), REDUCED_MOTION ? 100 : 1020);
 
     addTimer(() => {
       whiteoutEl.className = 'aur-whiteout is-book-flash';
-    }, REDUCED_MOTION ? 240 : 2950);
+    }, REDUCED_MOTION ? 240 : 1850);
 
     addTimer(() => {
       actBookEl.style.transition = 'none';
-      enterDream(0, { keepWhiteout: true, delayFirstLine: REDUCED_MOTION ? 80 : 520 });
+      enterDream(0, { keepWhiteout: true, delayFirstLine: REDUCED_MOTION ? 80 : 480 });
       void actBookEl.offsetWidth;
       actBookEl.style.transition = '';
       resetBookClosedSilently();
-    }, REDUCED_MOTION ? 500 : 3950);
+    }, REDUCED_MOTION ? 500 : 2720);
 
     addTimer(() => {
       whiteoutEl.className = 'aur-whiteout is-book-fade';
-    }, REDUCED_MOTION ? 560 : 4120);
+    }, REDUCED_MOTION ? 560 : 2880);
 
     addTimer(() => {
       whiteoutEl.className = 'aur-whiteout';
-    }, REDUCED_MOTION ? 840 : 5320);
+    }, REDUCED_MOTION ? 840 : 3950);
   }
 
   function enterDream(startIndex = 0, options = {}) {
@@ -8252,6 +8177,7 @@
       whiteoutEl.className = 'aur-whiteout';
     }
     state.act = 'dream';
+    syncOpeningBgm('dream', false);
     state.dreamPhase = 'before';
     state.dreamIndex = startIndex;
     state.awaitingName = false;
@@ -8292,16 +8218,17 @@
 
     const p = document.createElement('p');
     p.className = 'aur-dream-line is-entering';
-    stageEl.classList.toggle('is-eerie', lineObj.tone === 'giggle');
-    if (lineObj.tone === 'playful') p.classList.add('is-playful');
-    if (lineObj.tone === 'giggle') {
+    const isSnakeEerie = lineObj.tone === 'playful' || lineObj.tone === 'giggle';
+    stageEl.classList.toggle('is-eerie', isSnakeEerie);
+    if (isSnakeEerie) {
       p.classList.add('is-playful', 'is-giggle');
+      if (lineObj.isFinal) p.classList.add('is-final');
       fx.fireflySpeedBoost = 1.9;
       Array.from(lineObj.text).forEach((ch, idx) => {
         const span = document.createElement('span');
         span.className = 'aur-giggle-char';
         span.style.setProperty('--i', String(idx));
-        span.textContent = ch;
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
         p.appendChild(span);
       });
     } else {
@@ -8406,6 +8333,7 @@
     fx.butterflies = [];
     fx.motes = [];
     setVisibleAct('form');
+    syncOpeningBgm('creation', true);
     renderFolio();
   }
 
@@ -8580,7 +8508,7 @@
     saveDraft(state.draft);
     goToPage(0, { animate: false, preserveStatus: true });
     footerStatusEl.className = 'aur-footer-status';
-    footerStatusEl.textContent = '已重置当前手稿草稿（已保留你的名字）。';
+    footerStatusEl.textContent = '已重置当前手稿草稿，已保留你的名字。';
   });
 
   document.getElementById('aurOpenPreviewBtn').addEventListener('click', openCommitPreview);

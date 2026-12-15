@@ -7,22 +7,25 @@
 <title>奥瑞利安大陆 · RPG Maker 前视回合制战斗前端预览</title>
 <style>
   :root {
-    --rm-gold: #f0ca78;
-    --rm-gold-dim: #b38b46;
-    --rm-silver: #dce5f5;
-    --rm-text: #f7f9fd;
-    --rm-muted: #aeb9ce;
-    --rm-hp-label: #7ec8ff;
-    --rm-hp-bar: #e33946;
-    --rm-hp-bar-hi: #ff6b6b;
-    --rm-mp-label: #7fb2ff;
-    --rm-mp-bar: #2d74e8;
-    --rm-mp-bar-hi: #66aaff;
-    --rm-ap-bar: #35c85a;
-    --rm-ap-bar-hi: #7ff090;
+    --rm-gold: #f5c26b;
+    --rm-gold-dim: #a87434;
+    --rm-ember: #ff5b2e;
+    --rm-crimson: #d92838;
+    --rm-silver: #d4dce8;
+    --rm-obsidian: #08070b;
+    --rm-text: #f7f4f0;
+    --rm-muted: #b8aeb6;
+    --rm-hp-label: #ff7c70;
+    --rm-hp-bar: #df2938;
+    --rm-hp-bar-hi: #ff7c52;
+    --rm-mp-label: #7cc4ff;
+    --rm-mp-bar: #286ee0;
+    --rm-mp-bar-hi: #74d0ff;
+    --rm-ap-bar: #2cc46c;
+    --rm-ap-bar-hi: #9effa4;
     --rm-font-serif: "Noto Serif SC", "Source Han Serif SC", "Microsoft YaHei UI", "PingFang SC", serif;
     --rm-font-ui: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
-    --rm-stroke: -1px -1px 0 #090a10, 1px -1px 0 #090a10, -1px 1px 0 #090a10, 1px 1px 0 #090a10, 0 2px 4px rgba(0, 0, 0, 0.95);
+    --rm-stroke: 0 2px 4px rgba(0, 0, 0, 0.98), 0 0 10px rgba(0, 0, 0, 0.88);
   }
 
   * {
@@ -170,103 +173,82 @@
   }
 
   /* ===================================================================
-     核心组件：RPG Maker 经典前视战斗机框（上全幅战场 + 下底栏状态 + 右下指令）
+     核心组件：奥瑞利安锻铁熔焰狂气战斗机框（Flow 专属战损黑铁 + 绯红余烬全套素材）
      =================================================================== */
   .aur-btl-cabinet {
     position: relative;
     width: 100%;
-    background: #06070b;
-    border-radius: 6px;
+    background: var(--rm-obsidian);
+    border-radius: 3px;
     overflow: hidden;
     border: none;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+    padding: 12px;
+    box-shadow:
+      0 26px 64px rgba(0, 0, 0, 0.94),
+      0 0 32px rgba(180, 32, 22, 0.22);
     display: flex;
     flex-direction: column;
     user-select: none;
   }
 
-  /* 全战屏最外圈统一使用与底栏完全一致的黑银哥特九宫格边框素材 */
+  /* 全战屏 Flow 锻铁熔焰裂刃大外框（512x512 九宫格，四角利刃 100% 零拉伸失真） */
   .aur-btl-cabinet::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    border: 14px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 14px;
-    border-image-repeat: round;
-    border-radius: 6px;
-    z-index: 24;
+    z-index: 26;
+    border: 52px solid transparent;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-cabinet-9slice.webp');
+    border-image-slice: 160;
+    border-image-width: 52px;
+    border-image-repeat: stretch;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
   }
 
-  /* 异常诊断 / 阶位压制浮条（统一哥特九宫格边框） */
+  /* 异常诊断 / 阶位压制浮条（血焰警告横带，避开大外框左上角刃饰） */
   .rm-alert-bar {
     position: relative;
     z-index: 15;
-    padding: 11px 18px;
-    font-size: 12.5px;
-    line-height: 1.5;
-    background-color: #29110d;
-    background-image:
-      linear-gradient(180deg, rgba(66, 24, 16, 0.92), rgba(36, 12, 10, 0.96)),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 84px 84px;
-    border: none;
-    color: #ffe2b3;
+    padding: 8px 28px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.48;
+    background: linear-gradient(90deg, rgba(110, 22, 16, 0.96) 0%, rgba(56, 12, 14, 0.95) 52%, rgba(20, 8, 12, 0.96) 100%);
+    border-bottom: 1px solid rgba(255, 108, 60, 0.48);
+    box-shadow: inset 4px 0 0 #ff5b2e, 0 2px 12px rgba(180, 32, 20, 0.35);
+    color: #ffe2bd;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
 
-  .rm-alert-bar::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 11px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 11px;
-    border-image-repeat: round;
-  }
+  .rm-alert-bar::after { display: none; }
 
   .rm-alert-bar.is-error {
-    background-color: #360c14;
-    background-image:
-      linear-gradient(180deg, rgba(84, 18, 28, 0.94), rgba(44, 10, 16, 0.97)),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    color: #ffd6da;
+    background: linear-gradient(90deg, rgba(128, 16, 28, 0.96) 0%, rgba(58, 10, 18, 0.97) 65%, rgba(22, 7, 12, 0.97) 100%);
+    border-bottom-color: rgba(255, 86, 102, 0.62);
+    box-shadow: inset 4px 0 0 #ff3b52;
+    color: #ffd8dc;
   }
 
   .rm-alert-bar[hidden] { display: none; }
 
-  /* 已结算只读折叠卡（防刷新重开） */
+  /* 已结算只读折叠卡（战损黑铁纹理底） */
   .rm-committed-card {
-    padding: 14px 16px;
-    background-color: #0b0c12;
-    background-image:
-      linear-gradient(180deg, rgba(16, 18, 28, 0.92), rgba(8, 9, 14, 0.96)),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 92px 92px;
+    padding: 16px 20px;
+    background:
+      linear-gradient(180deg, rgba(14, 10, 16, 0.88), rgba(7, 6, 10, 0.95)),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-dock-bg.webp') center / cover no-repeat;
     display: flex;
     flex-direction: column;
     gap: 8px;
     position: relative;
   }
 
-  .rm-committed-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 14px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 14px;
-    border-image-repeat: round;
-  }
+  .rm-committed-card::after { display: none; }
 
   .rm-committed-card[hidden] { display: none; }
 
@@ -389,18 +371,19 @@
       linear-gradient(180deg, rgba(4, 5, 10, 0.56) 0%, transparent 26%, transparent 74%, rgba(4, 5, 10, 0.78) 100%);
   }
 
-  /* 顶部悬浮 HUD：左上角透明黑边战斗台词（复刻参考图） + 右上角紧凑工具钮 */
+  /* 顶部悬浮 HUD：暗幕柔光渐变顶栏 + 精致行动顺位时间轴 + 极简玻璃工具钮 */
   .rm-stage-top {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     z-index: 8;
-    padding: 15px 18px 6px;
+    padding: 14px 18px 18px;
+    background: linear-gradient(180deg, rgba(5, 6, 11, 0.82) 0%, rgba(5, 6, 11, 0.44) 64%, transparent 100%);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     pointer-events: none;
   }
 
@@ -409,15 +392,16 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 5px;
   }
 
   .rm-narrator-line {
     font-family: var(--rm-font-serif);
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.4;
-    color: #ffffff;
+    letter-spacing: 0.03em;
+    line-height: 1.42;
+    color: #f7f9fe;
     text-shadow: var(--rm-stroke);
     word-break: break-word;
   }
@@ -426,80 +410,97 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     font-size: 11.5px;
-    color: #e2e8f5;
+    color: #cfd8ea;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
   }
 
   .rm-turn-order {
+    position: absolute;
+    top: 52px;
+    right: 18px;
+    z-index: 9;
     display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-    margin-top: 3px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    pointer-events: none;
+    max-width: 118px;
   }
 
   .rm-turn-chip {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 3px;
-    padding: 1px 6px;
-    border-radius: 3px;
+    max-width: 114px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 2px 10px 2px 9px;
+    border-radius: 1px;
+    clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%);
     font-size: 10.5px;
-    font-weight: 700;
-    line-height: 1.35;
-    border: 1px solid rgba(180, 198, 224, 0.35);
-    background: rgba(16, 22, 34, 0.78);
-    color: #dbe8ff;
-    text-shadow: 0 1px 1px #000;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.38;
+    border: 1px solid rgba(196, 186, 204, 0.28);
+    background: linear-gradient(180deg, rgba(26, 22, 32, 0.9) 0%, rgba(12, 10, 16, 0.95) 100%);
+    color: #e4dfea;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
     white-space: nowrap;
   }
 
   .rm-turn-chip.is-ally {
-    border-color: rgba(114, 196, 255, 0.56);
-    background: rgba(18, 42, 68, 0.82);
-    color: #d7efff;
+    border-color: rgba(110, 178, 242, 0.5);
+    background: linear-gradient(180deg, rgba(20, 42, 72, 0.9) 0%, rgba(10, 20, 38, 0.95) 100%);
+    color: #d8edff;
   }
 
   .rm-turn-chip.is-enemy {
-    border-color: rgba(235, 108, 108, 0.56);
-    background: rgba(58, 18, 22, 0.82);
-    color: #ffd8d8;
+    border-color: rgba(235, 76, 76, 0.6);
+    background: linear-gradient(180deg, rgba(84, 18, 24, 0.92) 0%, rgba(36, 8, 12, 0.96) 100%);
+    color: #ffd0d4;
   }
 
   .rm-turn-chip.is-now {
-    border-color: #ffe294;
-    box-shadow: 0 0 6px rgba(255, 220, 128, 0.55);
-    color: #fff8e2;
+    border-color: #ff9c54;
+    background: linear-gradient(90deg, rgba(168, 44, 24, 0.95) 0%, rgba(196, 112, 28, 0.94) 100%);
+    box-shadow: 0 0 12px rgba(255, 96, 48, 0.58);
+    color: #fff8e4;
   }
 
   .rm-turn-sep {
-    font-size: 10px;
-    color: rgba(220, 226, 238, 0.55);
+    font-size: 9px;
+    line-height: 0.85;
+    margin-right: 12px;
+    color: rgba(255, 134, 82, 0.65);
     user-select: none;
   }
 
   .rm-pill {
     display: inline-flex;
     align-items: center;
-    padding: 1px 6px;
-    border-radius: 2px;
-    font-size: 11px;
-    font-weight: 700;
-    background: rgba(8, 10, 16, 0.78);
-    border: 1px solid rgba(240, 202, 120, 0.55);
-    color: #f8de9d;
+    padding: 1px 8px;
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, rgba(118, 26, 20, 0.9), rgba(46, 14, 16, 0.9));
+    border: 1px solid rgba(255, 134, 72, 0.65);
+    color: #ffe2b0;
   }
 
   .rm-pill[data-mode="切磋"] {
-    border-color: rgba(118, 180, 255, 0.65);
+    background: linear-gradient(90deg, rgba(22, 54, 92, 0.9), rgba(14, 28, 52, 0.9));
+    border-color: rgba(124, 188, 246, 0.62);
     color: #bfe0ff;
   }
 
   .rm-pill[data-mode="死战"] {
-    border-color: rgba(240, 96, 106, 0.75);
-    color: #ffc5ca;
+    background: linear-gradient(90deg, rgba(148, 18, 30, 0.95), rgba(62, 10, 16, 0.95));
+    border-color: rgba(255, 86, 102, 0.8);
+    color: #ffd0d5;
   }
 
   .rm-stage-tools {
@@ -512,33 +513,34 @@
 
   .rm-tool-btn {
     min-height: 28px;
-    padding: 3px 9px;
-    border-radius: 3px;
-    border: 1px solid rgba(214, 224, 242, 0.42);
-    background: rgba(10, 12, 20, 0.82);
-    color: #eef3fc;
+    padding: 3px 12px;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    border: 1px solid rgba(212, 188, 174, 0.34);
+    background: linear-gradient(180deg, rgba(28, 22, 30, 0.88) 0%, rgba(12, 10, 16, 0.94) 100%);
+    color: #f0e8e4;
     font-size: 11.5px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     white-space: nowrap;
     cursor: pointer;
     font-family: inherit;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-    transition: border-color 0.14s, background 0.14s;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    transition: border-color 0.14s, background 0.14s, color 0.14s;
   }
 
   .rm-tool-btn:hover,
   .rm-tool-btn[aria-pressed="true"] {
-    border-color: var(--rm-gold);
-    background: rgba(52, 40, 20, 0.9);
-    color: #fff3d2;
+    border-color: rgba(255, 128, 66, 0.85);
+    background: linear-gradient(90deg, rgba(132, 34, 22, 0.92) 0%, rgba(68, 22, 16, 0.95) 100%);
+    color: #fff3d6;
   }
 
   .rm-tool-btn.is-expand {
-    border-color: rgba(240, 202, 120, 0.68);
-    color: #fce2a6;
+    border-color: rgba(245, 194, 107, 0.62);
+    color: #f8dca0;
   }
 
-  /* 战报历史悬浮抽屉（统一哥特九宫格边框与暗纹底） */
+  /* 战报历史悬浮抽屉（暗铁余烬底） */
   .rm-log-overlay {
     position: absolute;
     top: 50px;
@@ -547,25 +549,19 @@
     max-height: 210px;
     overflow-y: auto;
     z-index: 16;
-    padding: 14px 16px;
-    border-radius: 4px;
-    background-color: #090a10;
-    background-image:
-      linear-gradient(180deg, rgba(14, 16, 26, 0.95), rgba(7, 8, 13, 0.97)),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 84px 84px;
-    border: 12px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 12px;
-    border-image-repeat: round;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+    padding: 12px 15px;
+    border-radius: 2px;
+    background:
+      linear-gradient(180deg, rgba(16, 11, 16, 0.94), rgba(8, 6, 10, 0.98)),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-dock-bg.webp') center / cover no-repeat;
+    border: 1px solid rgba(224, 96, 58, 0.42);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.92), 0 0 18px rgba(180, 32, 22, 0.18);
     font-size: 12.5px;
-    line-height: 1.6;
-    color: #d6e0f2;
+    line-height: 1.62;
+    color: #e4dce0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
 
   .rm-log-overlay[hidden] { display: none; }
@@ -579,8 +575,8 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: clamp(14px, 4vw, 48px);
-    padding: 58px 18px 20px;
+    gap: clamp(14px, 3.6vw, 44px);
+    padding: 62px 124px 26px 32px;
   }
 
   .rm-battler {
@@ -750,27 +746,30 @@
 
   .rm-enemy-hp-track {
     width: 100%;
-    height: 9px;
-    background: #14080a;
-    border: 1px solid #f0e4d8;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+    height: 8px;
+    background: rgba(10, 6, 8, 0.94);
+    border: 1px solid rgba(255, 132, 86, 0.52);
+    transform: skewX(-14deg);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 8px rgba(217, 40, 56, 0.28);
     overflow: hidden;
   }
 
   .rm-enemy-hp-fill {
     height: 100%;
-    background: linear-gradient(90deg, #a81c28 0%, #e43b48 65%, #ff737d 100%);
+    background: linear-gradient(90deg, #820c18 0%, #e62638 58%, #ff824c 100%);
+    box-shadow: 0 0 10px rgba(255, 76, 56, 0.6);
     transition: width 0.25s ease;
   }
 
   .rm-enemy-nameplate {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     font-family: var(--rm-font-serif);
     font-size: 12.5px;
     font-weight: 700;
-    color: #f7f4ee;
+    letter-spacing: 0.03em;
+    color: #f3f6fc;
     text-shadow: var(--rm-stroke);
     white-space: nowrap;
   }
@@ -864,34 +863,22 @@
     100% { opacity: 0; transform: translate(-50%, -32px) scale(0.95); }
   }
 
-  /* ===== 技能 / 道具 RPG 弹出子窗（统一哥特九宫格边框） ===== */
+  /* ===== 技能 / 道具锻铁余烬弹出子窗 ===== */
   .rm-subwindow {
     position: relative;
     z-index: 14;
-    background-color: #090a10;
-    background-image:
-      linear-gradient(180deg, rgba(16, 18, 28, 0.94) 0%, rgba(7, 8, 13, 0.97) 100%),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 84px 84px;
-    border: none;
-    padding: 15px 18px;
+    background:
+      linear-gradient(180deg, rgba(16, 11, 16, 0.94) 0%, rgba(8, 6, 10, 0.98) 100%),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-dock-bg.webp') center / cover no-repeat;
+    border-top: 1px solid rgba(255, 116, 62, 0.46);
+    border-bottom: 1px solid rgba(212, 168, 136, 0.22);
+    padding: 13px 18px 14px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  .rm-subwindow::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 13px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 13px;
-    border-image-repeat: round;
-    z-index: 6;
-  }
+  .rm-subwindow::after { display: none; }
 
   .rm-subwindow[hidden] { display: none; }
 
@@ -901,6 +888,8 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 12.5px;
+    font-family: var(--rm-font-serif);
+    letter-spacing: 0.04em;
     color: var(--rm-gold);
     font-weight: 700;
   }
@@ -908,30 +897,31 @@
   .rm-sub-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 6px;
+    gap: 7px;
     max-height: 162px;
     overflow-y: auto;
   }
 
   .rm-sub-item {
     text-align: left;
-    padding: 7px 10px;
-    border-radius: 3px;
-    border: 1px solid rgba(196, 208, 230, 0.28);
-    background: rgba(15, 18, 28, 0.92);
+    padding: 8px 11px;
+    border-radius: 2px;
+    border: 1px solid rgba(206, 218, 238, 0.2);
+    background: linear-gradient(180deg, rgba(18, 22, 34, 0.9) 0%, rgba(10, 12, 20, 0.94) 100%);
     color: #eef3fb;
     cursor: pointer;
     font-family: inherit;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    transition: border-color 0.12s, background 0.12s;
+    gap: 3px;
+    transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
   }
 
   .rm-sub-item:hover:not(:disabled),
   .rm-sub-item.is-selected {
-    border-color: var(--rm-gold);
-    background: rgba(62, 46, 20, 0.78);
+    border-color: rgba(230, 198, 132, 0.78);
+    background: linear-gradient(90deg, rgba(72, 54, 22, 0.68) 0%, rgba(22, 20, 28, 0.92) 100%);
+    box-shadow: inset 2px 0 0 var(--rm-gold);
   }
 
   .rm-sub-item:disabled {
@@ -970,80 +960,93 @@
     font-size: 12.5px;
   }
 
-  /* ===== 下半部：经典 RPG Maker 哥特窗口底栏（左我方简便头像状态 + 右下操作指令框） ===== */
+  /* ===== 下半部：锻铁熔焰狂气指挥甲板（Flow 刀痕黑曜底 + 交叉双刃战徽分界 + 战损铁框头像 + 重铁指令舱） ===== */
   .rm-bottom-dock {
     position: relative;
     z-index: 10;
-    background-color: #09090d;
+    background-color: #08070b;
     background-image:
-      radial-gradient(ellipse at 50% 50%, rgba(28, 22, 34, 0.35) 0%, rgba(5, 5, 9, 0.72) 100%),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 88px 86px;
-    background-repeat: no-repeat, repeat;
+      linear-gradient(180deg, rgba(8, 6, 10, 0.52) 0%, rgba(10, 7, 12, 0.28) 55%, rgba(16, 7, 10, 0.42) 100%),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-dock-bg.webp');
+    background-size: 100% 100%, cover;
+    background-position: center, center bottom;
+    background-repeat: no-repeat, no-repeat;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 188px;
-    gap: 8px;
-    padding: 14px 16px;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    gap: 14px;
+    padding: 30px 18px 16px;
     border: none;
   }
 
-  /* 复用黑银哥特九宫格雕花窗口框，复刻参考图底部花边质感 */
-  .rm-bottom-dock::after {
+  /* 舞台与底栏之间的狂气交叉双刃熔核战徽分界线（Flow 专属透明素材） */
+  .rm-bottom-dock::before {
     content: "";
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    top: -31px;
+    height: 62px;
     pointer-events: none;
-    border: 14px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 14px;
-    border-image-repeat: round;
-    z-index: 12;
+    z-index: 16;
+    background:
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-divider.webp') center center / auto 62px no-repeat,
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(224, 78, 42, 0.45) 14%,
+        rgba(255, 134, 68, 0.85) 50%,
+        rgba(224, 78, 42, 0.45) 86%,
+        transparent 100%
+      ) center center / 100% 1.5px no-repeat;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.95));
   }
+
+  .rm-bottom-dock::after { display: none; }
 
   .rm-bottom-dock[hidden] { display: none; }
 
-  /* 左侧：我方紧凑 RPG 状态条列表（复刻参考图：裁切头像条叠姓名 + 方形小图标 + HP/MP/顺位底边条） */
+  /* 左侧：我方战损锻铁状态行 */
   .rm-party-rows {
     position: relative;
     z-index: 3;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
   }
 
   .rm-party-row {
     position: relative;
     display: grid;
-    grid-template-columns: 124px minmax(50px, auto) minmax(108px, 1.15fr) minmax(90px, 0.95fr) 72px;
+    grid-template-columns: 136px minmax(44px, auto) minmax(108px, 1.15fr) minmax(90px, 0.95fr) 74px;
     align-items: center;
-    gap: 8px;
-    padding: 4px 8px 5px 5px;
-    border-radius: 3px;
-    background: rgba(8, 9, 15, 0.72);
-    border: 1px solid rgba(196, 208, 230, 0.16);
-    transition: border-color 0.14s, background 0.14s, transform 0.14s;
+    gap: 10px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(20, 15, 22, 0.86) 0%, rgba(11, 10, 16, 0.78) 65%, rgba(8, 7, 12, 0.62) 100%);
+    border: 1px solid rgba(196, 174, 166, 0.22);
+    box-shadow: inset 2px 0 0 rgba(164, 148, 156, 0.35), 0 4px 12px rgba(0, 0, 0, 0.55);
+    transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
     min-width: 0;
   }
 
   .rm-party-row.is-acting {
-    border-color: var(--rm-gold);
-    background: linear-gradient(90deg, rgba(84, 62, 24, 0.55) 0%, rgba(16, 18, 28, 0.88) 65%);
-    box-shadow: inset 3px 0 0 var(--rm-gold);
+    border-color: rgba(255, 122, 62, 0.82);
+    background: linear-gradient(90deg, rgba(136, 30, 20, 0.58) 0%, rgba(56, 20, 18, 0.74) 45%, rgba(14, 10, 16, 0.84) 100%);
+    box-shadow: inset 3.5px 0 0 #ff6a36, 0 0 20px rgba(255, 86, 42, 0.26);
   }
 
   .rm-party-row.is-targetable {
     cursor: pointer;
-    border-color: #79e5a6;
-    background: rgba(24, 66, 42, 0.62);
-    box-shadow: 0 0 12px rgba(121, 229, 166, 0.25);
+    border-color: rgba(121, 229, 166, 0.8);
+    background: linear-gradient(90deg, rgba(22, 74, 46, 0.68) 0%, rgba(12, 24, 20, 0.86) 100%);
+    box-shadow: inset 3px 0 0 #79e5a6, 0 0 16px rgba(121, 229, 166, 0.25);
   }
 
   .rm-party-row.is-down {
-    opacity: 0.42;
-    filter: grayscale(0.8);
+    opacity: 0.36;
+    filter: grayscale(0.88);
   }
 
   .rm-party-row.anim-hit {
@@ -1055,74 +1058,86 @@
   }
 
   @keyframes rmRowHit {
-    0%, 100% { transform: translateX(0); background: rgba(145, 24, 34, 0.65); }
-    30% { transform: translateX(-5px); }
-    65% { transform: translateX(5px); }
+    0%, 100% { transform: translateX(0); background: rgba(168, 22, 34, 0.74); }
+    30% { transform: translateX(-6px); }
+    65% { transform: translateX(6px); }
   }
 
   @keyframes rmRowHeal {
-    0% { background: rgba(42, 130, 78, 0.65); }
-    100% { background: rgba(8, 9, 15, 0.72); }
+    0% { background: rgba(42, 138, 82, 0.68); }
+    100% { background: linear-gradient(90deg, rgba(20, 15, 22, 0.86) 0%, rgba(11, 10, 16, 0.78) 65%, rgba(8, 7, 12, 0.62) 100%); }
   }
 
-  /* 统一 1:1 头像 + 右侧清晰姓名（与状态栏、正文对话框共用同一头像引擎，零裁切零遮挡） */
+  /* 统一 1:1 透明头像（套 Flow 战损黑铁裂刃尖刺框）+ 右侧姓名 */
   .rm-face-strip {
     position: relative;
-    width: 124px;
-    min-height: 40px;
+    width: 136px;
+    min-height: 48px;
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 2px 6px 2px 2px;
-    border-radius: 3px;
-    border: 1px solid rgba(214, 224, 242, 0.28);
-    background: linear-gradient(90deg, rgba(16, 19, 30, 0.92) 0%, rgba(10, 12, 20, 0.72) 100%);
+    gap: 10px;
+    padding: 1px 6px 1px 2px;
+    border: none;
+    background: transparent;
     min-width: 0;
   }
 
   .rm-face-avatar {
     position: relative;
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    border-radius: 2px;
-    overflow: hidden;
-    border: 1px solid rgba(214, 224, 242, 0.36);
-    background: transparent;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 1px;
+    overflow: visible;
+    border: none;
+    background: radial-gradient(circle at 50% 48%, rgba(34, 20, 26, 0.86) 0%, rgba(8, 7, 12, 0.72) 100%);
+  }
+
+  /* Flow 战损黑铁裂刃尖刺框（微凸 6px 让四角利刃尖刺破框而出，内沿与 46x46 头像 100% 吻合） */
+  .rm-face-avatar::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    z-index: 3;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-avatar-frame.webp') center / 100% 100% no-repeat;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.92));
   }
 
   .rm-face-avatar svg,
   .rm-face-avatar img {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
     object-fit: cover;
     object-position: center top;
     image-rendering: auto;
     display: block;
+    z-index: 1;
   }
 
   .rm-face-name {
     flex: 1 1 0;
     min-width: 0;
     font-family: var(--rm-font-serif);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 800;
-    color: #ffffff;
-    text-shadow: var(--rm-stroke);
+    letter-spacing: 0.05em;
+    color: #f4eef0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.98);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .rm-party-row.is-acting .rm-face-avatar {
-    border-color: var(--rm-gold);
-    box-shadow: 0 0 8px rgba(232, 196, 118, 0.45);
+  .rm-party-row.is-acting .rm-face-avatar::after {
+    filter: brightness(1.18) saturate(1.45) drop-shadow(0 0 8px rgba(255, 92, 42, 0.72));
   }
 
   .rm-party-row.is-acting .rm-face-name {
-    color: #ffe8a8;
+    color: #ffe29e;
+    text-shadow: 0 0 10px rgba(255, 118, 52, 0.55), 0 2px 4px #000;
   }
 
   /* 状态小方块图标（带右下角剩余回合数字，精准复刻参考图） */
@@ -1179,11 +1194,11 @@
     text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
   }
 
-  /* 经典 RPG Maker HP / MP / 顺位底边数值条（数值压在细长发光条上方！） */
+  /* 暗黑星穹能量槽（HP / MP / 速，纤细凹槽 + 微光高光） */
   .rm-gauge {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
   }
 
@@ -1196,22 +1211,21 @@
   }
 
   .rm-gauge-lbl {
-    font-size: 12px;
-    font-weight: 900;
-    font-style: italic;
-    letter-spacing: 0.03em;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
     text-shadow: 0 1px 2px #000;
   }
 
   .rm-gauge-lbl.is-hp { color: var(--rm-hp-label); }
   .rm-gauge-lbl.is-mp { color: var(--rm-mp-label); }
-  .rm-gauge-lbl.is-ap { color: #8ff0a8; }
+  .rm-gauge-lbl.is-ap { color: #84e8aa; }
 
   .rm-gauge-num {
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12.5px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: #ffffff;
+    color: #edf2fb;
     text-shadow: 0 1px 2px #000;
     white-space: nowrap;
   }
@@ -1220,9 +1234,11 @@
 
   .rm-gauge-bar {
     width: 100%;
-    height: 6px;
-    background: rgba(4, 5, 10, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    height: 7px;
+    transform: skewX(-14deg);
+    background: rgba(6, 5, 10, 0.95);
+    border: 1px solid rgba(212, 186, 174, 0.26);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
     overflow: hidden;
   }
 
@@ -1231,49 +1247,54 @@
     transition: width 0.25s ease;
   }
 
-  .rm-gauge-fill.is-hp { background: linear-gradient(90deg, #b81d2a 0%, var(--rm-hp-bar) 60%, var(--rm-hp-bar-hi) 100%); }
-  .rm-gauge-fill.is-mp { background: linear-gradient(90deg, #1b4da8 0%, var(--rm-mp-bar) 60%, var(--rm-mp-bar-hi) 100%); }
-  .rm-gauge-fill.is-ap { background: linear-gradient(90deg, #1d8a3a 0%, var(--rm-ap-bar) 60%, var(--rm-ap-bar-hi) 100%); }
+  .rm-gauge-fill.is-hp {
+    background: linear-gradient(90deg, #7d0c18 0%, var(--rm-hp-bar) 58%, var(--rm-hp-bar-hi) 100%);
+    box-shadow: 0 0 10px rgba(255, 76, 56, 0.55);
+  }
+  .rm-gauge-fill.is-mp {
+    background: linear-gradient(90deg, #103284 0%, var(--rm-mp-bar) 58%, var(--rm-mp-bar-hi) 100%);
+    box-shadow: 0 0 8px rgba(48, 128, 255, 0.5);
+  }
+  .rm-gauge-fill.is-ap {
+    background: linear-gradient(90deg, #146a34 0%, var(--rm-ap-bar) 58%, var(--rm-ap-bar-hi) 100%);
+    box-shadow: 0 0 8px rgba(64, 224, 126, 0.45);
+  }
 
-  /* ===== 右下角：RPG Maker 经典指令框（统一哥特九宫格边框素材） ===== */
+  /* ===== 右下角：Flow 暗曜重铁刃角指令舱 ===== */
   .rm-cmd-box {
     position: relative;
     z-index: 4;
-    background-color: #08090f;
-    background-image:
-      linear-gradient(180deg, rgba(14, 16, 26, 0.92), rgba(7, 8, 14, 0.96)),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 72px 72px;
+    background: linear-gradient(180deg, rgba(16, 12, 18, 0.92) 0%, rgba(8, 7, 12, 0.96) 100%);
     border: none;
-    border-radius: 4px;
-    padding: 10px 10px 9px;
+    border-radius: 2px;
+    padding: 28px 20px 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 3px;
-    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.72);
+    justify-content: center;
+    gap: 10px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.85), 0 8px 24px rgba(0, 0, 0, 0.72);
   }
 
   .rm-cmd-box::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -7px -6px -6px -6px;
     pointer-events: none;
-    border: 10px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 10px;
-    border-image-repeat: round;
-    border-radius: 4px;
-    z-index: 5;
+    z-index: 6;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-cmd-frame.webp') center / 100% 100% no-repeat;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.92));
   }
 
   .rm-cmd-head {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--rm-gold);
-    padding: 1px 5px 3px;
-    border-bottom: 1px solid rgba(214, 224, 242, 0.2);
+    font-family: var(--rm-font-serif);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-align: center;
+    color: #ffdca0;
+    text-shadow: 0 0 8px rgba(255, 114, 54, 0.48), 0 1px 2px #000;
+    padding: 0 4px 5px;
+    border-bottom: 1px solid rgba(255, 116, 62, 0.34);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1310,45 +1331,48 @@
   .rm-cmd-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px;
+    gap: 6px;
   }
 
   .rm-cmd-btn {
     position: relative;
-    min-height: 31px;
-    padding: 4px 6px 4px 16px;
+    min-height: 33px;
+    padding: 4px 8px 4px 18px;
     text-align: left;
-    border-radius: 2px;
-    border: 1px solid transparent;
-    background: rgba(24, 29, 44, 0.62);
-    color: #eef3fb;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    border: 1px solid rgba(196, 168, 158, 0.24);
+    background: linear-gradient(180deg, rgba(36, 28, 36, 0.9) 0%, rgba(16, 12, 18, 0.96) 100%);
+    color: #f0e8e4;
     font-family: var(--rm-font-serif);
-    font-size: 13.5px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    box-shadow: inset 0 1px 0 rgba(255, 224, 200, 0.08);
+    transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.12s;
   }
 
   .rm-cmd-btn::before {
-    content: "▶";
+    content: "▸";
     position: absolute;
-    left: 5px;
+    left: 7px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 9px;
-    color: var(--rm-gold);
+    font-size: 10px;
+    color: #ff8c4c;
     opacity: 0;
-    transition: opacity 0.12s;
+    transition: opacity 0.14s;
   }
 
   .rm-cmd-btn:hover:not(:disabled),
   .rm-cmd-btn:focus-visible:not(:disabled),
   .rm-cmd-btn.is-active {
     outline: none;
-    background: linear-gradient(90deg, rgba(128, 92, 34, 0.65) 0%, rgba(44, 34, 18, 0.75) 100%);
-    border-color: var(--rm-gold);
-    color: #fff6dc;
+    background: linear-gradient(90deg, #9c201c 0%, #c84e1e 56%, #5a1618 100%);
+    border-color: #ffb86c;
+    color: #fff8e2;
+    transform: translateY(-1px);
   }
 
   .rm-cmd-btn:hover:not(:disabled)::before,
@@ -1373,34 +1397,35 @@
 
   .rm-cmd-btn.is-wide::before { left: 10px; }
 
-  /* ===== 战后精准分权结算面板（统一哥特九宫格边框） ===== */
+  /* ===== 战后精准分权结算面板（锻铁余烬底 + 交叉双刃战徽顶线） ===== */
   .rm-settle-panel {
     position: relative;
     z-index: 10;
-    padding: 18px 20px;
-    background-color: #090a10;
-    background-image:
-      linear-gradient(180deg, rgba(22, 20, 30, 0.94), rgba(8, 9, 15, 0.98)),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-bg-tile.webp');
-    background-size: 100% 100%, 88px 86px;
+    padding: 32px 22px 18px;
+    background:
+      linear-gradient(180deg, rgba(16, 10, 14, 0.84), rgba(8, 6, 10, 0.96)),
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-dock-bg.webp') center / cover no-repeat;
     border: none;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 12px;
   }
 
-  .rm-settle-panel::after {
+  .rm-settle-panel::before {
     content: "";
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    top: -31px;
+    height: 62px;
     pointer-events: none;
-    border: 14px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 14px;
-    border-image-repeat: round;
-    z-index: 6;
+    z-index: 12;
+    background:
+      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/battle-divider.webp') center center / auto 62px no-repeat,
+      linear-gradient(90deg, transparent 0%, rgba(224, 78, 42, 0.45) 14%, rgba(255, 134, 68, 0.85) 50%, rgba(224, 78, 42, 0.45) 86%, transparent 100%) center center / 100% 1.5px no-repeat;
   }
+
+  .rm-settle-panel::after { display: none; }
 
   .rm-settle-panel[hidden] { display: none; }
 
@@ -1410,7 +1435,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    border-bottom: 1px solid rgba(240, 202, 120, 0.25);
+    border-bottom: 1px solid rgba(230, 198, 132, 0.24);
     padding-bottom: 8px;
   }
 
@@ -1418,6 +1443,7 @@
     font-family: var(--rm-font-serif);
     font-size: 20px;
     font-weight: 800;
+    letter-spacing: 0.05em;
     color: var(--rm-gold);
     text-shadow: var(--rm-stroke);
   }
@@ -1434,25 +1460,15 @@
   .rm-settle-box {
     position: relative;
     padding: 12px 14px;
-    border-radius: 3px;
-    background: rgba(8, 10, 16, 0.88);
-    border: none;
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(14, 17, 28, 0.88) 0%, rgba(8, 10, 16, 0.94) 100%);
+    border: 1px solid rgba(206, 218, 238, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     font-size: 12.5px;
     line-height: 1.58;
   }
 
-  .rm-settle-box::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 9px solid transparent;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/dialogue-9slice.webp');
-    border-image-slice: 42;
-    border-image-width: 9px;
-    border-image-repeat: round;
-    border-radius: 3px;
-  }
+  .rm-settle-box::after { display: none; }
 
   .rm-settle-box h4 {
     font-size: 13px;
@@ -1535,6 +1551,27 @@
 
   .aur-st-shell[data-width="narrow"] .aur-btl-cabinet:not(.is-expanded) .rm-col-ap {
     display: none;
+  }
+
+  .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded) {
+    padding: 9px;
+  }
+
+  .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded)::after {
+    border-width: 36px;
+    border-image-width: 36px;
+  }
+
+  .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded) .rm-turn-order {
+    top: 48px;
+    right: 8px;
+    max-width: 82px;
+  }
+
+  .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded) .rm-turn-chip {
+    font-size: 9.5px;
+    padding: 1px 6px;
+    max-width: 80px;
   }
 
   .aur-st-shell[data-width="mobile"] .aur-btl-cabinet:not(.is-expanded) .rm-stage {
@@ -1644,6 +1681,10 @@
 
   @media (max-width: 560px) {
     body { padding: 6px 5px 24px; }
+    .aur-btl-cabinet:not(.is-expanded) { padding: 9px; }
+    .aur-btl-cabinet:not(.is-expanded)::after { border-width: 36px; border-image-width: 36px; }
+    .aur-btl-cabinet:not(.is-expanded) .rm-turn-order { top: 48px; right: 8px; max-width: 82px; }
+    .aur-btl-cabinet:not(.is-expanded) .rm-turn-chip { font-size: 9.5px; padding: 1px 6px; max-width: 80px; }
     .aur-btl-cabinet:not(.is-expanded) .rm-stage { height: 292px; }
     .aur-btl-cabinet:not(.is-expanded) .rm-narrator-line { font-size: 13px; line-height: 1.35; }
     .aur-btl-cabinet:not(.is-expanded) .rm-stage-submeta { display: none; }
@@ -1737,13 +1778,15 @@
                 <span class="rm-pill" id="aurBattleModeTag" data-mode="常规实战">常规实战</span>
                 <span id="aurBattleTitleMeta">裂谷边缘 · 第 1 回合</span>
               </div>
-              <div class="rm-turn-order" id="aurTurnOrderBar" aria-label="行动顺位预览"></div>
             </div>
             <div class="rm-stage-tools">
               <button type="button" class="rm-tool-btn" id="aurAllyControlBtn" aria-pressed="false">队友自动</button>
               <button type="button" class="rm-tool-btn" id="aurLogToggleBtn" aria-expanded="false">战报 (0)</button>
             </div>
           </div>
+
+          <!-- 右侧竖排 CTB 行动顺位预览（防遮挡敌方立绘与左上台词） -->
+          <div class="rm-turn-order" id="aurTurnOrderBar" aria-label="行动顺位预览"></div>
 
           <!-- 战报历史悬浮层 -->
           <div class="rm-log-overlay" id="aurLogDrawer" hidden></div>
@@ -1785,11 +1828,11 @@
           </div>
           <div class="rm-settle-grid">
             <div class="rm-settle-box">
-              <h4>将由前端直接写入本楼层 MVU</h4>
+              <h4>即将同步至角色状态</h4>
               <ul class="rm-settle-list" id="aurDirectWriteList"></ul>
             </div>
             <div class="rm-settle-box">
-              <h4>随战报交由 AI 补写（禁重复扣血蓝）</h4>
+              <h4>随战报交由剧情结算</h4>
               <ul class="rm-settle-list" id="aurAiFollowList"></ul>
             </div>
           </div>
@@ -1797,7 +1840,7 @@
           <div class="rm-settle-actions">
             <button type="button" class="rm-btn-secondary" id="aurRetryBattleBtn" hidden>↻ 战败重来</button>
             <button type="button" class="rm-btn-secondary" id="aurToggleReportPreBtn">查看战报全文</button>
-            <button type="button" class="rm-btn-secondary" id="aurCopyReportBtn">复制战报兜底</button>
+            <button type="button" class="rm-btn-secondary" id="aurCopyReportBtn">复制战报</button>
             <button type="button" class="rm-btn-primary" id="aurConfirmSettleBtn">确认战果并续写剧情</button>
           </div>
         </div>
@@ -1821,8 +1864,41 @@
   const CUSTOM_AVATAR_STORAGE_KEY = 'aurelian_custom_avatars_v1';
   const AVATAR_SYNC_EVENT = 'aurelian:avatars-updated';
 
-  // 预留真实图床立绘映射接口（三端共享），例如：阿黛拉: 'https://your-cdn/adela.webp'
-  const CHAR_PORTRAIT_URLS = {};
+  // 14 位固定原典人物 1:1 透明底近景头像直链（对话框 / 状态栏 / 战斗 / 世界地图 / 异闻录目录共享）
+  const CHAR_PORTRAIT_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna_avatar.webp',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_avatar.webp',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_avatar.webp',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco_avatar.webp',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_avatar.webp',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya_avatar.webp',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_avatar.webp',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_avatar.webp',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia_avatar.webp',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt_avatar.webp',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_avatar.webp',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus_avatar.webp',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin_avatar.webp',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_avatar.webp',
+  };
+
+  // 14 位固定原典人物 3:4 竖版立绘直链（供状态栏角色详情页与异闻录人物录使用）
+  const CHAR_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia.png',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola.png',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus.png',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
+  };
 
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
   const KNOWN_ROLE_HINTS = {
@@ -2211,13 +2287,20 @@
     if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[clean]) return clean;
     if (KNOWN_ROLE_HINTS[clean]) return clean;
     if (clean.includes('·')) {
-      const tail = clean.split('·').pop().trim();
+      const parts = clean.split('·').map((s) => s.trim()).filter(Boolean);
+      const head = parts[0] || '';
+      const tail = parts[parts.length - 1] || '';
       if (tail) {
         if (statData?.玩家?.基础档案?.姓名 === tail) return tail;
         if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[tail]) return tail;
-        if (KNOWN_ROLE_HINTS[tail]) return tail;
-        return tail;
+        if (KNOWN_ROLE_HINTS[tail] || CHAR_ILLUSTRATION_URLS[tail] || CHAR_PORTRAIT_URLS[tail]) return tail;
       }
+      if (head) {
+        if (statData?.玩家?.基础档案?.姓名 === head) return head;
+        if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[head]) return head;
+        if (KNOWN_ROLE_HINTS[head] || CHAR_ILLUSTRATION_URLS[head] || CHAR_PORTRAIT_URLS[head]) return head;
+      }
+      if (tail) return tail;
     }
     return clean;
   }
@@ -2508,6 +2591,57 @@
     return { mode: 'pixel', url: '', isPreset: false, isCustom: false, baseName, hintObj };
   }
 
+  function resolvePortrait(rawName, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const clean = String(rawName || '').trim();
+    const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
+
+    const portraitUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
+      || (isSafeImageUrl(stateUrl) && stateUrl)
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[clean]) && CHAR_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[baseName]) && CHAR_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+
+    if (portraitUrl) {
+      return { mode: 'portrait', url: portraitUrl, isPreset: true, isCustom: false, baseName, hintObj };
+    }
+    return resolveAvatar(rawName, o);
+  }
+
+  function renderPortraitInto(container, rawName, opts) {
+    if (!container) return null;
+    const o = isPlainObj(opts) ? opts : {};
+    const doc = container.ownerDocument || document;
+    const info = resolvePortrait(rawName, o);
+    const svgOpts = {
+      gridH: o.gridH || 32,
+      displayW: o.displayW || o.size || 96,
+      displayH: o.displayH || o.size || 96,
+      preserveAspectRatio: o.preserveAspectRatio || 'xMidYMid slice',
+    };
+
+    container.textContent = '';
+    if (info.url) {
+      const img = doc.createElement('img');
+      img.decoding = 'sync';
+      img.src = info.url;
+      img.alt = o.alt || `${rawName || info.baseName}立绘`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = 'center top';
+      img.style.display = 'block';
+      img.addEventListener('error', () => {
+        container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+      });
+      container.appendChild(img);
+    } else {
+      container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+    }
+    return info;
+  }
+
   function renderAvatarInto(container, rawName, opts) {
     if (!container) return null;
     const o = isPlainObj(opts) ? opts : {};
@@ -2545,6 +2679,7 @@
     CUSTOM_AVATAR_STORAGE_KEY,
     AVATAR_SYNC_EVENT,
     CHAR_PORTRAIT_URLS,
+    CHAR_ILLUSTRATION_URLS,
     KNOWN_ROLE_HINTS,
     PIX_HAIR_RAMPS,
     PIX_EYE_RAMPS,
@@ -2563,6 +2698,8 @@
     subscribeAvatarUpdates,
     resolveAvatar,
     renderAvatarInto,
+    resolvePortrait,
+    renderPortraitInto,
   };
 
   globalThis.AurelianAvatarEngine = engine;
@@ -3850,9 +3987,34 @@
   }
 
   // =========================================================================
-  // 7A. 轻量级 2D Canvas RPG 特效引擎（斩击 / 打击 / 利爪 / 全属性魔法 / 治疗护盾）
-  //     仅在有特效播放时运行 rAF，播放完自动停帧清屏（空闲 0 CPU，禁用重 shadowBlur）
+  // 7A. 高燃 2D Canvas 叠光战斗 VFX 引擎（Flow 6 张手绘透明特效贴图 + lighter 叠光 + 暴击冲击帧 + 拖尾粒子）
+  //     仅在有特效播放时运行 rAF，播放完自动停帧清屏（空闲 0 CPU）
   // =========================================================================
+  const VFX_SPRITE_URLS = {
+    slash: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/vfx-slash.webp',
+    fire: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/vfx-fire.webp',
+    lightning: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/vfx-lightning.webp',
+    ice: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/vfx-ice.webp',
+    dark: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/vfx-dark.webp',
+    holy: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/battle/vfx-holy.webp',
+  };
+  const vfxSprites = {};
+  function preloadVfxSprites() {
+    for (const [k, url] of Object.entries(VFX_SPRITE_URLS)) {
+      if (vfxSprites[k]) continue;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      vfxSprites[k] = img;
+    }
+  }
+  preloadVfxSprites();
+
+  function getReadyVfxSprite(key) {
+    const img = vfxSprites[key];
+    return img && img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
   const vfxState = { list: [], raf: 0, w: 0, h: 0 };
 
   function syncVfxCanvasSize() {
@@ -3879,10 +4041,9 @@
       const el = document.querySelector(`.rm-battler[data-unit-id="${unitId}"] .rm-battler-sprite-wrap`);
       if (el) {
         const r = el.getBoundingClientRect();
-        return { x: r.left - stRect.left + r.width * 0.5, y: r.top - stRect.top + r.height * 0.48 };
+        return { x: r.left - stRect.left + r.width * 0.5, y: r.top - stRect.top + r.height * 0.46 };
       }
     }
-    // 我方受击/治疗在舞台下方中央偏对应角色水平位置演出，不挡主视野
     const row = document.querySelector(`.rm-party-row[data-unit-id="${unitId}"]`);
     let rx = stRect.width * 0.5;
     if (row) {
@@ -3890,7 +4051,7 @@
       const cnt = Math.max(1, dom.partyRows.children.length);
       rx = stRect.width * (0.28 + ((idx + 0.5) / cnt) * 0.44);
     }
-    return { x: rx, y: stRect.height * 0.80 };
+    return { x: rx, y: stRect.height * 0.78 };
   }
 
   function classifyActionVfx(actor, skill, isMagic, isCrit) {
@@ -3900,31 +4061,46 @@
     if (skill && skill.类型 === '防御') return { kind: 'shield', color: '#7cc4ff' };
     if (skill && skill.类型 === '增益') return { kind: 'buff', color: '#ffd978' };
     if (skill && skill.类型 === '控制') return { kind: 'control', color: '#c498ff' };
-    if (/爪|撕|咬|扑/.test(name) || (!skill && actor.species === '魔兽')) return { kind: 'claw', color: ELEMENT_COLORS[el] || '#ff7a84' };
-    if (/拳|锤|震|撞|砸|盾|重击/.test(name) || (!skill && actor.species === '构装')) return { kind: 'impact', color: ELEMENT_COLORS[el] || '#f5c778' };
+    if (/爪|撕|咬|扑/.test(name) || (!skill && actor.species === '魔兽')) return { kind: 'claw', color: ELEMENT_COLORS[el] || '#ff6870' };
+    if (/拳|锤|震|撞|砸|盾|重击/.test(name) || (!skill && actor.species === '构装')) return { kind: 'impact', color: ELEMENT_COLORS[el] || '#ff9e4a' };
     if (/风刃|连斩|突刺|双斩/.test(name)) return { kind: 'cross_slash', color: ELEMENT_COLORS[el] || '#8ef2c8' };
-    if (/斩|剑|刀|刃|劈|刺/.test(name)) return { kind: isCrit ? 'cross_slash' : 'slash', color: ELEMENT_COLORS[el] || '#eef4ff' };
+    if (/斩|剑|刀|刃|劈|刺/.test(name)) return { kind: isCrit ? 'cross_slash' : 'slash', color: ELEMENT_COLORS[el] || '#ff6e42' };
 
     if (isMagic || el !== '无') {
-      if (el === '火') return { kind: 'fire', color: '#ff7d47' };
-      if (el === '冰') return { kind: 'ice', color: '#94ecff' };
-      if (el === '风') return { kind: 'wind', color: '#76e8b8' };
-      if (el === '雷') return { kind: 'lightning', color: '#9ee2ff' };
+      if (el === '火') return { kind: 'fire', color: '#ff6e38' };
+      if (el === '冰') return { kind: 'ice', color: '#82ebff' };
+      if (el === '风') return { kind: 'wind', color: '#6ef2b8' };
+      if (el === '雷') return { kind: 'lightning', color: '#88e2ff' };
       if (el === '光') return { kind: 'light', color: '#ffe384' };
-      if (el === '暗') return { kind: 'dark', color: '#ba7aff' };
-      if (el === '土') return { kind: 'impact', color: '#d8b26e' };
+      if (el === '暗') return { kind: 'dark', color: '#d45cff' };
+      if (el === '土') return { kind: 'impact', color: '#e8a858' };
       if (el === '水') return { kind: 'water', color: '#6cbcff' };
-      return { kind: 'fire', color: '#f0ca78' };
+      return { kind: 'fire', color: '#ff9648' };
     }
-    return { kind: isCrit ? 'cross_slash' : 'slash', color: '#f2f6ff' };
+    return { kind: isCrit ? 'cross_slash' : 'slash', color: '#ff7048' };
   }
 
   function makeVfxSparks(n, speed, spread = Math.PI * 2, baseAngle = 0) {
     return Array.from({ length: n }, () => {
       const a = baseAngle + (Math.random() - 0.5) * spread;
-      const v = speed * (0.45 + Math.random() * 0.75);
-      return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, sz: 2 + Math.random() * 2.8 };
+      const v = speed * (0.42 + Math.random() * 0.85);
+      return {
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        sz: 1.8 + Math.random() * 2.6,
+        drag: 0.78 + Math.random() * 0.22,
+        grav: 24 + Math.random() * 48,
+      };
     });
+  }
+
+  function makeSpeedLines(n) {
+    return Array.from({ length: n }, (_, i) => ({
+      angle: (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.22,
+      r0: 26 + Math.random() * 28,
+      len: 68 + Math.random() * 96,
+      w: 1.4 + Math.random() * 2.2,
+    }));
   }
 
   function triggerStageImpact(isAllyHit, isHeavy) {
@@ -3933,7 +4109,7 @@
       dom.stage.classList.remove('anim-shake');
       void dom.stage.offsetWidth;
       dom.stage.classList.add('anim-shake');
-      setTimeout(() => dom.stage.classList.remove('anim-shake'), 220);
+      setTimeout(() => dom.stage.classList.remove('anim-shake'), 240);
     }
     if (isAllyHit && dom.hitVignette) {
       dom.hitVignette.classList.remove('is-flash');
@@ -3945,29 +4121,42 @@
 
   function playVfx({ unitId, targetSide, kind, color, isCrit = false }) {
     if (reducedMotion) return;
+    preloadVfxSprites();
     const pos = resolveVfxCoords(unitId, targetSide);
-    const dur = (kind === 'light' || kind === 'fire' || kind === 'dark' || kind === 'heal') ? 480 : 380;
-    const sparks = makeVfxSparks(isCrit ? 16 : 11, isCrit ? 92 : 70);
-    // 为闪电预生成锯齿折线点，避免每帧乱跳
+    const dur = (kind === 'light' || kind === 'fire' || kind === 'dark' || kind === 'heal' || isCrit) ? 560 : 460;
+    const sparks = makeVfxSparks(isCrit ? 32 : 20, isCrit ? 156 : 112);
+    const speedLines = (isCrit || kind === 'fire' || kind === 'lightning' || kind === 'dark' || kind === 'cross_slash')
+      ? makeSpeedLines(isCrit ? 18 : 11)
+      : null;
     const boltPts = kind === 'lightning'
-      ? Array.from({ length: 7 }, (_, i) => ({
-          dx: i === 0 || i === 6 ? 0 : (Math.random() - 0.5) * 44,
-          dy: -210 + i * 35,
+      ? Array.from({ length: 8 }, (_, i) => ({
+          dx: i === 0 || i === 7 ? 0 : (Math.random() - 0.5) * 54,
+          dy: -240 + i * 34,
         }))
       : null;
 
     vfxState.list.push({
-      x: pos.x, y: pos.y, kind, color: color || '#ffe08a',
-      isCrit, start: performance.now(), dur, sparks, boltPts,
+      x: pos.x,
+      y: pos.y,
+      kind,
+      color: color || '#ff7d42',
+      isCrit,
+      seedAngle: (Math.random() - 0.5) * 0.36,
+      start: performance.now(),
+      dur,
+      sparks,
+      speedLines,
+      boltPts,
     });
     if (!vfxState.raf) vfxState.raf = requestAnimationFrame(stepVfxCanvas);
   }
 
   function strokeGlowPath(ctx, drawFn, color, outerW, coreW, alpha) {
     ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.globalAlpha = alpha * 0.34;
+    ctx.globalAlpha = alpha * 0.42;
     ctx.strokeStyle = color;
     ctx.lineWidth = outerW;
     ctx.beginPath();
@@ -3983,170 +4172,194 @@
     ctx.restore();
   }
 
+  function drawSpriteBurst(ctx, img, x, y, size, rot, alpha, composite = 'lighter', scaleX = 1, scaleY = 1) {
+    if (!img || alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalCompositeOperation = composite;
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(scaleX, scaleY);
+    ctx.drawImage(img, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
+  }
+
   function drawSingleVfx(ctx, fx, p) {
     const ease = 1 - Math.pow(1 - p, 3);
-    const fade = p < 0.2 ? p / 0.2 : Math.max(0, 1 - (p - 0.2) / 0.8);
-    const { x, y, kind, color } = fx;
+    const punch = 1 - Math.pow(1 - Math.min(1, p * 2.2), 4);
+    const fade = p < 0.16 ? p / 0.16 : Math.max(0, 1 - (p - 0.16) / 0.84);
+    const { x, y, kind, color, isCrit } = fx;
+    const critBoost = isCrit ? 1.28 : 1.0;
 
-    if (kind === 'slash' || kind === 'cross_slash') {
-      const drawArc = (flip, prog) => {
-        if (prog <= 0) return;
-        const len = 76;
-        const x0 = x - len * 0.8 * flip;
-        const y0 = y - len * 0.65;
-        const x1 = x + len * 0.85 * flip;
-        const y1 = y + len * 0.62;
-        const cx = x + 22 * flip;
-        const cy = y - 16;
-        const t = Math.min(1, prog * 1.45);
-        const mx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
-        const my = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
-        strokeGlowPath(ctx, () => { ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, mx, my); }, color, 14 * fade + 3, 4.5 * fade + 1, fade);
-      };
-      drawArc(1, p);
-      if (kind === 'cross_slash') drawArc(-1, Math.max(0, (p - 0.16) / 0.84));
-    } else if (kind === 'claw') {
-      for (let i = -1; i <= 1; i++) {
-        const off = i * 16;
-        const t = Math.min(1, p * 1.6);
-        const x0 = x - 52 + off, y0 = y - 48 - off * 0.35;
-        const x1 = x0 + 104 * t, y1 = y0 + 92 * t;
-        strokeGlowPath(ctx, () => { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }, color, 9 * fade + 2, 3 * fade + 1, fade);
-      }
-    } else if (kind === 'impact') {
-      const r = 12 + ease * 68;
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, r, 0, Math.PI * 2); }, color, 12 * fade + 2, 3.5 * fade + 1, fade);
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, r * 0.56, 0, Math.PI * 2); }, '#fff2cc', 6 * fade + 1, 2 * fade, fade * 0.85);
-      // 打击星芒射线
+    // 1. 暴击 / 重击瞬间高对比冲击闪光（Impact Frame，前 14% 帧）
+    if (p < 0.14 && (isCrit || kind === 'fire' || kind === 'dark' || kind === 'lightning')) {
+      const flashA = (1 - p / 0.14) * (isCrit ? 0.55 : 0.28);
       ctx.save();
-      ctx.globalAlpha = fade;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.4;
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + 0.2;
-        const r0 = 10 + ease * 18;
-        const r1 = 26 + ease * 58;
+      ctx.globalCompositeOperation = 'lighter';
+      const fg = ctx.createRadialGradient(x, y, 4, x, y, isCrit ? 220 : 140);
+      fg.addColorStop(0, `rgba(255, 252, 240, ${flashA * 1.4})`);
+      fg.addColorStop(0.45, color);
+      fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.globalAlpha = flashA;
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(x, y, isCrit ? 220 : 140, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. 径向动漫速度线（暴击 / 大招爆发瞬间）
+    if (fx.speedLines && p < 0.42) {
+      const slA = (1 - p / 0.42) * (isCrit ? 0.85 : 0.52);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = slA;
+      ctx.lineCap = 'round';
+      for (const ln of fx.speedLines) {
+        const r0 = ln.r0 + ease * 48;
+        const r1 = r0 + ln.len * (1 - p * 0.45);
+        ctx.strokeStyle = isCrit ? '#fff6dc' : color;
+        ctx.lineWidth = ln.w * (1 - p * 0.6);
         ctx.beginPath();
-        ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
-        ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+        ctx.moveTo(x + Math.cos(ln.angle) * r0, y + Math.sin(ln.angle) * r0);
+        ctx.lineTo(x + Math.cos(ln.angle) * r1, y + Math.sin(ln.angle) * r1);
         ctx.stroke();
       }
       ctx.restore();
-    } else if (kind === 'fire') {
-      const r = 14 + ease * 66;
-      ctx.save();
-      const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
-      grad.addColorStop(0, `rgba(255, 250, 210, ${fade * 0.92})`);
-      grad.addColorStop(0.45, `rgba(255, 118, 46, ${fade * 0.72})`);
-      grad.addColorStop(1, 'rgba(210, 32, 18, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, r * 0.88, 0, Math.PI * 2); }, '#ff6b2b', 9 * fade + 2, 2.5 * fade, fade);
-    } else if (kind === 'ice') {
-      const r = 16 + ease * 58;
-      strokeGlowPath(ctx, () => {
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2 + p * 0.4;
-          const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-      }, '#7fe8ff', 10 * fade + 2, 3 * fade + 1, fade);
-      // 冰晶尖刺
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        strokeGlowPath(ctx, () => {
-          ctx.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8);
-          ctx.lineTo(x + Math.cos(a) * (r * 1.18), y + Math.sin(a) * (r * 1.18));
-        }, '#b6f4ff', 6 * fade + 1, 2 * fade, fade);
-      }
-    } else if (kind === 'wind') {
-      for (let i = 0; i < 2; i++) {
-        const a0 = p * 5.2 + i * Math.PI;
-        const r = 24 + ease * 46;
-        strokeGlowPath(ctx, () => { ctx.arc(x, y, r, a0, a0 + 1.45); }, '#6ef0b8', 11 * fade + 2, 3.5 * fade + 1, fade);
-      }
-    } else if (kind === 'lightning' && fx.boltPts) {
-      strokeGlowPath(ctx, () => {
-        fx.boltPts.forEach((pt, idx) => {
-          if (idx === 0) ctx.moveTo(x + pt.dx, y + pt.dy);
-          else ctx.lineTo(x + pt.dx, y + pt.dy);
-        });
-      }, '#7ad6ff', 14 * fade + 3, 4.5 * fade + 1, fade);
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, 14 + ease * 44, 0, Math.PI * 2); }, '#9ee6ff', 8 * fade, 2 * fade, fade * 0.8);
-    } else if (kind === 'light') {
-      const colW = (1 - Math.abs(p - 0.35)) * 56;
-      ctx.save();
-      const grad = ctx.createLinearGradient(x - 36, 0, x + 36, 0);
-      grad.addColorStop(0, 'rgba(255, 224, 128, 0)');
-      grad.addColorStop(0.5, `rgba(255, 246, 200, ${fade * 0.82})`);
-      grad.addColorStop(1, 'rgba(255, 224, 128, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(x - Math.max(8, colW), 0, Math.max(16, colW * 2), y + 32);
-      ctx.restore();
-      strokeGlowPath(ctx, () => {
-        ctx.moveTo(x - 52 * ease, y); ctx.lineTo(x + 52 * ease, y);
-        ctx.moveTo(x, y - 52 * ease); ctx.lineTo(x, y + 52 * ease);
-      }, '#ffe17a', 10 * fade + 2, 3.5 * fade + 1, fade);
-    } else if (kind === 'dark') {
-      const r = 64 * (1 - ease * 0.55) + 12;
-      ctx.save();
-      const grad = ctx.createRadialGradient(x, y, 4, x, y, r * 1.25);
-      grad.addColorStop(0, `rgba(18, 6, 30, ${fade * 0.92})`);
-      grad.addColorStop(0.65, `rgba(154, 52, 224, ${fade * 0.72})`);
-      grad.addColorStop(1, 'rgba(235, 42, 92, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x, y, r * 1.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, r, 0, Math.PI * 2); }, '#d46bff', 9 * fade + 2, 2.5 * fade, fade);
-    } else if (kind === 'water') {
-      const r = 14 + ease * 60;
-      strokeGlowPath(ctx, () => { ctx.ellipse(x, y + 12, r, r * 0.42, 0, 0, Math.PI * 2); }, '#64baff', 9 * fade + 2, 2.5 * fade, fade);
-    } else if (kind === 'control') {
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, 12 + ease * 58, 0, Math.PI * 2); }, '#c792ff', 8 * fade + 2, 2.2 * fade, fade);
-      strokeGlowPath(ctx, () => { ctx.arc(x, y, 6 + ease * 36, 0, Math.PI * 2); }, '#98c4ff', 6 * fade + 1, 1.8 * fade, fade);
-    } else if (kind === 'heal' || kind === 'buff') {
-      ctx.save();
-      ctx.globalAlpha = fade;
-      for (let i = -2; i <= 2; i++) {
-        const px = x + i * 20;
-        const py = y + 26 - ease * 82 - Math.abs(i) * 8;
-        ctx.fillStyle = kind === 'heal' ? '#86f7b2' : '#ffe082';
-        ctx.beginPath();
-        ctx.arc(px, py, 3.5 + (1 - p) * 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(px - 1, py - 8, 2, 16);
-      }
-      ctx.restore();
-    } else if (kind === 'shield') {
-      const r = 30 + ease * 26;
-      strokeGlowPath(ctx, () => {
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
-          const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-      }, '#70c4ff', 10 * fade + 2, 3 * fade + 1, fade);
     }
 
-    // 统一轻量飞溅火花粒子（无 blur，极低开销）
+    // 3. Flow 手绘透明 VFX 贴图主演出（叠光混合 + 残影回声）
+    const slashImg = getReadyVfxSprite('slash');
+    const fireImg = getReadyVfxSprite('fire');
+    const lightImg = getReadyVfxSprite('lightning');
+    const iceImg = getReadyVfxSprite('ice');
+    const darkImg = getReadyVfxSprite('dark');
+    const holyImg = getReadyVfxSprite('holy');
+
+    if (kind === 'slash' || kind === 'cross_slash' || kind === 'claw' || kind === 'wind') {
+      const baseSize = (188 + punch * 78) * critBoost;
+      if (slashImg) {
+        drawSpriteBurst(ctx, slashImg, x, y, baseSize, fx.seedAngle - 0.14 + ease * 0.24, fade * 0.96, 'source-over');
+        drawSpriteBurst(ctx, slashImg, x, y, baseSize * 1.08, fx.seedAngle - 0.14 + ease * 0.24, fade * 0.72, 'lighter');
+        if (kind === 'cross_slash' && p > 0.12) {
+          const p2 = Math.min(1, (p - 0.12) / 0.88);
+          const f2 = p2 < 0.18 ? p2 / 0.18 : Math.max(0, 1 - (p2 - 0.18) / 0.82);
+          const s2 = (176 + (1 - Math.pow(1 - p2, 3)) * 86) * critBoost;
+          drawSpriteBurst(ctx, slashImg, x, y, s2, -fx.seedAngle + 0.18 - p2 * 0.22, f2 * 0.95, 'lighter', -1, 1);
+        }
+        if (kind === 'claw') {
+          drawSpriteBurst(ctx, slashImg, x - 22, y - 16, baseSize * 0.74, 0.25, fade * 0.75, 'lighter');
+          drawSpriteBurst(ctx, slashImg, x + 22, y + 16, baseSize * 0.74, 0.25, fade * 0.75, 'lighter');
+        }
+      } else {
+        strokeGlowPath(ctx, () => { ctx.moveTo(x - 72, y - 54); ctx.quadraticCurveTo(x + 20, y - 14, x + 76, y + 52); }, color, 16 * fade + 3, 5 * fade + 1, fade);
+      }
+      // 命中十字星芒闪光
+      if (p < 0.35) {
+        const starF = 1 - p / 0.35;
+        strokeGlowPath(ctx, () => {
+          ctx.moveTo(x - 68 * starF, y); ctx.lineTo(x + 68 * starF, y);
+          ctx.moveTo(x, y - 48 * starF); ctx.lineTo(x, y + 48 * starF);
+        }, color, 10 * starF, 3 * starF, starF * 0.9);
+      }
+    } else if (kind === 'fire' || kind === 'impact') {
+      const baseSize = (164 + ease * 116) * critBoost;
+      if (fireImg) {
+        drawSpriteBurst(ctx, fireImg, x, y, baseSize, fx.seedAngle + ease * 0.35, fade * 0.94, 'source-over');
+        drawSpriteBurst(ctx, fireImg, x, y, baseSize * 1.12, fx.seedAngle - ease * 0.2, fade * 0.75, 'lighter');
+      }
+      // 双层高速冲击波环
+      strokeGlowPath(ctx, () => { ctx.arc(x, y, 18 + ease * 96 * critBoost, 0, Math.PI * 2); }, color, 12 * fade + 2, 3 * fade, fade * 0.92);
+      strokeGlowPath(ctx, () => { ctx.arc(x, y, 10 + ease * 60 * critBoost, 0, Math.PI * 2); }, '#fff2cc', 6 * fade + 1, 2 * fade, fade * 0.75);
+    } else if (kind === 'lightning') {
+      const baseSize = (176 + punch * 98) * critBoost;
+      if (fx.boltPts) {
+        strokeGlowPath(ctx, () => {
+          fx.boltPts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(x + pt.dx, y + pt.dy);
+            else ctx.lineTo(x + pt.dx, y + pt.dy);
+          });
+        }, '#7ad6ff', 18 * fade + 4, 5 * fade + 1, fade);
+      }
+      if (lightImg) {
+        drawSpriteBurst(ctx, lightImg, x, y, baseSize, fx.seedAngle + (p > 0.25 ? 0.35 : 0), fade, 'lighter');
+      }
+      strokeGlowPath(ctx, () => { ctx.arc(x, y, 18 + ease * 78 * critBoost, 0, Math.PI * 2); }, '#9ee6ff', 8 * fade, 2.2 * fade, fade * 0.82);
+    } else if (kind === 'ice' || kind === 'water') {
+      const baseSize = (168 + ease * 102) * critBoost;
+      if (iceImg) {
+        drawSpriteBurst(ctx, iceImg, x, y, baseSize, fx.seedAngle + ease * 0.28, fade * 0.95, 'source-over');
+        drawSpriteBurst(ctx, iceImg, x, y, baseSize * 1.08, -fx.seedAngle - ease * 0.16, fade * 0.72, 'lighter');
+      }
+      strokeGlowPath(ctx, () => { ctx.arc(x, y, 14 + ease * 82 * critBoost, 0, Math.PI * 2); }, '#86ecff', 9 * fade + 1, 2.5 * fade, fade * 0.85);
+    } else if (kind === 'dark' || kind === 'control') {
+      const baseSize = (182 + ease * 106) * critBoost;
+      if (darkImg) {
+        // 暗渊先用 source-over 压出深黑裂核，再叠 lighter 燃出紫红邪焰
+        drawSpriteBurst(ctx, darkImg, x, y, baseSize, -ease * 0.9, fade * 0.96, 'source-over');
+        drawSpriteBurst(ctx, darkImg, x, y, baseSize * 1.12, ease * 0.55, fade * 0.65, 'lighter');
+      }
+      strokeGlowPath(ctx, () => { ctx.arc(x, y, (88 - ease * 42) * critBoost, 0, Math.PI * 2); }, '#d45cff', 10 * fade + 2, 2.5 * fade, fade * 0.88);
+    } else if (kind === 'light' || kind === 'heal' || kind === 'buff' || kind === 'shield') {
+      const baseSize = (162 + ease * 88) * critBoost;
+      if (holyImg) {
+        drawSpriteBurst(ctx, holyImg, x, y, baseSize, ease * 0.65, fade * 0.95, 'lighter');
+        drawSpriteBurst(ctx, holyImg, x, y, baseSize * 0.72, -ease * 0.95, fade * 0.75, 'lighter');
+      }
+      if (kind === 'light') {
+        const colW = (1 - Math.abs(p - 0.35)) * 54;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const grad = ctx.createLinearGradient(x - 42, 0, x + 42, 0);
+        grad.addColorStop(0, 'rgba(255, 224, 128, 0)');
+        grad.addColorStop(0.5, `rgba(255, 246, 200, ${fade * 0.72})`);
+        grad.addColorStop(1, 'rgba(255, 224, 128, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - Math.max(10, colW), 0, Math.max(20, colW * 2), y + 36);
+        ctx.restore();
+      }
+      if (kind === 'heal' || kind === 'buff') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade;
+        for (let i = -3; i <= 3; i++) {
+          const px = x + i * 18;
+          const py = y + 30 - ease * 96 - Math.abs(i) * 7;
+          ctx.fillStyle = kind === 'heal' ? '#86f7b2' : '#ffe082';
+          ctx.beginPath();
+          ctx.arc(px, py, 3 + (1 - p) * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 4. 高速拖尾火星 / 碎晶粒子（叠光速度拉丝）
     if (kind !== 'heal' && kind !== 'shield' && kind !== 'buff') {
       ctx.save();
-      ctx.globalAlpha = fade;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
       for (const sp of fx.sparks) {
-        const px = x + sp.vx * ease;
-        const py = y + sp.vy * ease + p * p * 18;
-        ctx.fillStyle = color;
-        ctx.fillRect(px - sp.sz * 0.5, py - sp.sz * 0.5, sp.sz, sp.sz);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(px - 1, py - 1, 2, 2);
+        const tNow = ease * sp.drag;
+        const tPrev = Math.max(0, tNow - 0.14);
+        const x1 = x + sp.vx * tNow;
+        const y1 = y + sp.vy * tNow + p * p * sp.grav;
+        const x0 = x + sp.vx * tPrev;
+        const y0 = y + sp.vy * tPrev + Math.max(0, p - 0.08) * Math.max(0, p - 0.08) * sp.grav;
+        ctx.globalAlpha = fade * 0.85;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = sp.sz * (1 - p * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1, sp.sz * 0.42 * (1 - p * 0.5));
+        ctx.beginPath();
+        ctx.moveTo((x0 + x1) * 0.5, (y0 + y1) * 0.5);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -4836,6 +5049,65 @@
     else { pushLog(`${actor.name} 试图撤退，但被敌方拦下！`); renderAll(); finishCurrentTurn(); }
   }
 
+  function pickBestOffensiveAction(actor, foes, offSks, options = {}) {
+    const { preferInterrupt = false, avoidEvadingProb = 0 } = options;
+    const tierWeight = { 轻: 1.0, 低: 1.0, 中: 1.35, 高: 1.75, 必杀: 2.25 };
+    const nonEvadingFoes = foes.filter(f => !f.statuses?.闪避);
+    const candidateFoes = (avoidEvadingProb > 0 && nonEvadingFoes.length && Math.random() < avoidEvadingProb)
+      ? nonEvadingFoes
+      : foes;
+
+    let best = { skill: null, target: candidateFoes[0], score: -1 };
+    const pool = [...offSks, null]; // null 代表普通攻击
+    for (const sk of pool) {
+      const aoe = sk ? isAoeSkill(sk) : false;
+      const targetsToEval = aoe ? [candidateFoes[0]] : candidateFoes;
+      for (const tgt of targetsToEval) {
+        let score = 0;
+        const basePow = sk ? (tierWeight[sk.威力档] || 1.2) : 0.72;
+        if (aoe) {
+          // AOE 覆盖全部敌人，人数越多收益越高
+          let totalMult = 0;
+          let chargeBonus = 0;
+          for (const f of foes) {
+            const mult = getElementMultiplier(sk.属性, f.element);
+            totalMult += mult.mult * (f.statuses?.闪避 ? 0.6 : 1);
+            if (f.charging) chargeBonus += (sk.类型 === '控制' ? 4.5 : 1.2);
+          }
+          score = basePow * totalMult * 1.15 + chargeBonus;
+        } else {
+          const mult = sk ? getElementMultiplier(sk.属性, tgt.element) : { mult: 1, tag: '' };
+          score = basePow * mult.mult;
+          if (mult.tag === 'weak') score += 1.4;
+          if (mult.tag === 'resist') score -= 0.7;
+          // 残血收割优先
+          const hpRatio = tgt.hp / Math.max(1, tgt.maxHp);
+          if (hpRatio <= 0.28) score += 1.6;
+          else if (hpRatio <= 0.5) score += 0.55;
+          // 优先打断正在蓄力的目标
+          if (tgt.charging) {
+            score += (sk && sk.类型 === '控制') ? (preferInterrupt ? 8.0 : 5.0) : (preferInterrupt ? 2.2 : 1.2);
+          }
+          // 若敌方单体已开闪避，降低单体直击意愿
+          if (tgt.statuses?.闪避) score -= 1.2;
+          // 适度优先高威胁目标（头目/精英）
+          if (tgt.tier === '头目') score += 0.45;
+          else if (tgt.tier === '精英') score += 0.25;
+        }
+        // 魔力偏紧时略微倾向省蓝技能或普攻
+        if (sk && actor.mp < actor.maxMp * 0.28 && sk.消耗魔力 > actor.mp * 0.55) {
+          score -= 0.8;
+        }
+        // 保留少量随机微调，避免每次完全死板同招
+        score += Math.random() * 0.35;
+        if (score > best.score) {
+          best = { skill: sk, target: tgt, score };
+        }
+      }
+    }
+    return best;
+  }
+
   function runAiTurn(actor) {
     const friends = battle.units.filter(u => u.side === actor.side && u.alive);
     const foes = battle.units.filter(u => u.side !== actor.side && u.alive);
@@ -4850,20 +5122,144 @@
       return;
     }
 
-    const healSk = actor.skills.find(s => s.类型 === '治疗' && actor.mp >= s.消耗魔力);
-    const injured = [...friends].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
-    if (healSk && injured && injured.hp / injured.maxHp < 0.62) { executeAttackOrSkill(actor, injured, healSk); return; }
-    const guardSk = actor.skills.find(s => (s.类型 === '防御' || s.类型 === '增益') && actor.mp >= s.消耗魔力);
-    if (guardSk && Math.random() < 0.28) { executeAttackOrSkill(actor, injured || actor, guardSk); return; }
-    if (actor.mp < actor.maxMp * 0.2 && Math.random() < 0.35) { executeGuard(actor); return; }
-
+    const healSks = actor.skills.filter(s => s.类型 === '治疗' && actor.mp >= s.消耗魔力);
+    const aoeHealSk = healSks.find(s => isAoeSkill(s)) || null;
+    const singleHealSk = healSks.find(s => !isAoeSkill(s)) || healSks[0] || null;
+    const guardSks = actor.skills.filter(s => (s.类型 === '防御' || s.类型 === '增益') && actor.mp >= s.消耗魔力);
+    const aoeGuardSk = guardSks.find(s => isAoeSkill(s)) || null;
+    const singleGuardSk = guardSks.find(s => !isAoeSkill(s)) || guardSks[0] || null;
+    const ctrlSks = actor.skills.filter(s => s.类型 === '控制' && actor.mp >= s.消耗魔力);
     const offSks = actor.skills.filter(s => (s.类型 === '攻击' || s.类型 === '控制') && actor.mp >= s.消耗魔力);
 
-    // 强敌（头目/精英）蓄力预警机制：提前 1 动亮出危险警标，给玩家留出闪避、防御或控制打断窗口
-    const chargeProb = actor.tier === '头目' ? 0.36 : (actor.tier === '精英' ? 0.22 : 0);
-    if (actor.side === 'enemy' && chargeProb > 0 && offSks.length && Math.random() < chargeProb) {
-      const burstSk = offSks.find(s => isAoeSkill(s)) || offSks.find(s => s.威力档 === '高' || s.威力档 === '必杀') || offSks[0];
-      const lockTarget = foes[Math.floor(Math.random() * foes.length)];
+    const friendsByHp = [...friends].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+    const lowestFriend = friendsByHp[0];
+    const lowestRatio = lowestFriend ? (lowestFriend.hp / Math.max(1, lowestFriend.maxHp)) : 1;
+
+    // ==================== 1. 我方队友战术 AI ====================
+    if (actor.side === 'ally') {
+      const chargingFoes = foes.filter(f => f.charging);
+      const threatenedByCharge = chargingFoes.some(f => f.charging.isAoe || f.charging.targetId === actor.id);
+      const teamThreatenedByAoe = chargingFoes.some(f => f.charging.isAoe);
+      const isHealer = healSks.length > 0;
+
+      // 1A) 紧急急救 & 奶妈积极治疗（多人受伤优先群疗，单人濒危/主角告急优先单疗）
+      if (isHealer && lowestFriend) {
+        const hurtCount75 = friends.filter(u => (u.hp / Math.max(1, u.maxHp)) < 0.78).length;
+        const playerAlly = friends.find(u => u.isPlayer);
+        const playerDanger = playerAlly && (playerAlly.hp / Math.max(1, playerAlly.maxHp)) < 0.52;
+        const criticalDanger = lowestRatio < 0.48 || playerDanger;
+        const preChargeHeal = chargingFoes.length > 0 && lowestRatio < 0.82;
+        const routineHealerCare = lowestRatio < 0.75;
+
+        if (aoeHealSk && (hurtCount75 >= 2 || (teamThreatenedByAoe && lowestRatio < 0.82))) {
+          executeAttackOrSkill(actor, lowestFriend, aoeHealSk);
+          return;
+        }
+        if (criticalDanger || preChargeHeal || routineHealerCare) {
+          const healTarget = (playerDanger && playerAlly.hp / playerAlly.maxHp <= lowestRatio + 0.08)
+            ? playerAlly
+            : lowestFriend;
+          executeAttackOrSkill(actor, healTarget, singleHealSk || aoeHealSk);
+          return;
+        }
+      }
+
+      // 1B) 面对敌方蓄力大招：优先控场打断 → 次选残血斩杀打断 → 群体护盾保队 → 主动闪避规避大招
+      if (chargingFoes.length > 0) {
+        if (ctrlSks.length) {
+          const bestCtrl = pickBestOffensiveAction(actor, chargingFoes, ctrlSks, { preferInterrupt: true });
+          if (bestCtrl.skill) {
+            executeAttackOrSkill(actor, bestCtrl.target, bestCtrl.skill);
+            return;
+          }
+        }
+        // 蓄力目标极度残血时，尝试直接补刀斩杀打断
+        const lowCharger = chargingFoes.find(f => (f.hp / Math.max(1, f.maxHp)) <= 0.25);
+        if (lowCharger && offSks.length) {
+          const finisher = pickBestOffensiveAction(actor, [lowCharger], offSks, { preferInterrupt: true });
+          executeAttackOrSkill(actor, finisher.target, finisher.skill);
+          return;
+        }
+        // 面对全体蓄力大招且有群体护盾/防御技能，优先套盾保护全队
+        if (teamThreatenedByAoe && aoeGuardSk && !actor.statuses?.护盾) {
+          executeAttackOrSkill(actor, actor, aoeGuardSk);
+          return;
+        }
+        // 自己正是大招目标或将吃全体大招：主动进入闪避姿态（残血且有单体护盾也可先开护盾）
+        if (threatenedByCharge) {
+          if (singleGuardSk && !actor.statuses?.护盾 && actor.hp / Math.max(1, actor.maxHp) < 0.45 && Math.random() < 0.35) {
+            executeAttackOrSkill(actor, actor, singleGuardSk);
+          } else {
+            executeEvade(actor);
+          }
+          return;
+        }
+      }
+
+      // 1C) 辅助/护盾队友在队友残血或尚未套盾时主动给护盾/增益
+      if (guardSks.length) {
+        const unshieldedHurt = friendsByHp.find(u => !u.statuses?.护盾 && (u.hp / Math.max(1, u.maxHp)) < 0.68);
+        if (aoeGuardSk && friends.filter(u => !u.statuses?.护盾).length >= 2 && Math.random() < 0.38) {
+          executeAttackOrSkill(actor, actor, aoeGuardSk);
+          return;
+        }
+        if (singleGuardSk && unshieldedHurt && Math.random() < 0.55) {
+          executeAttackOrSkill(actor, unshieldedHurt, singleGuardSk);
+          return;
+        }
+      }
+
+      // 1D) 自身濒危无治疗时优先闪避或防御保命；极度缺蓝时适度防御回蓝
+      if (actor.hp / Math.max(1, actor.maxHp) < 0.26 && Math.random() < 0.65) {
+        executeEvade(actor);
+        return;
+      }
+      if (actor.mp < actor.maxMp * 0.16 && actor.skills.length && Math.random() < 0.4) {
+        executeGuard(actor);
+        return;
+      }
+
+      // 1E) 智能输出（斩杀 / 弱点克制 / 多敌 AOE）
+      const bestAct = pickBestOffensiveAction(actor, foes, offSks, { preferInterrupt: true, avoidEvadingProb: 0.65 });
+      executeAttackOrSkill(actor, bestAct.target, bestAct.skill);
+      return;
+    }
+
+    // ==================== 2. 敌方战术 AI（适度增强，更有博弈感） ====================
+    const isSmartEnemy = actor.tier === '头目' || actor.tier === '精英';
+
+    // 2A) 敌方有治疗技时，己方受伤主动奶（精英/头目阈值更高，多人残血用群疗）
+    if (healSks.length && lowestFriend) {
+      const healThreshold = isSmartEnemy ? 0.62 : 0.50;
+      const hurtEnemies = friends.filter(u => (u.hp / Math.max(1, u.maxHp)) < 0.70).length;
+      if (aoeHealSk && hurtEnemies >= 2) {
+        executeAttackOrSkill(actor, lowestFriend, aoeHealSk);
+        return;
+      }
+      if (lowestRatio < healThreshold) {
+        executeAttackOrSkill(actor, lowestFriend, singleHealSk || aoeHealSk);
+        return;
+      }
+    }
+
+    // 2B) 精英/头目半血未套盾时适度开防御/增益
+    if (guardSks.length && !actor.statuses?.护盾) {
+      const guardProb = (isSmartEnemy && actor.hp / Math.max(1, actor.maxHp) < 0.55) ? 0.42 : 0.22;
+      if (Math.random() < guardProb) {
+        executeAttackOrSkill(actor, lowestFriend || actor, aoeGuardSk || singleGuardSk);
+        return;
+      }
+    }
+
+    // 2C) 强敌（头目/精英）蓄力预警：血量健康才蓄力，锁定优先避开已在闪避态的目标
+    const chargeProb = actor.tier === '头目' ? 0.38 : (actor.tier === '精英' ? 0.24 : 0);
+    if (chargeProb > 0 && offSks.length && (actor.hp / Math.max(1, actor.maxHp)) > 0.18 && Math.random() < chargeProb) {
+      const burstSk = (foes.length >= 2 && offSks.find(s => isAoeSkill(s)))
+        || offSks.find(s => s.威力档 === '必杀' || s.威力档 === '高')
+        || offSks[0];
+      const openTargets = foes.filter(f => !f.statuses?.闪避);
+      const lockPool = openTargets.length ? openTargets : foes;
+      const lockTarget = [...lockPool].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[Math.random() < 0.6 ? 0 : Math.floor(Math.random() * lockPool.length)];
       actor.charging = { skill: burstSk, targetId: lockTarget.id, isAoe: isAoeSkill(burstSk) };
       pushLog(`【危险预警】${actor.name} 正在蓄力『${burstSk.名称}』（${actor.charging.isAoe ? '全体强袭' : `锁定 ${lockTarget.name}`}），下一动即将爆发！建议闪避、防御或控制打断！`);
       renderAll();
@@ -4874,11 +5270,17 @@
       return;
     }
 
-    const chosen = offSks.length && Math.random() < 0.65 ? offSks[Math.floor(Math.random() * offSks.length)] : null;
-    let target = foes[Math.floor(Math.random() * foes.length)];
-    if (chosen) { const wk = foes.find(f => getElementMultiplier(chosen.属性, f.element).tag === 'weak'); if (wk) target = wk; }
-    else if (Math.random() < 0.45) target = [...foes].sort((a, b) => a.hp - b.hp)[0];
-    executeAttackOrSkill(actor, target, chosen);
+    if (actor.mp < actor.maxMp * 0.16 && Math.random() < 0.3) {
+      executeGuard(actor);
+      return;
+    }
+
+    // 2D) 智能进攻：精英/头目懂得避开闪避态目标、找弱点与压残血，普通杂兵保留一定直率感
+    const bestEnemyAct = pickBestOffensiveAction(actor, foes, offSks, {
+      preferInterrupt: false,
+      avoidEvadingProb: isSmartEnemy ? 0.72 : 0.35,
+    });
+    executeAttackOrSkill(actor, bestEnemyAct.target, bestEnemyAct.skill);
   }
 
   function checkBattleEnd() {
@@ -4972,6 +5374,60 @@
               ? `EXP +${gainedExp}（已达才能限界 Lv.${cap}，需剧情限界突破）`
               : `EXP +${gainedExp}（Lv.${newLv}/${cap} · 经验 ${newExp}/${nextNeed}）`))
       : `无新增经验（Lv.${oldLv}/${cap}）`;
+
+    // 参战同行队友同步结算经验与自动升级（锁死于个人才能限界内）
+    const allyExpNotes = [];
+    if (isPlainObj(nextStatData.角色)) {
+      for (const ally of allies) {
+        if (ally.isPlayer) continue;
+        const npcEntry = nextStatData.角色[ally.name];
+        if (!isPlainObj(npcEntry) || !isPlainObj(npcEntry.战力简档)) continue;
+        let allyGain = 0;
+        for (const e of defeatedUnits) {
+          const diff = e.level - ally.level;
+          const tierBonus = e.tier === '头目' ? 1.55 : e.tier === '精英' ? 1.2 : 0.85;
+          const diffMult = Math.max(0.15, Math.min(2.4, 1 + diff * 0.045));
+          allyGain += Math.max(10, Math.round(getExpToNextLevel(e.level) * 0.34 * tierBonus * diffMult));
+        }
+        if (mode === '切磋' && allyGain === 0 && battle.round >= 2) {
+          allyGain = Math.max(18, Math.round(getExpToNextLevel(ally.level) * 0.16));
+        }
+        if (allyGain <= 0) continue;
+        const combat = npcEntry.战力简档;
+        const aOldLv = Math.max(1, toInt(combat.等级, ally.level || 1));
+        const hasCap = combat.等级上限 !== undefined && combat.等级上限 !== null && combat.等级上限 !== '';
+        const aCap = hasCap ? Math.max(aOldLv, toInt(combat.等级上限, aOldLv)) : null;
+        let aLv = aOldLv;
+        let aExp = Math.max(0, toInt(combat.经验值, 0)) + allyGain;
+        const aBranch = combat.分支属性 || '';
+        while (!hasCap || aLv < aCap) {
+          const need = getExpToNextLevel(aLv);
+          if (aExp < need) break;
+          aExp -= need;
+          aLv += 1;
+          if (isPlainObj(npcEntry.基础六维)) {
+            for (const sk of getLevelUpStatGrowth(aBranch, aLv)) {
+              npcEntry.基础六维[sk] = Math.max(0, toInt(npcEntry.基础六维[sk], 10) + 1);
+            }
+          }
+        }
+        if (hasCap && aLv >= aCap) aExp = Math.min(getExpToNextLevel(aLv), aExp);
+        combat.等级 = aLv;
+        combat.经验值 = aExp;
+        if (aLv > aOldLv && isPlainObj(npcEntry.基础六维) && isPlainObj(npcEntry.战斗资源)) {
+          npcEntry.战斗资源.生命上限 = Math.max(toInt(npcEntry.战斗资源.生命上限, 160), 60 + toInt(npcEntry.基础六维.体魄, 10) * 10);
+          npcEntry.战斗资源.魔力上限 = Math.max(toInt(npcEntry.战斗资源.魔力上限, 150), 50 + toInt(npcEntry.基础六维.魔源, 10) * 10);
+        }
+        const capTag = hasCap ? `/${aCap}` : '';
+        allyExpNotes.push(
+          aLv > aOldLv
+            ? `${ally.name} EXP +${allyGain}（升级 Lv.${aOldLv}→Lv.${aLv}${capTag}）`
+            : (hasCap && aLv >= aCap
+                ? `${ally.name} EXP +${allyGain}（已达才能限界 Lv.${aCap}）`
+                : `${ally.name} EXP +${allyGain}（Lv.${aLv}${capTag}）`)
+        );
+      }
+    }
     if (Array.isArray(nextStatData.玩家?.背包物品)) {
       const map = new Map(usedItems.map(u => [u.名称, u.剩余]));
       nextStatData.玩家.背包物品 = nextStatData.玩家.背包物品
@@ -4995,9 +5451,10 @@
       remaining.length ? `- 场上残敌：${remaining.join('、')}` : null,
       `- 已消耗道具：${usedText}`,
       `- 实战经验与等级：${expSummaryText}`,
+      allyExpNotes.length ? `- 同行队友成长：${allyExpNotes.join('；')}` : null,
       `- 实战技能熟练度：${skText}`,
       directWritten
-        ? '- 【MVU 精准分权声明】上述玩家剩余血蓝、经验升级、已用消耗品与技能熟练度已由战斗前端写入当前状态，本轮 \x3cUpdateVariable> 严禁重复扣除或重复叠加；请仅按剧情补写新增战利品、资产、持续性状态效果、NPC 伤势/好感及一次性杂兵删档。'
+        ? '- 【MVU 精准分权声明】上述玩家与同行队友剩余血蓝、经验升级、已用消耗品与技能熟练度已由战斗前端写入当前状态，本轮 \x3cUpdateVariable> 严禁重复扣除或重复叠加；请仅按剧情补写新增战利品、资产、持续性状态效果、NPC 伤势/好感及一次性杂兵删档。'
         : '- 【MVU 兜底声明】本次前端未直接写入 MVU，请本轮 \x3cUpdateVariable> 按上述残值一次性同步玩家血蓝、经验等级、已用消耗品、技能熟练度与战利品/伤势变化。',
       '',
       '请承接以上战斗结果，先完成战后收尾与剧情描写，并在战斗描写结束后、\x3cUpdateVariable> 之前固定输出如下战利品结算块（按本次实际收获填写，未获得项写无）：',
@@ -5067,7 +5524,7 @@
     dom.confirmSettleBtn.textContent = '正在同步战果…';
     const s = battle.settlement;
     let directWritten = false;
-    let commitNote = '离线预览模拟提交（未连接真实 SillyTavern）';
+    let commitNote = '战果已确认';
 
     let hw = window;
     try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
@@ -5087,7 +5544,7 @@
         const oldMvu = mvu.getMvuData({ type: 'message', message_id: msgId }) || {};
         await mvu.replaceMvuData({ ...oldMvu, stat_data: s.nextStatData }, { type: 'message', message_id: msgId });
         directWritten = true;
-        commitNote = '精准分权：确定性消耗已写入当前楼层 MVU';
+        commitNote = '角色血蓝、消耗与熟练度已同步';
       } else {
         directWritten = true;
       }
@@ -5116,7 +5573,7 @@
       battle.committed = false;
       dom.confirmSettleBtn.disabled = false;
       dom.confirmSettleBtn.textContent = '重试确认战果';
-      showBanner(`战果提交失败：${err?.message || String(err)}。可先点「复制战报兜底」手动发送。`, true);
+      showBanner(`战果提交失败：${err?.message || String(err)}。可先点「复制战报」手动发送。`, true);
     }
   }
 
@@ -5434,7 +5891,7 @@
       if (idx > 0) {
         const sep = document.createElement('span');
         sep.className = 'rm-turn-sep';
-        sep.textContent = '›';
+        sep.textContent = '▾';
         dom.turnOrderBar.appendChild(sep);
       }
       const chip = document.createElement('span');
@@ -5543,7 +6000,7 @@
     try {
       await navigator.clipboard.writeText(dom.settleReportPre.textContent);
       dom.copyReportBtn.textContent = '已复制战报';
-      setTimeout(() => { dom.copyReportBtn.textContent = '复制战报兜底'; }, 1600);
+      setTimeout(() => { dom.copyReportBtn.textContent = '复制战报'; }, 1600);
     } catch (_e) {
       dom.settleReportPre.hidden = false;
       dom.copyReportBtn.textContent = '请手动框选上方文本';

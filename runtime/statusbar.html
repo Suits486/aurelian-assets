@@ -3568,6 +3568,379 @@
     }
   }
 
+  /* ===== 角色详情页 · 复用实绘羊皮纸手稿/丝带/花体分割线/火漆印（去重木框、去立绘厚边框） ===== */
+  .aur-modal[data-parchment="true"] {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 36px 42px 34px;
+    color: #2b1a0f;
+    isolation: isolate;
+  }
+
+  .aur-modal[data-parchment="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 58px 62px;
+    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-slice: 148 156 148 156 fill;
+    border-image-repeat: stretch;
+    filter: drop-shadow(0 20px 44px rgba(10, 5, 2, 0.72));
+  }
+
+  .aur-modal[data-parchment="true"]::after {
+    content: "";
+    position: absolute;
+    right: 22px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    pointer-events: none;
+    z-index: 3;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp') center / contain no-repeat;
+    opacity: 0.78;
+    filter: drop-shadow(0 3px 6px rgba(42, 16, 8, 0.36));
+  }
+
+  .aur-modal[data-parchment="true"] > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-head::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    transform: translateX(-50%);
+    width: min(320px, 68%);
+    height: 16px;
+    pointer-events: none;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/ink-divider.webp') center / contain no-repeat;
+    opacity: 0.82;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-frame-overlay {
+    display: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-head {
+    border-bottom: none;
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-head::before {
+    content: "";
+    position: absolute;
+    right: 54px;
+    top: -36px;
+    width: 34px;
+    height: 62px;
+    pointer-events: none;
+    background: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-ribbon.webp') top center / contain no-repeat;
+    filter: drop-shadow(0 3px 5px rgba(32, 14, 6, 0.38));
+  }
+
+  @media (max-width: 560px) {
+    .aur-modal[data-parchment="true"] {
+      padding: 24px 22px 24px;
+    }
+    .aur-modal[data-parchment="true"]::before {
+      inset: 0;
+      border-width: 40px 42px;
+    }
+    .aur-modal[data-parchment="true"] .aur-modal-head::before {
+      display: none;
+    }
+    .aur-modal[data-parchment="true"]::after {
+      width: 40px;
+      height: 40px;
+      right: 14px;
+      bottom: 12px;
+    }
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-head .aur-section-title,
+  .aur-modal[data-parchment="true"] #aurModalTitle {
+    color: #2b1a0f;
+    text-shadow: none;
+    letter-spacing: 0.06em;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-close,
+  .aur-modal[data-parchment="true"] .aur-modal-back {
+    background: linear-gradient(180deg, rgba(142, 35, 30, 0.1) 0%, rgba(142, 35, 30, 0.18) 100%);
+    border: 1px solid rgba(139, 32, 27, 0.62);
+    border-radius: 4px;
+    color: #7c1c17;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-close:hover,
+  .aur-modal[data-parchment="true"] .aur-modal-back:hover {
+    background: #8b201b;
+    border-color: #6b1511;
+    color: #fff6e0;
+    filter: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-portrait-frame {
+    background: #23160d;
+    border: 1.5px solid rgba(138, 92, 36, 0.65);
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(42, 22, 8, 0.28);
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-portrait-frame img {
+    image-rendering: auto;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-portrait-overlay {
+    background: linear-gradient(180deg, transparent 0%, rgba(28, 16, 8, 0.72) 58%, rgba(22, 12, 6, 0.9) 100%);
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-lv-card,
+  .aur-modal[data-parchment="true"] .aur-char-aff-box,
+  .aur-modal[data-parchment="true"] .aur-char-loc-pill,
+  .aur-modal[data-parchment="true"] .aur-char-header-card,
+  .aur-modal[data-parchment="true"] .aur-char-vitals,
+  .aur-modal[data-parchment="true"] .aur-char-stats-box,
+  .aur-modal[data-parchment="true"] .aur-char-aspect-card,
+  .aur-modal[data-parchment="true"] .aur-char-info-box {
+    background: rgba(255, 250, 238, 0.56);
+    border: 1px solid rgba(138, 92, 36, 0.36);
+    border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 253, 246, 0.75), 0 2px 6px rgba(68, 42, 16, 0.08);
+    color: #2b1a0f;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-header-card {
+    background: linear-gradient(180deg, rgba(139, 32, 27, 0.07) 0%, rgba(255, 250, 238, 0.62) 100%);
+    border-left: 3.5px solid #8b201b;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-aspect-card {
+    border-top: 2.5px solid rgba(139, 32, 27, 0.68);
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-big-name {
+    color: #2b1a0f;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-tier-pill {
+    background: rgba(145, 98, 42, 0.14);
+    border: 1px solid rgba(138, 92, 36, 0.55);
+    border-radius: 4px;
+    box-shadow: none;
+    color: #6b3d12;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-subline,
+  .aur-modal[data-parchment="true"] .aur-char-lv-sub,
+  .aur-modal[data-parchment="true"] .aur-char-loc-pill,
+  .aur-modal[data-parchment="true"] .aur-char-effects-row {
+    color: #5e4126;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-loc-pill strong,
+  .aur-modal[data-parchment="true"] .aur-char-aff-rel,
+  .aur-modal[data-parchment="true"] .aur-char-aspect-text,
+  .aur-modal[data-parchment="true"] .aur-char-cog-list {
+    color: #2b1a0f;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-lv-main {
+    color: #7c1c17;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-lv-cap {
+    background: rgba(145, 98, 42, 0.14);
+    border: 1px solid rgba(138, 92, 36, 0.52);
+    border-radius: 3px;
+    color: #5e3914;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-lv-cap[data-capped="true"] {
+    background: rgba(142, 35, 30, 0.14);
+    border-color: rgba(142, 35, 30, 0.65);
+    color: #8b201b;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-aff-num {
+    color: #c73c72;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-aff-track {
+    background: rgba(186, 86, 126, 0.14);
+    border: 1px solid rgba(204, 104, 142, 0.48);
+    border-radius: 99px;
+    box-shadow: inset 0 1px 2px rgba(96, 32, 58, 0.16);
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-aff-fill {
+    background: linear-gradient(90deg, #d84b82 0%, #f27aa8 58%, #ffa6c9 100%);
+    border-radius: 99px;
+    box-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-sec-title {
+    color: #8b201b;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-bar-label.is-hp {
+    color: #a61e1a;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-bar-label.is-mp {
+    color: #1c5a99;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-bar-val {
+    color: #2b1a0f;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-bar-track {
+    background: rgba(84, 52, 24, 0.15);
+    border: 1px solid rgba(138, 92, 36, 0.5);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 3px rgba(42, 22, 8, 0.22);
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-bar-fill.is-hp {
+    background: linear-gradient(180deg, #d84a42 0%, #ab221d 100%);
+    box-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-bar-fill.is-mp {
+    background: linear-gradient(180deg, #4b9ae0 0%, #1d64ab 100%);
+    box-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-effects-row {
+    border-top-color: rgba(138, 92, 36, 0.28);
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-ability-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px 4px 6px;
+    background: rgba(255, 252, 244, 0.72);
+    border: 1px solid rgba(138, 92, 36, 0.42);
+    border-radius: 5px;
+    box-shadow: 0 1px 4px rgba(68, 42, 16, 0.08);
+    color: #2b1a0f;
+  }
+
+  .aur-char-talent-med {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aur-char-talent-med svg {
+    width: 34px;
+    height: 34px;
+    display: block;
+  }
+
+  .aur-char-talent-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.25;
+  }
+
+  .aur-char-talent-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #2b1a0f;
+  }
+
+  .aur-char-talent-lv {
+    font-family: var(--aur-font-num);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #8b201b;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-effect-pill {
+    background: rgba(145, 98, 42, 0.13);
+    border: 1px solid rgba(138, 92, 36, 0.48);
+    border-radius: 4px;
+    box-shadow: none;
+    color: #4a2c12;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-link-btn {
+    background: rgba(142, 35, 30, 0.1);
+    border: 1px solid rgba(139, 32, 27, 0.58);
+    border-radius: 4px;
+    box-shadow: none;
+    color: #7c1c17;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-link-btn:hover,
+  .aur-modal[data-parchment="true"] .aur-char-link-btn:focus-visible {
+    background: #8b201b;
+    border-color: #6b1511;
+    color: #fff6e0;
+    filter: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-stat-cell {
+    background: rgba(255, 252, 244, 0.72);
+    border: 1px solid rgba(138, 92, 36, 0.34);
+    border-left: 3px solid var(--stat-accent, #9a6526);
+    border-radius: 4px;
+    box-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-stat-name {
+    color: #5a3c20;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-stat-num {
+    color: #2b1a0f;
+    text-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-stat-meter {
+    background: rgba(84, 52, 24, 0.14);
+    border: 1px solid rgba(138, 92, 36, 0.34);
+    border-radius: 2px;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-char-stat-meter-fill {
+    box-shadow: none;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-kv {
+    color: #2b1a0f;
+  }
+
+  .aur-modal[data-parchment="true"] .aur-modal-k {
+    color: #6b4c2d;
+    font-weight: 700;
+  }
+
   /* ===== 人物关系网放射星图 ===== */
   .aur-rel-toolbar {
     display: flex;
@@ -6191,9 +6564,8 @@
 
               <!-- 主角头像 + 金星魔力阶位 + 进度条 -->
               <div class="aur-hero-row">
-                <button type="button" class="aur-portrait-btn" id="aurPortraitBtn" title="点击查看基础档案与当前穿着">
+                <button type="button" class="aur-portrait-btn" id="aurPortraitBtn" title="点击查看主角详情与当前穿着">
                   <span id="aurPortraitSvg"></span>
-                  <span class="aur-portrait-chip">档案</span>
                 </button>
                 <div class="aur-tier-block">
                   <div class="aur-tier-top">
@@ -6304,7 +6676,7 @@
             <div class="aur-section-head">
               <span class="aur-section-head-left">
                 <span data-svg="sparkle"></span>
-                <span class="aur-section-title">行囊选料（点击或拖入魔力炉）</span>
+                <span class="aur-section-title">行囊选料 · 点击或拖入魔力炉</span>
               </span>
               <span class="aur-section-hint" id="aurAlchBagCap">0 / 20</span>
             </div>
@@ -6329,7 +6701,7 @@
                 <span class="aur-section-title">魔导炼成炉</span>
                 <span data-svg="sparkleSmall"></span>
               </span>
-              <span class="aur-section-hint" id="aurAlchApiBadge">未配置 API（本地兜底）</span>
+              <span class="aur-section-hint" id="aurAlchApiBadge">基础炼成模式</span>
             </div>
 
             <div class="aur-furnace-stage" id="aurFurnaceStage" data-charge="0" data-forging="false">
@@ -6355,7 +6727,7 @@
               </div>
               <span class="aur-section-hint">仅消耗炉中材料 · 100% 成物</span>
             </div>
-            <div class="aur-alch-status-note" id="aurAlchStatusNote" role="status">将左侧背包物品拖入炉槽或点击投入（1～5 件）。</div>
+            <div class="aur-alch-status-note" id="aurAlchStatusNote" role="status">将左侧背包物品拖入炉槽或点击投入，可放入 1～5 件。</div>
           </div>
         </div>
 
@@ -6435,7 +6807,7 @@
                   <!-- 羊皮纸底栏：账面资金四币（与个人分账） -->
                   <div class="aur-biz-cash-wrap">
                     <div class="aur-biz-cash-label">
-                      <span>账面资金（与个人分账）</span>
+                      <span>产业账面资金</span>
                       <span id="aurBizNextSettleShort"></span>
                     </div>
                     <div class="aur-currency-row aur-biz-cash-row" id="aurBizCashRow"></div>
@@ -6557,8 +6929,41 @@
   const CUSTOM_AVATAR_STORAGE_KEY = 'aurelian_custom_avatars_v1';
   const AVATAR_SYNC_EVENT = 'aurelian:avatars-updated';
 
-  // 预留真实图床立绘映射接口（三端共享），例如：阿黛拉: 'https://your-cdn/adela.webp'
-  const CHAR_PORTRAIT_URLS = {};
+  // 14 位固定原典人物 1:1 透明底近景头像直链（对话框 / 状态栏 / 战斗 / 世界地图 / 异闻录目录共享）
+  const CHAR_PORTRAIT_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna_avatar.webp',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_avatar.webp',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_avatar.webp',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco_avatar.webp',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_avatar.webp',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya_avatar.webp',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_avatar.webp',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_avatar.webp',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia_avatar.webp',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt_avatar.webp',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_avatar.webp',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus_avatar.webp',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin_avatar.webp',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_avatar.webp',
+  };
+
+  // 14 位固定原典人物 3:4 竖版立绘直链（供状态栏角色详情页与异闻录人物录使用）
+  const CHAR_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia.png',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola.png',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus.png',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
+  };
 
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
   const KNOWN_ROLE_HINTS = {
@@ -6947,13 +7352,20 @@
     if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[clean]) return clean;
     if (KNOWN_ROLE_HINTS[clean]) return clean;
     if (clean.includes('·')) {
-      const tail = clean.split('·').pop().trim();
+      const parts = clean.split('·').map((s) => s.trim()).filter(Boolean);
+      const head = parts[0] || '';
+      const tail = parts[parts.length - 1] || '';
       if (tail) {
         if (statData?.玩家?.基础档案?.姓名 === tail) return tail;
         if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[tail]) return tail;
-        if (KNOWN_ROLE_HINTS[tail]) return tail;
-        return tail;
+        if (KNOWN_ROLE_HINTS[tail] || CHAR_ILLUSTRATION_URLS[tail] || CHAR_PORTRAIT_URLS[tail]) return tail;
       }
+      if (head) {
+        if (statData?.玩家?.基础档案?.姓名 === head) return head;
+        if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[head]) return head;
+        if (KNOWN_ROLE_HINTS[head] || CHAR_ILLUSTRATION_URLS[head] || CHAR_PORTRAIT_URLS[head]) return head;
+      }
+      if (tail) return tail;
     }
     return clean;
   }
@@ -7244,6 +7656,57 @@
     return { mode: 'pixel', url: '', isPreset: false, isCustom: false, baseName, hintObj };
   }
 
+  function resolvePortrait(rawName, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const clean = String(rawName || '').trim();
+    const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
+
+    const portraitUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
+      || (isSafeImageUrl(stateUrl) && stateUrl)
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[clean]) && CHAR_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[baseName]) && CHAR_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+
+    if (portraitUrl) {
+      return { mode: 'portrait', url: portraitUrl, isPreset: true, isCustom: false, baseName, hintObj };
+    }
+    return resolveAvatar(rawName, o);
+  }
+
+  function renderPortraitInto(container, rawName, opts) {
+    if (!container) return null;
+    const o = isPlainObj(opts) ? opts : {};
+    const doc = container.ownerDocument || document;
+    const info = resolvePortrait(rawName, o);
+    const svgOpts = {
+      gridH: o.gridH || 32,
+      displayW: o.displayW || o.size || 96,
+      displayH: o.displayH || o.size || 96,
+      preserveAspectRatio: o.preserveAspectRatio || 'xMidYMid slice',
+    };
+
+    container.textContent = '';
+    if (info.url) {
+      const img = doc.createElement('img');
+      img.decoding = 'sync';
+      img.src = info.url;
+      img.alt = o.alt || `${rawName || info.baseName}立绘`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = 'center top';
+      img.style.display = 'block';
+      img.addEventListener('error', () => {
+        container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+      });
+      container.appendChild(img);
+    } else {
+      container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+    }
+    return info;
+  }
+
   function renderAvatarInto(container, rawName, opts) {
     if (!container) return null;
     const o = isPlainObj(opts) ? opts : {};
@@ -7281,6 +7744,7 @@
     CUSTOM_AVATAR_STORAGE_KEY,
     AVATAR_SYNC_EVENT,
     CHAR_PORTRAIT_URLS,
+    CHAR_ILLUSTRATION_URLS,
     KNOWN_ROLE_HINTS,
     PIX_HAIR_RAMPS,
     PIX_EYE_RAMPS,
@@ -7299,6 +7763,8 @@
     subscribeAvatarUpdates,
     resolveAvatar,
     renderAvatarInto,
+    resolvePortrait,
+    renderPortraitInto,
   };
 
   globalThis.AurelianAvatarEngine = engine;
@@ -7621,13 +8087,16 @@
     if (c.等级 !== undefined && c.等级 !== null && c.等级 !== '') {
       const lv = Math.max(1, Math.trunc(Number(c.等级) || 1));
       const cap = c.等级上限 !== undefined && c.等级上限 !== null && c.等级上限 !== '' ? Math.max(lv, Math.trunc(Number(c.等级上限) || lv)) : null;
-      return { lv, cap, label: cap ? `Lv.${lv}/${cap}` : `Lv.${lv}` };
+      const exp = Math.max(0, Math.trunc(Number(c.经验值) || 0));
+      const expMax = 100 + (lv - 1) * 20;
+      const atCap = Boolean(cap && lv >= cap);
+      return { lv, cap, exp, expMax, atCap, label: cap ? `Lv.${lv}/${cap}` : `Lv.${lv}` };
     }
     if (c.魔力阶位 !== undefined) {
       const lv = LEGACY_RANK_LEVEL[Math.trunc(Number(c.魔力阶位) || 1)] || 1;
-      return { lv, cap: null, label: `Lv.${lv}` };
+      return { lv, cap: null, exp: 0, expMax: 100 + (lv - 1) * 20, atCap: false, label: `Lv.${lv}` };
     }
-    return { lv: 1, cap: null, label: '等级不明' };
+    return { lv: 1, cap: null, exp: 0, expMax: 100, atCap: false, label: '等级不明' };
   }
 
   function levelToCraftTier(lv) {
@@ -8833,7 +9302,49 @@
     return AVATAR_ENGINE.resolveAvatar(name, { stateUrl, hintObj, statData: activeState });
   }
 
+  function resolvePortrait(name, stateUrl, hintObj) {
+    if (typeof AVATAR_ENGINE.resolvePortrait === 'function') {
+      return AVATAR_ENGINE.resolvePortrait(name, { stateUrl, hintObj, statData: activeState });
+    }
+    return resolveAvatar(name, stateUrl, hintObj);
+  }
+
+  const PLAYER_DEFAULT_AVATAR_URL = 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/player-default-avatar.webp';
+
+  function isPlayerAvatarName(name) {
+    const playerName = String(activeState?.玩家?.基础档案?.姓名 || '').trim();
+    const clean = String(name || '').trim();
+    return Boolean(playerName && clean && clean === playerName);
+  }
+
+  function createPlayerDefaultHatImg(name, padCss = '6%') {
+    const img = document.createElement('img');
+    img.src = PLAYER_DEFAULT_AVATAR_URL;
+    img.alt = `${name || '主角'}默认魔法帽头像`;
+    img.decoding = 'sync';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'contain';
+    img.style.objectPosition = 'center';
+    img.style.padding = padCss;
+    img.style.boxSizing = 'border-box';
+    img.style.imageRendering = 'pixelated';
+    img.style.display = 'block';
+    return img;
+  }
+
   function renderAvatarInto(container, name, size, stateUrl, hintObj) {
+    if (!container) return;
+    const info = resolveAvatar(name, stateUrl, hintObj);
+    if (!info.url && isPlayerAvatarName(name)) {
+      container.textContent = '';
+      const img = createPlayerDefaultHatImg(name, '6%');
+      img.addEventListener('error', () => {
+        container.innerHTML = makeAvatarSvg(name, size, hintObj);
+      });
+      container.appendChild(img);
+      return;
+    }
     AVATAR_ENGINE.renderAvatarInto(container, name, {
       size,
       gridH: 32,
@@ -8918,12 +9429,18 @@
 
   function openAvatarLightbox(name, stateUrl, onRefreshParent) {
     const renderBox = () => {
-      const info = resolveAvatar(name, stateUrl);
+      const info = resolvePortrait(name, stateUrl);
       lightboxStage.replaceChildren();
       if (info.url) {
         const img = document.createElement('img');
         img.src = info.url;
         img.alt = `${name}立绘大图`;
+        img.addEventListener('error', () => {
+          lightboxStage.innerHTML = makePortrait34Svg(name);
+        });
+        lightboxStage.appendChild(img);
+      } else if (isPlayerAvatarName(name)) {
+        const img = createPlayerDefaultHatImg(name, '10%');
         img.addEventListener('error', () => {
           lightboxStage.innerHTML = makePortrait34Svg(name);
         });
@@ -8935,7 +9452,9 @@
         ? `${name} · 预设立绘`
         : info.isCustom
           ? `${name} · 本地自定义头像`
-          : `${name} · 智能像素立绘`;
+          : isPlayerAvatarName(name)
+            ? `${name} · 默认魔法帽头像`
+            : `${name} · 智能像素立绘`;
       lightboxUploadBtn.style.display = info.isPreset ? 'none' : 'inline-block';
       lightboxResetBtn.style.display = info.isCustom ? 'inline-block' : 'none';
     };
@@ -9014,6 +9533,7 @@
     hideTooltip();
     modalBox.dataset.wide = options.wide ? 'true' : 'false';
     modalBox.dataset.medium = options.medium ? 'true' : 'false';
+    modalBox.dataset.parchment = options.parchment ? 'true' : 'false';
     if (options.onBack) {
       modalBackBtn.style.display = 'inline-block';
       modalBackBtn.textContent = options.backLabel || '← 返回关系网';
@@ -9389,7 +9909,7 @@
     if (!staffList.length) {
       const empty = document.createElement('div');
       empty.className = 'aur-empty-inline';
-      empty.textContent = '尚未任命核心骨干（招募已结识角色将自动联档）';
+      empty.textContent = '尚未任命核心骨干，招募已结识角色后会自动关联';
       staffGrid.appendChild(empty);
     } else {
       staffList.forEach(st => {
@@ -9620,7 +10140,7 @@
     const frame = document.createElement('div');
     frame.className = 'aur-char-portrait-frame';
 
-    const avatarInfo = resolveAvatar(name, customUrl);
+    const avatarInfo = resolvePortrait(name, customUrl);
     if (!avatarInfo.isPreset) {
       frame.dataset.editable = 'true';
       frame.tabIndex = 0;
@@ -9633,6 +10153,17 @@
       const img = document.createElement('img');
       img.src = avatarInfo.url;
       img.alt = `${name}立绘`;
+      img.addEventListener('error', () => {
+        img.remove();
+        const fallback = document.createElement('span');
+        fallback.style.width = '100%';
+        fallback.style.height = '100%';
+        fallback.innerHTML = makePortrait34Svg(name);
+        frame.prepend(fallback);
+      });
+      frame.appendChild(img);
+    } else if (isPlayerAvatarName(name)) {
+      const img = createPlayerDefaultHatImg(name, '14%');
       img.addEventListener('error', () => {
         img.remove();
         const fallback = document.createElement('span');
@@ -9743,7 +10274,7 @@
 
       layout.append(left, right);
       body.appendChild(layout);
-    }, { medium: true, onBack: fromRelations ? openRelationsModal : null });
+    }, { medium: true, parchment: true, onBack: fromRelations ? openRelationsModal : null });
   }
 
   const NPC_ATTIRE_CLAUSE_RE = /(袍|甲|衣|裙|帽|披风|围裙|大衣|铠|靴|裤|腰带|披肩|大氅|礼服|斗篷|袖口|盔|身着|穿着|身穿|披着|佩|挂满|背负|单边眼镜|头纱|修女服|制服|长衫|短褂)/;
@@ -9989,6 +10520,35 @@
       lvSub.className = 'aur-char-lv-sub';
       lvSub.textContent = `分支：${ch.战力简档?.分支属性 || '未知'}`;
       lvCard.append(lvRow, lvSub);
+      if (npcLv.exp > 0 || npcLv.atCap || ch.现场立场 === '同行') {
+        const expWrap = document.createElement('div');
+        expWrap.style.marginTop = '6px';
+        const expHead = document.createElement('div');
+        expHead.style.display = 'flex';
+        expHead.style.justifyContent = 'space-between';
+        expHead.style.fontSize = '11px';
+        expHead.style.color = npcLv.atCap ? '#9c3a1f' : '#5e4429';
+        expHead.style.marginBottom = '3px';
+        const expLab = document.createElement('span');
+        expLab.textContent = npcLv.atCap ? '已达才能限界 · 需突破' : '成长经验';
+        const expNum = document.createElement('span');
+        expNum.textContent = npcLv.atCap ? `MAX (${npcLv.cap})` : `${npcLv.exp} / ${npcLv.expMax}`;
+        expHead.append(expLab, expNum);
+        const expTrack = document.createElement('div');
+        expTrack.style.height = '5px';
+        expTrack.style.borderRadius = '3px';
+        expTrack.style.background = 'rgba(78, 52, 28, 0.22)';
+        expTrack.style.overflow = 'hidden';
+        const expFill = document.createElement('div');
+        expFill.style.height = '100%';
+        expFill.style.width = `${npcLv.atCap ? 100 : Math.min(100, Math.round((npcLv.exp / Math.max(1, npcLv.expMax)) * 100))}%`;
+        expFill.style.background = npcLv.atCap
+          ? 'linear-gradient(90deg, #b85c28, #e69d45)'
+          : 'linear-gradient(90deg, #4f7fa8, #8ec5eb)';
+        expTrack.appendChild(expFill);
+        expWrap.append(expHead, expTrack);
+        lvCard.appendChild(expWrap);
+      }
       left.appendChild(lvCard);
 
       // 好感度与关系定位条
@@ -10053,19 +10613,42 @@
       // 外貌与服饰分栏双卡
       right.appendChild(buildAppearanceSplitBlock(appearance.外貌, appearance.服饰));
 
-      // 代表能力标签
-      const abilities = ch.战力简档?.代表能力 || [];
-      if (abilities.length) {
+      // 天赋（优先读取 ch.天赋 / ch.战力简档.天赋，兼容旧存档 战力简档.代表能力，复用主页面同款六边形天赋徽章）
+      const rawTalents = (ch.天赋 && typeof ch.天赋 === 'object' && !Array.isArray(ch.天赋) && Object.keys(ch.天赋).length)
+        ? Object.entries(ch.天赋).map(([k, v]) => ({
+          name: k,
+          lv: (v && typeof v === 'object') ? String(v.等级 || 'Lv.2') : String(v || 'Lv.2'),
+        }))
+        : (Array.isArray(ch.战力简档?.代表能力) ? ch.战力简档.代表能力 : []).map((ab, idx) => {
+          const s = String(ab || '').trim();
+          const m = s.match(/^(.*?)\s*(Lv\.[0-3])$/i);
+          const autoLv = npcLv.lv >= 55 ? 'Lv.3' : (npcLv.lv >= 25 ? (idx === 0 ? 'Lv.3' : 'Lv.2') : 'Lv.2');
+          return { name: m ? m[1].trim() : s, lv: m ? m[2] : autoLv };
+        }).filter(x => x.name);
+
+      if (rawTalents.length) {
         const abSec = document.createElement('div');
         const abTitle = document.createElement('div');
         abTitle.className = 'aur-char-sec-title';
-        abTitle.textContent = '✦ 代表能力';
+        abTitle.textContent = '✦ 天赋';
         const row = document.createElement('div');
         row.className = 'aur-char-chip-row';
-        abilities.forEach(ab => {
+        rawTalents.forEach((t, idx) => {
           const chip = document.createElement('span');
           chip.className = 'aur-char-ability-chip';
-          chip.textContent = ab;
+          const med = document.createElement('span');
+          med.className = 'aur-char-talent-med';
+          med.innerHTML = makeTalentMedallionSvg(idx % 6, t.lv, false);
+          const meta = document.createElement('span');
+          meta.className = 'aur-char-talent-meta';
+          const nm = document.createElement('span');
+          nm.className = 'aur-char-talent-title';
+          nm.textContent = t.name;
+          const lv = document.createElement('span');
+          lv.className = 'aur-char-talent-lv';
+          lv.textContent = t.lv;
+          meta.append(nm, lv);
+          chip.append(med, meta);
           row.appendChild(chip);
         });
         abSec.append(abTitle, row);
@@ -10112,7 +10695,7 @@
       cogBox.className = 'aur-char-info-box';
       const cogTitle = document.createElement('div');
       cogTitle.className = 'aur-char-sec-title';
-      cogTitle.textContent = '✦ 对玩家认知（严格限于所见所闻）';
+      cogTitle.textContent = '✦ 对你的印象';
       const cogList = document.createElement('div');
       cogList.className = 'aur-char-cog-list';
       const cogs = ch.对玩家认知 || [];
@@ -10133,7 +10716,7 @@
 
       layout.append(left, right);
       body.appendChild(layout);
-    }, { wide: true, onBack: fromRelations ? openRelationsModal : null });
+    }, { wide: true, parchment: true, onBack: fromRelations ? openRelationsModal : null });
   }
 
   // ===== 装备与背包双向联动（穿戴 / 卸下 / 替换 + 实时重算上限与持久化钩子） =====
@@ -11721,7 +12304,7 @@
         tag.textContent = tLv;
         med.appendChild(tag);
         nameEl.textContent = tName;
-        btn.addEventListener('mouseenter', e => showTooltip(e, `${tName} · ${tLv}`, '严格三级天赋体系（Lv.0～Lv.3）', tEff || descMap[tLv] || ''));
+        btn.addEventListener('mouseenter', e => showTooltip(e, `${tName} · ${tLv}`, '三级天赋体系', tEff || descMap[tLv] || ''));
         btn.addEventListener('mousemove', moveTooltip);
         btn.addEventListener('mouseleave', hideTooltip);
         btn.addEventListener('click', () =>
@@ -11885,7 +12468,7 @@
         const relTag = String(ch.关系定位 || '').trim() || stance;
         pill.dataset.stance = stance;
         pill.textContent = relTag;
-        pill.title = `关系：${relTag}（立场：${stance}）`;
+        pill.title = `关系：${relTag} · 立场：${stance}`;
         top.append(nm, pill);
 
         const bottom = document.createElement('div');
@@ -12288,7 +12871,7 @@
           ? `专属 API · ${effApi.model}`
           : `总设置 API · ${effApi.model}`;
       } else {
-        apiBadge.textContent = effApi.allowLocalFallback ? '未配置 API（本地兜底）' : '未配置 API（需设置）';
+        apiBadge.textContent = effApi.allowLocalFallback ? '基础炼成模式' : '未配置炼成接口';
       }
     }
 
@@ -12716,7 +13299,7 @@
 
     const effApi = resolveEffectiveAlchemyApi();
     if (!effApi.ready && !effApi.allowLocalFallback) {
-      setAlchemyStatus('尚未配置可用 API，请点击右上角「炼成 API 设置」填写或开启本地兜底。', 'error');
+      setAlchemyStatus('尚未配置外部炼成接口，请点击右上角设置填写或开启基础炼成模式。', 'error');
       openAlchemyApiModal();
       return;
     }
@@ -12739,12 +13322,12 @@
             throw apiErr;
           }
           rawRes = buildLocalFallbackCraft(stagedItems, intent, activeState.玩家);
-          modeLabel = `本地兜底炼成（API 暂不可用：${String(apiErr?.message || '请求失败').slice(0, 40)}）`;
+          modeLabel = `已切换基础炼成 · 接口暂不可用：${String(apiErr?.message || '请求失败').slice(0, 40)}`;
         }
       } else {
         await new Promise(r => setTimeout(r, 420));
         rawRes = buildLocalFallbackCraft(stagedItems, intent, activeState.玩家);
-        modeLabel = '本地规则兜底炼成（可在右上角配置独立 API 解锁 AI 脑洞）';
+        modeLabel = '基础炼成模式 · 可在右上角配置接口解锁自由创意炼成';
       }
 
       const { item: craftedItem, comment, isQuirky } = sanitizeCraftedResult(rawRes, activeState.玩家, stagedItems);
@@ -12804,18 +13387,18 @@
 
       form.innerHTML = `
         <div class="aur-alch-field">
-          <label for="aurAlchBaseUrl">OpenAI 兼容 Base URL（支持中转 / 本地 Ollama）</label>
+          <label for="aurAlchBaseUrl">接口地址 · 支持 OpenAI 兼容中转或本地模型</label>
           <input id="aurAlchBaseUrl" type="url" placeholder="https://api.openai.com/v1" value="${(eff.baseUrl || '').replace(/"/g, '&quot;')}" />
         </div>
         <div class="aur-alch-field">
-          <label for="aurAlchApiKey">API Key（仅存本机浏览器，绝不写入存档）</label>
+          <label for="aurAlchApiKey">API 密钥 · 仅保存在本机浏览器，不入存档</label>
           <div style="display:flex;gap:6px;align-items:center;">
             <input id="aurAlchApiKey" type="password" style="flex:1;min-width:0;" placeholder="sk-..." value="${(eff.apiKey || '').replace(/"/g, '&quot;')}" />
             <button type="button" id="aurAlchToggleKeyBtn" class="aur-equip-action-btn is-secondary" style="white-space:nowrap;padding:5px 10px;">显示</button>
           </div>
         </div>
         <div class="aur-alch-field">
-          <label for="aurAlchModel">模型名称（可手填或一键拉取选择）</label>
+          <label for="aurAlchModel">模型名称 · 可手填或一键拉取列表</label>
           <div style="display:flex;gap:6px;align-items:center;">
             <input id="aurAlchModel" type="text" list="aurAlchModelList" style="flex:1;min-width:0;" placeholder="如 gpt-4o-mini / gemini-2.5-flash / deepseek-chat" value="${(eff.model || '').replace(/"/g, '&quot;')}" />
             <datalist id="aurAlchModelList"></datalist>
@@ -12825,13 +13408,13 @@
         </div>
         <div class="aur-alch-row-2">
           <div class="aur-alch-field">
-            <label for="aurAlchTemp">创意温度（0.0 ~ 1.5）</label>
+            <label for="aurAlchTemp">创意温度 · 0.0 至 1.5</label>
             <input id="aurAlchTemp" type="number" step="0.1" min="0" max="1.5" value="${eff.temperature}" />
           </div>
           <div class="aur-alch-field" style="justify-content:flex-end;">
             <label class="aur-alch-key-toggle" style="margin-top:20px;">
               <input id="aurAlchFallbackChk" type="checkbox" ${eff.allowLocalFallback ? 'checked' : ''} />
-              <span>无 API / 失败时启用本地兜底</span>
+              <span>未配置或接口失败时启用基础炼成</span>
             </label>
           </div>
         </div>
@@ -12917,7 +13500,7 @@
             testMsg.className = 'aur-alch-status-note is-ok';
           }
         } catch (err) {
-          testMsg.textContent = `拉取模型失败（可能是 CORS、地址或密钥错误）：${err?.message || err}`;
+          testMsg.textContent = `拉取模型失败，请检查地址、密钥或跨域权限：${err?.message || err}`;
           testMsg.className = 'aur-alch-status-note is-error';
         } finally {
           fetchBtn.disabled = false;
@@ -12958,10 +13541,10 @@
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const d = await r.json().catch(() => ({}));
           const count = Array.isArray(d?.data) ? d.data.length : 0;
-          testMsg.textContent = count > 0 ? `连通成功（发现 ${count} 个可用模型）。` : '连通成功。';
+          testMsg.textContent = count > 0 ? `连通成功，发现 ${count} 个可用模型。` : '连通成功。';
           testMsg.className = 'aur-alch-status-note is-ok';
         } catch (err) {
-          testMsg.textContent = `连通失败（可能是 CORS 或密钥错误）：${err?.message || err}`;
+          testMsg.textContent = `连通失败，请检查地址或密钥：${err?.message || err}`;
           testMsg.className = 'aur-alch-status-note is-error';
         }
       });

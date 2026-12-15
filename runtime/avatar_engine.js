@@ -13,8 +13,41 @@
   const CUSTOM_AVATAR_STORAGE_KEY = 'aurelian_custom_avatars_v1';
   const AVATAR_SYNC_EVENT = 'aurelian:avatars-updated';
 
-  // 预留真实图床立绘映射接口（三端共享），例如：阿黛拉: 'https://your-cdn/adela.webp'
-  const CHAR_PORTRAIT_URLS = {};
+  // 14 位固定原典人物 1:1 透明底近景头像直链（对话框 / 状态栏 / 战斗 / 世界地图 / 异闻录目录共享）
+  const CHAR_PORTRAIT_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna_avatar.webp',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_avatar.webp',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_avatar.webp',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco_avatar.webp',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_avatar.webp',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya_avatar.webp',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_avatar.webp',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_avatar.webp',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia_avatar.webp',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt_avatar.webp',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_avatar.webp',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus_avatar.webp',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin_avatar.webp',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_avatar.webp',
+  };
+
+  // 14 位固定原典人物 3:4 竖版立绘直链（供状态栏角色详情页与异闻录人物录使用）
+  const CHAR_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia.png',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola.png',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus.png',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
+  };
 
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
   const KNOWN_ROLE_HINTS = {
@@ -403,13 +436,20 @@
     if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[clean]) return clean;
     if (KNOWN_ROLE_HINTS[clean]) return clean;
     if (clean.includes('·')) {
-      const tail = clean.split('·').pop().trim();
+      const parts = clean.split('·').map((s) => s.trim()).filter(Boolean);
+      const head = parts[0] || '';
+      const tail = parts[parts.length - 1] || '';
       if (tail) {
         if (statData?.玩家?.基础档案?.姓名 === tail) return tail;
         if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[tail]) return tail;
-        if (KNOWN_ROLE_HINTS[tail]) return tail;
-        return tail;
+        if (KNOWN_ROLE_HINTS[tail] || CHAR_ILLUSTRATION_URLS[tail] || CHAR_PORTRAIT_URLS[tail]) return tail;
       }
+      if (head) {
+        if (statData?.玩家?.基础档案?.姓名 === head) return head;
+        if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[head]) return head;
+        if (KNOWN_ROLE_HINTS[head] || CHAR_ILLUSTRATION_URLS[head] || CHAR_PORTRAIT_URLS[head]) return head;
+      }
+      if (tail) return tail;
     }
     return clean;
   }
@@ -700,6 +740,57 @@
     return { mode: 'pixel', url: '', isPreset: false, isCustom: false, baseName, hintObj };
   }
 
+  function resolvePortrait(rawName, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const clean = String(rawName || '').trim();
+    const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
+
+    const portraitUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
+      || (isSafeImageUrl(stateUrl) && stateUrl)
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[clean]) && CHAR_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[baseName]) && CHAR_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+
+    if (portraitUrl) {
+      return { mode: 'portrait', url: portraitUrl, isPreset: true, isCustom: false, baseName, hintObj };
+    }
+    return resolveAvatar(rawName, o);
+  }
+
+  function renderPortraitInto(container, rawName, opts) {
+    if (!container) return null;
+    const o = isPlainObj(opts) ? opts : {};
+    const doc = container.ownerDocument || document;
+    const info = resolvePortrait(rawName, o);
+    const svgOpts = {
+      gridH: o.gridH || 32,
+      displayW: o.displayW || o.size || 96,
+      displayH: o.displayH || o.size || 96,
+      preserveAspectRatio: o.preserveAspectRatio || 'xMidYMid slice',
+    };
+
+    container.textContent = '';
+    if (info.url) {
+      const img = doc.createElement('img');
+      img.decoding = 'sync';
+      img.src = info.url;
+      img.alt = o.alt || `${rawName || info.baseName}立绘`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = 'center top';
+      img.style.display = 'block';
+      img.addEventListener('error', () => {
+        container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+      });
+      container.appendChild(img);
+    } else {
+      container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+    }
+    return info;
+  }
+
   function renderAvatarInto(container, rawName, opts) {
     if (!container) return null;
     const o = isPlainObj(opts) ? opts : {};
@@ -737,6 +828,7 @@
     CUSTOM_AVATAR_STORAGE_KEY,
     AVATAR_SYNC_EVENT,
     CHAR_PORTRAIT_URLS,
+    CHAR_ILLUSTRATION_URLS,
     KNOWN_ROLE_HINTS,
     PIX_HAIR_RAMPS,
     PIX_EYE_RAMPS,
@@ -755,6 +847,8 @@
     subscribeAvatarUpdates,
     resolveAvatar,
     renderAvatarInto,
+    resolvePortrait,
+    renderPortraitInto,
   };
 
   globalThis.AurelianAvatarEngine = engine;
