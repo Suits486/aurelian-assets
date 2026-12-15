@@ -944,7 +944,17 @@
       st.id = STYLE_ID;
       doc.head.appendChild(st);
     }
-    if (st.textContent !== DIALOGUE_CSS) st.textContent = DIALOGUE_CSS;
+    let cssText = DIALOGUE_CSS;
+    try {
+      const bm = hw && hw.__aurelianBlobAssets;
+      if (bm) {
+        cssText = cssText.replace(
+          /https?:\/\/[^"'\s)]+?\/(assets\/(?:ui|fonts)\/[^"'\s)?#]+(?:\.webp|\.woff2))/g,
+          (full, rel) => (bm[rel] ? bm[rel] : full)
+        );
+      }
+    } catch (_e) {}
+    if (st.textContent !== cssText) st.textContent = cssText;
   }
 
   function flushAvatarCss() {

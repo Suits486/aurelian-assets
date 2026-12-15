@@ -8023,18 +8023,27 @@
   let localOpeningAudio = null;
   let localOpeningPhase = null;
 
-  function getOpeningHostWindow() {
+  function getAccessibleHostWindow() {
+    let cur = window;
     try {
-      if (window.parent && window.parent !== window && window.parent.AurelianBgmController) return window.parent;
+      while (cur.parent && cur.parent !== cur) {
+        void cur.parent.document;
+        cur = cur.parent;
+      }
     } catch (_e) {}
-    try {
-      if (window.top && window.top !== window && window.top.AurelianBgmController) return window.top;
-    } catch (_e) {}
-    if (window.AurelianBgmController) return window;
-    try {
-      if (window.parent && window.parent !== window && typeof window.parent.__aurelianResolveOrbAsset === 'function') return window.parent;
-    } catch (_e) {}
+    if (cur !== window) return cur;
+    if (window.AurelianBgmController || typeof window.__aurelianResolveOrbAsset === 'function') return window;
     return null;
+  }
+
+  function isHostedIframe() {
+    try {
+      if (window.parent && window.parent !== window) return true;
+      if (typeof location !== 'undefined' && (location.protocol === 'about:' || location.href === 'about:srcdoc')) return true;
+    } catch (_e) {
+      return true;
+    }
+    return false;
   }
 
   function stopLocalOpeningAudio() {
@@ -8047,7 +8056,7 @@
 
   function syncOpeningBgm(phase, userGesture = false) {
     const normalized = (phase === 'dream' || phase === 'creation') ? phase : null;
-    const hw = getOpeningHostWindow();
+    const hw = getAccessibleHostWindow();
     if (hw) {
       stopLocalOpeningAudio();
       try {
@@ -8058,7 +8067,12 @@
       } catch (_e) {}
       return;
     }
-    // 离线单页预览兜底播放（仅在无宿主留声匣时启用）
+    // 宿主 iframe 环境下绝不回退到相对路径 ../../assets/audio/（srcdoc 下必 404）
+    if (isHostedIframe()) {
+      stopLocalOpeningAudio();
+      return;
+    }
+    // 离线单页预览兜底播放（仅在无宿主留声匣的独立本地文件预览时启用）
     if (!normalized) {
       stopLocalOpeningAudio();
       return;
@@ -8109,11 +8123,29 @@
   }
 
   function unlockOpeningBgmOnGesture() {
-    if (state.act === 'book' || state.act === 'opening' || state.act === 'dream') {
-      syncOpeningBgm('dream', true);
-    } else if (state.act === 'form') {
-      syncOpeningBgm('creation', true);
+    const phase = (state.act === 'book' || state.act === 'opening' || state.act === 'dream')
+      ? 'dream'
+      : (state.act === 'form' ? 'creation' : null);
+    if (!phase) return;
+    const hw = getAccessibleHostWindow();
+    if (hw && hw.AurelianBgmController && typeof hw.AurelianBgmController.getState === 'function') {
+      try {
+        const st = hw.AurelianBgmController.getState();
+        const expectedTrackId = `opening.${phase}`;
+        // 正在播放或缓冲同一首序章曲且未被 Autoplay 拦截时，绝不重复触发打断缓冲
+        if (
+          st
+          && !st.autoplayBlocked
+          && (st.isPlaying || st.isLoading)
+          && st.route
+          && st.route.activeTrack
+          && st.route.activeTrack.id === expectedTrackId
+        ) {
+          return;
+        }
+      } catch (_e) {}
     }
+    syncOpeningBgm(phase, true);
   }
   document.addEventListener('pointerdown', unlockOpeningBgmOnGesture, { passive: true });
   document.addEventListener('keydown', unlockOpeningBgmOnGesture, { passive: true });
