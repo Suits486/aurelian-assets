@@ -3498,7 +3498,7 @@
       境界: { 等级: 20, 等级上限: 45, 经验值: 220, 主修分支: '驭能系', 属性亲和: ['火', '风'] },
       基础六维: { 体魄: 14, 魔源: 18, 精神: 15, 敏捷: 16, 技艺: 15, 魅力: 13 },
       战斗资源: { 当前生命: 215, 生命上限: 220, 当前魔力: 210, 魔力上限: 250, 状态效果: [] },
-      天赋: { 焰纹感应: 'Lv.2', 临战洞察: 'Lv.1', 剑术基础: 'Lv.0' },
+      天赋: { 火术: 'Lv.2', 直觉: 'Lv.1', 剑术: 'Lv.0' },
       技能: [
         { 名称: '炽焰火球', 等级: 3, 熟练度: 88, 消耗魔力: 20, 类型: '攻击', 属性: '火', 威力档: '中', 范围: '单体', 效果简述: '凝结炽烈火球轰击单体，概率附加灼烧' },
         { 名称: '烈焰风暴', 等级: 2, 熟练度: 35, 消耗魔力: 28, 类型: '攻击', 属性: '火', 威力档: '中', 范围: '群体', 效果简述: '席卷敌方全体的炽热火焰旋风，概率附加灼烧' },
@@ -3528,6 +3528,7 @@
         身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
         外貌衣着: '纯白色长发束成高马尾，琥珀金瞳，穿银白镶蓝边轻甲配修身骑士服',
         战力简档: { 等级: 26, 等级上限: 55, 分支属性: '体魔系·光', 代表能力: ['银盾突刺', '圣光壁垒', '战意鼓舞'] },
+        天赋: { 剑术: 'Lv.2', 身法: 'Lv.2', 礼仪: 'Lv.1', 养护: 'Lv.1', 理财: 'Lv.0' },
         当前状态: '持剑戒备', 所在地点: '灰麦镇西郊', 关系定位: '同行同伴', 好感度: 52, 近况暗线: '', 对玩家认知: [], 关联人物: {},
       },
       蕾丝娜: {
@@ -3535,6 +3536,7 @@
         身份势力: '洛伦圣城 · 白羽大圣堂修女',
         外貌衣着: '淡金色长发及腰，天蓝色眼睛，戴白羽大圣堂修女头纱，穿白底金边长袖修女袍',
         战力简档: { 等级: 22, 等级上限: 58, 分支属性: '生机系·光', 代表能力: ['慈光愈合', '生机庇护', '净光惩戒'] },
+        天赋: { 疗愈: 'Lv.3', 祝圣: 'Lv.2', 圣歌: 'Lv.1', 抄录: 'Lv.0', 礼仪: 'Lv.0' },
         当前状态: '轻握圣徽祈祷', 所在地点: '灰麦镇西郊', 关系定位: '同行同伴', 好感度: 48, 近况暗线: '', 对玩家认知: [], 关联人物: {},
       },
       赛琳: {
@@ -3542,6 +3544,7 @@
         身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
         外貌衣着: '雾蓝色长发垂至腰侧，浅绿眼眸，披深蓝金纹宽大导师袍',
         战力简档: { 等级: 56, 等级上限: 68, 分支属性: '灵识系·光', 代表能力: ['星轨射线', '星盘禁锢', '星盾折射'] },
+        天赋: { 理论: 'Lv.3', 阵法: 'Lv.3', 魔法: 'Lv.2', 品茗: 'Lv.2', 家政: 'Lv.0' },
         当前状态: '在星穹总院授课', 所在地点: '星穹总院', 关系定位: '学院导师', 好感度: 36, 近况暗线: '', 对玩家认知: [], 关联人物: {},
       },
     },
@@ -6020,7 +6023,7 @@
   // ===== 酒馆实机桥接启动（读取本楼层 AurelianBattle 战局块 + 真实 MVU stat_data） =====
   function syncBattleResponsiveWidth() {
     const w = document.documentElement.clientWidth || window.innerWidth || 900;
-    if (!isExpanded) {
+    if (dom && dom.shell) {
       dom.shell.dataset.width = w <= 560 ? 'mobile' : w <= 780 ? 'narrow' : 'desktop';
     }
     requestAnimationFrame(() => drawBattleback(dom.bgCanvas, bgState.theme, bgState.t));
@@ -6057,62 +6060,69 @@
   }
 
   (async function bootLiveBattle() {
-    syncBattleResponsiveWidth();
-    let hw = window;
-    try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
-
-    let msgId = 'latest';
     try {
-      if (typeof window.getCurrentMessageId === 'function') {
-        const cid = window.getCurrentMessageId();
-        if (typeof cid === 'number' && Number.isFinite(cid)) msgId = cid;
-      }
-    } catch (_e) {}
+      syncBattleResponsiveWidth();
+      let hw = window;
+      try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
 
-    // 1. 优先读取正则内嵌的纯文本 JSON 数据槽，兜底回读当前楼层原文
-    let rawPayload = '';
-    const rawNode = document.getElementById('aurBattleRawPayload');
-    if (rawNode && rawNode.textContent) rawPayload = rawNode.textContent.trim();
-    if (!rawPayload) {
+      let msgId = 'latest';
       try {
-        const getMsgs = typeof window.getChatMessages === 'function' ? window.getChatMessages : hw.getChatMessages;
-        if (typeof getMsgs === 'function') {
-          const arr = getMsgs(msgId === 'latest' ? -1 : msgId);
-          const txt = Array.isArray(arr) && arr[0]?.message ? String(arr[0].message) : '';
-          const m = txt.match(/\x3cAurelianBattle>([\s\S]*?)\x3c\/AurelianBattle>/i);
-          if (m) rawPayload = m[1].trim();
+        if (typeof window.getCurrentMessageId === 'function') {
+          const cid = window.getCurrentMessageId();
+          if (typeof cid === 'number' && Number.isFinite(cid)) msgId = cid;
         }
       } catch (_e) {}
-    }
 
-    // 2. 等待 MVU 就绪并读取真实玩家与在场同行角色数据
-    try {
-      const waitFn = window.waitGlobalInitialized || hw.waitGlobalInitialized;
-      if (typeof waitFn === 'function') {
-        await Promise.race([waitFn('Mvu'), new Promise(r => setTimeout(r, 4000))]);
+      // 1. 优先读取正则内嵌的纯文本 JSON 数据槽，兜底回读当前楼层原文
+      let rawPayload = '';
+      const rawNode = document.getElementById('aurBattleRawPayload');
+      if (rawNode && rawNode.textContent) rawPayload = rawNode.textContent.trim();
+      if (!rawPayload) {
+        try {
+          const getMsgs = typeof window.getChatMessages === 'function' ? window.getChatMessages : hw.getChatMessages;
+          if (typeof getMsgs === 'function') {
+            const arr = getMsgs(msgId === 'latest' ? -1 : msgId);
+            const txt = Array.isArray(arr) && arr[0]?.message ? String(arr[0].message) : '';
+            const m = txt.match(/\x3cAurelianBattle>([\s\S]*?)\x3c\/AurelianBattle>/i);
+            if (m) rawPayload = m[1].trim();
+          }
+        } catch (_e) {}
       }
-    } catch (_e) {}
 
-    let liveStat = readLiveBattleStatData();
-    if (!liveStat) {
-      await new Promise(r => setTimeout(r, 450));
-      liveStat = readLiveBattleStatData();
-    }
+      // 2. 等待 MVU 就绪并读取真实玩家与在场同行角色数据
+      try {
+        const waitFn = window.waitGlobalInitialized || hw.waitGlobalInitialized;
+        if (typeof waitFn === 'function') {
+          await Promise.race([waitFn('Mvu'), new Promise(r => setTimeout(r, 4000))]);
+        }
+      } catch (_e) {}
 
-    let chatTag = 'chat';
-    try {
-      if (hw.SillyTavern?.getContext) {
-        const ctx = hw.SillyTavern.getContext();
-        if (ctx?.chatId) chatTag = String(ctx.chatId);
+      let liveStat = readLiveBattleStatData();
+      if (!liveStat) {
+        await new Promise(r => setTimeout(r, 450));
+        liveStat = readLiveBattleStatData();
       }
-    } catch (_e) {}
 
-    const persistKey = `${chatTag}:${msgId}:${hashStr(rawPayload)}`;
-    if (liveStat) {
-      initBattle(rawPayload, liveStat, persistKey);
-    } else {
-      initBattle(rawPayload, DEMO_STAT_DATA, persistKey);
-      showBanner('未读取到当前楼层 MVU 状态，暂用默认基础数值开战（请检查酒馆助手与 MVU 加载脚本是否启用）。', false);
+      let chatTag = 'chat';
+      try {
+        if (hw.SillyTavern?.getContext) {
+          const ctx = hw.SillyTavern.getContext();
+          if (ctx?.chatId) chatTag = String(ctx.chatId);
+        }
+      } catch (_e) {}
+
+      const persistKey = `${chatTag}:${msgId}:${hashStr(rawPayload)}`;
+      if (liveStat) {
+        initBattle(rawPayload, liveStat, persistKey);
+      } else {
+        initBattle(rawPayload, DEMO_STAT_DATA, persistKey);
+        showBanner('未读取到当前楼层 MVU 状态，暂用默认基础数值开战（请检查酒馆助手与 MVU 加载脚本是否启用）。', false);
+      }
+    } catch (bootErr) {
+      console.error('[aurelian-battle] 启动异常:', bootErr);
+      try {
+        showBanner('战斗界面初始化异常：' + (bootErr?.message || bootErr), false);
+      } catch (_e) {}
     }
   })();
 })();

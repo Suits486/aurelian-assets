@@ -51,6 +51,9 @@
     }
     if (s.startsWith('../../assets/fonts/')) {
       const sub = 'assets/fonts/' + s.slice('../../assets/fonts/'.length);
+      if (hw.__aurelianBlobAssets && hw.__aurelianBlobAssets[sub]) {
+        return hw.__aurelianBlobAssets[sub];
+      }
       return ACTIVE_CDN + '/' + sub;
     }
     if (s.startsWith('../../assets/audio/')) {
@@ -64,7 +67,13 @@
     primaryBase: PRIMARY_CDN,
     bundleRel: 'runtime/preload-bundle.json',
     mapRel: 'assets/ui/world-map.webp',
-    items: [{"kind":"html","stage":"核心界面脚本","rel":"runtime/statusbar.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/opening.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/battle.html"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-abyss.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-astral.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-dusk.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-forest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-frost.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cabinet-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cmd-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-dock-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-dark.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-fire.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-holy.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-ice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-lightning.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-slash.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/disc.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/tonearm.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/wood-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/boss/boss-bloodwraith.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/boss/boss-calista.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/boss/boss-eve.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/boss/boss-golem.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/boss/boss-leviathan.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/boss/boss-serpent.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-bar-ornament.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/eden-map.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-bottom.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-modal-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-book-cover.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-wax-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-cover-inner.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-page-arcane.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/desk-wood.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-clasp.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-quill-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-ribbon.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/player-default-avatar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-lantern.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-quill.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-tankard.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-dialogue.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-font.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/crest-settings.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/divider-bar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/equip-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-body.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/guild-crest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/panel-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/parchment-sheet.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/plank-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/signboard-bar.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/book-spread.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ink-divider.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/wax-seal.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-arcane-tower.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-cathedral.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dark-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dwarf-forge.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-floating-port.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-ice-dome.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-iron-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-mystic-landmark.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-oasis-palace.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-royal-castle.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-trade-town.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-world-tree.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/world-map.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/abyss-bell.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/aurora-whale.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/cinder-tortoise.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/glass-wyrm.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/spore-stag.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/void-moth.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-bandit.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-beast.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-demon.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-elemental.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-flyer.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-golem.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-knight.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-mage.webp"}],
+    edenMapRel: 'assets/ui/eden-map.webp',
+    fontRel: 'assets/fonts/fusion-pixel-12px-zh_hans.woff2',
+    bundleBytes: 8000000,
+    mapBytes: 1628736,
+    edenMapBytes: 1099882,
+    fontBytes: 694824,
+    items: [{"kind":"html","stage":"核心界面脚本","rel":"runtime/statusbar.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/opening.html"},{"kind":"html","stage":"核心界面脚本","rel":"runtime/battle.html"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-abyss.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-astral.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-dusk.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-forest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-frost.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cabinet-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cmd-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-dock-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-dark.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-fire.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-holy.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-ice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-lightning.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-slash.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/disc.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/tonearm.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/wood-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-bar-ornament.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-bottom.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-modal-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-book-cover.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-wax-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-cover-inner.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-page-arcane.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/desk-wood.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-clasp.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-quill-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-ribbon.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/player-default-avatar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-lantern.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-quill.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-tankard.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-dialogue.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-font.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/crest-settings.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/divider-bar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/equip-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-body.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/guild-crest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/panel-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/parchment-sheet.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/plank-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/signboard-bar.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/book-spread.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ink-divider.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/wax-seal.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/eden-map.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-arcane-tower.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-cathedral.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dark-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dwarf-forge.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-floating-port.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-ice-dome.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-iron-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-mystic-landmark.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-oasis-palace.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-royal-castle.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-trade-town.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-world-tree.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/world-map.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/abyss-bell.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/aurora-whale.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/cinder-tortoise.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/glass-wyrm.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/spore-stag.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/bestiary/void-moth.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/boss/boss-bloodwraith.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/boss/boss-calista.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/boss/boss-eve.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/boss/boss-golem.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/boss/boss-leviathan.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/boss/boss-serpent.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-bandit.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-beast.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-demon.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-elemental.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-flyer.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-golem.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-knight.webp"},{"kind":"image","stage":"魔物与敌方立绘","rel":"assets/ui/enemy-mage.webp"}],
   };
 
   // 挂载宿主样式与根节点
@@ -3060,8 +3069,21 @@
     return '';
   }
 
+  const IDLE_TRACK = Object.freeze({
+    id: '__idle__',
+    group: 'ambient',
+    title: '未捕获场景关键词',
+    subtitle: '当前未匹配到大区、战斗或开场关键词，留声匣已自动暂停',
+    regionName: '',
+    accent: '#9b8d7a',
+    badge: '待机暂停',
+    hiddenUntilVisited: false,
+    synth: null,
+  });
+
   /**
    * 依据 MVU 现状与手动覆盖，计算当前目标曲目、实际命中直链（含逐级兜底）与上下文摘要。
+   * 当未捕获任何有效关键词（非手动锁歌、非开场、非战斗且未命中有效大区）时，返回 idle 暂停态不播放音乐。
    */
   function resolveRoute(statData, options = {}) {
     const {
@@ -3074,9 +3096,9 @@
     } = options;
 
     const world = (statData && statData.世界) || {};
-    const region = String(world.当前大区 || '奥斯兰王国').trim();
+    const region = String(world.当前大区 || '').trim();
     const location = String(world.当前地点 || '').trim();
-    const timeSlot = String(world.时段 || '清晨').trim();
+    const timeSlot = String(world.时段 || '').trim();
     const period = getDayPeriod(timeSlot);
     const periodLabel = period === 'night' ? '夜晚' : '白昼';
 
@@ -3094,20 +3116,23 @@
                 ? (hostile.bossKey ? `boss:${hostile.bossKey}` : (hostile.isBoss ? 'boss' : 'normal'))
                 : '';
 
-    let targetId = 'theme.day';
-    let contextKind = 'region';
-    let sceneLabel = `${region} · ${timeSlot || periodLabel}`;
+    let targetId = '';
+    let contextKind = 'idle';
+    let sceneLabel = '未捕获场景关键词 · 已暂停';
+    let matchedKeyword = false;
 
     if (manualLockId && TRACK_BY_ID.has(manualLockId)) {
       targetId = manualLockId;
       contextKind = 'manual';
       sceneLabel = `手动锁定 · ${TRACK_BY_ID.get(manualLockId).title}`;
+      matchedKeyword = true;
     } else if (openingOverride === 'dream' || openingOverride === 'creation') {
       targetId = openingOverride === 'dream' ? 'opening.dream' : 'opening.creation';
       contextKind = 'opening';
       sceneLabel = openingOverride === 'dream'
         ? '开场序章 · 典籍与梦境'
         : '开场序章 · 命运手稿';
+      matchedKeyword = true;
     } else if (activeBattleKind) {
       if (activeBattleKind.startsWith('boss:')) {
         const specificId = `battle.boss.${activeBattleKind.slice(5)}`;
@@ -3121,17 +3146,42 @@
           : `遭遇战斗 · ${location || region}`;
       }
       contextKind = 'combat';
-    } else {
-      const regionTrack = TRACK_BY_REGION.get(region);
+      matchedKeyword = true;
+    } else if (region) {
+      const regionTrack = TRACK_BY_REGION.get(region)
+        || (region === '东南迷雾航道' ? TRACK_BY_ID.get('region.WB-16') : null);
       if (regionTrack) {
         targetId = regionTrack.id;
         contextKind = 'region';
         sceneLabel = `${region} · ${timeSlot || periodLabel}`;
-      } else {
+        matchedKeyword = true;
+      } else if (region === '远海旅途') {
         targetId = period === 'night' ? 'theme.night' : 'theme.day';
         contextKind = 'ambient';
-        sceneLabel = `${region || '旅途'} · ${timeSlot || periodLabel}`;
+        sceneLabel = `${region} · ${timeSlot || periodLabel}`;
+        matchedKeyword = true;
       }
+    }
+
+    if (!matchedKeyword || !targetId) {
+      return {
+        targetTrack: IDLE_TRACK,
+        activeTrack: IDLE_TRACK,
+        matchedKey: '',
+        activeUrl: '',
+        playbackSource: 'silent',
+        fallbackReason: '',
+        contextKind: 'idle',
+        matchedKeyword: false,
+        period,
+        periodLabel,
+        region,
+        location,
+        timeSlot,
+        sceneLabel,
+        inCombat: false,
+        unlocked: true,
+      };
     }
 
     const targetTrack = TRACK_BY_ID.get(targetId) || TRACKS[0];
@@ -3182,7 +3232,8 @@
       activeUrl: matchedUrl,
       playbackSource, // 'audio' | 'synth' | 'silent'
       fallbackReason,
-      contextKind, // 'manual' | 'combat' | 'region' | 'ambient'
+      contextKind, // 'manual' | 'opening' | 'combat' | 'region' | 'ambient' | 'idle'
+      matchedKeyword: true,
       period,
       periodLabel,
       region,
@@ -3614,10 +3665,21 @@
   }
 
   // ===== 独立 OpenAI 兼容 API 请求引擎 =====
+  function isLocalOrLanHost(urlLike) {
+    const host = String(urlLike || '').replace(/^https?:\/\//i, '').split('/')[0].toLowerCase();
+    return /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\]|::1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[^:/]+\.local)(:\d+)?$/i.test(host);
+  }
+
+  function getHostFetch() {
+    const hw = getHostWindow();
+    if (hw && typeof hw.fetch === 'function') return hw.fetch.bind(hw);
+    return fetch;
+  }
+
   function normalizeBaseUrl(rawUrl) {
     let url = String(rawUrl || '').trim();
     if (!url) return '';
-    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\//i.test(url)) url = (isLocalOrLanHost(url) ? 'http://' : 'https://') + url;
     url = url.replace(/\/+$/, '');
     url = url.replace(/\/chat\/completions$/i, '');
     url = url.replace(/\/models$/i, '');
@@ -3658,7 +3720,7 @@
     if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
 
     try {
-      const res = await fetch(endpoint, { method: 'GET', headers, signal: ac ? ac.signal : undefined });
+      const res = await getHostFetch()(endpoint, { method: 'GET', headers, signal: ac ? ac.signal : undefined });
       if (!res.ok) throw new Error(classifyFetchError(null, res.status));
       const data = await res.json();
       const rawList = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : (Array.isArray(data) ? data : []));
@@ -3702,7 +3764,7 @@
 
     const t0 = performance.now();
     try {
-      const res = await fetch(endpoint, {
+      const res = await getHostFetch()(endpoint, {
         method: 'POST',
         headers,
         body: JSON.stringify(body),
@@ -4111,6 +4173,12 @@
         primaryBase: manifest.primaryBase || activeBase,
         bundleRel: manifest.bundleRel || '',
         mapRel: manifest.mapRel || 'assets/ui/world-map.webp',
+        edenMapRel: manifest.edenMapRel || 'assets/ui/eden-map.webp',
+        fontRel: manifest.fontRel || 'assets/fonts/fusion-pixel-12px-zh_hans.woff2',
+        bundleBytes: Number(manifest.bundleBytes) || 7800000,
+        mapBytes: Number(manifest.mapBytes) || 1600000,
+        edenMapBytes: Number(manifest.edenMapBytes) || 1100000,
+        fontBytes: Number(manifest.fontBytes) || 650000,
       };
     }
 
@@ -4152,17 +4220,23 @@
 
     const bundleUrl = `${plan.activeBase}/${plan.bundleRel}`;
     const mapUrl = `${plan.activeBase}/${plan.mapRel}`;
+    const edenMapUrl = plan.edenMapRel ? `${plan.activeBase}/${plan.edenMapRel}` : '';
+    const fontUrl = plan.fontRel ? `${plan.activeBase}/${plan.fontRel}` : '';
 
-    // 实时双路流字节进度汇总（估底值：合包 ~2.7MB + 4K 地图 ~1.63MB，收到真实 Content-Length 立即校正）
+    // 实时多路流字节进度汇总（优先使用构建时写入的真实字节数，收到 Content-Length 立即校正）
     const prog = {
       bundleLoaded: 0,
-      bundleTotal: 2750000,
+      bundleTotal: plan.bundleBytes || 7800000,
       mapLoaded: 0,
-      mapTotal: 1630000,
+      mapTotal: plan.mapBytes || 1600000,
+      edenLoaded: 0,
+      edenTotal: edenMapUrl ? (plan.edenMapBytes || 1100000) : 0,
+      fontLoaded: 0,
+      fontTotal: fontUrl ? (plan.fontBytes || 650000) : 0,
     };
     const updateByteProgress = (stageText) => {
-      const bLoaded = prog.bundleLoaded + prog.mapLoaded;
-      const bTotal = Math.max(bLoaded, prog.bundleTotal + prog.mapTotal);
+      const bLoaded = prog.bundleLoaded + prog.mapLoaded + prog.edenLoaded + prog.fontLoaded;
+      const bTotal = Math.max(bLoaded, prog.bundleTotal + prog.mapTotal + prog.edenTotal + prog.fontTotal);
       const pct = Math.min(98, Math.round((bLoaded / Math.max(1, bTotal)) * 100));
       preloadState.bytesLoaded = bLoaded;
       preloadState.bytesTotal = bTotal;
@@ -4178,7 +4252,7 @@
     const pBundle = fetchArrayBufferWithProgress(bundleUrl, (got, tot) => {
       prog.bundleLoaded = got;
       if (tot > 0) prog.bundleTotal = tot;
-      updateByteProgress('极速拉取前端合包 + 4K 世界地图');
+      updateByteProgress('极速拉取前端合包、双地图与像素字体');
     }).then((buf) => {
       const text = new TextDecoder('utf-8').decode(buf);
       const bundle = JSON.parse(text);
@@ -4186,7 +4260,7 @@
       const htmlMap = bundle.html || {};
       const bundlePrimary = bundle.primaryBase || plan.primaryBase || '';
 
-      // 1. 56 份小图生成宿主 Blob URL 并准备落盘 IndexedDB（供地图图章/古书/魔物志/留声匣/总控台 0ms 秒开）
+      // 1. 全部小图生成宿主 Blob URL 并准备落盘 IndexedDB（供地图图章/古书/魔物志/战屏/留声匣/总控台 0ms 秒开）
       const dataUriMap = {};
       for (const [rel, b64] of Object.entries(images)) {
         if (!b64) continue;
@@ -4229,7 +4303,7 @@
     const pMap = fetchArrayBufferWithProgress(mapUrl, (got, tot) => {
       prog.mapLoaded = got;
       if (tot > 0) prog.mapTotal = tot;
-      updateByteProgress('极速拉取前端合包 + 4K 世界地图');
+      updateByteProgress('极速拉取前端合包、双地图与像素字体');
     }).then((buf) => {
       const mapBlob = new Blob([buf], { type: 'image/webp' });
       idbRecords['blob:' + plan.mapRel] = mapBlob;
@@ -4244,19 +4318,74 @@
       return 1;
     });
 
-    const [bundleCount, mapCount] = await Promise.all([pBundle, pMap]);
+    const pEdenMap = edenMapUrl
+      ? fetchArrayBufferWithProgress(edenMapUrl, (got, tot) => {
+        prog.edenLoaded = got;
+        if (tot > 0) prog.edenTotal = tot;
+        updateByteProgress('极速拉取前端合包、双地图与像素字体');
+      }).then((buf) => {
+        const edenBlob = new Blob([buf], { type: 'image/webp' });
+        idbRecords['blob:' + plan.edenMapRel] = edenBlob;
+        const blobUrl = URL.createObjectURL(edenBlob);
+        hw.__aurelianBlobAssets[plan.edenMapRel] = blobUrl;
+        return 1;
+      }).catch(() => 0)
+      : Promise.resolve(0);
+
+    const pFont = fontUrl
+      ? fetchArrayBufferWithProgress(fontUrl, (got, tot) => {
+        prog.fontLoaded = got;
+        if (tot > 0) prog.fontTotal = tot;
+        updateByteProgress('极速拉取前端合包、双地图与像素字体');
+      }).then((buf) => {
+        const fontBlob = new Blob([buf], { type: 'font/woff2' });
+        idbRecords['blob:' + plan.fontRel] = fontBlob;
+        hw.__aurelianBlobAssets[plan.fontRel] = URL.createObjectURL(fontBlob);
+        return 1;
+      }).catch(() => 0)
+      : Promise.resolve(0);
+
+    const [bundleCount, mapCount, edenCount, fontCount] = await Promise.all([pBundle, pMap, pEdenMap, pFont]);
+
+    // 同步预热 14 位固定人物的 R2 透明头像与 3:4 立绘进浏览器 HTTP 缓存（不阻塞落盘，单张失败忽略）
+    let r2Warmed = 0;
+    try {
+      const avEng = (hw && hw.AurelianAvatarEngine) || (typeof window !== 'undefined' && window.AurelianAvatarEngine);
+      const r2Urls = [];
+      if (avEng && avEng.CHAR_PORTRAIT_URLS) {
+        Object.values(avEng.CHAR_PORTRAIT_URLS).forEach((u) => { if (u) r2Urls.push(u); });
+      }
+      if (avEng && avEng.CHAR_ILLUSTRATION_URLS) {
+        Object.values(avEng.CHAR_ILLUSTRATION_URLS).forEach((u) => { if (u) r2Urls.push(u); });
+      }
+      const uniqueR2 = Array.from(new Set(r2Urls));
+      if (uniqueR2.length) {
+        preloadState.currentStage = `正在预热 ${uniqueR2.length} 张角色头像与立绘…`;
+        emitPreloadState();
+        let cursor = 0;
+        const workers = Array.from({ length: Math.min(8, uniqueR2.length) }, async () => {
+          while (cursor < uniqueR2.length) {
+            const u = uniqueR2[cursor++];
+            const ok = await preloadOneImageFast(u, 8000);
+            if (ok) r2Warmed += 1;
+          }
+        });
+        await Promise.all(workers);
+      }
+    } catch (_e) {}
+
     const refTag = extractRefFromBase(plan.activeBase);
     preloadState.currentStage = '正在写入浏览器本地持久缓存…';
     emitPreloadState();
     await idbSaveAllForRef(refTag, idbRecords);
 
-    preloadState.loaded = Math.max(preloadState.total, bundleCount + mapCount);
+    preloadState.loaded = Math.max(preloadState.total, bundleCount + mapCount + edenCount + fontCount + r2Warmed);
     preloadState.total = preloadState.loaded;
     preloadState.failed = 0;
     preloadState.percent = 100;
     preloadState.cachedRef = refTag;
     preloadState.fromPersistentCache = false;
-    preloadState.bytesLoaded = prog.bundleLoaded + prog.mapLoaded;
+    preloadState.bytesLoaded = prog.bundleLoaded + prog.mapLoaded + prog.edenLoaded + prog.fontLoaded;
     preloadState.bytesTotal = preloadState.bytesLoaded;
   }
 
@@ -7896,6 +8025,9 @@
     } else if (route.playbackSource === 'synth') {
       bgmStatusBadge.dataset.state = 'synth';
       bgmStatusBadge.textContent = '离线八音盒就绪 · 点播放试听';
+    } else if (route.contextKind === 'idle' || route.matchedKeyword === false) {
+      bgmStatusBadge.dataset.state = 'silent';
+      bgmStatusBadge.textContent = '未捕获场景关键词 · 自动暂停';
     } else {
       bgmStatusBadge.dataset.state = 'silent';
       bgmStatusBadge.textContent = '静默待命 · 未配置音频直链';
@@ -8475,7 +8607,7 @@
       : `${loaded} / ${total} (${pct}%)`;
 
     if (summary.mode === 'cdn') {
-      preloadDesc.textContent = `建议提前预加载全部 ${total} 项画面素材，加载完成后展开世界地图、异闻录、状态栏与战屏都会更流畅，也可转入后台继续游玩。`;
+      preloadDesc.textContent = `建议提前预加载全部界面、双世界地图、像素字体与 14 位角色立绘（共 ${total} 项，BGM 按需流式播放），加载完成后翻书、开地图、看图鉴与战斗都会更流畅，也可转入后台继续游玩。`;
     } else {
       preloadDesc.textContent = `可预先载入 ${total} 项高清画面素材，减少首次展开地图、古书与状态栏时的等待，也可转入后台继续游玩。`;
     }
@@ -8733,8 +8865,8 @@
 
     function buildEmptyFallbackStat() {
       return {
-        世界: { 日期: '星历 742 年 4 月 1 日', 时段: '清晨', 天气: '晴朗', 当前大区: '奥斯兰王国', 当前地点: '灰麦镇', 近期动向: [] },
-        玩家: { 基础档案: { 姓名: '旅人', 身份头衔: '旅途启程' }, 境界: { 魔力阶位: 1 }, 外观: {} },
+        世界: { 日期: '', 时段: '', 天气: '', 当前大区: '', 当前地点: '', 近期动向: [] },
+        玩家: { 基础档案: { 姓名: '旅人', 身份头衔: '旅途启程' }, 境界: { 等级: 1 }, 外观: {} },
         角色: {},
         经营: {},
       };
@@ -8809,6 +8941,9 @@
       }
       const active = isAurelianCardActive();
       orbRoot.style.display = active ? '' : 'none';
+      if (active && !window.__aurelianPreloadPrompted && typeof maybeRunStartupPreload === 'function') {
+        maybeRunStartupPreload();
+      }
       if (!active) {
         try {
           if (typeof closeMapModal === 'function' && mapState.open) closeMapModal();
@@ -8937,16 +9072,11 @@
 
     syncHostViewport();
     pullLiveStat(true);
-    // 0ms 立即尝试从本地 IndexedDB 秒恢缓存（命中直接 15ms 恢复全部 60 项，零网络请求、免弹窗）
-    if (isAurelianCardActive() && window.AurelianAssetPreloader && typeof window.AurelianAssetPreloader.restorePersistent === 'function') {
-      window.AurelianAssetPreloader.restorePersistent().catch(() => {});
+    // 0ms 立即检查持久缓存并在首次导入时立即弹出预下载提示（不再人为延迟 450ms）
+    if (isAurelianCardActive() && typeof maybeRunStartupPreload === 'function') {
+      maybeRunStartupPreload();
     }
-    setTimeout(() => pullLiveStat(true), 800);
-    setTimeout(() => pullLiveStat(true), 2200);
-    setTimeout(() => {
-      if (isAurelianCardActive() && typeof maybeRunStartupPreload === 'function') {
-        maybeRunStartupPreload();
-      }
-    }, 450);
+    setTimeout(() => pullLiveStat(true), 500);
+    setTimeout(() => pullLiveStat(true), 1800);
   })(hw, doc);
 })();
