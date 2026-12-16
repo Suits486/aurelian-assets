@@ -444,8 +444,75 @@
     };
   }
 
-  function resolveBaseName(rawName, statData) {
+  // 日文名/假名/常见路人日文称呼 → 标准简体中文名兜底映射（防止双语生成偶发日文名牌）
+  const JP_SPEAKER_ALIAS_MAP = {
+    レズナ: '蕾丝娜', レスナ: '蕾丝娜', レーズナ: '蕾丝娜',
+    アデラ: '阿黛拉', アデーラ: '阿黛拉', アデライード: '阿黛拉',
+    セリーヌ: '赛琳', セリン: '赛琳', セリーン: '赛琳',
+    コロコ: '可洛可', クロコ: '可洛可', コロッコ: '可洛可',
+    クラウディア: '克劳迪娅', クローディア: '克劳迪娅',
+    ミレア: '米蕾雅', ミレヤ: '米蕾雅', ミレーア: '米蕾雅',
+    ペニー: '佩妮', ペニ: '佩妮',
+    カリスタ: '卡莉丝塔', カリスト: '卡莉丝塔', カリスター: '卡莉丝塔',
+    リルミア: '莉露米亚', リルミーア: '莉露米亚', リルミヤ: '莉露米亚',
+    ラインハルト: '莱因哈特',
+    ヴィオラ: '薇奥拉', ビオラ: '薇奥拉',
+    アウグストゥス: '奥古斯都', アウグスト: '奥古斯都', オーガスト: '奥古斯都',
+    ソリン: '索林', トーリン: '索林',
+    キャサリン: '凯撒琳', カトリーヌ: '凯撒琳', カサリン: '凯撒琳',
+    イヴ: '夏娃', イブ: '夏娃',
+    黒蛇: '黑蛇', くろへび: '黑蛇', クロヘビ: '黑蛇',
+    バリン: '巴林',
+    宿屋の主人: '旅店老板', 酒場の主人: '酒馆老板', 宿屋の女将: '旅店老板娘', 酒場の女将: '酒馆老板娘',
+    店主: '店主', 店員: '店员', 給仕: '侍者', ウェイトレス: '女侍者',
+    受付嬢: '接待员', ギルド受付嬢: '公会接待员', ギルド職員: '公会职员',
+    騎士: '骑士', 女騎士: '女骑士', 衛兵: '卫兵', 兵士: '士兵', 門番: '守卫',
+    冒険者: '冒险者', 老傭兵: '老佣兵', 傭兵: '佣兵',
+    魔法使い: '魔法师', 魔導師: '魔导师', 魔導士: '魔导士', 神官: '神官', 司祭: '司祭', 治癒師: '治愈师',
+    商人: '商人', 行商人: '行商', 鍛冶屋: '铁匠', 村人: '村民', 町人: '镇民',
+    少女: '少女', 少年: '少年', 老人: '老人', 老婆: '老妇人', 青年: '青年',
+    男性: '男子', 女性: '女子', 男: '男子', 女: '女子', 謎の声: '神秘声音', 声: '声音',
+  };
+
+  function hasKana(str) {
+    return /[\u3040-\u30ff]/.test(String(str || ''));
+  }
+
+  function normalizeSpeakerName(rawName, statData) {
     const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    if (JP_SPEAKER_ALIAS_MAP[clean]) return JP_SPEAKER_ALIAS_MAP[clean];
+
+    // 兼容日文中点 `・` 与中文间隔号 `·` 拼接称号（如 `銀盾の騎士・アデラ`）
+    if (/[·・]/.test(clean)) {
+      const parts = clean.split(/[·・]/).map((s) => s.trim()).filter(Boolean);
+      const mapped = parts.map((p) => JP_SPEAKER_ALIAS_MAP[p] || p);
+      // 若尾段或首段命中已知人物且另一段含假名，直接返回纯中文名
+      const tail = mapped[mapped.length - 1] || '';
+      const head = mapped[0] || '';
+      if (tail && (KNOWN_ROLE_HINTS[tail] || CHAR_PORTRAIT_URLS[tail] || statData?.角色?.[tail])) {
+        if (mapped.some((p) => hasKana(p))) return tail;
+      }
+      if (head && (KNOWN_ROLE_HINTS[head] || CHAR_PORTRAIT_URLS[head] || statData?.角色?.[head])) {
+        if (mapped.some((p) => hasKana(p))) return head;
+      }
+      if (mapped.some((p, idx) => p !== parts[idx])) {
+        return mapped.join('·');
+      }
+    }
+
+    // 去除常见日文敬称后缀后二次查表（如 `アデラさん` / `コロコちゃん`）
+    if (hasKana(clean)) {
+      const stripped = clean.replace(/(?:さん|ちゃん|くん|様|さま|殿|どの|先生|先輩)$/, '').trim();
+      if (stripped && JP_SPEAKER_ALIAS_MAP[stripped]) {
+        return JP_SPEAKER_ALIAS_MAP[stripped];
+      }
+    }
+    return clean;
+  }
+
+  function resolveBaseName(rawName, statData) {
+    const clean = normalizeSpeakerName(rawName, statData);
     if (!clean) return '';
     if (statData?.玩家?.基础档案?.姓名 === clean) return clean;
     if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[clean]) return clean;
@@ -851,6 +918,7 @@
     PIX_TRIM_RAMPS,
     getHostWindow,
     hashNameStr,
+    normalizeSpeakerName,
     resolveBaseName,
     resolveHintAndStateUrl,
     parseAppearanceProfile,
@@ -1081,8 +1149,16 @@
     const avBox = row.querySelector('.aur-dlg-avatar, .custom-aur-dlg-avatar');
     const nameEl = row.querySelector('.aur-dlg-name, .custom-aur-dlg-name');
     if (!avBox) return;
-    const speaker = row.getAttribute('data-aur-speaker') || (nameEl ? nameEl.textContent.trim() : '');
-    if (!speaker) return;
+    const rawSpeaker = row.getAttribute('data-aur-speaker') || (nameEl ? nameEl.textContent.trim() : '');
+    if (!rawSpeaker) return;
+    const speaker = typeof AVATAR_ENGINE.normalizeSpeakerName === 'function'
+      ? (AVATAR_ENGINE.normalizeSpeakerName(rawSpeaker, statData) || rawSpeaker)
+      : rawSpeaker;
+    if (speaker !== rawSpeaker) {
+      row.setAttribute('data-aur-speaker', speaker);
+      avBox.setAttribute('data-aur-avatar', speaker);
+      if (nameEl) nameEl.textContent = speaker;
+    }
 
     const entry = getResolvedEntry(speaker, statData, force);
     if (!force && avBox.dataset.aurHydrated === entry.sig && avBox.childElementCount > 0) return;
