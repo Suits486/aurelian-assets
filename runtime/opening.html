@@ -153,7 +153,7 @@
     background-color: #160d08;
     background-image:
       radial-gradient(ellipse 76% 48% at 50% 8%, rgba(255, 198, 118, 0.16) 0%, rgba(26, 15, 9, 0.42) 56%, rgba(8, 4, 2, 0.82) 100%),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/desk-wood.webp');
+      url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/desk-wood.webp');
     background-size: 100% 100%, cover;
     background-position: center, center;
     border-color: rgba(196, 154, 96, 0.42);
@@ -166,7 +166,7 @@
     background-color: #150d08;
     background-image:
       radial-gradient(ellipse 78% 60% at 50% 10%, rgba(255, 192, 110, 0.12) 0%, rgba(18, 11, 7, 0.76) 70%, rgba(8, 4, 2, 0.9) 100%),
-      url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/desk-wood.webp');
+      url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/desk-wood.webp');
     background-size: 100% 100%, cover;
     background-position: center, center;
     border-color: rgba(196, 154, 96, 0.38);
@@ -428,7 +428,7 @@
     inset: 2.8% 3.2% 2.8% 8.4%;
     border-radius: 2px 9px 9px 2px;
     background-color: #e6d1a4;
-    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-arcane.webp');
+    background-image: url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-page-arcane.webp');
     background-size: 100% 100%;
     background-position: center;
     box-shadow:
@@ -572,7 +572,7 @@
     inset: 1.5% 2.6% 1.5% 6.8%;
     border-radius: 10px 3px 3px 10px;
     background-color: #0e1424;
-    background-image: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-cover-inner.webp');
+    background-image: url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/book-cover-inner.webp');
     background-size: 100% 100%;
     background-position: center;
     box-shadow:
@@ -1217,7 +1217,7 @@
     pointer-events: none;
     border-style: solid;
     border-width: 72px 76px;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-source: url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
     border-image-slice: 148 156 148 156 fill;
     border-image-repeat: stretch;
     filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.68));
@@ -2274,7 +2274,7 @@
     pointer-events: none;
     border-style: solid;
     border-width: 56px 58px;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-source: url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
     border-image-slice: 148 156 148 156 fill;
     border-image-repeat: stretch;
     filter: drop-shadow(0 26px 64px rgba(0, 0, 0, 0.82));
@@ -2391,7 +2391,7 @@
     pointer-events: none;
     border-style: solid;
     border-width: 44px 48px;
-    border-image-source: url('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
+    border-image-source: url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-parchment.webp');
     border-image-slice: 148 156 148 156 fill;
     border-image-repeat: stretch;
     filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.6));
@@ -2705,11 +2705,22 @@
     height: 300px;
     border-radius: 2px;
     overflow: hidden;
-    background: #17120d;
-    border: 1px solid rgba(196, 158, 98, 0.36);
+    background: radial-gradient(ellipse at 50% 48%, #e2cca4 0%, #cfb68c 68%, #b99b6d 100%);
+    border: 1px solid rgba(107, 69, 30, 0.72);
     cursor: grab;
     touch-action: none;
     user-select: none;
+  }
+
+  .aur-origin-map-viewport::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 13;
+    box-shadow:
+      inset 0 0 32px rgba(72, 44, 16, 0.34),
+      inset 0 0 6px rgba(48, 28, 8, 0.36);
   }
 
   .aur-origin-map-wrap.is-expanded .aur-origin-map-viewport {
@@ -2805,8 +2816,11 @@
     display: none;
   }
 
-  .aur-omap-pin[data-dimmed="true"] {
-    opacity: 0.42;
+  .aur-omap-pin.is-region[data-dimmed="true"],
+  .aur-omap-pin[data-hidden="true"] {
+    display: none !important;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .aur-omap-pin[data-selected="true"] {
@@ -2814,54 +2828,89 @@
   }
 
   .aur-omap-icon {
-    width: 34px;
-    height: 34px;
+    width: 42px;
+    height: 42px;
     object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.82));
+    filter: drop-shadow(0 3px 4px rgba(24, 12, 3, 0.56));
+    image-rendering: -webkit-optimize-contrast;
+    pointer-events: none;
+  }
+
+  .aur-origin-map-wrap.is-expanded .aur-omap-pin.is-region .aur-omap-icon {
+    width: 52px;
+    height: 52px;
   }
 
   .aur-omap-pin.is-loc .aur-omap-icon {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
+    filter: drop-shadow(0 2px 2px rgba(22, 12, 4, 0.62));
+  }
+
+  .aur-omap-pin.is-loc[data-kind="capital"] .aur-omap-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .aur-omap-pin.is-loc[data-loc-id="LOC-12a"] .aur-omap-icon {
+    width: 48px;
+    height: 48px;
   }
 
   .aur-origin-map-wrap.is-perf-map .aur-omap-icon {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     filter: none;
   }
 
   .aur-origin-map-wrap.is-perf-map .aur-omap-pin.is-loc .aur-omap-icon {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
   }
 
   .aur-omap-pin[data-selected="true"] .aur-omap-icon {
-    filter: drop-shadow(0 0 6px rgba(255, 224, 128, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
+    filter: drop-shadow(0 0 10px rgba(228, 166, 48, 0.95)) drop-shadow(0 3px 6px rgba(28, 12, 3, 0.72));
+    transform: scale(1.1);
   }
 
   .aur-omap-label {
-    padding: 2px 7px;
+    padding: 1.5px 8px;
     border-radius: 3px;
-    background: rgba(20, 12, 6, 0.92);
-    border: 1px solid rgba(220, 182, 114, 0.68);
-    color: #fff3da;
+    background: linear-gradient(180deg, rgba(251, 242, 218, 0.96) 0%, rgba(229, 208, 166, 0.96) 100%);
+    border: 1.5px solid #6b451e;
+    color: #281506;
     font-family: var(--aur-open-ui);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 11.5px;
+    font-weight: 800;
     line-height: 1.3;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
     white-space: nowrap;
-    text-shadow: 0 1px 1px #000;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+    text-shadow: none;
+    box-shadow: 0 2px 5px rgba(24, 12, 3, 0.42), inset 0 1px 0 rgba(255, 252, 242, 0.72);
     -webkit-font-smoothing: auto;
   }
 
   .aur-omap-pin.is-loc .aur-omap-label {
-    font-size: 11.5px;
+    font-size: 11px;
     padding: 1px 6px;
-    background: rgba(24, 15, 8, 0.92);
+    background: rgba(251, 243, 224, 0.95);
+    border: 1px solid rgba(108, 68, 28, 0.8);
+    color: #271506;
+    box-shadow: 0 1px 4px rgba(26, 14, 4, 0.36);
+  }
+
+  .aur-omap-pin.is-loc[data-kind="capital"] .aur-omap-label {
+    border-color: #9c4a1a;
+    background: linear-gradient(180deg, #fff8e8 0%, #f1dfb7 100%);
+    color: #3a1608;
+  }
+
+  .aur-omap-pin[data-selected="true"] .aur-omap-label {
+    background: linear-gradient(180deg, #8f2419 0%, #68170f 100%);
+    border-color: #f3d285;
+    color: #fff6e0;
+    box-shadow: 0 0 0 2px rgba(212, 152, 42, 0.45), 0 3px 8px rgba(24, 10, 3, 0.6);
   }
 
   .aur-origin-map-wrap.is-perf-map .aur-omap-label {
@@ -3106,7 +3155,7 @@
                   <img
                     class="aur-cover-img"
                     id="aurBookCoverImg"
-                    src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-book-cover.webp"
+                    src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-book-cover.webp"
                     alt="奥瑞利安大陆午夜星穹典籍封面"
                   />
                   <span class="aur-crystal-glint"></span>
@@ -3182,12 +3231,12 @@
         <div class="aur-folio-deck" id="aurFolioDeck">
           <div class="aur-deck-under is-back2" aria-hidden="true"></div>
           <div class="aur-deck-under" aria-hidden="true"></div>
-          <img class="aur-desk-clasp is-bl" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-clasp.webp" alt="" aria-hidden="true" />
-          <img class="aur-desk-clasp is-br" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-clasp.webp" alt="" aria-hidden="true" />
-          <img class="aur-desk-quill" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-quill-seal.webp" alt="" aria-hidden="true" />
+          <img class="aur-desk-clasp is-bl" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-clasp.webp" alt="" aria-hidden="true" />
+          <img class="aur-desk-clasp is-br" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-clasp.webp" alt="" aria-hidden="true" />
+          <img class="aur-desk-quill" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-quill-seal.webp" alt="" aria-hidden="true" />
 
           <div class="aur-parchment-sheet" id="aurParchmentSheet">
-            <img class="aur-folio-ribbon" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-ribbon.webp" alt="" aria-hidden="true" />
+            <img class="aur-folio-ribbon" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-ribbon.webp" alt="" aria-hidden="true" />
             <div class="aur-under-shadow" id="aurUnderShadow" aria-hidden="true"></div>
             <div class="aur-folio-inner" id="aurFolioInner">
               <header class="aur-folio-head">
@@ -3199,7 +3248,7 @@
                 </div>
                 <span class="aur-folio-counter" id="aurPageCounter" aria-live="polite">第 I / IV 页</span>
               </header>
-              <img class="aur-manuscript-divider" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-divider.webp" alt="" aria-hidden="true" />
+              <img class="aur-manuscript-divider" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening/manuscript-divider.webp" alt="" aria-hidden="true" />
 
               <!-- 模块分页书签条 -->
               <nav class="aur-page-stepper" id="aurPageStepper" aria-label="手稿分页导航"></nav>
@@ -3220,7 +3269,7 @@
                   <div class="aur-btn-row">
                     <button type="button" class="aur-btn" id="aurNextPageBtn">下一页 →</button>
                     <button type="button" class="aur-wax-cta" id="aurOpenPreviewBtn">
-                      <img class="aur-wax-seal-img" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+                      <img class="aur-wax-seal-img" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
                       <span id="aurOpenPreviewLabel">预览并启程</span>
                     </button>
                   </div>
@@ -3237,7 +3286,7 @@
         <div class="aur-committed-card">
           <div class="aur-committed-top">
             <div class="aur-committed-brand">
-              <img class="aur-committed-seal" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="星月火漆印章" />
+              <img class="aur-committed-seal" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="星月火漆印章" />
               <div>
                 <div class="aur-committed-title" id="aurCommittedTitle">手稿已封存 · 启程完成</div>
                 <div class="aur-committed-meta" id="aurCommittedMeta"></div>
@@ -3262,7 +3311,7 @@
     <div class="aur-modal" style="max-width:580px;">
       <div class="aur-modal-head">
         <div class="aur-modal-title-wrap">
-          <img class="aur-modal-seal" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+          <img class="aur-modal-seal" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
           <h2 class="aur-modal-title" id="aurPresetModalTitle">旅人手稿 · 自定义预设</h2>
         </div>
         <button type="button" class="aur-btn aur-btn-sm" id="aurClosePresetModalBtn">关闭</button>
@@ -3286,7 +3335,7 @@
     <div class="aur-modal">
       <div class="aur-modal-head">
         <div class="aur-modal-title-wrap">
-          <img class="aur-modal-seal" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+          <img class="aur-modal-seal" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
           <h2 class="aur-modal-title" id="aurModalTitle">启程确认 · 信息总览</h2>
         </div>
         <button type="button" class="aur-btn aur-btn-sm" id="aurCloseModalBtn">返回修改</button>
@@ -3315,7 +3364,7 @@
         <div class="aur-btn-row">
           <button type="button" class="aur-btn" id="aurCancelModalBtn">取消</button>
           <button type="button" class="aur-wax-cta is-featured" id="aurConfirmCommitBtn">
-            <img class="aur-wax-seal-img" src="https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
+            <img class="aur-wax-seal-img" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/opening-wax-seal.webp" alt="" aria-hidden="true" />
             <span>盖印踏入奥瑞利安</span>
           </button>
         </div>
@@ -4191,7 +4240,7 @@
   const EDEN_MAP = {
     id: 'eden',
     TITLE: '伊甸残墟 · 彼岸海图',
-    IMAGE_SRC: resolveOrbAsset('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/eden-map.webp'),
+    IMAGE_SRC: resolveOrbAsset('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/eden-map.webp'),
     LOCATIONS: EDEN_LOCATIONS,
     ROUTES: EDEN_ROUTES,
     locationById: edenLocationById,
@@ -4593,7 +4642,7 @@
   globalThis.AurelianWorldMapData = {
     MAP_WIDTH: 1600,
     MAP_HEIGHT: 900,
-    IMAGE_SRC: resolveOrbAsset('https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp'),
+    IMAGE_SRC: resolveOrbAsset('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp'),
     ICON_BASE,
     CREST_BASE,
     getIconUrl,
@@ -5710,24 +5759,42 @@
   }
 
   // 出身地可视化地图静态图链映射（显式字面量，供离线与 CDN 打包自动重写为缓存直链或内嵌数据）
-  const ORIGIN_MAP_IMG_SRC = 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp';
+  const ORIGIN_MAP_IMG_SRC = 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/world-map.webp';
   const ORIGIN_MAP_ICONS = {
-    'royal-castle': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-royal-castle.webp',
-    'iron-citadel': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-iron-citadel.webp',
-    'arcane-tower': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-arcane-tower.webp',
-    'cathedral': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-cathedral.webp',
-    'oasis-palace': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-oasis-palace.webp',
-    'ice-dome': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-ice-dome.webp',
-    'dwarf-forge': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-dwarf-forge.webp',
-    'world-tree': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-world-tree.webp',
-    'floating-port': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-floating-port.webp',
-    'dark-citadel': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-dark-citadel.webp',
-    'trade-town': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-trade-town.webp',
-    'mystic-landmark': 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-mystic-landmark.webp',
+    'royal-castle': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-royal-castle.webp',
+    'iron-citadel': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-iron-citadel.webp',
+    'arcane-tower': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-arcane-tower.webp',
+    'cathedral': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-cathedral.webp',
+    'oasis-palace': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-oasis-palace.webp',
+    'ice-dome': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-ice-dome.webp',
+    'dwarf-forge': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-dwarf-forge.webp',
+    'world-tree': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-world-tree.webp',
+    'floating-port': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-floating-port.webp',
+    'dark-citadel': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-dark-citadel.webp',
+    'trade-town': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-trade-town.webp',
+    'mystic-landmark': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-icons/icon-mystic-landmark.webp',
+  };
+
+  const ORIGIN_MAP_CRESTS = {
+    'WB-05': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-oslan.webp',
+    'WB-06': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-brand.webp',
+    'WB-07': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-vesta.webp',
+    'WB-08': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-loren.webp',
+    'WB-09': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-melvia.webp',
+    'WB-10': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-frostcrown.webp',
+    'WB-11': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-hearthspine.webp',
+    'WB-12': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-skywood.webp',
+    'WB-13': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-tidesong.webp',
+    'WB-14': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-manarift.webp',
+    'AURELIAN': 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/map-crests/crest-aurelian.webp',
   };
 
   function resolveOriginMapIcon(key) {
     return ORIGIN_MAP_ICONS[key] || ORIGIN_MAP_ICONS['trade-town'];
+  }
+
+  function resolveOriginMapCrest(regionId) {
+    return ORIGIN_MAP_CRESTS[regionId] || ORIGIN_MAP_CRESTS['AURELIAN'];
   }
 
   function createOriginMapWidget(d, onSelectPlace) {
@@ -5830,8 +5897,8 @@
       const my = (y1 + y2) / 2 - (rt.sea ? -18 : 12);
       pathEl.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
       pathEl.setAttribute('fill', 'none');
-      pathEl.setAttribute('stroke', rt.sea ? 'rgba(92,168,202,0.52)' : 'rgba(124,78,34,0.46)');
-      pathEl.setAttribute('stroke-width', rt.sea ? '2.2' : '2');
+      pathEl.setAttribute('stroke', rt.hazard ? 'rgba(154,34,28,0.74)' : (rt.sea ? 'rgba(34,96,128,0.72)' : 'rgba(98,52,18,0.68)'));
+      pathEl.setAttribute('stroke-width', rt.sea ? '2' : '2.1');
       pathEl.setAttribute('stroke-dasharray', rt.sea ? '8 6' : '5 4');
       pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
       routesG.appendChild(pathEl);
@@ -5896,7 +5963,7 @@
           onSelectPlace(reg.name, nextLoc, { flyTarget: { x: reg.x, y: reg.y, zoom: Math.max(1.85, reg.zoom || 2.0) } });
         },
       }, [
-        el('img', { class: 'aur-omap-icon', src: resolveOriginMapIcon(reg.icon), alt: '' }),
+        el('img', { class: 'aur-omap-icon', src: resolveOriginMapCrest(reg.id), alt: '' }),
         el('span', { class: 'aur-omap-label', text: reg.shortName || reg.name }),
       ]);
       regionButtons.push(btn);
@@ -5913,6 +5980,7 @@
         'data-my': String(loc.y),
         'data-loc-id': loc.id,
         'data-loc-name': loc.name,
+        'data-kind': loc.kind || 'town',
         'data-region-id': loc.regionId,
         title: `${regName} · ${loc.name}`,
         onclick: ev => {
@@ -5954,7 +6022,7 @@
     function computeFitScale() {
       const vw = viewport.clientWidth || 680;
       const vh = viewport.clientHeight || 300;
-      return Math.min((vw - 6) / MapData.MAP_WIDTH, (vh - 6) / MapData.MAP_HEIGHT);
+      return Math.min(vw / MapData.MAP_WIDTH, vh / MapData.MAP_HEIGHT);
     }
 
     function getRelZoom() {
@@ -5977,8 +6045,8 @@
       const activeLoc = resolved?.type === 'loc' ? MapData.locationById.get(resolved.id) : null;
       const rel = getRelZoom();
       const isCompactVp = (viewport.clientWidth || 680) < 460;
-      const showLocTier = mapState.showAllLocs || (!isCompactVp && rel >= 1.38) || (isCompactVp && rel >= 2.35);
-      const dimRegions = (showLocTier && rel >= 1.55) || (isCompactVp && rel >= 1.65);
+      const showLocTier = mapState.showAllLocs || (!isCompactVp && rel >= 1.38) || (isCompactVp && rel >= 2.0);
+      const dimRegions = showLocTier;
 
       statusText.textContent = d.region === '远海旅途'
         ? `远海旅途 · ${d.location || '远航商船甲板'}（大洋航线）`
@@ -5987,7 +6055,7 @@
       for (const btn of regionButtons) {
         const isRegSel = activeReg && btn.dataset.regionId === activeReg.id;
         btn.dataset.selected = String(Boolean(isRegSel && !activeLoc));
-        btn.dataset.dimmed = String(dimRegions && !isRegSel);
+        btn.dataset.dimmed = String(dimRegions);
       }
 
       for (const btn of locButtons) {
@@ -6021,12 +6089,12 @@
         loreMeta.textContent = `${activeReg.direction} ｜ ${(activeLoc.tags || []).join(' · ')}`;
         loreDesc.textContent = activeLoc.summary || activeReg.summary;
       } else if (activeReg) {
-        loreCrest.src = resolveOriginMapIcon(activeReg.icon);
+        loreCrest.src = resolveOriginMapCrest(activeReg.id);
         loreTitle.textContent = `${activeReg.name}${d.location ? ` · ${d.location}` : ''}`;
         loreMeta.textContent = `${activeReg.direction} ｜ ${activeReg.climate}`;
         loreDesc.textContent = activeReg.summary;
       } else {
-        loreCrest.src = resolveOriginMapIcon('mystic-landmark');
+        loreCrest.src = resolveOriginMapCrest('AURELIAN');
         loreTitle.textContent = `${d.region || '奥瑞利安大陆'} · ${d.location || '自定义村镇'}`;
         loreMeta.textContent = '自由设定启程地';
         loreDesc.textContent = '可点击地图上的大区徽章或放大点选 37 处经典地标，也可直接在下方手填任意村镇名称。';
@@ -6052,7 +6120,7 @@
 
     function drawOriginCanvas(vw, vh, dispW, dispH) {
       if (!ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const cw = Math.max(1, Math.round(vw * dpr));
       const ch = Math.max(1, Math.round(vh * dpr));
       if (canvas.width !== cw || canvas.height !== ch) {
