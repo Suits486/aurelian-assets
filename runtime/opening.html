@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="data:," />
-<title>奥瑞利安大陆 · 自定义开局面板预览（典籍启封 · 梦境对话 · 命运手稿）</title>
+<title>魔奇物语 · 自定义开局面板预览（典籍启封 · 梦境对话 · 命运手稿）</title>
 <style>
   :root {
     --aur-open-bg: #030408;
@@ -7799,7 +7799,7 @@
 
     const p = bundle.statData.玩家.基础档案;
     const w = bundle.statData.世界;
-    committedTitleEl.textContent = `手稿已封缄 · ${p.姓名} 踏入奥瑞利安`;
+    committedTitleEl.textContent = `手稿已封存 · ${p.姓名} 踏入奥瑞利安`;
     committedMetaEl.textContent = `${bundle.modeLabel} ｜ ${w.当前大区} · ${w.当前地点} ｜ ${writeNote}${sentReal ? ' · 已发送首条开局消息' : ''}`;
     committedMsgEl.textContent = bundle.openingUserMessage;
     committedMsgEl.hidden = true;
@@ -8698,7 +8698,7 @@
     }
   } catch (_e) {}
   if (alreadyStarted) {
-    committedTitleEl.textContent = `手稿已封缄 · ${state.draft.name || '旅人'} 正在奥瑞利安旅途中`;
+    committedTitleEl.textContent = `手稿已封存 · ${state.draft.name || '旅人'} 正在奥瑞利安旅途中`;
     committedMetaEl.textContent = '检测到本对话已开启，已自动收起开局手稿（点击右侧按钮可重看或重新模拟）';
     state.act = 'committed';
     fx.fireflyTargetOpacity = 0;
