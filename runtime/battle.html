@@ -1754,7 +1754,7 @@
           <div class="rm-committed-title" id="aurCommittedTitle">战斗已结算</div>
           <div class="aur-preview-group">
             <button type="button" class="rm-btn-secondary" id="aurToggleCommittedReportBtn">展开战报详情</button>
-            <button type="button" class="rm-btn-secondary" id="aurReplayPreviewBtn">重演本场（离线预览）</button>
+            <button type="button" class="rm-btn-secondary" id="aurReplayPreviewBtn">重演本场</button>
           </div>
         </div>
         <div class="rm-committed-meta" id="aurCommittedMeta"></div>
@@ -1900,6 +1900,21 @@
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
   };
 
+  // 可选：固定人物 3:4 立绘背面图直链（彩蛋/差分立绘；状态栏角色详情页与异闻录人物录点击卡面翻转展示）
+  const CHAR_BACK_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-45-04-1385373970.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_back.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_back.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/23-25-30-798958602.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_back.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-47-22-1264777758.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_back.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_back.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-52-15-3600215512.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_back.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_back.png',
+  };
+
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
   const KNOWN_ROLE_HINTS = {
     蕾丝娜: {
@@ -1927,7 +1942,7 @@
       外貌衣着: '浅翠绿色长发，精灵尖耳，淡紫红色眼眸，穿浅绿米白藤蔓刺绣精灵长袍',
     },
     佩妮: {
-      身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜兼修理师',
+      身份势力: '梅尔维自由同盟 · 魔导杂货店店主兼修理师',
       外貌衣着: '浅栗棕色波波头短发，头顶猫耳，深红色猫眼，穿轻便商旅装与多袋工匠围裙',
     },
     卡莉丝塔: {
@@ -2676,6 +2691,16 @@
     return resolveAvatar(rawName, o);
   }
 
+  function resolveBackPortrait(rawName) {
+    const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    const baseName = resolveBaseName(clean);
+    const url = (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[clean]) && CHAR_BACK_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[baseName]) && CHAR_BACK_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+    return url;
+  }
+
   function renderPortraitInto(container, rawName, opts) {
     if (!container) return null;
     const o = isPlainObj(opts) ? opts : {};
@@ -2747,6 +2772,7 @@
     AVATAR_SYNC_EVENT,
     CHAR_PORTRAIT_URLS,
     CHAR_ILLUSTRATION_URLS,
+    CHAR_BACK_ILLUSTRATION_URLS,
     KNOWN_ROLE_HINTS,
     PIX_HAIR_RAMPS,
     PIX_EYE_RAMPS,
@@ -2767,6 +2793,7 @@
     resolveAvatar,
     renderAvatarInto,
     resolvePortrait,
+    resolveBackPortrait,
     renderPortraitInto,
   };
 
@@ -3376,7 +3403,7 @@
       tier: '头目',
       spriteUrl: 'https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/boss/boss-bloodwraith.webp',
       statMult: { hp: 1.48, atk: 1.26, mag: 1.34, def: 1.14, mdef: 1.26, spd: 1.24 },
-      openingLine: '踏过此桥者，皆须以沸血偿还旧日之债……沉入泪湖吧。',
+      openingLine: '踏过这座桥的人，都要用沸血偿还旧日之债……沉入泪湖吧。',
       skills: [
         { 名称: '泣血狂澜', 等级: 9, 熟练度: 0, 消耗魔力: 42, 类型: '攻击', 属性: '暗', 威力档: '高', 范围: '群体', 效果简述: '猩红血浪席卷断桥全员' },
         { 名称: '骸骨锁渊', 等级: 9, 熟练度: 0, 消耗魔力: 34, 类型: '控制', 属性: '水', 威力档: '高', 范围: '单体', 效果简述: '血骨巨镰锁缚目标并汲取生机' },
@@ -3754,9 +3781,9 @@
     if (!text) return { ok: false, error: '未检测到 \x3cAurelianBattle> 战局数据块。' };
     let parsed;
     try { parsed = JSON.parse(text); } catch (err) {
-      return { ok: false, error: `战局 JSON 解析失败（${err.message}），已阻断异常渲染；可编辑修复后重跑。` };
+      return { ok: false, error: '战局数据格式有误，无法载入战斗画面。' };
     }
-    if (!isPlainObj(parsed)) return { ok: false, error: '战局数据根节点必须是 JSON 对象。' };
+    if (!isPlainObj(parsed)) return { ok: false, error: '战局数据格式不正确。' };
     const modeRaw = String(parsed.mode || '常规实战').trim();
     const mode = ['常规实战', '切磋', '死战'].includes(modeRaw) ? modeRaw : '常规实战';
     const canRetreat = mode === '死战' ? false : (parsed.canRetreat !== false);
@@ -5568,7 +5595,7 @@
     for (const line of [
       s.defeated.length ? `战利品与掉落：按击败「${s.defeated.join('、')}」合理结算` : '无击败掉落，按撤退或战败剧情收束',
       '战利品、伤势好感与限界突破契机：交由 AI 依剧情判定',
-      '队友伤势、好感变化与一次性杂兵删档：由 AI 同步更新',
+      '队友伤势、好感与杂兵状态：将在剧情中同步更新',
     ]) {
       const li = document.createElement('li'); li.textContent = `· ${line}`; dom.aiFollowList.appendChild(li);
     }
@@ -5615,7 +5642,7 @@
         const oldMvu = mvu.getMvuData({ type: 'message', message_id: msgId }) || {};
         await mvu.replaceMvuData({ ...oldMvu, stat_data: s.nextStatData }, { type: 'message', message_id: msgId });
         directWritten = true;
-        commitNote = '角色血蓝、消耗与熟练度已同步';
+        commitNote = '角色状态与道具消耗已更新';
       } else {
         directWritten = true;
       }
@@ -6184,7 +6211,7 @@
         initBattle(rawPayload, liveStat, persistKey);
       } else {
         initBattle(rawPayload, DEMO_STAT_DATA, persistKey);
-        showBanner('未读取到当前楼层 MVU 状态，暂用默认基础数值开战（请检查酒馆助手与 MVU 加载脚本是否启用）。', false);
+        showBanner('暂未读取到角色状态，已先使用默认数值开战。', false);
       }
     } catch (bootErr) {
       console.error('[aurelian-battle] 启动异常:', bootErr);

@@ -2580,6 +2580,67 @@
     cursor: pointer;
   }
 
+  .aur-char-portrait-frame[data-flippable="true"] {
+    cursor: pointer;
+    perspective: 1000px;
+  }
+
+  .aur-portrait-flip-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.56s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .aur-char-portrait-frame[data-flipped="true"] .aur-portrait-flip-stage {
+    transform: rotateY(180deg);
+  }
+
+  .aur-portrait-flip-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  .aur-portrait-flip-face.is-back {
+    transform: rotateY(180deg);
+  }
+
+  .aur-portrait-flip-hint {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 6;
+    padding: 2px 6px;
+    background: rgba(18, 10, 5, 0.58);
+    border: 1px solid rgba(204, 154, 80, 0.52);
+    color: #f4dfb4;
+    font-size: 10.5px;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    opacity: 0.72;
+    transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .aur-char-portrait-frame[data-flippable="true"]:hover .aur-portrait-flip-hint,
+  .aur-char-portrait-frame[data-flippable="true"]:focus-visible .aur-portrait-flip-hint {
+    opacity: 1;
+    background: rgba(42, 24, 12, 0.88);
+    border-color: var(--aur-brass-bright);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aur-portrait-flip-stage {
+      transition-duration: 0.01ms;
+    }
+  }
+
   .aur-portrait-zoom-btn {
     position: absolute;
     top: 6px;
@@ -6503,7 +6564,7 @@
 
         <!-- 2. 主标签 + 右侧快捷功能牌（个人）或产业切换栏（经营） -->
         <div class="aur-nav-row">
-          <div class="aur-tabs" role="tablist" aria-label="状态栏模块切换">
+          <div class="aur-tabs" role="tablist" aria-label="状态栏页面切换">
             <button type="button" class="aur-tab" role="tab" id="aurTabPersonal" aria-controls="aurPersonalView" data-tab="personal" aria-selected="true">
               <span data-svg="tabGem"></span>
               <span>个人</span>
@@ -6539,7 +6600,7 @@
 
           <div class="aur-alch-topbar" id="aurAlchemyTopBar" style="display:none;">
             <button type="button" class="aur-quick-btn" id="aurAlchemyHistoryBtn">
-              <span class="aur-quick-btn-left"><span data-svg="questIcon"></span><span>炼成手札</span></span>
+              <span class="aur-quick-btn-left"><span data-svg="questIcon"></span><span>炼成记录</span></span>
               <span class="aur-count-badge" id="aurAlchemyHistCount">0</span>
             </button>
             <button type="button" class="aur-quick-btn" id="aurAlchemyApiBtn">
@@ -6547,7 +6608,7 @@
             </button>
           </div>
 
-          <div class="aur-biz-switcher" id="aurBizSwitcher" style="display:none;" aria-label="经营实体切换"></div>
+          <div class="aur-biz-switcher" id="aurBizSwitcher" style="display:none;" aria-label="产业切换"></div>
         </div>
 
         <!-- 3. 主双栏主体（左：毛边做旧羊皮纸 ｜ 右：深胡桃木三层展板） -->
@@ -6965,6 +7026,21 @@
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
   };
 
+  // 可选：固定人物 3:4 立绘背面图直链（彩蛋/差分立绘；状态栏角色详情页与异闻录人物录点击卡面翻转展示）
+  const CHAR_BACK_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-45-04-1385373970.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_back.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_back.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/23-25-30-798958602.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_back.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-47-22-1264777758.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_back.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_back.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-52-15-3600215512.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_back.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_back.png',
+  };
+
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
   const KNOWN_ROLE_HINTS = {
     蕾丝娜: {
@@ -6992,7 +7068,7 @@
       外貌衣着: '浅翠绿色长发，精灵尖耳，淡紫红色眼眸，穿浅绿米白藤蔓刺绣精灵长袍',
     },
     佩妮: {
-      身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜兼修理师',
+      身份势力: '梅尔维自由同盟 · 魔导杂货店店主兼修理师',
       外貌衣着: '浅栗棕色波波头短发，头顶猫耳，深红色猫眼，穿轻便商旅装与多袋工匠围裙',
     },
     卡莉丝塔: {
@@ -7741,6 +7817,16 @@
     return resolveAvatar(rawName, o);
   }
 
+  function resolveBackPortrait(rawName) {
+    const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    const baseName = resolveBaseName(clean);
+    const url = (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[clean]) && CHAR_BACK_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[baseName]) && CHAR_BACK_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+    return url;
+  }
+
   function renderPortraitInto(container, rawName, opts) {
     if (!container) return null;
     const o = isPlainObj(opts) ? opts : {};
@@ -7812,6 +7898,7 @@
     AVATAR_SYNC_EVENT,
     CHAR_PORTRAIT_URLS,
     CHAR_ILLUSTRATION_URLS,
+    CHAR_BACK_ILLUSTRATION_URLS,
     KNOWN_ROLE_HINTS,
     PIX_HAIR_RAMPS,
     PIX_EYE_RAMPS,
@@ -7832,6 +7919,7 @@
     resolveAvatar,
     renderAvatarInto,
     resolvePortrait,
+    resolveBackPortrait,
     renderPortraitInto,
   };
 
@@ -8230,6 +8318,7 @@
       基础档案: {
         姓名: '艾尔文',
         性别: '男',
+        年龄: '21岁',
         种族: '人类',
         身份头衔: '星穹总院客座魔导士',
         声望: 145,
@@ -8308,10 +8397,11 @@
       可洛可: {
         在场: true,
         现场立场: '同行',
+        年龄: '16岁',
         身份势力: '维斯塔法域 · 星穹总院高阶学徒',
-        外貌: '16岁，黑发短双马尾配金瞳，身材窈窕出众，神情灵动狡黠',
+        外貌: '16岁，黑发短双马尾配金瞳，身材纤细出众，神情灵动狡黠',
         服饰: '深紫鎏星法袍与尖顶紫帽，腰间垂挂黄铜星轨怀表',
-        外貌衣着: '16岁，黑发短双马尾金瞳，身材窈窕出众，紫袍尖顶紫帽',
+        外貌衣着: '16岁，黑发短双马尾金瞳，身材纤细出众，紫袍尖顶紫帽',
         战力简档: { 等级: 34, 等级上限: 78, 分支属性: '罕见星魔法 · 炼构', 代表能力: ['微缩星轨', '星光弹幕', '折射星门', '奇物改造'] },
         天赋: { 星术: 'Lv.3', 炼构: 'Lv.2', 阵法: 'Lv.2', 潜行: 'Lv.1', 背诵: 'Lv.0' },
         基础六维: { 体魄: 14, 魔源: 34, 精神: 28, 敏捷: 20, 技艺: 26, 魅力: 22 },
@@ -8327,6 +8417,7 @@
       阿黛拉: {
         在场: true,
         现场立场: '友方',
+        年龄: '19岁',
         身份势力: '奥斯兰王国 · 银盾骑士团年轻骑士',
         外貌: '19岁，红发高挑利落，绿瞳神采飞扬，身姿挺拔矫健',
         服饰: '抛光白银胸甲配绯红披风，腰挎铭文长剑与圆盾扣',
@@ -8346,8 +8437,9 @@
       赛琳: {
         在场: true,
         现场立场: '中立',
+        年龄: '27岁',
         身份势力: '维斯塔法域 · 星穹总院五阶导师',
-        外貌衣着: '27岁，蓝发绿瞳丰腴高挑，宽松深色导师袍',
+        外貌衣着: '27岁，蓝发绿瞳高挑出众，宽松深色导师袍',
         战力简档: { 等级: 56, 等级上限: 68, 分支属性: '全能法阵 · 驭能', 代表能力: ['瞬发精简阵', '高阶护盾', '魔力解构'] },
         天赋: { 理论: 'Lv.3', 阵法: 'Lv.3', 魔法: 'Lv.2', 品茗: 'Lv.2', 家政: 'Lv.0' },
         当前状态: '端着青雾茶杯，懒洋洋看着湖面法阵波纹',
@@ -8355,12 +8447,13 @@
         关系定位: '导师',
         好感度: 42,
         近况暗线: '躲避七塔议会某派系强塞的危险实验委托',
-        对玩家认知: ['跑腿利索不废话', '能看懂自己划简过的阵图'],
+        对玩家认知: ['办事干脆不废话', '能看懂自己划简过的阵图'],
         关联人物: { 可洛可: '师徒', 佩妮: '私下采购' },
       },
       佩妮: {
         在场: false,
         现场立场: '离场',
+        年龄: '22岁',
         身份势力: '梅尔维自由同盟 · 百铃自由城商贩',
         外貌衣着: '22岁，棕发波波头红瞳猫耳亚人，深色围裙配工具腰带',
         战力简档: { 等级: 24, 等级上限: 36, 分支属性: '炼构 · 灵识', 代表能力: ['魔导翻新', '器物鉴定', '契约漏洞'] },
@@ -8376,6 +8469,7 @@
       蕾丝娜: {
         在场: false,
         现场立场: '离场',
+        年龄: '17岁',
         身份势力: '诸神教会 · 白羽大圣堂修女',
         外貌衣着: '17岁，淡金长发天蓝瞳，白底金边修女袍',
         战力简档: { 等级: 22, 等级上限: 58, 分支属性: '生机 · 光', 代表能力: ['高纯光愈', '安抚魔源', '常规祝圣'] },
@@ -8478,7 +8572,7 @@
       },
     },
     玩家: {
-      基础档案: { 姓名: '旅人', 性别: '未定', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
+      基础档案: { 姓名: '旅人', 性别: '未定', 年龄: '18岁', 种族: '人类', 身份头衔: '初出茅庐的学徒', 声望: 0 },
       外观: { 外貌简述: '寻常年轻旅人模样', 当前穿着: '朴素麻布旅人服' },
       境界: { 等级: 1, 等级上限: 25, 经验值: 0, 主修分支: '驭能系', 属性亲和: ['火'] },
       基础六维: { 体魄: 10, 魔源: 10, 精神: 10, 敏捷: 10, 技艺: 10, 魅力: 10 },
@@ -8503,7 +8597,7 @@
     角色: {
       ...PRESET_RICH.角色,
       维尔娜: {
-        在场: false, 现场立场: '离场', 身份势力: '布兰德帝国 · 北境第七炼构旅少校',
+        在场: false, 现场立场: '离场', 年龄: '26岁', 身份势力: '布兰德帝国 · 北境第七炼构旅少校',
         外貌衣着: '26岁，银灰短发冷眸，黑金镶边帝国军官大衣',
         战力简档: { 等级: 58, 等级上限: 76, 分支属性: '体魔 · 炼构', 代表能力: ['铁棘阵线', '魔导炮击校准', '重装突袭'] },
         天赋: { 统帅: 'Lv.3', 炼构: 'Lv.2', 战略: 'Lv.2', 剑术: 'Lv.1' },
@@ -8512,7 +8606,7 @@
         对玩家认知: ['在边境交锋中没趁机下死手'], 关联人物: { 阿黛拉: '边境旧敌', 佩妮: '暗中查货' },
       },
       希尔薇娅: {
-        在场: false, 现场立场: '离场', 身份势力: '苍穹古林 · 精灵长老议会巡林使',
+        在场: false, 现场立场: '离场', 年龄: '表观约21岁，实际118岁', 身份势力: '苍穹古林 · 精灵长老议会巡林使',
         外貌衣着: '外貌约21岁，翠绿长发尖耳琥珀瞳，叶纹轻甲弓袍',
         战力简档: { 等级: 46, 等级上限: 66, 分支属性: '生机 · 风', 代表能力: ['风语箭阵', '林木复苏', '隐迹步'] },
         天赋: { 箭术: 'Lv.3', 疗愈: 'Lv.2', 潜行: 'Lv.2', 生存: 'Lv.2' },
@@ -8521,7 +8615,7 @@
         对玩家认知: ['遵守林间约定，没有乱折古树枝'], 关联人物: { 蕾丝娜: '生机术交流', 可洛可: '古林导游' },
       },
       玛格丽特: {
-        在场: false, 现场立场: '离场', 身份势力: '失魔裂谷 · 魔王',
+        在场: false, 现场立场: '离场', 年龄: '表观约25岁，实际260岁', 身份势力: '失魔裂谷 · 魔王',
         外貌衣着: '黑紫长发暗金竖瞳，双角纤曲，黑金礼服长袍',
         战力简档: { 等级: 108, 等级上限: 135, 分支属性: '高纯暗魔 · 空间', 代表能力: ['裂谷威压', '魔渊裁决', '寂灭领域'] },
         天赋: { 魔法: 'Lv.3', 格斗: 'Lv.3', 威压: 'Lv.3', 统帅: 'Lv.2', 权谋: 'Lv.2' },
@@ -8530,7 +8624,7 @@
         对玩家认知: ['意外有趣的人类法师，暂未列入必杀名单'], 关联人物: { 维尔娜: '北境死敌', 莉露米亚: '宿命棋盘' },
       },
       莉露米亚: {
-        在场: false, 现场立场: '离场', 身份势力: '天界云殿 · 代管上位神（微服偶遇）',
+        在场: false, 现场立场: '离场', 年龄: '表观约16岁，实际不可考', 身份势力: '天界云殿 · 代管上位神（微服偶遇）',
         外貌衣着: '银白及腰长发星辉紫瞳，轻纱礼裙，气质灵动莫测',
         战力简档: { 等级: 999, 分支属性: '至高法则 · 星辉', 代表能力: ['命运拨弦', '因果微调'] },
         天赋: { 神明: 'Lv.3' },
@@ -8539,7 +8633,7 @@
         对玩家认知: ['这场大戏里最合胃口的主角'], 关联人物: { 玛格丽特: '宿命棋盘', 蕾丝娜: '隐秘神谕' },
       },
       巴林: {
-        在场: false, 现场立场: '离场', 身份势力: '炉心山脊 · 矮人锻造大师',
+        在场: false, 现场立场: '离场', 年龄: '142岁（矮人壮年）', 身份势力: '炉心山脊 · 矮人锻造大师',
         外貌衣着: '红褐大胡子肌肉壮实，皮围裙挂满魔纹铭刻锤',
         战力简档: { 等级: 44, 分支属性: '炼构 · 火', 代表能力: ['悬日锻造', '秘银淬火'] },
         天赋: { 锻造: 'Lv.3', 炼构: 'Lv.3', 锤术: 'Lv.2', 品酒: 'Lv.2' },
@@ -8548,7 +8642,7 @@
         对玩家认知: ['懂行不乱杀价的好主顾'], 关联人物: { 佩妮: '长期供货', 赛琳: '老牌委托人' },
       },
       奥兰多: {
-        在场: false, 现场立场: '离场', 身份势力: '奥斯兰王国 · 银盾骑士团副团长',
+        在场: false, 现场立场: '离场', 年龄: '34岁', 身份势力: '奥斯兰王国 · 银盾骑士团副团长',
         外貌衣着: '34岁，金发短须沉稳刚毅，白银骑士礼甲',
         战力简档: { 等级: 48, 分支属性: '体魔 · 光', 代表能力: ['银盾壁垒', '圣光破阵枪'] },
         天赋: { 剑术: 'Lv.3', 统帅: 'Lv.2', 骑术: 'Lv.2', 礼仪: 'Lv.2' },
@@ -8557,7 +8651,7 @@
         对玩家认知: ['阿黛拉在信中提过的可靠法师'], 关联人物: { 阿黛拉: '直属上司', 维尔娜: '战阵老对手' },
       },
       凯瑟琳: {
-        在场: false, 现场立场: '离场', 身份势力: '维斯塔法域 · 七塔议会执事',
+        在场: false, 现场立场: '离场', 年龄: '31岁', 身份势力: '维斯塔法域 · 七塔议会执事',
         外貌衣着: '31岁，栗发单边眼镜，深蓝金边议会礼袍',
         战力简档: { 等级: 62, 分支属性: '驭能 · 灵识', 代表能力: ['议会裁定阵', '魔力封锁'] },
         天赋: { 阵法: 'Lv.3', 政治: 'Lv.3', 魔法: 'Lv.2', 洞察: 'Lv.2' },
@@ -8566,7 +8660,7 @@
         对玩家认知: ['与赛琳走得很近的外来客座法师'], 关联人物: { 赛琳: '派系对立', 可洛可: '教务盯梢' },
       },
       汐音: {
-        在场: false, 现场立场: '离场', 身份势力: '汐歌海湾 · 海裔歌咏祭司',
+        在场: false, 现场立场: '离场', 年龄: '20岁', 身份势力: '汐歌海湾 · 海裔歌咏祭司',
         外貌衣着: '20岁，海蓝长发耳侧淡银鳞纹，珍珠纱披肩',
         战力简档: { 等级: 30, 分支属性: '驭能 · 水', 代表能力: ['潮汐安魂曲', '水镜远讯'] },
         天赋: { 歌咏: 'Lv.3', 航海: 'Lv.2', 魔法: 'Lv.2', 交涉: 'Lv.1' },
@@ -8575,16 +8669,16 @@
         对玩家认知: ['对远海禁忌传闻极有耐心听讲'], 关联人物: { 佩妮: '海贸伙伴', 希尔薇娅: '商路旧友' },
       },
       格鲁姆: {
-        在场: false, 现场立场: '离场', 身份势力: '霜冠冰原 · 霜狼部族战酋',
+        在场: false, 现场立场: '离场', 年龄: '38岁', 身份势力: '霜冠冰原 · 霜狼部族战酋',
         外貌衣着: '高大狼耳兽人，披白熊皮大氅，背负寒铁战斧',
         战力简档: { 等级: 45, 分支属性: '体魔 · 冰', 代表能力: ['霜吼震荡', '冰原狂斧'] },
         天赋: { 斧术: 'Lv.3', 生存: 'Lv.3', 统帅: 'Lv.2', 品酒: 'Lv.2' },
         当前状态: '在白毛皮集市以兽骨换取南方粮食', 所在地点: '霜冠冰原 · 白毛皮集市',
         关系定位: '豪爽酒友', 好感度: 58, 近况暗线: '防备帝国商队借冬天抬高粮价',
-        对玩家认知: ['喝酒痛快、魔法看着花哨但很管用'], 关联人物: { 维尔娜: '北境僵持', 巴林: '酒友与兵器主顾' },
+        对玩家认知: ['喝酒爽快、魔法看着花哨但很管用'], 关联人物: { 维尔娜: '北境僵持', 巴林: '酒友与兵器主顾' },
       },
       老罗宾: {
-        在场: false, 现场立场: '离场', 身份势力: '奥斯兰王国 · 灰麦镇橡木酒馆老板',
+        在场: false, 现场立场: '离场', 年龄: '52岁', 身份势力: '奥斯兰王国 · 灰麦镇橡木酒馆老板',
         外貌衣着: '52岁，微胖笑面大叔，袖口常沾麦酒泡沫',
         战力简档: { 等级: 12, 分支属性: '生机 · 火', 代表能力: ['控温酿酒', '百事通情报'] },
         天赋: { 酿酒: 'Lv.3', 商贸: 'Lv.2', 情报: 'Lv.2', 家政: 'Lv.1' },
@@ -8620,7 +8714,7 @@
           { 姓名: '汐音', 职务: '海湾领航顾问', 简评: '借潮汐星象避开风浪暗礁，降低航损' },
           { 姓名: '巴林', 职务: '矮人锻造供货方', 简评: '稳定供应高纯秘银焊料与船壳加固构件' },
           { 姓名: '老罗宾', 职务: '王国驿站联络人', 简评: '负责灰麦镇一线的酒馆补给与路况汇总' },
-          { 姓名: '马尔科', 职务: '港务账房', 简评: '老练的自由城算师，近期正核查关税漏洞' },
+          { 姓名: '马尔科', 职务: '港务会计', 简评: '老练的自由城算师，近期正核查关税漏洞' },
         ],
         关键设施: [
           { 名称: '百铃港三号码头货栈', 状态: '运转良好', 作用: '吞吐跨海大宗货柜并附带冷链魔阵' },
@@ -8916,6 +9010,22 @@
       <polygon points="17,3 12,8 17,8" fill="#ffffff"/>
       <rect x="15" y="6" width="2" height="2" fill="#ffffff"/>
     </svg>`,
+    eq_武器_剑: `<svg class="aur-pixel-svg" viewBox="0 0 24 24" width="44" height="44">
+      <rect x="2" y="20" width="3" height="3" fill="#8f5c1e"/>
+      <rect x="3" y="19" width="3" height="3" fill="#e6b253"/>
+      <rect x="5" y="17" width="3" height="3" fill="#6b3e18"/>
+      <rect x="7" y="15" width="3" height="3" fill="#8c5423"/>
+      <rect x="5" y="12" width="3" height="3" fill="#d9a145"/>
+      <rect x="7" y="13" width="3" height="3" fill="#ffe082"/>
+      <rect x="9" y="15" width="3" height="3" fill="#f0c15a"/>
+      <rect x="10" y="17" width="3" height="3" fill="#c48a2e"/>
+      <rect x="8" y="14" width="2" height="2" fill="#6be2ff"/>
+      <polygon points="10,12 19,3 22,2 21,5 12,14" fill="#dce6f4"/>
+      <polygon points="10,12 19,3 22,2 11,13" fill="#ffffff"/>
+      <polygon points="11,13 22,2 21,5 12,14" fill="#8fa3bf"/>
+      <rect x="14" y="8" width="2" height="2" fill="#ffffff"/>
+      <rect x="18" y="4" width="2" height="2" fill="#ffffff"/>
+    </svg>`,
     eq_防具: `<svg class="aur-pixel-svg" viewBox="0 0 24 24" width="44" height="44">
       <rect x="8" y="3" width="8" height="4" fill="#eef4fc"/>
       <rect x="5" y="6" width="14" height="6" fill="#3c5e9c"/>
@@ -9113,6 +9223,14 @@
     return { dark: '#235969', mid: '#48b5c9', hi: '#a6f4ff' };
   }
 
+  function getWeaponIconKey(item) {
+    if (!item) return 'eq_武器_剑';
+    const text = `${item.名称 || ''} ${item.描述 || ''} ${item.效果 || ''}`;
+    if (/[杖]|魔杖|法杖|短杖|长杖|权杖|法典|魔导书/.test(text)) return 'eq_武器';
+    if (/[剑刃刀匕]|长剑|短剑|大剑|细剑|巨剑|刺剑|太刀|佩剑/.test(text)) return 'eq_武器_剑';
+    return 'eq_武器';
+  }
+
   function getBagItemIconSvg(item, size = 40) {
     const nm = String(item?.名称 || '');
     const ef = String(item?.效果 || '');
@@ -9120,7 +9238,7 @@
     const all = `${nm} ${ef}`;
     if (tp === '装备' || (item && ['武器', '防具', '饰品'].includes(item.槽位))) {
       const slot = inferEquipSlot(item);
-      const rawSvg = slot === '武器' ? SVG_LIB.eq_武器 : slot === '防具' ? SVG_LIB.eq_防具 : SVG_LIB.eq_饰品0;
+      const rawSvg = slot === '武器' ? SVG_LIB[getWeaponIconKey(item)] : slot === '防具' ? SVG_LIB.eq_防具 : SVG_LIB.eq_饰品0;
       if (rawSvg) {
         return rawSvg.replace(/width="\d+"/, `width="${size}"`).replace(/height="\d+"/, `height="${size}"`);
       }
@@ -9510,13 +9628,16 @@
     lightboxBackdrop.dataset.open = 'false';
   }
 
-  function openAvatarLightbox(name, stateUrl, onRefreshParent) {
+  function openAvatarLightbox(name, stateUrl, onRefreshParent, opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const overrideUrl = typeof o.overrideUrl === 'string' ? o.overrideUrl.trim() : '';
     const renderBox = () => {
       const info = resolvePortrait(name, stateUrl);
+      const displayUrl = overrideUrl || info.url;
       lightboxStage.replaceChildren();
-      if (info.url) {
+      if (displayUrl) {
         const img = document.createElement('img');
-        img.src = info.url;
+        img.src = displayUrl;
         img.alt = `${name}立绘大图`;
         img.addEventListener('error', () => {
           lightboxStage.innerHTML = makePortrait34Svg(name);
@@ -9531,15 +9652,17 @@
       } else {
         lightboxStage.innerHTML = makePortrait34Svg(name);
       }
-      lightboxCaption.textContent = info.isPreset
-        ? `${name} · 预设立绘`
-        : info.isCustom
-          ? `${name} · 本地自定义头像`
-          : isPlayerAvatarName(name)
-            ? `${name} · 默认魔法帽头像`
-            : `${name} · 智能像素立绘`;
-      lightboxUploadBtn.style.display = info.isPreset ? 'none' : 'inline-block';
-      lightboxResetBtn.style.display = info.isCustom ? 'inline-block' : 'none';
+      lightboxCaption.textContent = overrideUrl
+        ? `${name} · ${o.captionSuffix || '背面立绘'}`
+        : info.isPreset
+          ? `${name} · 预设立绘`
+          : info.isCustom
+            ? `${name} · 本地自定义头像`
+            : isPlayerAvatarName(name)
+              ? `${name} · 默认魔法帽头像`
+              : `${name} · 智能像素立绘`;
+      lightboxUploadBtn.style.display = (info.isPreset || overrideUrl) ? 'none' : 'inline-block';
+      lightboxResetBtn.style.display = (info.isCustom && !overrideUrl) ? 'inline-block' : 'none';
     };
 
     lightboxUploadBtn.onclick = () => {
@@ -9944,7 +10067,7 @@
         }
 
         const capDesc = capValid ? `上限 ${m.上限}（占比 ${numValid ? Math.round((m.数值 / m.上限) * 100) : 0}%）` : '无封顶累计计数指标';
-        row.addEventListener('mouseenter', e => showTooltip(e, `${m.指标名 || '指标'}：${numValid ? m.数值 : '异常'}`, capDesc, '建档时按行业自动锁定名称，常规回合仅更新数值。'));
+        row.addEventListener('mouseenter', e => showTooltip(e, `${m.指标名 || '指标'}：${numValid ? m.数值 : '异常'}`, capDesc, '该指标名称随行业固定，随经营进度自动变化。'));
         row.addEventListener('mousemove', moveTooltip);
         row.addEventListener('mouseleave', hideTooltip);
         row.addEventListener('click', () =>
@@ -10224,12 +10347,50 @@
     frame.className = 'aur-char-portrait-frame';
 
     const avatarInfo = resolvePortrait(name, customUrl);
+    const backUrl = (avatarInfo.isPreset && typeof AVATAR_ENGINE.resolveBackPortrait === 'function')
+      ? AVATAR_ENGINE.resolveBackPortrait(name)
+      : '';
+    const isFlippable = Boolean(backUrl);
+
     if (!avatarInfo.isPreset) {
       frame.dataset.editable = 'true';
       frame.tabIndex = 0;
       frame.setAttribute('role', 'button');
       frame.setAttribute('aria-label', `点击为${name}选取本地头像`);
       frame.title = avatarInfo.isCustom ? '点击更换本地头像' : '点击选取本地图片作为头像';
+    } else if (isFlippable) {
+      frame.dataset.flippable = 'true';
+      frame.dataset.flipped = 'false';
+      frame.tabIndex = 0;
+      frame.setAttribute('role', 'button');
+      frame.setAttribute('aria-pressed', 'false');
+      frame.setAttribute('aria-label', `点击翻转查看${name}背面立绘`);
+      frame.title = '点击翻转卡面';
+    }
+
+    const mountTarget = isFlippable ? document.createElement('div') : frame;
+    if (isFlippable) {
+      const stage = document.createElement('div');
+      stage.className = 'aur-portrait-flip-stage';
+      mountTarget.className = 'aur-portrait-flip-face is-front';
+      const backFace = document.createElement('div');
+      backFace.className = 'aur-portrait-flip-face is-back';
+      const backImg = document.createElement('img');
+      backImg.src = backUrl;
+      backImg.alt = `${name}背面立绘`;
+      backImg.loading = 'lazy';
+      backImg.addEventListener('error', () => {
+        backImg.remove();
+        const fallback = document.createElement('span');
+        fallback.style.width = '100%';
+        fallback.style.height = '100%';
+        fallback.innerHTML = makePortrait34Svg(name);
+        backFace.prepend(fallback);
+      });
+      backFace.appendChild(backImg);
+      stage.appendChild(mountTarget);
+      stage.appendChild(backFace);
+      frame.appendChild(stage);
     }
 
     if (avatarInfo.url) {
@@ -10242,9 +10403,9 @@
         fallback.style.width = '100%';
         fallback.style.height = '100%';
         fallback.innerHTML = makePortrait34Svg(name);
-        frame.prepend(fallback);
+        mountTarget.prepend(fallback);
       });
-      frame.appendChild(img);
+      mountTarget.appendChild(img);
     } else if (isPlayerAvatarName(name)) {
       const img = createPlayerDefaultHatImg(name, '14%');
       img.addEventListener('error', () => {
@@ -10253,23 +10414,23 @@
         fallback.style.width = '100%';
         fallback.style.height = '100%';
         fallback.innerHTML = makePortrait34Svg(name);
-        frame.prepend(fallback);
+        mountTarget.prepend(fallback);
       });
-      frame.appendChild(img);
+      mountTarget.appendChild(img);
     } else {
       const wrap = document.createElement('span');
       wrap.style.width = '100%';
       wrap.style.height = '100%';
       wrap.innerHTML = makePortrait34Svg(name);
-      frame.appendChild(wrap);
+      mountTarget.appendChild(wrap);
     }
 
     // 左上角低调放大预览小按钮（不喧宾夺主）
     const zoomBtn = document.createElement('button');
     zoomBtn.type = 'button';
     zoomBtn.className = 'aur-portrait-zoom-btn';
-    zoomBtn.title = '放大查看头像';
-    zoomBtn.setAttribute('aria-label', `放大查看${name}的头像`);
+    zoomBtn.title = '放大查看立绘';
+    zoomBtn.setAttribute('aria-label', `放大查看${name}的立绘`);
     zoomBtn.innerHTML = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
       <circle cx="7" cy="7" r="4.2"/>
       <line x1="10.2" y1="10.2" x2="14" y2="14"/>
@@ -10278,9 +10439,36 @@
     </svg>`;
     zoomBtn.addEventListener('click', e => {
       e.stopPropagation();
-      openAvatarLightbox(name, customUrl, onRefreshParent);
+      const showingBack = isFlippable && frame.dataset.flipped === 'true';
+      openAvatarLightbox(
+        name,
+        customUrl,
+        onRefreshParent,
+        showingBack ? { overrideUrl: backUrl, captionSuffix: '背面立绘' } : undefined,
+      );
     });
     frame.appendChild(zoomBtn);
+
+    if (isFlippable) {
+      const flipHint = document.createElement('span');
+      flipHint.className = 'aur-portrait-flip-hint';
+      flipHint.textContent = '↺ 翻面';
+      frame.appendChild(flipHint);
+
+      const toggleFlip = () => {
+        const next = frame.dataset.flipped !== 'true';
+        frame.dataset.flipped = String(next);
+        frame.setAttribute('aria-pressed', String(next));
+        flipHint.textContent = next ? '↺ 正面' : '↺ 翻面';
+      };
+      frame.addEventListener('click', toggleFlip);
+      frame.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+    }
 
     if (!avatarInfo.isPreset) {
       const hint = document.createElement('span');
@@ -10306,6 +10494,27 @@
       frame.appendChild(ov);
     }
     return frame;
+  }
+
+  function formatAgeDisplay(raw) {
+    if (raw === undefined || raw === null) return '';
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? `${Math.max(0, Math.trunc(raw))}岁` : '';
+    }
+    const text = String(raw).trim();
+    if (!text) return '';
+    if (/^-?\d+(\.\d+)?$/.test(text)) {
+      return `${Math.max(0, Math.trunc(Number(text)))}岁`;
+    }
+    return text;
+  }
+
+  function formatAgeShort(raw) {
+    const full = formatAgeDisplay(raw);
+    if (!full || full === '未知') return '';
+    if (full.length <= 8) return full;
+    const head = full.split(/[，,；;（(]/)[0].trim();
+    return head.length > 10 ? `${head.slice(0, 9)}…` : head;
   }
 
   function openProfileModal(fromRelations = false) {
@@ -10334,7 +10543,9 @@
       hTop.className = 'aur-char-header-top';
       const nm = document.createElement('span');
       nm.className = 'aur-char-big-name';
-      nm.textContent = `${p.基础档案.姓名}（${p.基础档案.性别}）`;
+      const playerAge = formatAgeDisplay(p.基础档案.年龄);
+      const headTags = [p.基础档案.性别, playerAge || '未知'].filter(Boolean).join(' · ');
+      nm.textContent = `${p.基础档案.姓名}（${headTags}）`;
       const tp = document.createElement('span');
       tp.className = 'aur-char-tier-pill';
       tp.textContent = `Lv.${lvInfo.lv} / 限界 ${lvInfo.cap}`;
@@ -10682,7 +10893,8 @@
       hTop.append(nm, tp);
       const sub = document.createElement('div');
       sub.className = 'aur-char-subline';
-      sub.textContent = ch.身份势力 || '无固定势力';
+      const npcAge = formatAgeDisplay(ch.年龄);
+      sub.textContent = `年龄：${npcAge || '未知'} ｜ ${ch.身份势力 || '无固定势力'}`;
       head.append(hTop, sub);
       right.appendChild(head);
 
@@ -10824,7 +11036,10 @@
       cogTitle.textContent = '✦ 对你的印象';
       const cogList = document.createElement('div');
       cogList.className = 'aur-char-cog-list';
-      const cogs = ch.对玩家认知 || [];
+      const cogs = (Array.isArray(ch.对玩家认知) ? ch.对玩家认知 : [])
+        .map(v => String(v || '').trim())
+        .filter(Boolean)
+        .slice(-4);
       if (!cogs.length) {
         const d = document.createElement('div');
         d.style.color = 'var(--aur-cream-dim)';
@@ -11382,7 +11597,8 @@
             top.append(title, right);
             const meta = document.createElement('div');
             meta.className = 'aur-modal-list-meta';
-            meta.textContent = `${ch.身份势力} ｜ 位置：${ch.所在地点 || '未知'}`;
+            const npcAgeShort = formatAgeShort(ch.年龄);
+            meta.textContent = [npcAgeShort, ch.身份势力, `位置：${ch.所在地点 || '未知'}`].filter(Boolean).join(' ｜ ');
             btn.append(top, meta);
             btn.addEventListener('click', () => openCharDetailModal(name, ch, true));
             contentHost.appendChild(btn);
@@ -11838,7 +12054,7 @@
         const hint = document.createElement('div');
         hint.className = 'aur-rel-stage-hint';
         hint.textContent = isDense
-          ? '多圈模式 · 滚轮缩放 / 拖拽平移 · 悬浮节点亮关系词'
+          ? '多圈视图 · 滚轮缩放 / 拖拽平移 · 悬停头像查看关系'
           : '滚轮缩放 / 拖拽平移 · 点击头像看详档';
         stage.appendChild(hint);
 
@@ -12116,7 +12332,11 @@
     portraitHolder.style.justifyContent = 'center';
     renderAvatarInto(portraitHolder, p.基础档案.姓名, 94, p.外观?.立绘);
     document.getElementById('aurPlayerName').textContent = p.基础档案.姓名;
-    document.getElementById('aurPlayerRace').textContent = `${p.基础档案.种族} · 声望 ${p.基础档案.声望}`;
+    const playerAgeShort = formatAgeShort(p.基础档案.年龄);
+    const playerMetaParts = [p.基础档案.种族];
+    if (playerAgeShort) playerMetaParts.push(playerAgeShort);
+    playerMetaParts.push(`声望 ${p.基础档案.声望}`);
+    document.getElementById('aurPlayerRace').textContent = playerMetaParts.join(' · ');
 
     const lvInfo = resolvePlayerLevel(p.境界);
     document.getElementById('aurTierLv').textContent = `Lv.${lvInfo.lv} / ${lvInfo.cap}`;
@@ -12243,7 +12463,7 @@
     eqGrid.replaceChildren();
     const accs = Array.isArray(p.装备栏?.饰品) ? p.装备栏.饰品 : [];
     const equipSlots = [
-      { slot: '武器', slotKind: '武器', accIndex: -1, iconKey: 'eq_武器', item: p.装备栏?.武器 || null },
+      { slot: '武器', slotKind: '武器', accIndex: -1, iconKey: getWeaponIconKey(p.装备栏?.武器), item: p.装备栏?.武器 || null },
       { slot: '防具', slotKind: '防具', accIndex: -1, iconKey: 'eq_防具', item: p.装备栏?.防具 || null },
       { slot: '饰品 1', slotKind: '饰品', accIndex: 0, iconKey: 'eq_饰品0', item: accs[0] || null },
       { slot: '饰品 2', slotKind: '饰品', accIndex: 1, iconKey: 'eq_饰品1', item: accs[1] || null },
@@ -12627,7 +12847,8 @@
         const npcLv = resolveNpcLevel(ch.战力简档);
         const tierTxt = document.createElement('span');
         tierTxt.className = 'aur-party-tier';
-        tierTxt.textContent = npcLv.label;
+        const npcAgeShort = formatAgeShort(ch.年龄);
+        tierTxt.textContent = npcAgeShort ? `${npcLv.label} · ${npcAgeShort}` : npcLv.label;
         const aff = document.createElement('span');
         aff.className = 'aur-affinity';
         const hIco = document.createElement('span');
@@ -13033,16 +13254,16 @@
   }
 
   function formatAlchemyFetchError(err, endpoint) {
-    if (err && err.name === 'AbortError') return '请求超时（本地中转响应过慢或未启动）';
+    if (err && err.name === 'AbortError') return '请求超时，请检查网络连接或稍后重试';
     const msg = String(err && err.message ? err.message : err || '');
     if (/failed to fetch|networkerror|load failed|fetch failed/i.test(msg)) {
       try {
         const pageProto = (window.parent && window.parent.location ? window.parent.location.protocol : window.location.protocol) || '';
         if (pageProto === 'https:' && /^http:\/\//i.test(endpoint || '')) {
-          return '浏览器拦截了 HTTPS→HTTP 混合请求，请给本地中转配 HTTPS 或用 http:// 打开酒馆';
+          return '连接被浏览器拦截，请确认地址使用 HTTPS 或与当前页面协议一致';
         }
       } catch (_e) {}
-      return '无法连接接口（常见原因：本地中转未放行浏览器 CORS 跨域、端口未启动或地址有误）';
+      return '无法连接服务，请检查地址是否正确、服务是否已启动，或网络是否允许访问';
     }
     return msg || '未知请求错误';
   }
@@ -13065,7 +13286,7 @@
       } catch (err) {
         lastErr = new Error(formatAlchemyFetchError(err, url));
         // 网络/CORS/超时在同域换路径通常同结果，直接抛出更清晰
-        if (i + 1 >= candidates.length || /超时|CORS|混合请求|无法连接/i.test(lastErr.message)) {
+        if (i + 1 >= candidates.length || /超时|CORS|拦截|混合请求|无法连接/i.test(lastErr.message)) {
           throw lastErr;
         }
       } finally {
@@ -13264,7 +13485,7 @@
           ? '跟随酒馆主API'
           : `独立API · ${effApi.model}`;
       } else {
-        apiBadge.textContent = effApi.allowLocalFallback ? '基础炼成模式' : '未配置炼成接口';
+        apiBadge.textContent = effApi.allowLocalFallback ? '基础炼成模式' : '未配置炼成模型';
       }
     }
 
@@ -13506,7 +13727,7 @@
           品阶: '精良',
           加成: { 精神: 2, 技艺: 1 },
           描述: '表面浮现微弱幻象文字的怪奇徽章，遇险时会用夸张感叹号提醒主人躲避。',
-          炼成评语: '魔力炉冒出一缕紫色爱心状青烟，吐出了这块颇有自我意识的古怪徽章。',
+          炼成评语: '魔力炉冒出一缕紫色爱心状青烟，吐出了这块很有自我意识的古怪徽章。',
           是否奇特: true,
         },
       ];
@@ -13546,7 +13767,7 @@
       名称: '精炼魔导复合锭',
       类型: '材料',
       效果: `熔合 ${names.slice(0, 3).join('、')} 制得的高纯炼构素材，适合后续锻造高阶装备或出售换金。`,
-      炼成评语: '材料在高温魔焰中完美相融，凝出了一块光泽温润的复合锭。',
+      炼成评语: '材料在高温魔焰中完美相融，凝出了一块光泽柔和的复合锭。',
       是否奇特: false,
     };
   }
@@ -13788,7 +14009,7 @@
 
     const effApi = resolveEffectiveAlchemyApi();
     if (!effApi.ready && !effApi.allowLocalFallback) {
-      setAlchemyStatus('尚未配置外部炼成接口，请点击右上角设置填写或开启基础炼成模式。', 'error');
+      setAlchemyStatus('尚未配置炼成模型，请点击右上角设置填写，或改用基础炼成模式。', 'error');
       openAlchemyApiModal();
       return;
     }
@@ -13811,12 +14032,12 @@
             throw apiErr;
           }
           rawRes = buildLocalFallbackCraft(stagedItems, intent, activeState.玩家);
-          modeLabel = `已切换基础炼成 · 接口暂不可用：${String(apiErr?.message || '请求失败').slice(0, 40)}`;
+          modeLabel = `已切换基础炼成 · 当前服务暂不可用：${String(apiErr?.message || '请求失败').slice(0, 40)}`;
         }
       } else {
         await new Promise(r => setTimeout(r, 420));
         rawRes = buildLocalFallbackCraft(stagedItems, intent, activeState.玩家);
-        modeLabel = '基础炼成模式 · 可在右上角配置接口解锁自由创意炼成';
+        modeLabel = '基础炼成模式 · 可在右上角配置模型，解锁自由创意炼成';
       }
 
       const { item: craftedItem, comment, isQuirky } = sanitizeCraftedResult(rawRes, activeState.玩家, stagedItems);
@@ -13843,7 +14064,7 @@
       });
 
       if (!mutRes.ok) {
-        throw new Error(mutRes.message || '背包写入失败');
+        throw new Error(mutRes.message || '背包保存失败');
       }
 
       pushAlchemyHistory({
@@ -14028,7 +14249,7 @@
               modelInput.value = ids[0];
               modelSelect.value = ids[0];
             }
-            testMsg.textContent = `已拉取 ${ids.length} 个模型${viaBackend ? '（经酒馆后端穿透）' : ''}，可直接选择。`;
+            testMsg.textContent = `已拉取 ${ids.length} 个模型${viaBackend ? '（通过当前环境连接）' : ''}，可直接选择。`;
             testMsg.className = 'aur-alch-status-note is-ok';
           }
         } catch (err) {
@@ -14056,7 +14277,7 @@
       const testBtn = document.createElement('button');
       testBtn.type = 'button';
       testBtn.className = 'aur-equip-action-btn is-secondary';
-      testBtn.textContent = '测试连通性';
+      testBtn.textContent = '测试连接';
       testBtn.addEventListener('click', async () => {
         const draft = readDraft();
         if (draft.mode === 'tavern') {
@@ -14077,7 +14298,7 @@
           testMsg.className = 'aur-alch-status-note is-error';
           return;
         }
-        testMsg.textContent = '正在探测接口连通性…';
+        testMsg.textContent = '正在测试连接…';
         testMsg.className = 'aur-alch-status-note';
         try {
           const modelCands = buildAlchemyEndpointCandidates(draft.baseUrl, 'models');
@@ -14090,8 +14311,8 @@
               const stRes = await fetchModelsViaStBackend(draft.baseUrl, draft.apiKey);
               connected = true;
               infoText = stRes.ids.length > 0
-                ? `经酒馆后端连通成功，发现 ${stRes.ids.length} 个可用模型。`
-                : '经酒馆后端连通成功。';
+                ? `连接成功，发现 ${stRes.ids.length} 个可用模型。`
+                : '连接成功。';
             } catch (stModelErr) {
               lastBackendErr = stModelErr?.message || String(stModelErr);
             }
@@ -14101,7 +14322,7 @@
             try {
               const reply = await callViaTavernGenerateRaw([{ role: 'user', content: 'Reply OK' }], draft, { useCustomApi: true });
               connected = true;
-              infoText = `经酒馆后端对话连通成功（${draft.model} · ${String(reply || 'OK').trim().slice(0, 16)}）。`;
+              infoText = `连接成功（${draft.model} · ${String(reply || 'OK').trim().slice(0, 16)}）。`;
             } catch (stChatErr) {
               lastBackendErr = stChatErr?.message || String(stChatErr);
             }
@@ -14144,7 +14365,7 @@
               );
               if (cr.ok) {
                 connected = true;
-                infoText = `对话接口直连成功（${draft.model}）。`;
+                infoText = `连接成功（${draft.model}）。`;
               }
             } catch (_directChatErr) {}
           }
@@ -14170,7 +14391,7 @@
 
   function openAlchemyHistoryModal() {
     const list = loadAlchemyHistory();
-    openModal(`炼成手札（最近 ${list.length} 条）`, body => {
+    openModal(`炼成记录（最近 ${list.length} 条）`, body => {
       if (!list.length) {
         const empty = document.createElement('div');
         empty.className = 'aur-empty-inline';
@@ -14529,7 +14750,7 @@
   function syncFromMvu(force = false) {
     const data = readLiveStatData();
     if (!data) {
-      setRuntimeBanner('正在等待 MVU 变量就绪（如持续未加载，请确认已启用酒馆助手与国内/国际 MVU 加载脚本）');
+      setRuntimeBanner('正在加载角色状态（如长时间未显示，请确认已启用酒馆助手与变量插件）');
       if (!lastSig) renderState(PRESET_INIT);
       return false;
     }

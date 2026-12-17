@@ -64,6 +64,21 @@
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
   };
 
+  // 可选：固定人物 3:4 立绘背面图直链（彩蛋/差分立绘；状态栏角色详情页与异闻录人物录点击卡面翻转展示）
+  const CHAR_BACK_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-45-04-1385373970.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_back.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_back.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/23-25-30-798958602.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_back.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-47-22-1264777758.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_back.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_back.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-52-15-3600215512.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_back.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_back.png',
+  };
+
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
   const KNOWN_ROLE_HINTS = {
     蕾丝娜: {
@@ -91,7 +106,7 @@
       外貌衣着: '浅翠绿色长发，精灵尖耳，淡紫红色眼眸，穿浅绿米白藤蔓刺绣精灵长袍',
     },
     佩妮: {
-      身份势力: '梅尔维自由同盟 · 魔导杂货铺掌柜兼修理师',
+      身份势力: '梅尔维自由同盟 · 魔导杂货店店主兼修理师',
       外貌衣着: '浅栗棕色波波头短发，头顶猫耳，深红色猫眼，穿轻便商旅装与多袋工匠围裙',
     },
     卡莉丝塔: {
@@ -840,6 +855,16 @@
     return resolveAvatar(rawName, o);
   }
 
+  function resolveBackPortrait(rawName) {
+    const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    const baseName = resolveBaseName(clean);
+    const url = (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[clean]) && CHAR_BACK_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[baseName]) && CHAR_BACK_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+    return url;
+  }
+
   function renderPortraitInto(container, rawName, opts) {
     if (!container) return null;
     const o = isPlainObj(opts) ? opts : {};
@@ -911,6 +936,7 @@
     AVATAR_SYNC_EVENT,
     CHAR_PORTRAIT_URLS,
     CHAR_ILLUSTRATION_URLS,
+    CHAR_BACK_ILLUSTRATION_URLS,
     KNOWN_ROLE_HINTS,
     PIX_HAIR_RAMPS,
     PIX_EYE_RAMPS,
@@ -931,6 +957,7 @@
     resolveAvatar,
     renderAvatarInto,
     resolvePortrait,
+    resolveBackPortrait,
     renderPortraitInto,
   };
 
@@ -1202,7 +1229,7 @@
 
     if (entry.mode !== 'portrait') {
       avBox.classList.add('is-customizable');
-      avBox.title = '点击为「' + entry.baseName + '」上传本地头像（自动与状态栏、战斗前端同步）';
+      avBox.title = '点击为「' + entry.baseName + '」上传本地头像（自动与状态栏和战斗画面同步）';
       if (!avBox.dataset.aurClickBound) {
         avBox.dataset.aurClickBound = '1';
         avBox.addEventListener('click', () => {
