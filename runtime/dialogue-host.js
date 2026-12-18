@@ -1069,6 +1069,29 @@
     if (st.textContent !== cssText) st.textContent = cssText;
   }
 
+  function seedKnownAvatarCss() {
+    try {
+      const map = AVATAR_ENGINE && AVATAR_ENGINE.CHAR_PORTRAIT_URLS;
+      if (!map || typeof map !== 'object') return;
+      for (const speaker of Object.keys(map)) {
+        const url = map[speaker];
+        if (!url) continue;
+        const attr = escapeCssAttr(speaker);
+        const cssUrl = escapeCssUrl(url);
+        const rule =
+          '.aur-dlg-avatar[data-aur-avatar="' + attr + '"],' +
+          '.custom-aur-dlg-avatar[data-aur-avatar="' + attr + '"]{' +
+          'background-color:transparent;background-image:url("' + cssUrl + '");' +
+          'background-size:cover;background-position:center top;image-rendering:auto;background-repeat:no-repeat;}';
+        if (avatarCssRules.get(speaker) !== rule) {
+          avatarCssRules.set(speaker, rule);
+          avatarCssDirty = true;
+        }
+      }
+      flushAvatarCss();
+    } catch (_e) {}
+  }
+
   function flushAvatarCss() {
     if (!avatarCssDirty) return;
     avatarCssDirty = false;
@@ -1296,6 +1319,17 @@
     const sel = '.aur-dlg-row, .custom-aur-dlg-row';
     for (let i = 0; i < mutations.length; i++) {
       const m = mutations[i];
+      if (m.type === 'attributes') {
+        const t = m.target;
+        if (t && t.nodeType === 1) {
+          if (typeof t.matches === 'function' && t.matches(sel)) found.add(t);
+          else if (typeof t.closest === 'function') {
+            const p = t.closest(sel);
+            if (p) found.add(p);
+          }
+        }
+        continue;
+      }
       if (m.target && m.target.nodeType === 1) {
         const t = m.target;
         if (t.classList && (t.classList.contains('aur-dlg-avatar') || t.classList.contains('custom-aur-dlg-avatar'))) {
@@ -1310,8 +1344,18 @@
           found.add(node);
         } else if (typeof node.querySelectorAll === 'function') {
           const list = node.querySelectorAll(sel);
-          for (let k = 0; k < list.length; k++) found.add(list[k]);
+          if (list.length) {
+            for (let k = 0; k < list.length; k++) found.add(list[k]);
+          } else if (typeof node.closest === 'function') {
+            const parentRow = node.closest(sel);
+            if (parentRow) found.add(parentRow);
+          }
         }
+      }
+      // 流式 DOM diff（如 morphdom）仅替换行内头像或清空子节点时，回溯父级对话框行
+      if (m.target && m.target.nodeType === 1 && typeof m.target.closest === 'function') {
+        const hostRow = m.target.closest(sel);
+        if (hostRow) found.add(hostRow);
       }
     }
     return Array.from(found);
@@ -1364,7 +1408,12 @@
           hydrateRows(targets, false, false);
         }
       });
-      observer.observe(chatRoot, { childList: true, subtree: true });
+      observer.observe(chatRoot, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-aur-speaker', 'data-aur-avatar'],
+      });
     }
   } catch (_e) {}
 
@@ -1375,6 +1424,7 @@
   };
 
   ensureStyle();
+  seedKnownAvatarCss();
   hydrateAll(true);
   setTimeout(() => scheduleHydrate(50, false), 500);
   setTimeout(() => scheduleHydrate(50, false), 1400);
