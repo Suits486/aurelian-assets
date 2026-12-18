@@ -12,6 +12,6 @@
 - `runtime/avatar_engine.js`：统一头像引擎独立副本
 
 ## CDN 加速入口（三源自动降级）
-- 主源（Cloudflare 节点）：`https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/`
-- 备用源 1：`https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/`
-- 备用源 2：`https://fastly.jsdelivr.net/gh/Suits486/aurelian-assets@main/`
+- 主源（Cloudflare 节点）：`https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/`
+- 备用源 1：`https://fastly.jsdelivr.net/gh/Suits486/aurelian-assets@main/`
+- 备用源 2：`https://testingcf.jsdelivr.net/gh/Suits486/aurelian-assets@main/`

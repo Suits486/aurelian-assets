@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="data:," />
-<title>魔奇物语 · RPG Maker 前视回合制战斗前端预览</title>
+<title>奇魔物语 · RPG Maker 前视回合制战斗前端预览</title>
 <style>
   :root {
     --rm-gold: #f5c26b;
@@ -1880,6 +1880,7 @@
     奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus_avatar.webp',
     索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin_avatar.webp',
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_avatar.webp',
+    梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-15_melty_avatar.webp',
   };
 
   // 14 位固定原典人物 3:4 竖版立绘直链（供状态栏角色详情页与异闻录人物录使用）
@@ -1898,6 +1899,7 @@
     奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus.png',
     索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin.png',
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
+    梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-55-54-3890953409.png',
   };
 
   // 可选：固定人物 3:4 立绘背面图直链（彩蛋/差分立绘；状态栏角色详情页与异闻录人物录点击卡面翻转展示）
@@ -1913,6 +1915,7 @@
     莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-52-15-3600215512.png',
     薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_back.png',
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_back.png',
+    梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-58-16-4269502494.png',
   };
 
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
@@ -1931,7 +1934,7 @@
     },
     可洛可: {
       身份势力: '维斯塔法域 · 星穹总院高阶学徒',
-      外貌衣着: '乌黑短双马尾少女，金色眼眸，戴紫色尖顶法帽，穿紫色星纹法袍',
+      外貌衣着: '乌黑中长发短双马尾少女，身材纤细匀称、胸部中等，金色眼眸，戴紫色尖顶法帽，穿紫色星纹法袍',
     },
     克劳迪娅: {
       身份势力: '布兰德帝国 · 北境防务校官',
@@ -1976,6 +1979,10 @@
     凯撒琳: {
       身份势力: '梅尔维自由同盟 · 冒险者总公会会长',
       外貌衣着: '蜜金色长卷发，翡翠绿眼眸，戴缀有微型青铜风铃的酒红宽檐礼帽，穿酒红色暗金滚边长风衣',
+    },
+    梅露缇: {
+      身份势力: '梅尔维自由同盟 · 骰子桥镇临时工',
+      外貌衣着: '粉白渐变及肩长发，左侧别白色小骰子头饰，茶金色眼眸，戴白色蕾丝女仆头饰，穿黑白露肩女仆制服与白色围裙',
     },
   };
 
@@ -2311,6 +2318,7 @@
     アウグストゥス: '奥古斯都', アウグスト: '奥古斯都', オーガスト: '奥古斯都',
     ソリン: '索林', トーリン: '索林',
     キャサリン: '凯撒琳', カトリーヌ: '凯撒琳', カサリン: '凯撒琳',
+    メルティ: '梅露缇', メルティー: '梅露缇',
     イヴ: '夏娃', イブ: '夏娃',
     黒蛇: '黑蛇', くろへび: '黑蛇', クロヘビ: '黑蛇',
     バリン: '巴林',
@@ -2509,20 +2517,20 @@
       : ['brown', 'black', 'gold', 'red', 'silver', 'blue', 'green', 'purple'];
     let hairColor = fallbackHairs[h % fallbackHairs.length];
     if (/黑紫(?:色)?(?:长|短|微卷|波波)?发|紫发/.test(hairText)) hairColor = 'purple';
-    else if (/漆黑(?:长|短)?发|乌黑(?:柔顺|短|长|利落)?(?:的)?(?:头发|短发|长发|双马尾|马尾)|黑发|乌发|墨发/.test(hairText)) hairColor = 'black';
+    else if (/漆黑(?:中长|长|短)?发|乌黑(?:柔顺|中长|短|长|利落)?(?:的)?(?:中长发|头发|短发|长发|双马尾|马尾)|黑发|乌发|墨发/.test(hairText)) hairColor = 'black';
     else if (/纯白(?:色)?(?:波波头)?(?:短|长)?发|银白|银灰|银发|白发/.test(hairText)) hairColor = 'silver';
     else if (/雾蓝|蓝发|海蓝(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'blue';
     else if (/浅?翠绿(?:色)?(?:长|短)?发|银绿|绿发/.test(hairText)) hairColor = 'green';
     else if (/淡金(?:色)?(?:长|短)?发|金发|亚麻(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'gold';
     else if (/酒红(?:色)?(?:长|短)?发|红褐(?:双马尾|长发|短发|浓密)|红发|赤发|绯红(?:长|短)?发|绯发/.test(hairText)) hairColor = 'red';
-    else if (/粉发|樱发/.test(hairText)) hairColor = 'pink';
+    else if (/粉白|浅樱粉|粉发|樱发/.test(hairText)) hairColor = 'pink';
     else if (/浅?栗棕|棕褐|棕发|栗发|褐发/.test(hairText)) hairColor = 'brown';
     else if (/灰发|退休|老[A-Za-z\u4e00-\u9fa5]/.test(text)) hairColor = 'gray';
 
     // 3. 瞳色识别（优先明确瞳/眼/眸修饰，防止服饰“暗金/深红”等误污染）
     const eyeKeys = Object.keys(PIX_EYE_RAMPS);
     let eyeColor = eyeKeys[(h >>> 4) % eyeKeys.length];
-    if (/琥珀|金瞳|金色眼眸|暗金(?:瞳|眼|眸)/.test(text)) eyeColor = 'amber';
+    if (/琥珀|茶金(?:色)?(?:眼|瞳|眸)|金瞳|金色眼眸|暗金(?:瞳|眼|眸)/.test(text)) eyeColor = 'amber';
     else if (/灰蓝(?:色)?(?:眼|瞳|眸)|天蓝(?:色)?(?:眼|瞳|眸)?|浅蓝(?:色)?(?:眼|瞳|眸)|蓝瞳|蓝眼|碧瞳/.test(text)) eyeColor = 'blue';
     else if (/淡紫红(?:色)?(?:眼|瞳|眸)|紫瞳|紫眼|紫眸/.test(text)) eyeColor = 'purple';
     else if (/浅绿(?:色)?(?:眼|瞳|眸)|碧绿(?:大)?(?:眼|瞳|眸)|绿瞳|翠瞳|绿眼/.test(text)) eyeColor = 'green';
