@@ -1,6 +1,6 @@
 # 奥瑞利安大陆（Aurelian）CDN 前端资源仓库
 
-当前版本：`v1.0` ｜ 仓库：`Suits486/aurelian-assets` ｜ 引用：`@main`
+当前版本：`v1.0.1` ｜ 仓库：`Suits486/aurelian-assets` ｜ 引用：`@main`
 
 ## 目录说明
 - `assets/ui/`：79 份透明 UI、4K 世界地图、12 枚建筑图章、5 份实绘战斗背景、开场魔法书/手稿、酒馆状态栏与魔力炉、异闻录古书/魔物立绘、魔导留声匣与总控台 WebP 素材
