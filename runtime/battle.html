@@ -2337,9 +2337,18 @@
     return /[\u3040-\u30ff]/.test(String(str || ''));
   }
 
+  // 第一人称代词（AI 偶发把主角写成「俺/僕/私/我」时）统一兜底回玩家真实姓名
+  const SELF_PRONOUN_SPEAKERS = new Set([
+    '俺', 'おれ', 'オレ', '僕', 'ぼく', 'ボク', '私', 'わたし', 'ワタシ', 'あたし', 'アタシ', 'わたくし', '我', '俺様',
+  ]);
+
   function normalizeSpeakerName(rawName, statData) {
     const clean = String(rawName || '').trim();
     if (!clean) return '';
+    if (SELF_PRONOUN_SPEAKERS.has(clean)) {
+      const playerName = String(statData?.玩家?.基础档案?.姓名 || '').trim();
+      return playerName || '你';
+    }
     if (JP_SPEAKER_ALIAS_MAP[clean]) return JP_SPEAKER_ALIAS_MAP[clean];
 
     // 兼容日文中点 `・` 与中文间隔号 `·` 拼接称号（如 `銀盾の騎士・アデラ`）
