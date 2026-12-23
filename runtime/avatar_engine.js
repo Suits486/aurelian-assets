@@ -30,6 +30,7 @@
     索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin_avatar.webp',
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_avatar.webp',
     梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-15_melty_avatar.webp',
+    亚维斯: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-16_avis_avatar.webp',
   };
 
   // 14 位固定原典人物 3:4 竖版立绘直链（供状态栏角色详情页与异闻录人物录使用）
@@ -49,6 +50,7 @@
     索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin.png',
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
     梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-55-54-3890953409.png',
+    亚维斯: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/22-20-44-3895716302.png',
   };
 
   // 可选：固定人物 3:4 立绘背面图直链（彩蛋/差分立绘；状态栏角色详情页与异闻录人物录点击卡面翻转展示）
@@ -65,6 +67,7 @@
     薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_back.png',
     凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_back.png',
     梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-58-16-4269502494.png',
+    亚维斯: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/22-32-09-1231056514.png',
   };
 
   // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
@@ -132,6 +135,10 @@
     梅露缇: {
       身份势力: '梅尔维自由同盟 · 骰子桥镇临时工',
       外貌衣着: '粉白渐变及肩长发，左侧别白色小骰子头饰，茶金色眼眸，戴白色蕾丝女仆头饰，穿黑白露肩女仆制服与白色围裙',
+    },
+    亚维斯: {
+      身份势力: '布兰德帝国 · 市政文书总署',
+      外貌衣着: '天蓝色蓬松中短发少女，紫金渐层眼眸，穿象牙白立领衬衣配深蓝细缎带，外搭冰蓝银边轻纱短披肩与海蓝色束腰百褶裙',
     },
   };
 
@@ -468,6 +475,7 @@
     ソリン: '索林', トーリン: '索林',
     キャサリン: '凯撒琳', カトリーヌ: '凯撒琳', カサリン: '凯撒琳',
     メルティ: '梅露缇', メルティー: '梅露缇',
+    アヴィス: '亚维斯', アーヴィス: '亚维斯', ヤヴィス: '亚维斯',
     イヴ: '夏娃', イブ: '夏娃',
     黒蛇: '黑蛇', くろへび: '黑蛇', クロヘビ: '黑蛇',
     バリン: '巴林',
@@ -659,7 +667,7 @@
       gender = 'female';
     } else if (/男/.test(explicitGender)) {
       gender = 'male';
-    } else if (/[女妹姐娘姨]|少女|修女|魔女|双马尾|礼裙|长裙|短裙|窈窕|丰腴|姑娘|学姐|女官|王女|女王|老奶|老婆婆|老妪|祭司|校官|魔王|创世主宰/.test(text)) {
+    } else if (/[女妹姐娘姨]|少女|修女|魔女|双马尾|礼裙|长裙|短裙|及膝裙|百褶裙|窈窕|丰腴|姑娘|学姐|女官|王女|女王|老奶|老婆婆|老妪|祭司|校官|魔王|创世主宰/.test(text)) {
       gender = 'female';
     } else if (/[男叔哥兄汉]|青年|少年|大叔|胡子|短须|战酋|铁匠|管家|老爷|先生|公子|大爷|退休|老[A-Za-z\u4e00-\u9fa5]/.test(text)) {
       gender = 'male';
@@ -677,7 +685,7 @@
     if (/黑紫(?:色)?(?:长|短|微卷|波波)?发|紫发/.test(hairText)) hairColor = 'purple';
     else if (/漆黑(?:中长|长|短)?发|乌黑(?:柔顺|中长|短|长|利落)?(?:的)?(?:中长发|头发|短发|长发|双马尾|马尾)|黑发|乌发|墨发/.test(hairText)) hairColor = 'black';
     else if (/纯白(?:色)?(?:波波头)?(?:短|长)?发|银白|银灰|银发|白发/.test(hairText)) hairColor = 'silver';
-    else if (/雾蓝|蓝发|海蓝(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'blue';
+    else if (/雾蓝|蓝发|天蓝(?:色)?(?:蓬松)?(?:中短|长|短)?发|海蓝(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'blue';
     else if (/浅?翠绿(?:色)?(?:长|短)?发|银绿|绿发/.test(hairText)) hairColor = 'green';
     else if (/淡金(?:色)?(?:长|短)?发|金发|亚麻(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'gold';
     else if (/酒红(?:色)?(?:长|短)?发|红褐(?:双马尾|长发|短发|浓密)|红发|赤发|绯红(?:长|短)?发|绯发/.test(hairText)) hairColor = 'red';
@@ -689,8 +697,8 @@
     const eyeKeys = Object.keys(PIX_EYE_RAMPS);
     let eyeColor = eyeKeys[(h >>> 4) % eyeKeys.length];
     if (/琥珀|茶金(?:色)?(?:眼|瞳|眸)|金瞳|金色眼眸|暗金(?:瞳|眼|眸)/.test(text)) eyeColor = 'amber';
-    else if (/灰蓝(?:色)?(?:眼|瞳|眸)|天蓝(?:色)?(?:眼|瞳|眸)?|浅蓝(?:色)?(?:眼|瞳|眸)|蓝瞳|蓝眼|碧瞳/.test(text)) eyeColor = 'blue';
-    else if (/淡紫红(?:色)?(?:眼|瞳|眸)|紫瞳|紫眼|紫眸/.test(text)) eyeColor = 'purple';
+    else if (/淡紫红(?:色)?(?:眼|瞳|眸)|紫金(?:渐层)?(?:眼|瞳|眸)|蓝紫(?:渐层)?(?:眼|瞳|眸)|紫瞳|紫眼|紫眸/.test(text)) eyeColor = 'purple';
+    else if (/灰蓝(?:色)?(?:眼|瞳|眸)|天蓝(?:色)?(?:眼|瞳|眸)|浅蓝(?:色)?(?:眼|瞳|眸)|蓝瞳|蓝眼|碧瞳/.test(text)) eyeColor = 'blue';
     else if (/浅绿(?:色)?(?:眼|瞳|眸)|碧绿(?:大)?(?:眼|瞳|眸)|绿瞳|翠瞳|绿眼/.test(text)) eyeColor = 'green';
     else if (/猩红(?:竖)?(?:瞳|眼|眸)?|深红(?:色)?(?:猫)?(?:眼|瞳|眸)|红瞳|红眸|绯瞳|赤瞳/.test(text)) eyeColor = 'red';
     else if (/冷灰(?:眼|瞳|眸)|灰眸|冷眸|银眸/.test(text)) eyeColor = 'gray';

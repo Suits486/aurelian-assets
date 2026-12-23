@@ -243,30 +243,50 @@
 
   .aur-book-aura {
     position: absolute;
-    width: clamp(300px, 48vw, 480px);
-    height: clamp(340px, 56vw, 520px);
+    left: 50%;
+    top: 48%;
+    width: clamp(380px, 58vw, 580px);
+    height: clamp(380px, 58vw, 580px);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(216, 232, 255, 0.2) 0%,
+      rgba(154, 182, 234, 0.11) 34%,
+      rgba(110, 140, 204, 0.04) 56%,
+      rgba(0, 0, 0, 0) 74%
+    );
+    pointer-events: none;
+    z-index: 1;
+    animation: aurAuraBreath 5.2s ease-in-out infinite;
+    transition: transform 1.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+  }
+
+  .aur-book-aura::after {
+    content: "";
+    position: absolute;
+    inset: -12%;
     border-radius: 50%;
     background: radial-gradient(
-      circle,
-      rgba(216, 232, 255, 0.18) 0%,
-      rgba(130, 156, 214, 0.09) 42%,
-      rgba(0, 0, 0, 0) 72%
+      circle at 50% 50%,
+      rgba(255, 250, 232, 0.48) 0%,
+      rgba(240, 238, 224, 0.26) 28%,
+      rgba(206, 226, 255, 0.12) 52%,
+      rgba(0, 0, 0, 0) 74%
     );
-    filter: blur(20px);
+    opacity: 0;
     pointer-events: none;
-    animation: aurAuraBreath 5.2s ease-in-out infinite;
-    transition: transform 1.6s ease, opacity 1.2s ease, filter 1.2s ease;
+    transition: opacity 1.45s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s;
   }
 
   .aur-act-book.is-opening .aur-book-aura {
-    transform: scale(1.95);
-    opacity: 0.98;
-    background: radial-gradient(
-      circle,
-      rgba(255, 250, 232, 0.56) 0%,
-      rgba(222, 234, 255, 0.28) 38%,
-      rgba(0, 0, 0, 0) 72%
-    );
+    animation: none;
+    transform: translate(-50%, -50%) scale(1.75);
+    opacity: 0.96;
+  }
+
+  .aur-act-book.is-opening .aur-book-aura::after {
+    opacity: 0.92;
   }
 
   .aur-book-scene {
@@ -472,28 +492,32 @@
     transform: translate(-50%, -50%) translateZ(34px) scale(1.16) rotate(48deg);
   }
 
+  /* 翻开后居中覆盖双页的均匀圣光层（独立于 preserve-3d 书体，避免单页偏心与 3D 裁切硬边） */
   .aur-book-core-glow {
     position: absolute;
-    inset: -28% -34%;
-    border-radius: 50%;
+    inset: -12%;
     background: radial-gradient(
-      circle at 46% 50%,
-      rgba(255, 253, 244, 0.9) 0%,
-      rgba(255, 238, 194, 0.48) 26%,
-      rgba(210, 228, 255, 0.2) 52%,
+      circle at 50% 48%,
+      rgba(255, 254, 248, 0.92) 0%,
+      rgba(255, 247, 224, 0.72) 14%,
+      rgba(244, 240, 228, 0.44) 28%,
+      rgba(216, 232, 255, 0.22) 44%,
+      rgba(190, 214, 255, 0.08) 60%,
       rgba(255, 255, 255, 0) 76%
     );
     opacity: 0;
-    transform: scale(0.32) translateZ(12px);
-    filter: blur(18px);
+    transform: scale(0.38);
+    transform-origin: 50% 48%;
+    mix-blend-mode: screen;
     pointer-events: none;
-    z-index: 8;
-    transition: opacity 1.55s ease 0.35s, transform 2.15s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+    z-index: 4;
+    will-change: opacity, transform;
+    transition: opacity 1.55s cubic-bezier(0.22, 0.61, 0.36, 1) 0.32s, transform 2.15s cubic-bezier(0.16, 1, 0.3, 1) 0.28s;
   }
 
   .aur-act-book.is-opening .aur-book-core-glow {
-    opacity: 0.94;
-    transform: scale(1.72) translateZ(20px);
+    opacity: 0.92;
+    transform: scale(1.28);
   }
 
   .aur-book-cover-leaf {
@@ -510,7 +534,8 @@
   .aur-act-book.is-reset-instant .aur-book-leaf,
   .aur-act-book.is-reset-instant .aur-book-sigil,
   .aur-act-book.is-reset-instant .aur-book-core-glow,
-  .aur-act-book.is-reset-instant .aur-book-aura {
+  .aur-act-book.is-reset-instant .aur-book-aura,
+  .aur-act-book.is-reset-instant .aur-book-aura::after {
     transition: none !important;
     animation: none !important;
   }
@@ -2448,8 +2473,8 @@
   }
 
   @keyframes aurAuraBreath {
-    0%, 100% { opacity: 0.72; transform: scale(0.96); }
-    50% { opacity: 1; transform: scale(1.06); }
+    0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.96); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
   }
 
   @keyframes aurCrystalPulse {
@@ -3138,7 +3163,6 @@
               <span class="aur-book-spine"></span>
               <span class="aur-book-thickness"></span>
               <span class="aur-book-base"></span>
-              <span class="aur-book-core-glow"></span>
               <span class="aur-book-sigil">
                 <svg viewBox="0 0 220 220" width="100%" height="100%" fill="none">
                   <circle cx="110" cy="110" r="98" stroke="rgba(255,244,202,0.85)" stroke-width="1.3" stroke-dasharray="6 4" />
@@ -3165,6 +3189,7 @@
             </span>
           </button>
         </div>
+        <div class="aur-book-core-glow" aria-hidden="true"></div>
         <p class="aur-book-hint" id="aurBookHint">轻触典籍，翻开序章</p>
       </div>
 
@@ -4698,6 +4723,15 @@
   const SKILL_SCOPES = ['单体', '群体'];
   const TALENT_LEVELS = ['Lv.0', 'Lv.1', 'Lv.2', 'Lv.3'];
   const TIME_SLOTS = ['清晨', '上午', '正午', '午后', '黄昏', '夜晚', '深夜'];
+  const TIME_SLOT_DEFAULT_TIME = {
+    清晨: '07:30',
+    上午: '09:30',
+    正午: '12:00',
+    午后: '15:00',
+    黄昏: '18:00',
+    夜晚: '20:30',
+    深夜: '23:30',
+  };
 
   // 8 套大陆风貌出身家庭（走马灯与「从零开始」共用）
   const FAMILY_CARDS = [
@@ -5384,6 +5418,7 @@
     const location = d.location.trim() || (REGION_LOCATIONS[region]?.[0] || '灰麦镇');
     const date = d.date.trim() || '星历 742 年 4 月 1 日';
     const timeSlot = TIME_SLOTS.includes(d.timeSlot) ? d.timeSlot : '清晨';
+    const timeOfDay = TIME_SLOT_DEFAULT_TIME[timeSlot] || '07:30';
     const weather = d.weather.trim() || '晴朗';
     const wish = d.openingWish.trim();
 
@@ -5397,6 +5432,7 @@
       const statData = {
         世界: {
           日期: date,
+          时间: timeOfDay,
           时段: timeSlot,
           天气: weather,
           当前大区: region,
@@ -5473,6 +5509,7 @@
       const statData = {
         世界: {
           日期: date,
+          时间: timeOfDay,
           时段: timeSlot,
           天气: weather,
           当前大区: region,
@@ -5580,6 +5617,7 @@
     const statData = {
       世界: {
         日期: date,
+        时间: timeOfDay,
         时段: timeSlot,
         天气: weather,
         当前大区: region,

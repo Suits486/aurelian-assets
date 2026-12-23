@@ -1,0 +1,4948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>奇魔物语 · 酒馆双骰倒杯桌游预览</title>
+<style>
+  :root {
+    --gb-walnut: #23150c;
+    --gb-walnut-hi: #3b2415;
+    --gb-brass: #d5ab5d;
+    --gb-brass-dim: #8b6429;
+    --gb-brass-glow: rgba(235, 190, 98, 0.36);
+    --gb-felt-green-1: #1f5c43;
+    --gb-felt-green-2: #123c2b;
+    --gb-felt-green-3: #0a2319;
+    --gb-felt-red-1: #5c1c22;
+    --gb-felt-red-2: #3b1015;
+    --gb-felt-red-3: #1e070a;
+    --gb-parchment: #f0dfbd;
+    --gb-ink: #2c1d12;
+    --gb-text: #f7ecd5;
+    --gb-muted: #c9b490;
+    --gb-danger: #ff6b63;
+    --gb-arcane: #78d2ff;
+    --gb-ok: #7be098;
+    --gb-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Microsoft YaHei UI", serif;
+    --gb-font-ui: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #2a1d14 0%, #140e0a 56%, #090604 100%);
+    color: var(--gb-text);
+    font-family: var(--gb-font-ui);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 12px 36px;
+    gap: 10px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.is-modal-locked { overflow: hidden; }
+
+  button, input, select, textarea { font-family: inherit; }
+
+  /* ===== 离线预览控制条（正式打包嵌入酒馆时自动移除） ===== */
+  .aur-preview-bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(20, 14, 10, 0.94);
+    border: 1px solid rgba(213, 171, 93, 0.28);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #dbc9a8;
+  }
+  .aur-preview-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .aur-preview-label { color: #a9916d; font-weight: 700; margin-right: 2px; }
+  .aur-preview-btn {
+    background: linear-gradient(180deg, #332318 0%, #1f140d 100%);
+    color: #f3e6cb;
+    border: 1px solid #6b4e29;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .aur-preview-btn:hover,
+  .aur-preview-btn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #523620 0%, #2c1b10 100%);
+    border-color: var(--gb-brass);
+    color: #fff6e1;
+  }
+
+  .aur-json-tester {
+    width: 100%;
+    max-width: 960px;
+    background: rgba(18, 12, 8, 0.96);
+    border: 1px solid rgba(213, 171, 93, 0.26);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .aur-json-tester[hidden] { display: none; }
+  .aur-json-tester textarea {
+    width: 100%;
+    min-height: 112px;
+    background: #0d0907;
+    color: #f0dfbd;
+    border: 1px solid #5c4324;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  /* ===== 模拟酒馆消息外框 ===== */
+  .aur-st-shell {
+    width: 100%;
+    max-width: 920px;
+    transition: max-width 0.18s ease;
+  }
+  .aur-st-shell[data-width="narrow"] { max-width: 700px; }
+  .aur-st-shell[data-width="mobile"] { max-width: 390px; }
+
+  .aur-expand-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 3, 2, 0.84);
+    backdrop-filter: blur(4px);
+    z-index: 900;
+  }
+  .aur-expand-backdrop.is-open { display: block; }
+
+  /* ===== 桌游主木框 ===== */
+  .aur-gb-cabinet {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    padding: 14px;
+    background:
+      linear-gradient(180deg, rgba(24, 14, 9, 0.86) 0%, rgba(16, 10, 6, 0.94) 100%),
+      url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/plank-bg.webp") center/340px repeat;
+    border: 2px solid rgba(213, 171, 93, 0.54);
+    box-shadow:
+      0 20px 56px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 232, 180, 0.2),
+      inset 0 0 36px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .aur-gb-cabinet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 18px solid transparent;
+    border-image: url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/bgm/frame-9slice.webp") 64 fill / 18px round;
+    opacity: 0.72;
+    z-index: 1;
+  }
+  .aur-gb-cabinet > * { position: relative; z-index: 2; }
+
+  .aur-gb-cabinet.is-expanded {
+    position: fixed !important;
+    inset: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: calc(100vh - 24px) !important;
+    z-index: 910;
+    overflow: auto;
+  }
+  .aur-gb-cabinet.is-expanded .gb-table-stage {
+    flex: 1 1 auto;
+    min-height: 430px;
+  }
+
+  /* ===== 顶栏招牌 ===== */
+  .gb-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(46, 28, 16, 0.92) 0%, rgba(25, 15, 9, 0.95) 100%);
+    border: 1px solid rgba(213, 171, 93, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  .gb-title-block { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .gb-title {
+    font-family: var(--gb-font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fae6be;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  }
+  .gb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: #edd7aa;
+    background: rgba(16, 10, 6, 0.68);
+    border: 1px solid rgba(213, 171, 93, 0.36);
+    white-space: nowrap;
+  }
+  .gb-pill[hidden] { display: none; }
+  .gb-pill strong { color: #ffd982; font-weight: 700; }
+
+  .gb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .gb-tool-btn {
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    color: #efdcb4;
+    background: linear-gradient(180deg, rgba(64, 42, 24, 0.9), rgba(34, 22, 13, 0.95));
+    border: 1px solid rgba(213, 171, 93, 0.42);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s, transform 0.12s, background 0.14s;
+  }
+  .gb-tool-btn:hover { border-color: #f6ce7f; background: linear-gradient(180deg, rgba(88, 57, 31, 0.95), rgba(45, 29, 17, 0.96)); }
+  .gb-tool-btn[aria-pressed="true"] {
+    border-color: #f8d483;
+    color: #fff6dc;
+    box-shadow: 0 0 0 1px rgba(248, 212, 131, 0.3);
+  }
+  .gb-tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* 警戒条 */
+  .gb-suspicion-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(16, 10, 7, 0.78);
+    border: 1px solid rgba(213, 171, 93, 0.24);
+    font-size: 11.5px;
+    color: #d7bf96;
+  }
+  .gb-suspicion-strip[hidden] { display: none; }
+  .gb-suspicion-bar {
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    border: 1px solid rgba(213, 171, 93, 0.28);
+  }
+  .gb-suspicion-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #57b57d 0%, #e4b44f 52%, #e64545 100%);
+    transition: width 0.28s ease;
+  }
+  .gb-suspicion-strip.is-hot {
+    border-color: rgba(255, 96, 86, 0.7);
+    color: #ffb8b2;
+    animation: gbPulseHot 1.1s ease-in-out infinite;
+  }
+  @keyframes gbPulseHot {
+    0%, 100% { box-shadow: 0 0 0 rgba(255, 80, 70, 0); }
+    50% { box-shadow: 0 0 14px rgba(255, 80, 70, 0.42); }
+  }
+
+  /* 提示横幅 */
+  .gb-banner {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: rgba(78, 36, 22, 0.88);
+    border: 1px solid rgba(244, 172, 114, 0.56);
+    color: #ffe8d1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .gb-banner[hidden] { display: none; }
+  .gb-banner.is-ok {
+    background: rgba(22, 62, 46, 0.9);
+    border-color: rgba(122, 220, 158, 0.52);
+    color: #e4ffee;
+  }
+
+  /* ===== 实体赌桌舞台 ===== */
+  .gb-table-stage {
+    position: relative;
+    min-height: 492px;
+    border-radius: 18px;
+    padding: 0;
+    background:
+      url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/tabletop-green.webp") center/100% 100% no-repeat,
+      url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/plank-bg.webp") center/280px repeat;
+    border: 3px solid #5c3d1e;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 232, 178, 0.22),
+      inset 0 -8px 26px rgba(0, 0, 0, 0.45),
+      0 12px 28px rgba(0, 0, 0, 0.58);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .gb-table-stage[data-theme="crimson"] {
+    background:
+      url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/tabletop-crimson.webp") center/100% 100% no-repeat,
+      url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/plank-bg.webp") center/280px repeat;
+  }
+  .gb-table-stage.is-shaking { animation: gbTableThud 0.28s ease; }
+  @keyframes gbTableThud {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 2px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, 1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* 角落烛台、钱袋与麦酒杯实景道具 */
+  .gb-prop-candle,
+  .gb-prop-pouch,
+  .gb-prop-tankard {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
+  }
+  .gb-prop-candle {
+    width: 70px;
+    top: 8px;
+    left: 12px;
+    opacity: 0.96;
+    animation: gbCandleGlow 2.8s ease-in-out infinite;
+  }
+  .gb-prop-pouch {
+    width: 68px;
+    bottom: 10px;
+    left: 14px;
+    transform: rotate(-8deg);
+    opacity: 0.94;
+  }
+  .gb-prop-tankard {
+    width: 58px;
+    bottom: 10px;
+    right: 12px;
+    transform: scaleX(-1) rotate(-5deg);
+    opacity: 0.9;
+  }
+  @keyframes gbCandleGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 194, 96, 0.45)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.72)); }
+    50% { filter: drop-shadow(0 0 22px rgba(255, 212, 120, 0.78)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.72)); }
+  }
+
+  /* 桌面座位承载区（贴合实绘椭圆形绒布内圈） */
+  .gb-felt {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 468px;
+    border-radius: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: minmax(194px, 1fr) minmax(242px, 1.08fr) minmax(194px, 1fr);
+    grid-template-rows: auto minmax(118px, 1fr) auto;
+    grid-template-areas:
+      ".    top    ."
+      "left center right"
+      ".    player .";
+    align-items: center;
+    justify-items: center;
+    padding: 28px 72px 26px;
+    gap: 2px 10px;
+    overflow: hidden;
+  }
+
+  /* ===== 座位布局 ===== */
+  .gb-seat {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 196px;
+  }
+  .gb-seat[hidden] { display: none; }
+  .gb-seat[data-pos="top"] { grid-area: top; }
+  .gb-seat[data-pos="left"] { grid-area: left; justify-self: start; flex-direction: column; max-width: 210px; }
+  .gb-seat[data-pos="right"] { grid-area: right; justify-self: end; flex-direction: column; max-width: 210px; }
+  .gb-seat[data-pos="player"] { grid-area: player; flex-direction: column-reverse; max-width: 290px; }
+
+  .gb-seat.is-folded { opacity: 0.56; filter: saturate(0.45); }
+  .gb-seat.is-targetable .gb-cup-zone {
+    cursor: pointer;
+    filter: drop-shadow(0 0 14px rgba(120, 210, 255, 0.92));
+    animation: gbTargetPulse 0.9s ease-in-out infinite;
+  }
+  @keyframes gbTargetPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .gb-seat.is-winner .gb-seat-card {
+    border-color: #ffe08a;
+    box-shadow: 0 0 18px rgba(255, 210, 96, 0.65), 0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+  .gb-seat.is-winner .gb-dice-stage {
+    filter: drop-shadow(0 0 10px rgba(255, 214, 102, 0.75));
+  }
+
+  /* 人物铭牌 */
+  .gb-seat-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 5px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(35, 22, 14, 0.93) 0%, rgba(19, 12, 8, 0.96) 100%);
+    border: 1px solid rgba(213, 171, 93, 0.45);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 180, 0.14);
+    min-width: 158px;
+    flex: 0 0 auto;
+  }
+  .gb-seat-card.is-player-card {
+    padding: 6px 12px 6px 6px;
+    min-width: 210px;
+    border-color: rgba(235, 192, 106, 0.64);
+  }
+  .gb-avatar {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 7px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #493221 0%, #1c120b 100%);
+    border: 1.5px solid rgba(213, 171, 93, 0.68);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gb-avatar img,
+  .gb-avatar svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gb-seat-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .gb-seat-name-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .gb-seat-name {
+    font-family: var(--gb-font-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fae8c2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gb-style-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(213, 171, 93, 0.16);
+    border: 1px solid rgba(213, 171, 93, 0.32);
+    color: #ebd094;
+    white-space: nowrap;
+  }
+  .gb-seat-purse { font-size: 11px; color: #d8c39b; white-space: nowrap; }
+  .gb-seat-status {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #ffd57a;
+    white-space: nowrap;
+  }
+  .gb-seat-status.is-fold { color: #a99b88; }
+  .gb-seat-status.is-raise { color: #ffad68; }
+  .gb-seat-status.is-allin { color: #ff7a72; }
+  .gb-seat-status.is-win { color: #8af5a7; }
+  .gb-seat-status.is-tie { color: #80d8ff; }
+
+  /* 台词气泡 */
+  .gb-bubble {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    max-width: 170px;
+    width: max-content;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: #f5e7c9;
+    color: #2c1d12;
+    border: 1px solid #946b31;
+    font-size: 11px;
+    line-height: 1.35;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 12;
+    text-align: center;
+  }
+  .gb-bubble::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-top-color: #f5e7c9;
+  }
+  .gb-bubble.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .gb-seat[data-pos="top"] .gb-bubble {
+    bottom: auto;
+    top: calc(100% + 6px);
+  }
+  .gb-seat[data-pos="top"] .gb-bubble::after {
+    top: auto;
+    bottom: 100%;
+    border-top-color: transparent;
+    border-bottom-color: #f5e7c9;
+  }
+
+  /* ===== 倒扣酒杯与两颗骨骰 ===== */
+  .gb-cup-zone {
+    position: relative;
+    width: 112px;
+    height: 92px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    transition: filter 0.16s ease, transform 0.16s ease;
+  }
+  .gb-cup-zone.is-player-cup {
+    width: 148px;
+    height: 116px;
+    cursor: grab;
+  }
+  .gb-cup-zone.is-player-cup:active { cursor: grabbing; }
+
+  /* 桌面投影 */
+  .gb-cup-shadow {
+    position: absolute;
+    bottom: 4px;
+    width: 68%;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0) 74%);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+    pointer-events: none;
+  }
+
+  /* 骰子托区（扣杯未偷看/未揭晓/未探杯时隐藏，避免方块角露出杯外） */
+  .gb-dice-stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .gb-cup-zone.is-peeking .gb-dice-stage,
+  .gb-cup-zone.is-revealed .gb-dice-stage,
+  .gb-cup-zone.is-peek-aura .gb-dice-stage {
+    opacity: 1;
+  }
+  .gb-die {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.56));
+    transition: transform 0.22s ease, filter 0.22s ease;
+  }
+  .gb-die:nth-child(1) { transform: rotate(-4deg); }
+  .gb-die:nth-child(2) { transform: rotate(5deg); }
+  .gb-cup-zone.is-player-cup .gb-die {
+    width: 48px;
+    height: 48px;
+    border-radius: 9px;
+  }
+  .gb-die-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .gb-die.is-pair {
+    filter: drop-shadow(0 0 11px rgba(255, 210, 92, 0.92)) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.56));
+  }
+  .gb-die.is-ghost {
+    opacity: 0.42;
+    filter: blur(0.4px) saturate(0.5);
+  }
+  .gb-die.is-peeked {
+    filter: drop-shadow(0 0 12px rgba(121, 216, 255, 0.92)) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.56));
+  }
+  .gb-die.is-unknown {
+    background: linear-gradient(145deg, #3c2f23 0%, #241b13 100%);
+    border: 1.5px solid rgba(213, 171, 93, 0.42);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.48), inset 0 1px 2px rgba(255, 232, 180, 0.16);
+    color: rgba(242, 206, 132, 0.68);
+    font-family: var(--gb-font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    filter: none;
+  }
+
+  /* 点数角标 */
+  .gb-score-badge {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(20, 13, 8, 0.94);
+    border: 1px solid rgba(213, 171, 93, 0.68);
+    color: #ffe3a3;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  }
+  .gb-score-badge[hidden] { display: none; }
+  .gb-score-badge.is-pair {
+    background: linear-gradient(180deg, #6d3a08 0%, #3a1d04 100%);
+    border-color: #ffd875;
+    color: #fff2bf;
+  }
+  .gb-score-badge.is-peek {
+    background: rgba(16, 48, 68, 0.94);
+    border-color: #79d8ff;
+    color: #cdeeff;
+  }
+
+  /* 倒扣酒杯实体（实绘皮/橡木/绯红金纹摇骰杯） */
+  .gb-cup {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    width: 66px;
+    height: 86px;
+    transform: translateX(-50%) translateY(0) rotate(0deg);
+    transform-origin: 50% 88%;
+    z-index: 5;
+    pointer-events: none;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.24s ease;
+    filter: drop-shadow(0 9px 12px rgba(0, 0, 0, 0.68));
+  }
+  .gb-cup-zone.is-player-cup .gb-cup {
+    width: 84px;
+    height: 110px;
+  }
+  .gb-cup-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 杯子动作状态 */
+  .gb-cup-zone.is-shaking .gb-cup {
+    animation: gbCupShake 0.14s linear infinite;
+  }
+  .gb-cup-zone.is-shaking .gb-cup-shadow {
+    transform: scale(1.1);
+    opacity: 0.45;
+  }
+  @keyframes gbCupShake {
+    0%   { transform: translateX(-50%) translate(-4px, -10px) rotate(-13deg); }
+    25%  { transform: translateX(-50%) translate(5px, -16px) rotate(11deg); }
+    50%  { transform: translateX(-50%) translate(-3px, -12px) rotate(-9deg); }
+    75%  { transform: translateX(-50%) translate(4px, -17px) rotate(13deg); }
+    100% { transform: translateX(-50%) translate(-4px, -10px) rotate(-13deg); }
+  }
+  .gb-cup-zone.is-slam .gb-cup {
+    animation: gbCupSlam 0.2s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+  @keyframes gbCupSlam {
+    0%   { transform: translateX(-50%) translateY(-18px) scale(1.06); }
+    65%  { transform: translateX(-50%) translateY(2px) scale(0.98, 1.03); }
+    100% { transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  .gb-cup-zone.is-peeking .gb-cup {
+    transform: translateX(-44%) translateY(-54px) rotate(-20deg);
+    opacity: 0.92;
+  }
+  .gb-cup-zone.is-revealed .gb-cup {
+    transform: translateX(-22%) translateY(-60px) rotate(-28deg) scale(0.8);
+    opacity: 0.18;
+  }
+  .gb-cup-zone.is-revealed .gb-cup-shadow { opacity: 0.14; }
+
+  .gb-cup-zone.is-peek-aura .gb-cup {
+    filter: drop-shadow(0 0 16px rgba(121, 216, 255, 0.92)) drop-shadow(0 9px 12px rgba(0, 0, 0, 0.68));
+  }
+
+  /* ===== 桌面中央实绘底池托盘 ===== */
+  .gb-center-hub {
+    grid-area: center;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .gb-pot-tray {
+    position: relative;
+    width: 242px;
+    min-height: 112px;
+    padding: 10px 38px 18px;
+    background: url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/pot-tray-green.webp") center/100% 100% no-repeat;
+    border: none;
+    box-shadow: none;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.62));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .gb-table-stage[data-theme="crimson"] .gb-pot-tray {
+    background-image: url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/pot-tray-crimson.webp");
+  }
+  .gb-pot-label {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: #ecd095;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    line-height: 1;
+  }
+  .gb-pot-value {
+    font-family: var(--gb-font-serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #ffe8a8;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+  .gb-chip-pile {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-wrap: nowrap;
+    min-height: 22px;
+    max-width: 162px;
+    margin-top: 2px;
+  }
+  .gb-chip-pile:empty { display: none; }
+  .gb-chip-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    margin-left: -8px;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.72));
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .gb-chip-img:first-child { margin-left: 0; }
+  .gb-chip-stack-img {
+    width: 38px;
+    height: 32px;
+    object-fit: contain;
+    margin-right: -4px;
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.78));
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .gb-stage-msg {
+    max-width: 300px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(18, 12, 8, 0.88);
+    border: 1px solid rgba(213, 171, 93, 0.42);
+    color: #f3dfb5;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.35;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  }
+  .gb-stage-msg.is-highlight {
+    border-color: #ffd875;
+    color: #fff2c2;
+    background: rgba(68, 40, 14, 0.92);
+  }
+  .gb-stage-msg.is-danger {
+    border-color: #ff6e66;
+    color: #ffd5d2;
+    background: rgba(78, 18, 18, 0.94);
+  }
+
+  /* 飞行筹码 */
+  .gb-flying-chip {
+    position: fixed;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 999;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.72));
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.46s ease;
+  }
+
+  /* ===== 底部操作栏 ===== */
+  .gb-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(42, 26, 15, 0.95) 0%, rgba(22, 14, 8, 0.98) 100%);
+    border: 1px solid rgba(213, 171, 93, 0.46);
+    box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.14), 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+  .gb-dock-left,
+  .gb-dock-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .gb-player-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #d9c39b;
+    padding: 0 2px;
+  }
+  .gb-stat-dot { color: #9a7c4c; }
+
+  .gb-btn {
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid #9f7533;
+    background: linear-gradient(180deg, #54371d 0%, #2d1b0e 100%);
+    color: #faecd0;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 180, 0.2);
+    transition: transform 0.1s ease, filter 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+  }
+  .gb-btn:hover:not(:disabled) { border-color: #f8d483; filter: brightness(1.08); }
+  .gb-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55); }
+  .gb-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .gb-btn-primary {
+    background: linear-gradient(180deg, #b87e22 0%, #7d4e10 100%);
+    border-color: #f8d786;
+    color: #fff8e6;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  }
+  .gb-btn-danger {
+    background: linear-gradient(180deg, #8e2725 0%, #521312 100%);
+    border-color: #e6766e;
+    color: #ffecea;
+  }
+  .gb-btn-arcane {
+    background: linear-gradient(180deg, #1d5776 0%, #103247 100%);
+    border-color: #77d2ff;
+    color: #e4f7ff;
+  }
+  .gb-btn-sly {
+    background: linear-gradient(180deg, #4b315d 0%, #281934 100%);
+    border-color: #c79cff;
+    color: #f3e8ff;
+  }
+  .gb-btn-ghost {
+    background: rgba(20, 12, 8, 0.65);
+    border-color: rgba(213, 171, 93, 0.36);
+    color: #d7bf95;
+    font-weight: 600;
+  }
+  .gb-stake-select {
+    background: #1d120b;
+    color: #f7e6c4;
+    border: 1px solid rgba(213, 171, 93, 0.5);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .gb-bet-input {
+    width: 78px;
+    background: #160d07;
+    color: #ffe8b0;
+    border: 1px solid rgba(213, 171, 93, 0.6);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .gb-bet-input:focus,
+  .gb-stake-select:focus {
+    outline: none;
+    border-color: #f8d483;
+    box-shadow: 0 0 0 2px rgba(248, 212, 131, 0.22);
+  }
+  .gb-bet-slider {
+    flex: 1 1 120px;
+    min-width: 96px;
+    max-width: 240px;
+    accent-color: #e0a73c;
+    cursor: pointer;
+  }
+  .gb-chip-btn {
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(213, 171, 93, 0.42);
+    background: rgba(54, 34, 18, 0.85);
+    color: #f3dfb6;
+    transition: border-color 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    white-space: nowrap;
+  }
+  .gb-chip-btn:hover:not(:disabled) { border-color: #f8d483; filter: brightness(1.1); }
+  .gb-chip-btn.is-active {
+    background: linear-gradient(180deg, #b87e22 0%, #7d4e10 100%);
+    border-color: #ffe299;
+    color: #fff8e6;
+  }
+  .gb-chip-btn.is-danger {
+    border-color: rgba(230, 118, 110, 0.65);
+    color: #ffd5d1;
+    background: rgba(94, 24, 22, 0.72);
+  }
+  .gb-chip-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .gb-btn-allin-armed {
+    background: linear-gradient(180deg, #d1362f 0%, #861816 100%) !important;
+    border-color: #ffd29d !important;
+    box-shadow: 0 0 0 2px rgba(255, 130, 108, 0.35), 0 3px 0 rgba(0, 0, 0, 0.55) !important;
+    animation: gbPulseHot 0.9s ease-in-out infinite alternate;
+  }
+
+  /* 副条（灵识选择目标 / 出千二选一 / 自由投注） */
+  .gb-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(34, 21, 44, 0.92);
+    border: 1px solid rgba(196, 152, 255, 0.45);
+    font-size: 12px;
+    color: #efe2ff;
+  }
+  .gb-subbar[hidden] { display: none; }
+  .gb-subbar.is-peek {
+    background: rgba(16, 44, 62, 0.92);
+    border-color: rgba(121, 216, 255, 0.55);
+    color: #def5ff;
+  }
+  .gb-subbar.is-bet {
+    background: linear-gradient(180deg, rgba(46, 30, 16, 0.96) 0%, rgba(28, 17, 9, 0.96) 100%);
+    border-color: rgba(229, 182, 92, 0.56);
+    color: #f6e4bf;
+  }
+  .gb-subbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .gb-subbar-muted {
+    font-size: 11px;
+    color: #c9b086;
+  }
+
+  /* 战绩微条 */
+  .gb-ledger-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    color: #cbb58e;
+    border-top: 1px dashed rgba(213, 171, 93, 0.24);
+  }
+  .gb-ledger-bar strong { color: #ffe098; }
+  .gb-ledger-neg { color: #ff8a82 !important; }
+  .gb-ledger-pos { color: #83f0a4 !important; }
+
+  /* ===== 规则 / 结算羊皮纸弹窗 ===== */
+  .gb-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(8, 5, 3, 0.78);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .gb-overlay[hidden] { display: none; }
+  .gb-parchment-card {
+    position: relative;
+    width: min(500px, 100%);
+    max-height: 90%;
+    overflow: auto;
+    padding: 20px 22px;
+    border-radius: 10px;
+    color: var(--gb-ink);
+    background:
+      linear-gradient(180deg, rgba(246, 232, 198, 0.96) 0%, rgba(226, 200, 152, 0.97) 100%),
+      url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/parchment-sheet.webp") center/cover;
+    border: 2px solid #8a5e27;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 0 28px rgba(120, 82, 34, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .gb-parchment-card h3 {
+    font-family: var(--gb-font-serif);
+    font-size: 18px;
+    color: #3a210f;
+    border-bottom: 1px solid rgba(112, 74, 30, 0.35);
+    padding-bottom: 6px;
+    padding-right: 54px;
+  }
+  .gb-parchment-card p,
+  .gb-parchment-card li { font-size: 12.5px; line-height: 1.62; color: #3c2614; }
+  .gb-parchment-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+  .gb-wax-seal {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  }
+  .gb-settle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: rgba(94, 62, 26, 0.08);
+    border: 1px solid rgba(112, 74, 30, 0.26);
+    font-size: 12.5px;
+  }
+  .gb-report-pre {
+    background: #23160d;
+    color: #f4e2bc;
+    padding: 9px 11px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 1px solid #6f4e27;
+  }
+  .gb-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* ===== 窄栏与手机适配 ===== */
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-table-stage {
+    min-height: 416px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-prop-candle,
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-prop-pouch {
+    width: 50px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-prop-tankard {
+    width: 44px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-felt {
+    min-height: 410px;
+    padding: 20px 48px 18px;
+    grid-template-columns: minmax(140px, 1fr) minmax(190px, 1fr) minmax(140px, 1fr);
+    grid-template-rows: auto minmax(106px, 1fr) auto;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-seat-card:not(.is-player-card) {
+    min-width: 138px;
+    padding: 4px 8px 4px 4px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-avatar {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone:not(.is-player-cup) {
+    width: 96px;
+    height: 80px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone:not(.is-player-cup) .gb-cup {
+    width: 58px;
+    height: 76px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone.is-player-cup {
+    width: 126px;
+    height: 102px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone.is-player-cup .gb-cup {
+    width: 74px;
+    height: 98px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-pot-tray {
+    width: 196px;
+    min-height: 91px;
+    padding: 8px 26px 14px;
+  }
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="left"],
+  .aur-st-shell[data-width="narrow"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="right"] {
+    flex-direction: column;
+  }
+
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) {
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded)::after {
+    border-width: 10px;
+    border-image-width: 10px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-topbar { padding: 7px 9px; }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-title { font-size: 14.5px; }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-table-stage {
+    padding: 8px;
+    min-height: 416px;
+    border-radius: 16px;
+    background: url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/plank-bg.webp") center/280px repeat;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-prop-candle,
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-prop-pouch,
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-prop-tankard {
+    display: none;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-felt {
+    border-radius: 26px;
+    border: 4px solid #4a2e16;
+    box-shadow: inset 0 12px 32px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5);
+    background: url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/tabletop-green.webp") center/cover no-repeat;
+    min-height: 398px;
+    padding: 12px 6px 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "left   top    right"
+      "center center center"
+      "player player player";
+    gap: 8px 4px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-table-stage[data-theme="crimson"] .gb-felt {
+    background-image: url("https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/tabletop-crimson.webp");
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-pot-tray {
+    width: 204px;
+    min-height: 95px;
+    padding: 8px 28px 14px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="left"],
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="right"],
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="top"] {
+    flex-direction: column;
+    justify-self: center;
+    max-width: 112px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat-card:not(.is-player-card) {
+    flex-direction: column;
+    text-align: center;
+    padding: 4px;
+    gap: 3px;
+    min-width: 96px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-avatar {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat-name-row {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat-name { font-size: 11.5px; }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone:not(.is-player-cup) {
+    width: 82px;
+    height: 70px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone:not(.is-player-cup) .gb-cup {
+    width: 50px;
+    height: 66px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-cup-zone:not(.is-player-cup) .gb-die {
+    width: 28px;
+    height: 28px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="left"] .gb-bubble,
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="right"] .gb-bubble,
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-seat[data-pos="top"] .gb-bubble {
+    bottom: auto;
+    top: calc(100% + 2px);
+    max-width: 112px;
+    font-size: 10px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-dock {
+    padding: 8px 9px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-btn {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-subbar {
+    padding: 7px 9px;
+  }
+  .aur-st-shell[data-width="mobile"] .aur-gb-cabinet:not(.is-expanded) .gb-bet-slider {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gb-cup, .gb-flying-chip, .gb-prop-candle, .gb-suspicion-strip, .gb-btn-allin-armed { animation: none !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ===== SillyTavern 正文内联赌局 iframe 适配 ===== */
+  body {
+    min-height: auto !important;
+    background: transparent !important;
+    padding: 4px 0 10px !important;
+    gap: 0 !important;
+  }
+  .aur-st-shell {
+    max-width: 100% !important;
+  }
+  
+</style>
+</head>
+<body>
+
+  <div class="aur-expand-backdrop" id="aurExpandBackdrop"></div>
+
+  <!-- 酒馆消息外框 -->
+  <div class="aur-st-shell" id="aurGbShell" data-width="desktop">
+    <div class="aur-gb-cabinet" id="aurGbCabinet">
+
+      <!-- 顶部招牌 -->
+      <div class="gb-topbar">
+        <div class="gb-title-block">
+          <span class="gb-title" id="gbTitle">断矛酒馆的深夜骰桌</span>
+          <span class="gb-pill" id="gbVenuePill">酒馆大堂</span>
+          <span class="gb-pill">底注 <strong id="gbStakeLabel">2 银币</strong></span>
+          <span class="gb-pill" id="gbCapPill" hidden>限红 <strong id="gbCapLabel"></strong></span>
+          <span class="gb-pill">第 <strong id="gbRoundNum">1</strong> 局</span>
+        </div>
+        <div class="gb-toolbar">
+          <button type="button" class="gb-tool-btn" id="gbModeBtn" aria-pressed="true" title="切换博弈模式与极速模式">模式：博弈</button>
+          <button type="button" class="gb-tool-btn" id="gbPairRuleBtn" aria-pressed="true" title="对子（豹子）通杀普通点数，双六额外收彩头">对子通杀：开</button>
+          <button type="button" class="gb-tool-btn" id="gbMuteBtn" aria-pressed="false">音效：开</button>
+          <button type="button" class="gb-tool-btn" id="gbRulesBtn">规则</button>
+          <button type="button" class="gb-tool-btn" id="gbExpandBtn">放大窗口</button>
+        </div>
+      </div>
+
+      <!-- 警戒条 -->
+      <div class="gb-suspicion-strip" id="gbSuspicionStrip">
+        <span>酒馆警戒</span>
+        <div class="gb-suspicion-bar"><div class="gb-suspicion-fill" id="gbSuspicionFill"></div></div>
+        <strong id="gbSuspicionText">0%</strong>
+      </div>
+
+      <!-- 提示条 -->
+      <div class="gb-banner" id="gbBanner" hidden>
+        <span id="gbBannerText"></span>
+      </div>
+
+      <!-- 实体桌面 -->
+      <div class="gb-table-stage" id="gbTableStage" data-theme="green">
+        <img class="gb-prop-candle" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/prop-candle.webp" alt="" draggable="false" />
+        <img class="gb-prop-pouch" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/prop-coin-pouch.webp" alt="" draggable="false" />
+        <img class="gb-prop-tankard" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/prop-tankard.webp" alt="" draggable="false" />
+
+        <div class="gb-felt" id="gbFelt">
+          <!-- 对手座位容器（左/上/右） -->
+          <div class="gb-seat" data-pos="top" data-seat-idx="0" hidden></div>
+          <div class="gb-seat" data-pos="left" data-seat-idx="1" hidden></div>
+          <div class="gb-seat" data-pos="right" data-seat-idx="2" hidden></div>
+
+          <!-- 中央底池 -->
+          <div class="gb-center-hub">
+            <div class="gb-pot-tray" id="gbPotTray">
+              <div class="gb-pot-label">桌面底池</div>
+              <div class="gb-pot-value" id="gbPotValue">0 银币</div>
+              <div class="gb-chip-pile" id="gbChipPile"></div>
+            </div>
+            <div class="gb-stage-msg" id="gbStageMsg">按住酒杯摇晃，松手落定</div>
+          </div>
+
+          <!-- 玩家座位 -->
+          <div class="gb-seat" data-pos="player" id="gbPlayerSeat"></div>
+        </div>
+      </div>
+
+      <!-- 私货副条（灵识选择目标 / 出千二选一） -->
+      <div class="gb-subbar" id="gbSubbar" hidden>
+        <span id="gbSubbarText"></span>
+        <div class="gb-dock-right" id="gbSubbarActions"></div>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="gb-dock">
+        <div class="gb-dock-left">
+          <div class="gb-player-stats" id="gbPlayerStats"></div>
+        </div>
+        <div class="gb-dock-right" id="gbActionBar"></div>
+      </div>
+
+      <!-- 本桌战绩 -->
+      <div class="gb-ledger-bar">
+        <span id="gbLedgerSummary">本桌战绩：尚未开局</span>
+        <span id="gbPurseSummary">当前资产：--</span>
+      </div>
+
+      <!-- 规则弹窗 -->
+      <div class="gb-overlay" id="gbRulesOverlay" hidden>
+        <div class="gb-parchment-card">
+          <img class="gb-wax-seal" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/wax-seal.webp" alt="" />
+          <h3>双骰倒杯 · 桌规</h3>
+          <ul>
+            <li>每人倒扣酒杯中藏 <strong>2 颗骨骰</strong>，按住摇晃松手落定，点数相加最大者赢走底池。</li>
+            <li><strong>对子通杀（默认开）</strong>：<code>6+6 &gt; 5+5 &gt; … &gt; 1+1 &gt; 11 &gt; … &gt; 3</code>；双六赢得时，额外向未弃牌对手各讨 <code>1</code> 份底注。</li>
+            <li><strong>平局加赛</strong>：最高点数并列时，只让并列者急摇一轮决胜。</li>
+            <li><strong>博弈模式</strong>：开局可自由输入底注与切换币种（<code>铜币 / 银币 / 金币</code>，<code>魔晶</code>仅限魔晶桌）。摇完先掀角偷看，再决定跟注、自由加注（手输 / 滑块 / 半池 / 满池）、真全押或弃牌；对手主动加注时会停住等你决定补跟、反加或弃牌。</li>
+            <li><strong>公平边池</strong>：若无人匹配你的超额筹码，多出部分开杯前自动退还；短筹码对手按各自实缴金额分层结算边池，不会出现少赔多赢。</li>
+            <li><strong>灵识探杯</strong>：耗费 <code>5 MP</code> 偷看指定对手 1 颗骰子（受<code>精神</code>影响，失败涨警戒）。</li>
+            <li><strong>指尖出千</strong>：暗改自家 1 颗骰子 <code>+1</code> 点或重掷小骰（受<code>敏捷/技艺/潜行</code>与警戒影响）。警戒满或大失败会当场抓包掀桌！</li>
+          </ul>
+          <div class="gb-modal-actions">
+            <button type="button" class="gb-btn gb-btn-primary" id="gbCloseRulesBtn">知道了</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结算弹窗 -->
+      <div class="gb-overlay" id="gbSettleOverlay" hidden>
+        <div class="gb-parchment-card">
+          <img class="gb-wax-seal" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/codex/wax-seal.webp" alt="" />
+          <h3 id="gbSettleTitle">离桌结算</h3>
+          <div class="gb-settle-grid" id="gbSettleGrid"></div>
+          <pre class="gb-report-pre" id="gbSettleReport"></pre>
+          <p id="gbSettleHint" style="font-size:11.5px;color:#6e4b28;"></p>
+          <div class="gb-modal-actions">
+            <button type="button" class="gb-btn gb-btn-ghost" id="gbBackToTableBtn">继续留在桌边</button>
+            <button type="button" class="gb-btn" id="gbCopyReportBtn">复制简报</button>
+            <button type="button" class="gb-btn gb-btn-primary" id="gbConfirmSettleBtn">确认离桌结算</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/**
+ * 奥瑞利安大陆 · 统一角色头像与立绘渲染引擎（单一真相源）
+ * 同时服务：状态栏（statusbar）、正文对话框宿主（dialogue_host）、正文 RPG 战斗前端（battle）
+ *
+ * 统一契约：
+ * 1. 解析优先级：stat_data 角色/玩家立绘 > CHAR_PORTRAIT_URLS > 宿主 localStorage['aurelian_custom_avatars_v1'] > v2 像素头像
+ * 2. 外貌融合顺序：真实 stat_data（玩家/角色）字段优先，缺失外貌时才用原典 CHAR-01~09 兜底表补全
+ * 3. 跨帧同步：统一读写宿主 window.parent.localStorage，并派发/监听 aurelian:avatars-updated 与 storage 事件
+ */
+(() => {
+  'use strict';
+
+  const CUSTOM_AVATAR_STORAGE_KEY = 'aurelian_custom_avatars_v1';
+  const AVATAR_SYNC_EVENT = 'aurelian:avatars-updated';
+
+  // 14 位固定原典人物 1:1 透明底近景头像直链（对话框 / 状态栏 / 战斗 / 世界地图 / 异闻录目录共享）
+  const CHAR_PORTRAIT_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna_avatar.webp',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_avatar.webp',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_avatar.webp',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco_avatar.webp',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_avatar.webp',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya_avatar.webp',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_avatar.webp',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_avatar.webp',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia_avatar.webp',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt_avatar.webp',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_avatar.webp',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus_avatar.webp',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin_avatar.webp',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_avatar.webp',
+    梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-15_melty_avatar.webp',
+    亚维斯: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-16_avis_avatar.webp',
+  };
+
+  // 14 位固定原典人物 3:4 竖版立绘直链（供状态栏角色详情页与异闻录人物录使用）
+  const CHAR_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-09_lilumia.png',
+    莱因哈特: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-10_reinhardt.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola.png',
+    奥古斯都: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-12_augustus.png',
+    索林: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-13_thorin.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine.png',
+    梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-55-54-3890953409.png',
+    亚维斯: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/22-20-44-3895716302.png',
+  };
+
+  // 可选：固定人物 3:4 立绘背面图直链（彩蛋/差分立绘；状态栏角色详情页与异闻录人物录点击卡面翻转展示）
+  const CHAR_BACK_ILLUSTRATION_URLS = {
+    蕾丝娜: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-45-04-1385373970.png',
+    阿黛拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_back.png',
+    赛琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_back.png',
+    可洛可: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/23-25-30-798958602.png',
+    克劳迪娅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_back.png',
+    米蕾雅: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-47-22-1264777758.png',
+    佩妮: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_back.png',
+    卡莉丝塔: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-08_calista_back.png',
+    莉露米亚: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/21-52-15-3600215512.png',
+    薇奥拉: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-11_viola_back.png',
+    凯撒琳: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-14_katherine_back.png',
+    梅露缇: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-58-16-4269502494.png',
+    亚维斯: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/22-32-09-1231056514.png',
+  };
+
+  // 对齐 CHAR-01~CHAR-09 世界书原典外貌（仅当 stat_data 尚未记录该角色外貌时作为兜底）
+  const KNOWN_ROLE_HINTS = {
+    蕾丝娜: {
+      身份势力: '洛伦圣城 · 白羽大圣堂修女',
+      外貌衣着: '淡金色长发及腰，天蓝色眼睛，戴白羽大圣堂修女头纱，穿白底金边长袖修女袍',
+    },
+    阿黛拉: {
+      身份势力: '奥斯兰王国 · 银盾骑士团王城巡防骑士',
+      外貌衣着: '纯白色长发束成高马尾，琥珀金瞳，穿银白镶蓝边轻甲配修身骑士服',
+    },
+    赛琳: {
+      身份势力: '维斯塔法域 · 星穹总院法阵实践课导师',
+      外貌衣着: '雾蓝色长发垂至腰侧，浅绿眼眸，披深蓝金纹宽大导师袍',
+    },
+    可洛可: {
+      身份势力: '维斯塔法域 · 星穹总院高阶学徒',
+      外貌衣着: '乌黑中长发短双马尾少女，身材纤细匀称、胸部中等，金色眼眸，戴紫色尖顶法帽，穿紫色星纹法袍',
+    },
+    克劳迪娅: {
+      身份势力: '布兰德帝国 · 北境防务校官',
+      外貌衣着: '酒红色长发盘成低髻，灰蓝色眼眸，穿帝国深灰镶暗红滚边制式校官军服与厚重黑灰军大衣',
+    },
+    米蕾雅: {
+      身份势力: '苍穹古林 · 药圃精灵药师',
+      外貌衣着: '浅翠绿色长发，精灵尖耳，淡紫红色眼眸，穿浅绿米白藤蔓刺绣精灵长袍',
+    },
+    佩妮: {
+      身份势力: '梅尔维自由同盟 · 魔导杂货店店主兼修理师',
+      外貌衣着: '浅栗棕色波波头短发，头顶猫耳，深红色猫眼，穿轻便商旅装与多袋工匠围裙',
+    },
+    卡莉丝塔: {
+      身份势力: '失魔裂谷 · 魔族唯一魔王',
+      外貌衣着: '漆黑长发，猩红竖瞳，头戴黑曜暗金尖刺王冠，穿曳地黑紫暗金魔纹长袍',
+    },
+    莉露米亚: {
+      身份势力: '天界 · 唯一创世主宰',
+      外貌衣着: '纯白色波波头短发，浅蓝色眼眸，穿纯白鎏金云纱短裙',
+    },
+    巴林: {
+      身份势力: '炉心山脊 · 矮人锻造大师',
+      外貌衣着: '红褐浓密大胡子，灰发短须，身着重型皮围裙与锻造铁护臂的大叔',
+    },
+    莱因哈特: {
+      身份势力: '奥斯兰王国 · 白狮王室国王',
+      外貌衣着: '银白色狮鬃短发与修剪齐整的银白短须，琥珀金瞳，戴白金狮徽战冠，披深蓝镶金边王室礼服长披风与银白重甲',
+    },
+    薇奥拉: {
+      身份势力: '维斯塔法域 · 七塔议会首席大魔导',
+      外貌衣着: '深蓝黑长发挑染银白，深靛蓝眼眸，右眼架黄铜单片星象镜片，披深海蓝鎏金星图法师长袍',
+    },
+    奥古斯都: {
+      身份势力: '洛伦圣城 · 诸神教会大教宗',
+      外貌衣着: '雪白长发，浅金色慈和眼眸，头戴白金羽翼礼冠，穿洁白绣金羽纹大教宗长袍',
+    },
+    索林: {
+      身份势力: '炉心山脊 · 矮人炉心王',
+      外貌衣着: '浓密赤铜色编辫长发与大胡子，琥珀褐眼，穿黑岩防爆皮围裙与黑钢火纹护肩',
+    },
+    凯撒琳: {
+      身份势力: '梅尔维自由同盟 · 冒险者总公会会长',
+      外貌衣着: '蜜金色长卷发，翡翠绿眼眸，戴缀有微型青铜风铃的酒红宽檐礼帽，穿酒红色暗金滚边长风衣',
+    },
+    梅露缇: {
+      身份势力: '梅尔维自由同盟 · 骰子桥镇临时工',
+      外貌衣着: '粉白渐变及肩长发，左侧别白色小骰子头饰，茶金色眼眸，戴白色蕾丝女仆头饰，穿黑白露肩女仆制服与白色围裙',
+    },
+    亚维斯: {
+      身份势力: '布兰德帝国 · 市政文书总署',
+      外貌衣着: '天蓝色蓬松中短发少女，紫金渐层眼眸，穿象牙白立领衬衣配深蓝细缎带，外搭冰蓝银边轻纱短披肩与海蓝色束腰百褶裙',
+    },
+  };
+
+  const PIX_HAIR_RAMPS = {
+    brown:  { h0: '#3b1f14', h1: '#593120', h2: '#7a452d', h3: '#9e5d3e', h4: '#c47c54' },
+    black:  { h0: '#161621', h1: '#242536', h2: '#35384f', h3: '#4c516e', h4: '#6c7396' },
+    gold:   { h0: '#7a4917', h1: '#ab6f24', h2: '#de9f38', h3: '#f5ca62', h4: '#ffeda3' },
+    red:    { h0: '#4f151b', h1: '#7d2028', h2: '#b3343c', h3: '#d95559', h4: '#f58482' },
+    silver: { h0: '#555d70', h1: '#7d889e', h2: '#b0bbd0', h3: '#d6e0f0', h4: '#f4f8ff' },
+    blue:   { h0: '#182b4d', h1: '#27477a', h2: '#3c6eb0', h3: '#5e9ae0', h4: '#92c7ff' },
+    green:  { h0: '#193b27', h1: '#275c3c', h2: '#3c8556', h3: '#5cb076', h4: '#8fd9a3' },
+    purple: { h0: '#2a1842', h1: '#44276b', h2: '#653c99', h3: '#8a5cc2', h4: '#b588eb' },
+    gray:   { h0: '#323640', h1: '#4d5361', h2: '#727b8c', h3: '#9ba4b5', h4: '#cad2e0' },
+    pink:   { h0: '#6b2944', h1: '#9e4266', h2: '#cf698f', h3: '#eb96b5', h4: '#ffc9dd' },
+  };
+
+  const PIX_EYE_RAMPS = {
+    dark:   { e0: '#1d181e', e1: '#282127', e2: '#362c33' },
+    amber:  { e0: '#42200b', e1: '#b86c1b', e2: '#f5c249' },
+    blue:   { e0: '#16284f', e1: '#2b66bd', e2: '#73c7ff' },
+    green:  { e0: '#143b24', e1: '#2b8048', e2: '#6ce08e' },
+    red:    { e0: '#47121b', e1: '#a8283b', e2: '#f2687c' },
+    purple: { e0: '#2d164a', e1: '#6c38ad', e2: '#b882ff' },
+    gray:   { e0: '#252a36', e1: '#535e73', e2: '#8e9cb5' },
+  };
+
+  const PIX_OUTFIT_RAMPS = {
+    green:  { c0: '#1a4227', c1: '#28633b', c2: '#3c8a52', c3: '#59ad6c' },
+    navy:   { c0: '#19243d', c1: '#273a61', c2: '#3b568a', c3: '#5878b5' },
+    purple: { c0: '#26173d', c1: '#412869', c2: '#603e94', c3: '#835cc0' },
+    red:    { c0: '#4a151c', c1: '#75232e', c2: '#a63744', c3: '#cf5764' },
+    cream:  { c0: '#786958', c1: '#a69683', c2: '#d6c8b6', c3: '#f2eadc' },
+    steel:  { c0: '#353e4f', c1: '#55637a', c2: '#8293ad', c3: '#b4c4db' },
+    brown:  { c0: '#382113', c1: '#57351f', c2: '#7a4d2f', c3: '#9e6944' },
+    black:  { c0: '#171821', c1: '#262836', c2: '#393d52', c3: '#525873' },
+    teal:   { c0: '#143b42', c1: '#1e5c66', c2: '#2e8794', c3: '#4eb5c2' },
+  };
+
+  const PIX_TRIM_RAMPS = {
+    leather: { t0: '#361c10', t1: '#5c331d', t2: '#8a5232' },
+    gold:    { t0: '#6e4514', t1: '#b87d28', t2: '#f5cc5d' },
+    silver:  { t0: '#454f61', t1: '#7d8ba3', t2: '#d2ddef' },
+    crimson: { t0: '#54141e', t1: '#942435', t2: '#e04a60' },
+  };
+
+  const PIX_SKIN = {
+    s0: '#c2805e', s1: '#dea07c', s2: '#f7c5a1', s3: '#ffe0c4',
+    u0: '#a3917c', u1: '#f0e4cf', O: '#181621',
+  };
+
+  const PIX_HEAD_SLIM = [
+    '..111111111111..',
+    '..122222222221..',
+    '..223222223222..',
+    '1222222222222221',
+    '1022222222222201',
+    '1022222222222201',
+    '.12222222222221.',
+    '..222222222222..',
+    '..O1222222221O..',
+    '...O11222211O...',
+    '....OOOOOOOO....',
+  ];
+  const PIX_NECK_SLIM = ['O0000O', 'O1221O', '.2222.'];
+  const PIX_EYES_M = ['00....00', '00....00', '01....01', '12....12'];
+  const PIX_EYES_F = ['O00....00O', '.00....00.', '.01....01.', '.21....12.'];
+
+  const PIX_HAIRS = {
+    short_messy: {
+      backOx: 6, backOy: 15,
+      back: ['.00..............00.', '.01..............10.', '..01............10..', '..001..........100..', '...00..........00...', '....0..........0....'],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......222..222.......', '.....222222222222.....', '....22322122212222....', '...2222222222222222...',
+        '..223222222222223222..', '..234232422422432422..', '.22323223223222322222.', '2222222222222222222222',
+        '.12221222122122212221.', '.12111221122112211121.', '..11.121.1221.121.11..', '..10.11...11...11.01..',
+        '..00.0....0.....0.00..', '..0................0..',
+      ],
+    },
+    short_swept: {
+      backOx: 7, backOy: 15,
+      back: ['00..............00', '.01............10.', '..00..........00..', '...0..........0...'],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232222222.....', '....22222222322222....', '...2232222222222222...',
+        '..223322332233222222..', '..234432443244323222..', '.22223222222232222222.', '.22222222222222222221.',
+        '..122222222212222221..', '..122111222112222111..', '..111...1221.121..11..', '..10.....11...1....0..',
+        '..00...............0..',
+      ],
+    },
+    bob: {
+      backOx: 5, backOy: 12,
+      back: [
+        '..11..............11..', '.121..............121.', '.121..............121.', '.121..............121.',
+        '.121..............121.', '.1211............1121.', '..1221..........1221..', '..11221........12211..',
+        '...0111........1110...', '....00..........00....',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '.22................22.', '..21..............12..',
+        '..11..............11..', '...0..............0...',
+      ],
+    },
+    long_wave: {
+      backOx: 4, backOy: 11,
+      back: [
+        '...11..............11...', '..121..............121..', '..121..............121..', '..121..............121..',
+        '..121..............121..', '..121..............121..', '..1211............1121..', '...1211..........1121...',
+        '...12211........11221...', '...112211......112211...', '..11221111111111112211..', '..12211111111111111221..',
+        '.1221111111111111111221.', '.1211111111111111111121.', '.1211111111111111111121.', '.1111111111111111111111.',
+        '.0111111111111111111110.', '..01111111111111111110..', '..01101111111111110110..', '...00.011111111110.00...',
+        '......001111111100......', '.......0011111100.......', '........00011000........',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '.21................12.', '.22................22.',
+        '.22................22.', '..22..............22..', '..121............121..', '..121............121..',
+        '...21............12...', '...11............11...', '....1............1....',
+      ],
+    },
+    twin_tails: {
+      backOx: 3, backOy: 9,
+      back: [
+        '..12..................21..', '.1231................1321.', '.1221................1221.', '1221..................1221',
+        '1221..................1221', '1211..................1121', '1211..................1121', '1211..................1121',
+        '.121..................121.', '.121..................121.', '.111..................111.', '.110..................011.',
+        '..10..................01..', '..00..................00..', '...0..................0...',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '..1................1..',
+      ],
+    },
+    ponytail: {
+      backOx: 4, backOy: 6,
+      back: [
+        '....................122.', '...................12321', '....................1221', '....................1221',
+        '....................1211', '...................1211.', '...................1211.', '...................1210.',
+        '....................121.', '....................121.', '....................111.', '.....................11.',
+        '.....................10.', '......................0.',
+      ],
+      frontOx: 5, frontOy: 2,
+      front: [
+        '.......22222222.......', '.....222232232222.....', '....22222222222222....', '...2232222222222322...',
+        '..223322332233223322..', '..234432443344234432..', '.22233223322332233222.', '.22222222222222222222.',
+        '.22212222122122221222.', '.22112211122111221122.', '.221.121.1221.121.122.', '.21..11...11...11..12.',
+        '.21................12.', '.21................12.', '..1................1..',
+      ],
+    },
+  };
+
+  const PIX_OUTFITS = {
+    adventurer: [
+      '.........t1....1t.........', '.......TTt2t..t2tTT.......', '......t1t22tuut22t1t......', '.....d12222tUUt22221d.....',
+      '....1d2O222tddt222O2d1....', '....121O221tTUt122O121....', '...1231O222tddt222O1321...', '...1231O2222OO2222O1321...',
+      '..1231.O2222222222O.1321..', '..1221.O2222222222O.1221..', '..1221.O2111111112O.1221..', '.1221..Ot111TT111tO..1221.',
+      '.1121..Od000TT000dO..1211.', '.1121..O2222222222O..1211.', '.0110..O2222222222O..0110.', '..ss...O1222222221O...ss..',
+      '.......O1122222211O.......', '.......O0112222110O.......', '.......O0011111100O.......',
+    ],
+    mage: [
+      '.........u1....1u.........', '.......TTuuUuuUuuTT.......', '......t122uuRRuu221t......', '.....122221tRRt122221.....',
+      '....1231O11TttT11O1321....', '....1231O222TT222O1321....', '...1231.O232TT232O.1321...', '...1221.O222TT222O.1221...',
+      '..1221..O222TT222O..1221..', '..1221..O122TT221O..1221..', '..1121..OTTTTTTTTO..1211..', '.1121...Otd1TT1dtO...1211.',
+      '.1121...O222TT222O...1211.', '.0110..O2232TT2322O..0110.', '..ss...O2222TT2222O...ss..', '......O12222TT22221O......',
+      '......O11222TT22211O......', '.....O011222TT222110O.....', '.....O001111TT111100O.....',
+    ],
+    armor: [
+      '.........T1....1T.........', '.......TT22t..t22TT.......', '.....TT2322tRRt2232TT.....', '....t232222tRRt222232t....',
+      '....122O2322TT2232O221....', '...1231O2222TT2222O1321...', '...1221O2222TT2222O1221...', '..1221.O1222TT2221O.1221..',
+      '..1121.O1122TT2211O.1211..', '..1121.O1112TT2111O.1211..', '.1121..OTTTTTTTTTTO..1211.', '.1111..Od00tTTt00dO..1111.',
+      '.0110..O1222TT2221O..0110.', '.0010..O1222TT2221O..0100.', '..ss...O1122TT2211O...ss..', '.......O1122TT2211O.......',
+      '.......O0112TT2110O.......', '.......O0011TT1100O.......', '.......O0001TT1000O.......',
+    ],
+    cleric: [
+      '.........TT....TT.........', '.......uuTTuuuuTTuu.......', '......u222uTTTTu222u......', '.....122222uTTu222221.....',
+      '....1231O222TT222O1321....', '....1231O22TTTT22O1321....', '...1231.O222TT222O.1321...', '...1221.O222TT222O.1221...',
+      '..1221..O222TT222O..1221..', '..1221..O122TT221O..1221..', '..1121..OTTTTTTTTO..1211..', '.1121...O222TT222O...1211.',
+      '.1121...O222TT222O...1211.', '.0110..O2232TT2322O..0110.', '..ss...O2222TT2222O...ss..', '......O12222TT22221O......',
+      '......O11222TT22211O......', '.....O011222TT222110O.....', '.....O001111TT111100O.....',
+    ],
+  };
+
+  function isPlainObj(v) {
+    return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+  }
+
+  function hashNameStr(str) {
+    let h = 2166136261;
+    const s = String(str || 'traveler');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getHostWindow() {
+    try {
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window && window.parent.document) {
+        return window.parent;
+      }
+    } catch (_e) {}
+    return typeof window !== 'undefined' ? window : globalThis;
+  }
+
+  function getSharedStorage() {
+    const hw = getHostWindow();
+    try {
+      if (hw && hw.localStorage) return hw.localStorage;
+    } catch (_e) {}
+    try {
+      if (typeof localStorage !== 'undefined') return localStorage;
+    } catch (_e) {}
+    return null;
+  }
+
+  let memoryCustomAvatars = {};
+
+  function loadCustomAvatars() {
+    const st = getSharedStorage();
+    if (st) {
+      try {
+        const raw = st.getItem(CUSTOM_AVATAR_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (isPlainObj(parsed)) {
+            memoryCustomAvatars = { ...parsed };
+            return memoryCustomAvatars;
+          }
+        }
+        return {};
+      } catch (_e) {}
+    }
+    return { ...memoryCustomAvatars };
+  }
+
+  function notifyAvatarChanged() {
+    const hw = getHostWindow();
+    const targets = new Set();
+    if (typeof window !== 'undefined') targets.add(window);
+    if (hw) targets.add(hw);
+    targets.forEach((win) => {
+      try {
+        if (typeof win.CustomEvent === 'function' && typeof win.dispatchEvent === 'function') {
+          win.dispatchEvent(new win.CustomEvent(AVATAR_SYNC_EVENT, { detail: { ts: Date.now() } }));
+        }
+      } catch (_e) {}
+    });
+  }
+
+  function saveCustomAvatars(obj) {
+    const next = isPlainObj(obj) ? { ...obj } : {};
+    memoryCustomAvatars = next;
+    const st = getSharedStorage();
+    if (st) {
+      try {
+        st.setItem(CUSTOM_AVATAR_STORAGE_KEY, JSON.stringify(next));
+      } catch (_e) {}
+    }
+    notifyAvatarChanged();
+    return next;
+  }
+
+  function setCustomAvatar(name, dataUrl) {
+    const base = resolveBaseName(name);
+    const map = loadCustomAvatars();
+    if (dataUrl) {
+      map[base] = dataUrl;
+      if (name && name !== base) map[name] = dataUrl;
+    } else {
+      delete map[base];
+      if (name) delete map[name];
+    }
+    return saveCustomAvatars(map);
+  }
+
+  function clearCustomAvatars() {
+    return saveCustomAvatars({});
+  }
+
+  function subscribeAvatarUpdates(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const hw = getHostWindow();
+    const onCustom = () => {
+      try { callback(); } catch (_e) {}
+    };
+    const onStorage = (ev) => {
+      if (!ev || !ev.key || ev.key === CUSTOM_AVATAR_STORAGE_KEY) {
+        try { callback(); } catch (_e) {}
+      }
+    };
+    const cleanups = [];
+    const bindTarget = (win) => {
+      if (!win || typeof win.addEventListener !== 'function') return;
+      try {
+        win.addEventListener(AVATAR_SYNC_EVENT, onCustom);
+        win.addEventListener('storage', onStorage);
+        cleanups.push(() => {
+          try { win.removeEventListener(AVATAR_SYNC_EVENT, onCustom); } catch (_e) {}
+          try { win.removeEventListener('storage', onStorage); } catch (_e) {}
+        });
+      } catch (_e) {}
+    };
+    if (typeof window !== 'undefined') bindTarget(window);
+    if (hw && hw !== window) bindTarget(hw);
+    return () => {
+      while (cleanups.length) cleanups.pop()();
+    };
+  }
+
+  // 日文名/假名/常见路人日文称呼 → 标准简体中文名兜底映射（防止双语生成偶发日文名牌）
+  const JP_SPEAKER_ALIAS_MAP = {
+    レズナ: '蕾丝娜', レスナ: '蕾丝娜', レーズナ: '蕾丝娜',
+    アデラ: '阿黛拉', アデーラ: '阿黛拉', アデライード: '阿黛拉',
+    セリーヌ: '赛琳', セリン: '赛琳', セリーン: '赛琳',
+    コロコ: '可洛可', クロコ: '可洛可', コロッコ: '可洛可',
+    クラウディア: '克劳迪娅', クローディア: '克劳迪娅',
+    ミレア: '米蕾雅', ミレヤ: '米蕾雅', ミレーア: '米蕾雅',
+    ペニー: '佩妮', ペニ: '佩妮',
+    カリスタ: '卡莉丝塔', カリスト: '卡莉丝塔', カリスター: '卡莉丝塔',
+    リルミア: '莉露米亚', リルミーア: '莉露米亚', リルミヤ: '莉露米亚',
+    ラインハルト: '莱因哈特',
+    ヴィオラ: '薇奥拉', ビオラ: '薇奥拉',
+    アウグストゥス: '奥古斯都', アウグスト: '奥古斯都', オーガスト: '奥古斯都',
+    ソリン: '索林', トーリン: '索林',
+    キャサリン: '凯撒琳', カトリーヌ: '凯撒琳', カサリン: '凯撒琳',
+    メルティ: '梅露缇', メルティー: '梅露缇',
+    アヴィス: '亚维斯', アーヴィス: '亚维斯', ヤヴィス: '亚维斯',
+    イヴ: '夏娃', イブ: '夏娃',
+    黒蛇: '黑蛇', くろへび: '黑蛇', クロヘビ: '黑蛇',
+    バリン: '巴林',
+    宿屋の主人: '旅店老板', 酒場の主人: '酒馆老板', 宿屋の女将: '旅店老板娘', 酒場の女将: '酒馆老板娘',
+    店主: '店主', 店員: '店员', 給仕: '侍者', ウェイトレス: '女侍者',
+    受付嬢: '接待员', ギルド受付嬢: '公会接待员', ギルド職員: '公会职员',
+    騎士: '骑士', 女騎士: '女骑士', 衛兵: '卫兵', 兵士: '士兵', 門番: '守卫',
+    冒険者: '冒险者', 老傭兵: '老佣兵', 傭兵: '佣兵',
+    魔法使い: '魔法师', 魔導師: '魔导师', 魔導士: '魔导士', 神官: '神官', 司祭: '司祭', 治癒師: '治愈师',
+    商人: '商人', 行商人: '行商', 鍛冶屋: '铁匠', 村人: '村民', 町人: '镇民',
+    少女: '少女', 少年: '少年', 老人: '老人', 老婆: '老妇人', 青年: '青年',
+    男性: '男子', 女性: '女子', 男: '男子', 女: '女子', 謎の声: '神秘声音', 声: '声音',
+  };
+
+  function hasKana(str) {
+    return /[\u3040-\u30ff]/.test(String(str || ''));
+  }
+
+  // 第一人称代词（AI 偶发把主角写成「俺/僕/私/我」时）统一兜底回玩家真实姓名
+  const SELF_PRONOUN_SPEAKERS = new Set([
+    '俺', 'おれ', 'オレ', '僕', 'ぼく', 'ボク', '私', 'わたし', 'ワタシ', 'あたし', 'アタシ', 'わたくし', '我', '俺様',
+  ]);
+
+  function normalizeSpeakerName(rawName, statData) {
+    const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    if (SELF_PRONOUN_SPEAKERS.has(clean)) {
+      const playerName = String(statData?.玩家?.基础档案?.姓名 || '').trim();
+      return playerName || '你';
+    }
+    if (JP_SPEAKER_ALIAS_MAP[clean]) return JP_SPEAKER_ALIAS_MAP[clean];
+
+    // 兼容日文中点 `・` 与中文间隔号 `·` 拼接称号（如 `銀盾の騎士・アデラ`）
+    if (/[·・]/.test(clean)) {
+      const parts = clean.split(/[·・]/).map((s) => s.trim()).filter(Boolean);
+      const mapped = parts.map((p) => JP_SPEAKER_ALIAS_MAP[p] || p);
+      // 若尾段或首段命中已知人物且另一段含假名，直接返回纯中文名
+      const tail = mapped[mapped.length - 1] || '';
+      const head = mapped[0] || '';
+      if (tail && (KNOWN_ROLE_HINTS[tail] || CHAR_PORTRAIT_URLS[tail] || statData?.角色?.[tail])) {
+        if (mapped.some((p) => hasKana(p))) return tail;
+      }
+      if (head && (KNOWN_ROLE_HINTS[head] || CHAR_PORTRAIT_URLS[head] || statData?.角色?.[head])) {
+        if (mapped.some((p) => hasKana(p))) return head;
+      }
+      if (mapped.some((p, idx) => p !== parts[idx])) {
+        return mapped.join('·');
+      }
+    }
+
+    // 去除常见日文敬称后缀后二次查表（如 `アデラさん` / `コロコちゃん`）
+    if (hasKana(clean)) {
+      const stripped = clean.replace(/(?:さん|ちゃん|くん|様|さま|殿|どの|先生|先輩)$/, '').trim();
+      if (stripped && JP_SPEAKER_ALIAS_MAP[stripped]) {
+        return JP_SPEAKER_ALIAS_MAP[stripped];
+      }
+    }
+    return clean;
+  }
+
+  function resolveBaseName(rawName, statData) {
+    const clean = normalizeSpeakerName(rawName, statData);
+    if (!clean) return '';
+    if (statData?.玩家?.基础档案?.姓名 === clean) return clean;
+    if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[clean]) return clean;
+    if (KNOWN_ROLE_HINTS[clean]) return clean;
+    if (clean.includes('·')) {
+      const parts = clean.split('·').map((s) => s.trim()).filter(Boolean);
+      const head = parts[0] || '';
+      const tail = parts[parts.length - 1] || '';
+      if (tail) {
+        if (statData?.玩家?.基础档案?.姓名 === tail) return tail;
+        if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[tail]) return tail;
+        if (KNOWN_ROLE_HINTS[tail] || CHAR_ILLUSTRATION_URLS[tail] || CHAR_PORTRAIT_URLS[tail]) return tail;
+      }
+      if (head) {
+        if (statData?.玩家?.基础档案?.姓名 === head) return head;
+        if (statData?.角色 && isPlainObj(statData.角色) && statData.角色[head]) return head;
+        if (KNOWN_ROLE_HINTS[head] || CHAR_ILLUSTRATION_URLS[head] || CHAR_PORTRAIT_URLS[head]) return head;
+      }
+      if (tail) return tail;
+    }
+    return clean;
+  }
+
+  function hasDescriptiveText(obj) {
+    if (!isPlainObj(obj)) return false;
+    return Boolean(
+      (typeof obj.外貌衣着 === 'string' && obj.外貌衣着.trim())
+      || (isPlainObj(obj.外观) && ((obj.外观.外貌简述 && String(obj.外观.外貌简述).trim()) || (obj.外观.当前穿着 && String(obj.外观.当前穿着).trim())))
+    );
+  }
+
+  function resolveHintAndStateUrl(rawName, explicitHint, statData) {
+    const clean = String(rawName || '').trim();
+    const baseName = resolveBaseName(clean, statData);
+    let fromStat = null;
+    let stateUrl = '';
+
+    if (isPlainObj(statData)) {
+      const playerName = String(statData.玩家?.基础档案?.姓名 || '').trim();
+      if (playerName && (clean === playerName || baseName === playerName)) {
+        fromStat = statData.玩家;
+        if (typeof statData.玩家?.外观?.立绘 === 'string') {
+          stateUrl = statData.玩家.外观.立绘.trim();
+        }
+      } else if (isPlainObj(statData.角色)) {
+        const ch = statData.角色[clean] || statData.角色[baseName] || null;
+        if (isPlainObj(ch)) {
+          fromStat = ch;
+          if (typeof ch.立绘 === 'string') stateUrl = ch.立绘.trim();
+        }
+      }
+    }
+
+    if (!stateUrl && isPlainObj(explicitHint)) {
+      if (typeof explicitHint.立绘 === 'string' && explicitHint.立绘.trim()) {
+        stateUrl = explicitHint.立绘.trim();
+      } else if (typeof explicitHint.外观?.立绘 === 'string' && explicitHint.外观.立绘.trim()) {
+        stateUrl = explicitHint.外观.立绘.trim();
+      }
+    }
+
+    const fallback = KNOWN_ROLE_HINTS[baseName] || null;
+    // 优先级：真实 stat_data > 显式传入 hint > 原典兜底表（不覆盖真实外貌）
+    let mergedHint = null;
+    if (fromStat && hasDescriptiveText(fromStat)) {
+      mergedHint = isPlainObj(explicitHint) ? { ...explicitHint, ...fromStat } : fromStat;
+    } else if (isPlainObj(explicitHint) && hasDescriptiveText(explicitHint)) {
+      mergedHint = fromStat ? { ...fromStat, ...explicitHint } : explicitHint;
+    } else if (fallback) {
+      mergedHint = {
+        ...fallback,
+        ...(isPlainObj(explicitHint) ? explicitHint : {}),
+        ...(fromStat || {}),
+        外貌衣着: (fromStat?.外貌衣着 && String(fromStat.外貌衣着).trim())
+          || (explicitHint?.外貌衣着 && String(explicitHint.外貌衣着).trim())
+          || fallback.外貌衣着,
+        身份势力: (fromStat?.身份势力 && String(fromStat.身份势力).trim())
+          || (explicitHint?.身份势力 && String(explicitHint.身份势力).trim())
+          || fallback.身份势力,
+      };
+    } else {
+      mergedHint = fromStat || (isPlainObj(explicitHint) ? explicitHint : null);
+    }
+
+    return { baseName, hintObj: mergedHint, stateUrl };
+  }
+
+  function parseAppearanceProfile(rawName, hintObj) {
+    const baseName = resolveBaseName(rawName);
+    const h = hashNameStr(baseName || rawName);
+    const bodyParts = [];
+    const hairFirstParts = [];
+    const outfitParts = [];
+
+    if (isPlainObj(hintObj)) {
+      if (isPlainObj(hintObj.基础档案)) {
+        bodyParts.push(hintObj.基础档案.性别, hintObj.基础档案.种族, hintObj.基础档案.身份头衔);
+      }
+      if (isPlainObj(hintObj.外观)) {
+        if (hintObj.外观.外貌简述) {
+          bodyParts.push(hintObj.外观.外貌简述);
+          hairFirstParts.push(hintObj.外观.外貌简述);
+        }
+        if (hintObj.外观.当前穿着) {
+          bodyParts.push(hintObj.外观.当前穿着);
+          outfitParts.push(hintObj.外观.当前穿着);
+        }
+      }
+      if (hintObj.外貌衣着) {
+        bodyParts.push(hintObj.外貌衣着);
+        hairFirstParts.push(hintObj.外貌衣着);
+        outfitParts.push(hintObj.外貌衣着);
+      }
+      if (hintObj.身份势力) bodyParts.push(hintObj.身份势力);
+      if (hintObj.职务) bodyParts.push(hintObj.职务);
+      if (hintObj.简评) bodyParts.push(hintObj.简评);
+    }
+
+    const text = [baseName, ...bodyParts].filter(Boolean).join(' ');
+    const hairText = hairFirstParts.filter(Boolean).join(' ') || text;
+    const outfitText = outfitParts.filter(Boolean).join(' ') || text;
+
+    // 1. 性别识别（显式词 > 西幻常见人名尾字倾向 > 名字哈希兜底）
+    let gender = (h % 2 === 0) ? 'male' : 'female';
+    const explicitGender = String(hintObj?.基础档案?.性别 || '').trim();
+    if (/女/.test(explicitGender)) {
+      gender = 'female';
+    } else if (/男/.test(explicitGender)) {
+      gender = 'male';
+    } else if (/[女妹姐娘姨]|少女|修女|魔女|双马尾|礼裙|长裙|短裙|及膝裙|百褶裙|窈窕|丰腴|姑娘|学姐|女官|王女|女王|老奶|老婆婆|老妪|祭司|校官|魔王|创世主宰/.test(text)) {
+      gender = 'female';
+    } else if (/[男叔哥兄汉]|青年|少年|大叔|胡子|短须|战酋|铁匠|管家|老爷|先生|公子|大爷|退休|老[A-Za-z\u4e00-\u9fa5]/.test(text)) {
+      gender = 'male';
+    } else if (/[拉娜琳娅妮特亚音莉薇芙梅莎雅黛洛可塔]$/.test(baseName)) {
+      gender = 'female';
+    } else if (/[林多姆宾文尔克斯雷恩格德]$/.test(baseName)) {
+      gender = 'male';
+    }
+
+    // 2. 发色识别（优先匹配明确发色表达，防止服装颜色污染发色）
+    const fallbackHairs = gender === 'male'
+      ? ['brown', 'black', 'gold', 'gray', 'silver', 'red']
+      : ['brown', 'black', 'gold', 'red', 'silver', 'blue', 'green', 'purple'];
+    let hairColor = fallbackHairs[h % fallbackHairs.length];
+    if (/黑紫(?:色)?(?:长|短|微卷|波波)?发|紫发/.test(hairText)) hairColor = 'purple';
+    else if (/漆黑(?:中长|长|短)?发|乌黑(?:柔顺|中长|短|长|利落)?(?:的)?(?:中长发|头发|短发|长发|双马尾|马尾)|黑发|乌发|墨发/.test(hairText)) hairColor = 'black';
+    else if (/纯白(?:色)?(?:波波头)?(?:短|长)?发|银白|银灰|银发|白发/.test(hairText)) hairColor = 'silver';
+    else if (/雾蓝|蓝发|天蓝(?:色)?(?:蓬松)?(?:中短|长|短)?发|海蓝(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'blue';
+    else if (/浅?翠绿(?:色)?(?:长|短)?发|银绿|绿发/.test(hairText)) hairColor = 'green';
+    else if (/淡金(?:色)?(?:长|短)?发|金发|亚麻(?:色)?(?:长|短)?发/.test(hairText)) hairColor = 'gold';
+    else if (/酒红(?:色)?(?:长|短)?发|红褐(?:双马尾|长发|短发|浓密)|红发|赤发|绯红(?:长|短)?发|绯发/.test(hairText)) hairColor = 'red';
+    else if (/粉白|浅樱粉|粉发|樱发/.test(hairText)) hairColor = 'pink';
+    else if (/浅?栗棕|棕褐|棕发|栗发|褐发/.test(hairText)) hairColor = 'brown';
+    else if (/灰发|退休|老[A-Za-z\u4e00-\u9fa5]/.test(text)) hairColor = 'gray';
+
+    // 3. 瞳色识别（优先明确瞳/眼/眸修饰，防止服饰“暗金/深红”等误污染）
+    const eyeKeys = Object.keys(PIX_EYE_RAMPS);
+    let eyeColor = eyeKeys[(h >>> 4) % eyeKeys.length];
+    if (/琥珀|茶金(?:色)?(?:眼|瞳|眸)|金瞳|金色眼眸|暗金(?:瞳|眼|眸)/.test(text)) eyeColor = 'amber';
+    else if (/淡紫红(?:色)?(?:眼|瞳|眸)|紫金(?:渐层)?(?:眼|瞳|眸)|蓝紫(?:渐层)?(?:眼|瞳|眸)|紫瞳|紫眼|紫眸/.test(text)) eyeColor = 'purple';
+    else if (/灰蓝(?:色)?(?:眼|瞳|眸)|天蓝(?:色)?(?:眼|瞳|眸)|浅蓝(?:色)?(?:眼|瞳|眸)|蓝瞳|蓝眼|碧瞳/.test(text)) eyeColor = 'blue';
+    else if (/浅绿(?:色)?(?:眼|瞳|眸)|碧绿(?:大)?(?:眼|瞳|眸)|绿瞳|翠瞳|绿眼/.test(text)) eyeColor = 'green';
+    else if (/猩红(?:竖)?(?:瞳|眼|眸)?|深红(?:色)?(?:猫)?(?:眼|瞳|眸)|红瞳|红眸|绯瞳|赤瞳/.test(text)) eyeColor = 'red';
+    else if (/冷灰(?:眼|瞳|眸)|灰眸|冷眸|银眸/.test(text)) eyeColor = 'gray';
+    else if (/黑眸|黑瞳|棕瞳/.test(text)) eyeColor = 'dark';
+
+    // 4. 发型识别
+    let hairStyle = gender === 'female'
+      ? (['long_wave', 'bob', 'ponytail', 'twin_tails'][(h >>> 8) % 4])
+      : (['short_messy', 'short_swept'][(h >>> 8) % 2]);
+    if (/双马尾/.test(text)) hairStyle = 'twin_tails';
+    else if (/波波头|齐耳/.test(text)) hairStyle = 'bob';
+    else if (/马尾/.test(text)) hairStyle = 'ponytail';
+    else if (/长发|及腰|垂至腰|垂过|低髻/.test(text)) hairStyle = 'long_wave';
+    else if (/短发/.test(text)) hairStyle = gender === 'female' ? 'bob' : 'short_swept';
+
+    // 5. 服装与主色识别
+    let outfit = gender === 'female' ? 'mage' : 'adventurer';
+    if (/修女|圣堂|教会/.test(text)) outfit = 'cleric';
+    else if (/骑士|银甲|轻甲|校官|军官|军服|军团|铁甲|卫兵|战酋|重装/.test(text)) outfit = 'armor';
+    else if (/法师|法袍|魔导|导师|学徒|礼服|礼裙|短裙|云纱|长袍|紫袍|议会|祭司|魔王|创世/.test(text)) outfit = 'mage';
+    else if (/旅人|冒险|风衣|围裙|商旅|商贩|掌柜|老板|锻造|麻布|猎/.test(text)) outfit = 'adventurer';
+
+    const outfitKeys = Object.keys(PIX_OUTFIT_RAMPS);
+    let outfitColor = outfitKeys[(h >>> 12) % outfitKeys.length];
+    if (/黑紫|紫袍|紫色(?:星纹)?法袍|深紫|蓝紫/.test(outfitText)) outfitColor = 'purple';
+    else if (/深灰|白银|银白|银甲|铁甲|铁护/.test(outfitText)) outfitColor = 'steel';
+    else if (/白底|修女袍|纯白鎏金|云纱|轻纱|珍珠/.test(outfitText)) outfitColor = 'cream';
+    else if (/黑金|黑灰|深色|黑袍/.test(outfitText)) outfitColor = 'black';
+    else if (/深蓝|蓝袍|海蓝|藏灰|灰蓝/.test(outfitText)) outfitColor = 'navy';
+    else if (/浅绿米白|叶纹|绿袍|绿衣|巡林/.test(outfitText)) outfitColor = 'green';
+    else if (/红披风|红衣|深红马甲|暗红/.test(outfitText)) outfitColor = 'red';
+    else if (/皮围裙|工匠围裙|商旅|麻布|棕|酒馆/.test(outfitText)) outfitColor = 'brown';
+
+    let trimColor = 'leather';
+    if (/金边|金纹|鎏金|暗金|黑金|礼服|圣堂|修女|议会|魔导|法袍|导师袍/.test(text) || outfit === 'cleric' || outfit === 'mage') trimColor = 'gold';
+    else if (/银白|白银|银甲|骑士|秘银/.test(text) || outfit === 'armor') trimColor = 'silver';
+    else if (/红披风|暗红滚边/.test(text)) trimColor = 'crimson';
+
+    // 6. 种族与配件识别
+    const acc = {
+      elf: /精灵|尖耳/.test(text),
+      beastEars: /猫耳|狐耳|狼耳|兽人|亚人/.test(text),
+      horns: /魔王|魔族|双角|尖刺王冠/.test(text),
+      witchHat: /尖顶帽|尖顶法帽|法帽|紫帽|巫师帽|法师帽/.test(text),
+      veil: /修女|头纱/.test(text),
+      beard: /胡子|短须|大胡子/.test(text),
+      glasses: /眼镜/.test(text),
+      ribbon: gender === 'female' && !/修女|军官|校官|魔王|骑士/.test(text) && ((h >>> 16) % 3 === 0 || /少女|礼裙|缎带/.test(text)),
+    };
+
+    const bgByOutfit = {
+      purple: ['#2b203d', '#130e1e'],
+      navy:   ['#1c2a40', '#0e1522'],
+      green:  ['#1d3125', '#0e1a13'],
+      red:    ['#391d22', '#180c0f'],
+      steel:  ['#242b3a', '#10141e'],
+      cream:  ['#312a21', '#17130e'],
+      brown:  ['#312218', '#160f0a'],
+      black:  ['#242430', '#101018'],
+      teal:   ['#18303b', '#0b171d'],
+    };
+
+    return {
+      gender,
+      hairColor,
+      eyeColor,
+      hairStyle,
+      outfit,
+      outfitColor,
+      trimColor,
+      accentColor: outfitColor === 'red' ? 'gold' : 'crimson',
+      acc,
+      bgGrad: bgByOutfit[outfitColor] || ['#282320', '#13100e'],
+    };
+  }
+
+  const PIX_SVG_CACHE = new Map();
+
+  function escapeSvgText(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function extractInitialGlyph(rawName) {
+    const clean = String(rawName || '')
+      .trim()
+      .replace(/^[·•\s「」『』【】《》()（）\[\]“”"']+/, '');
+    if (!clean) return '？';
+    return Array.from(clean)[0];
+  }
+
+  function renderPixelAvatarSvg(rawName, hintObj, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const displayW = Number(o.displayW || o.size) || 70;
+    const displayH = Number(o.displayH || o.size) || displayW;
+
+    const baseName = resolveBaseName(rawName);
+    const glyph = extractInitialGlyph(baseName || rawName);
+    const cacheKey = `${baseName}|${glyph}|${displayW}|${displayH}`;
+    if (PIX_SVG_CACHE.has(cacheKey)) return PIX_SVG_CACHE.get(cacheKey);
+
+    const hashId = hashNameStr(glyph).toString(36);
+    const gid = `aurpx_${hashId}`;
+    const fid = `aurpx_s${hashId}`;
+    const safeGlyph = escapeSvgText(glyph);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="aur-pixel-svg aur-initial-svg" style="image-rendering:auto;shape-rendering:geometricPrecision;" viewBox="0 0 100 100" width="${displayW}" height="${displayH}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fbff"/><stop offset="48%" stop-color="#d5dde9"/><stop offset="100%" stop-color="#919db2"/></linearGradient><filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.72"/></filter></defs><text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="url(#${gid})" filter="url(#${fid})" font-family="'Noto Serif SC','Songti SC','STSong','Microsoft YaHei',serif" font-size="60" font-weight="700">${safeGlyph}</text></svg>`;
+    if (PIX_SVG_CACHE.size > 200) PIX_SVG_CACHE.clear();
+    PIX_SVG_CACHE.set(cacheKey, svg);
+    return svg;
+  }
+
+  function isSafeImageUrl(url) {
+    if (typeof url !== 'string') return false;
+    const s = url.trim();
+    if (!s) return false;
+    return /^(?:https?:\/\/|data:image\/|\.{0,2}\/)/i.test(s);
+  }
+
+  function resolveAvatar(rawName, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const clean = String(rawName || '').trim();
+    const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
+
+    const presetUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
+      || (isSafeImageUrl(stateUrl) && stateUrl)
+      || (isSafeImageUrl(CHAR_PORTRAIT_URLS[clean]) && CHAR_PORTRAIT_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_PORTRAIT_URLS[baseName]) && CHAR_PORTRAIT_URLS[baseName].trim())
+      || '';
+
+    if (presetUrl) {
+      return { mode: 'portrait', url: presetUrl, isPreset: true, isCustom: false, baseName, hintObj };
+    }
+
+    const customMap = loadCustomAvatars();
+    const rawCustom = (typeof customMap[clean] === 'string' && customMap[clean].trim())
+      || (typeof customMap[baseName] === 'string' && customMap[baseName].trim())
+      || '';
+    if (isSafeImageUrl(rawCustom)) {
+      return { mode: 'custom', url: rawCustom, isPreset: false, isCustom: true, baseName, hintObj };
+    }
+
+    return { mode: 'pixel', url: '', isPreset: false, isCustom: false, baseName, hintObj };
+  }
+
+  function resolvePortrait(rawName, opts) {
+    const o = isPlainObj(opts) ? opts : {};
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const clean = String(rawName || '').trim();
+    const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
+
+    const portraitUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
+      || (isSafeImageUrl(stateUrl) && stateUrl)
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[clean]) && CHAR_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[baseName]) && CHAR_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+
+    if (portraitUrl) {
+      return { mode: 'portrait', url: portraitUrl, isPreset: true, isCustom: false, baseName, hintObj };
+    }
+    return resolveAvatar(rawName, o);
+  }
+
+  function resolveBackPortrait(rawName) {
+    const clean = String(rawName || '').trim();
+    if (!clean) return '';
+    const baseName = resolveBaseName(clean);
+    const url = (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[clean]) && CHAR_BACK_ILLUSTRATION_URLS[clean].trim())
+      || (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[baseName]) && CHAR_BACK_ILLUSTRATION_URLS[baseName].trim())
+      || '';
+    return url;
+  }
+
+  function renderPortraitInto(container, rawName, opts) {
+    if (!container) return null;
+    const o = isPlainObj(opts) ? opts : {};
+    const doc = container.ownerDocument || document;
+    const info = resolvePortrait(rawName, o);
+    const svgOpts = {
+      gridH: o.gridH || 32,
+      displayW: o.displayW || o.size || 96,
+      displayH: o.displayH || o.size || 96,
+      preserveAspectRatio: o.preserveAspectRatio || 'xMidYMid slice',
+    };
+
+    container.textContent = '';
+    if (info.url) {
+      const img = doc.createElement('img');
+      img.decoding = 'sync';
+      img.src = info.url;
+      img.alt = o.alt || `${rawName || info.baseName}立绘`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = 'center top';
+      img.style.display = 'block';
+      img.addEventListener('error', () => {
+        container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+      });
+      container.appendChild(img);
+    } else {
+      container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+    }
+    return info;
+  }
+
+  function renderAvatarInto(container, rawName, opts) {
+    if (!container) return null;
+    const o = isPlainObj(opts) ? opts : {};
+    const doc = container.ownerDocument || document;
+    const info = resolveAvatar(rawName, o);
+    const svgOpts = {
+      gridH: o.gridH || 32,
+      displayW: o.displayW || o.size || 70,
+      displayH: o.displayH || o.size || 70,
+      preserveAspectRatio: o.preserveAspectRatio || 'xMidYMid slice',
+    };
+
+    container.textContent = '';
+    if (info.url) {
+      const img = doc.createElement('img');
+      img.decoding = 'sync';
+      img.src = info.url;
+      img.alt = o.alt || `${rawName || info.baseName}头像`;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = 'center top';
+      img.style.display = 'block';
+      img.addEventListener('error', () => {
+        container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+      });
+      container.appendChild(img);
+    } else {
+      container.innerHTML = renderPixelAvatarSvg(info.baseName, info.hintObj, svgOpts);
+    }
+    return info;
+  }
+
+  const engine = {
+    CUSTOM_AVATAR_STORAGE_KEY,
+    AVATAR_SYNC_EVENT,
+    CHAR_PORTRAIT_URLS,
+    CHAR_ILLUSTRATION_URLS,
+    CHAR_BACK_ILLUSTRATION_URLS,
+    KNOWN_ROLE_HINTS,
+    PIX_HAIR_RAMPS,
+    PIX_EYE_RAMPS,
+    PIX_OUTFIT_RAMPS,
+    PIX_TRIM_RAMPS,
+    getHostWindow,
+    hashNameStr,
+    normalizeSpeakerName,
+    resolveBaseName,
+    resolveHintAndStateUrl,
+    parseAppearanceProfile,
+    renderPixelAvatarSvg,
+    loadCustomAvatars,
+    saveCustomAvatars,
+    setCustomAvatar,
+    clearCustomAvatars,
+    subscribeAvatarUpdates,
+    resolveAvatar,
+    renderAvatarInto,
+    resolvePortrait,
+    resolveBackPortrait,
+    renderPortraitInto,
+  };
+
+  globalThis.AurelianAvatarEngine = engine;
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // ===== 币制与六维计算（与 src/scripts/zod_schema.js 同源规则） =====
+  const CURRENCY_UNITS = ['铜币', '银币', '金币', '魔晶'];
+  const STYLE_LIST = ['保守', '狡诈', '莽撞', '豪赌', '吝啬'];
+  const SIX_KEYS = ['体魄', '魔源', '精神', '敏捷', '技艺', '魅力'];
+
+  const CURRENCY_RATE = { 铜币: 1, 银币: 100, 金币: 1000 };
+
+  function toInt(v, fallback = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.trunc(n) : fallback;
+  }
+
+  function normalizeCurrency(raw, allowNegative = false) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const cRaw = toInt(src.魔晶, 0);
+    const 魔晶 = allowNegative ? cRaw : Math.max(0, cRaw);
+    let total = toInt(src.金币, 0) * 1000 + toInt(src.银币, 0) * 100 + toInt(src.铜币, 0);
+    if (!allowNegative && total < 0) total = 0;
+    const sign = total < 0 ? -1 : 1;
+    const abs = Math.abs(total);
+    return {
+      魔晶,
+      金币: (sign * Math.floor(abs / 1000)) || 0,
+      银币: (sign * Math.floor((abs % 1000) / 100)) || 0,
+      铜币: (sign * (abs % 100)) || 0,
+    };
+  }
+
+  function walletTotalUnits(wallet, currency) {
+    if (currency === '魔晶') return Math.max(0, toInt(wallet?.魔晶, 0));
+    const copper = Math.max(0, toInt(wallet?.金币, 0) * 1000 + toInt(wallet?.银币, 0) * 100 + toInt(wallet?.铜币, 0));
+    return Math.floor(copper / CURRENCY_RATE[currency]);
+  }
+
+  function walletTotalCopper(wallet) {
+    return Math.max(0, toInt(wallet?.金币, 0) * 1000 + toInt(wallet?.银币, 0) * 100 + toInt(wallet?.铜币, 0));
+  }
+
+  function getOppUnits(opp, currency) {
+    if (currency === '魔晶') return Math.max(0, toInt(opp?.purseCrystal, 0));
+    return Math.floor(Math.max(0, toInt(opp?.purseCopper, 0)) / CURRENCY_RATE[currency]);
+  }
+
+  function addOppCurrency(opp, currency, deltaUnits) {
+    const d = toInt(deltaUnits, 0);
+    if (currency === '魔晶') {
+      opp.purseCrystal = Math.max(0, toInt(opp.purseCrystal, 0) + d);
+    } else {
+      opp.purseCopper = Math.max(0, toInt(opp.purseCopper, 0) + d * CURRENCY_RATE[currency]);
+    }
+  }
+
+  function formatCopperAmount(absCopper) {
+    const cAll = Math.max(0, Math.trunc(absCopper));
+    const g = Math.floor(cAll / 1000);
+    const s = Math.floor((cAll % 1000) / 100);
+    const c = cAll % 100;
+    const parts = [];
+    if (g) parts.push(`${g}金币`);
+    if (s) parts.push(`${s}银币`);
+    if (c || parts.length === 0) parts.push(`${c}铜币`);
+    return parts.join(' ');
+  }
+
+  function formatWalletDiff(startWallet, curWallet) {
+    const dCopper = walletTotalCopper(curWallet) - walletTotalCopper(startWallet);
+    const dCrystal = toInt(curWallet?.魔晶, 0) - toInt(startWallet?.魔晶, 0);
+    const parts = [];
+    if (dCopper !== 0) parts.push(`${dCopper > 0 ? '+' : '-'}${formatCopperAmount(Math.abs(dCopper))}`);
+    if (dCrystal !== 0) parts.push(`${dCrystal > 0 ? '+' : ''}${dCrystal}魔晶`);
+    if (!parts.length) return `0 ${game ? game.currency : '银币'}`;
+    return parts.join(' ｜ ');
+  }
+
+  function calcNetSign(startWallet, curWallet) {
+    const dCopper = walletTotalCopper(curWallet) - walletTotalCopper(startWallet);
+    const dCrystal = toInt(curWallet?.魔晶, 0) - toInt(startWallet?.魔晶, 0);
+    if (dCopper > 0 && dCrystal >= 0) return 1;
+    if (dCrystal > 0 && dCopper >= 0) return 1;
+    if (dCopper < 0 && dCrystal <= 0) return -1;
+    if (dCrystal < 0 && dCopper <= 0) return -1;
+    return dCopper > 0 ? 1 : dCopper < 0 ? -1 : dCrystal > 0 ? 1 : dCrystal < 0 ? -1 : 0;
+  }
+
+  function convertBaseUnitsToCurrency(amount, fromCur, toCur) {
+    const val = Math.max(1, toInt(amount, 1));
+    if (fromCur === toCur || fromCur === '魔晶' || toCur === '魔晶') return val;
+    const copper = val * CURRENCY_RATE[fromCur];
+    return Math.max(1, Math.floor(copper / CURRENCY_RATE[toCur]));
+  }
+
+  function getMaxStakeInCurrency(currency) {
+    if (!game || !game.config.maxStake) return 0;
+    const baseCur = game.config.currency;
+    if (baseCur === currency) return game.config.maxStake;
+    if (baseCur === '魔晶' || currency === '魔晶') return game.config.maxStake;
+    return Math.floor((game.config.maxStake * CURRENCY_RATE[baseCur]) / CURRENCY_RATE[currency]);
+  }
+
+  function getBaseStakeInCurrency(currency) {
+    if (!game) return 1;
+    return convertBaseUnitsToCurrency(game.config.stake, game.config.currency, currency);
+  }
+
+  function getMaxPlayerAddThisRound() {
+    const walletCap = walletTotalUnits(game.wallet, game.currency);
+    const tableCap = getMaxStakeInCurrency(game.currency);
+    if (tableCap <= 0) return walletCap;
+    return Math.max(0, Math.min(walletCap, tableCap - game.player.bet));
+  }
+
+  function addCurrency(wallet, currency, deltaUnits) {
+    const next = normalizeCurrency(wallet, true);
+    if (currency === '魔晶') {
+      next.魔晶 = Math.max(0, next.魔晶 + toInt(deltaUnits, 0));
+      return next;
+    }
+    const totalCopper = next.金币 * 1000 + next.银币 * 100 + next.铜币 + toInt(deltaUnits, 0) * CURRENCY_RATE[currency];
+    return normalizeCurrency({ 魔晶: next.魔晶, 金币: 0, 银币: 0, 铜币: Math.max(0, totalCopper) }, false);
+  }
+
+  function formatWalletShort(w) {
+    const n = normalizeCurrency(w, false);
+    const parts = [];
+    if (n.金币 > 0) parts.push(`${n.金币}金`);
+    if (n.银币 > 0) parts.push(`${n.银币}银`);
+    if (n.铜币 > 0 || parts.length === 0) parts.push(`${n.铜币}铜`);
+    if (n.魔晶 > 0) parts.push(`${n.魔晶}魔晶`);
+    return parts.join(' ');
+  }
+
+  function formatCurrencyDelta(currency, delta) {
+    const n = toInt(delta, 0);
+    if (n === 0) return `0 ${currency}`;
+    if (currency === '魔晶') return `${n > 0 ? '+' : ''}${n} 魔晶`;
+    const sign = n > 0 ? '+' : '-';
+    const absCopper = Math.abs(n) * CURRENCY_RATE[currency];
+    const g = Math.floor(absCopper / 1000);
+    const s = Math.floor((absCopper % 1000) / 100);
+    const c = absCopper % 100;
+    const p = [];
+    if (g) p.push(`${g}金币`);
+    if (s) p.push(`${s}银币`);
+    if (c) p.push(`${c}铜币`);
+    return `${sign}${p.join(' ')}`;
+  }
+
+  function computeEffectivePlayer(statData) {
+    const p = statData?.玩家 || {};
+    const base = p.基础六维 || {};
+    const eff = {};
+    for (const k of SIX_KEYS) eff[k] = Math.max(1, toInt(base[k], 10));
+    let mpBonus = 0;
+    const eq = p.装备栏 || {};
+    const items = [eq.武器, eq.防具, ...(Array.isArray(eq.饰品) ? eq.饰品.slice(0, 4) : [])];
+    for (const item of items) {
+      const b = item && item.加成;
+      if (!b || typeof b !== 'object') continue;
+      for (const k of SIX_KEYS) eff[k] = Math.max(1, eff[k] + toInt(b[k], 0));
+      mpBonus += toInt(b.魔力上限, 0);
+    }
+    const maxMp = Math.max(0, 50 + eff.魔源 * 10 + mpBonus);
+    const curMp = Math.max(0, Math.min(maxMp, toInt(p.战斗资源?.当前魔力, maxMp)));
+    const talents = p.天赋 && typeof p.天赋 === 'object' ? p.天赋 : {};
+    const stealthLv = parseTalentLv(talents.潜行);
+    const perceiveLv = parseTalentLv(talents.感知 || talents.交涉);
+    return {
+      name: String(p.基础档案?.姓名 || '你'),
+      eff,
+      maxMp,
+      curMp,
+      stealthLv,
+      perceiveLv,
+    };
+  }
+
+  function parseTalentLv(val) {
+    const m = String(val || '').match(/(\d+)/);
+    return m ? Math.min(3, Math.max(0, Number(m[1]))) : 0;
+  }
+
+  function hashStr(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function secureRollDie(salt = 0) {
+    try {
+      const buf = new Uint32Array(2);
+      crypto.getRandomValues(buf);
+      return ((buf[0] ^ (buf[1] >>> 3) ^ (Math.trunc(salt) * 2654435761)) >>> 0) % 6 + 1;
+    } catch (_e) {
+      return Math.floor(Math.random() * 6) + 1;
+    }
+  }
+
+  // ===== 轻量 Web Audio 音效引擎（零外部音频文件） =====
+  const SoundFX = (() => {
+    let ctx = null;
+    let muted = false;
+    function ensure() {
+      if (muted) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        try { ctx = new AC(); } catch (_e) { return null; }
+      }
+      if (ctx.state === 'suspended') {
+        try { ctx.resume(); } catch (_e) {}
+      }
+      return ctx;
+    }
+    function noiseBurst(c, duration, freq, gainVal) {
+      const len = Math.max(1, Math.floor(c.sampleRate * duration));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = freq;
+      filter.Q.value = 3.2;
+      const g = c.createGain();
+      g.gain.setValueAtTime(gainVal, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+      src.connect(filter).connect(g).connect(c.destination);
+      src.start();
+    }
+    function tone(c, freq, duration, type, gainVal, startDelay = 0, freqEnd = null) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      const t0 = c.currentTime + startDelay;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + duration);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+      osc.connect(g).connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+    return {
+      isMuted: () => muted,
+      toggleMute() { muted = !muted; return muted; },
+      rattle() {
+        const c = ensure();
+        if (!c) return;
+        noiseBurst(c, 0.045, 2200 + Math.random() * 900, 0.14);
+        tone(c, 580 + Math.random() * 240, 0.032, 'triangle', 0.08);
+      },
+      slam() {
+        const c = ensure();
+        if (!c) return;
+        tone(c, 130, 0.12, 'sine', 0.24, 0, 48);
+        noiseBurst(c, 0.06, 540, 0.16);
+      },
+      lift() {
+        const c = ensure();
+        if (!c) return;
+        tone(c, 260, 0.09, 'sine', 0.09, 0, 420);
+      },
+      chip() {
+        const c = ensure();
+        if (!c) return;
+        tone(c, 1980, 0.09, 'sine', 0.07, 0);
+        tone(c, 2640, 0.11, 'sine', 0.05, 0.03);
+      },
+      win(isBig = false) {
+        const c = ensure();
+        if (!c) return;
+        const notes = isBig ? [523, 659, 784, 1046] : [440, 554, 659];
+        notes.forEach((n, idx) => tone(c, n, 0.28, 'triangle', 0.11, idx * 0.075));
+      },
+      lose() {
+        const c = ensure();
+        if (!c) return;
+        tone(c, 290, 0.24, 'triangle', 0.1, 0, 210);
+        tone(c, 220, 0.34, 'triangle', 0.1, 0.12, 165);
+      },
+      caught() {
+        const c = ensure();
+        if (!c) return;
+        tone(c, 180, 0.45, 'sawtooth', 0.13, 0, 90);
+        noiseBurst(c, 0.25, 900, 0.22);
+      },
+      peek() {
+        const c = ensure();
+        if (!c) return;
+        tone(c, 680, 0.25, 'sine', 0.08, 0, 980);
+        tone(c, 1020, 0.32, 'triangle', 0.05, 0.06, 1280);
+      },
+    };
+  })();
+
+  // ===== 对手口癖字典（纯前端 0 AI token） =====
+  const BARK_LINES = {
+    shake: ['手腕热起来了。', '听好这响动。', '今天运气归我。', '别眨眼啊。'],
+    call: ['跟上，这把不亏。', '行，我接这注。', '稳一手看看。', '有意思，继续。'],
+    raise: ['加码，敢不敢接？', '这杯有底气！', '再抬一档才够味。', '没点胆子别坐这儿。'],
+    allin: ['全押了！生死由命！', '梭哈！今晚就看这把！', '全推进去，掀开说话！'],
+    fold: ['算了，这把让你们。', '手气臭，及时收手。', '留着钱下把翻盘。', '不跟了，太亏。'],
+    win: ['嘿，底池归我了！', '承让承让。', '多谢老板赏饭。', '手感正烫着呢！'],
+    lose: ['见鬼……再来！', '手滑了，不算完。', '这点数也太背了。', '算你狠。'],
+    pair: ['双骰成对！通杀！', '哈，看看这双黄蛋！', '今天神明站我这边！'],
+    suspect: ['喂，你手刚才抖什么？', '杯子别老挪来挪去。', '我怎么觉着哪儿不对劲……'],
+    caught: ['好啊！抓你个现行！', '酒馆里敢出千？掀桌！', '掌柜的！这人作弊！'],
+  };
+  const CHAR_BARKS = {
+    佩妮: {
+      raise: ['喵，加点彩头嘛～', '钱袋掏出来给佩妮看看喵！'],
+      win: ['谢谢惠顾喵，欢迎再来送钱！'],
+      fold: ['这把不划算喵，本老板娘撤了。'],
+      caught: ['居然在佩妮眼皮底下出千？加倍赔喵！'],
+    },
+    阿黛拉: {
+      raise: ['既然开了这桌，我奉陪到底。'],
+      fold: ['骰象不佳，暂且避其锋芒。'],
+      win: ['承让了，下一局再讨教。'],
+      caught: ['……请把袖口里的东西拿出来。'],
+    },
+    米蕾雅: {
+      raise: ['呵呵，猜猜我杯子里是什么？'],
+      win: ['运气真好呢，真不好意思呀。'],
+      caught: ['哎呀，小手被我看见咯。'],
+    },
+    梅露缇: {
+      shake: ['愿神明保佑不要再摇出 1+2……'],
+      lose: ['呜……果然还是倒霉。'],
+      pair: ['咦？！我竟然摇出对子了？！'],
+    },
+  };
+  function pickBark(name, kind) {
+    const custom = CHAR_BARKS[name]?.[kind];
+    const pool = custom && custom.length ? custom : (BARK_LINES[kind] || []);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
+  }
+
+  // ===== 离线演示玩家档案 & 场景预设 =====
+  const DEMO_STAT_DATA = {
+    玩家: {
+      基础档案: { 姓名: '洛伦', 年龄: '19岁' },
+      基础六维: { 体魄: 14, 魔源: 16, 精神: 15, 敏捷: 18, 技艺: 17, 魅力: 13 },
+      天赋: { 潜行: 'Lv.2', 交涉: 'Lv.1' },
+      装备栏: { 武器: null, 防具: null, 饰品: [{ 名称: '幸运铜戒', 加成: { 敏捷: 2, 精神: 1 } }] },
+      战斗资源: { 当前魔力: 110, 魔力上限: 210, 当前生命: 180, 生命上限: 200 },
+      资产: { 魔晶: 2, 金币: 4, 银币: 18, 铜币: 65 },
+    },
+    角色: {
+      佩妮: { 档案: { 种族: '猫耳亚人' } },
+      阿黛拉: { 档案: { 种族: '人类' } },
+      米蕾雅: { 档案: { 种族: '精灵' } },
+      梅露缇: { 档案: { 种族: '人类' } },
+    },
+  };
+
+  const DEMO_SCENES = {
+    tavern4: {
+      raw: JSON.stringify({
+        game: 'cup_dice',
+        title: '断矛酒馆的深夜骰桌',
+        venue: '酒馆大堂',
+        theme: 'green',
+        currency: '银币',
+        stake: 2,
+        cheatAllowed: true,
+        opponents: [
+          { name: '佩妮', style: '吝啬', purse: 24 },
+          { name: '醉汉佣兵', style: '莽撞', purse: 18 },
+          { name: '老账房', style: '保守', purse: 30 },
+        ],
+      }, null, 2),
+      statMut: null,
+    },
+    bridge4: {
+      raw: JSON.stringify({
+        game: 'cup_dice',
+        title: '骰子桥镇 · 公证碑赌局',
+        venue: '骰子桥头赌坊',
+        theme: 'crimson',
+        currency: '金币',
+        stake: 1,
+        cheatAllowed: true,
+        opponents: [
+          { name: '米蕾雅', style: '狡诈', purse: 12 },
+          { name: '阿黛拉', style: '保守', purse: 10 },
+          { name: '赌坊掌柜', style: '豪赌', purse: 16 },
+        ],
+      }, null, 2),
+      statMut: (base) => {
+        const s = JSON.parse(JSON.stringify(base));
+        s.玩家.资产 = { 魔晶: 3, 金币: 8, 银币: 5, 铜币: 0 };
+        return s;
+      },
+    },
+    duel2: {
+      raw: JSON.stringify({
+        game: 'cup_dice',
+        title: '窗边铜币小赌',
+        venue: '旅店角落木桌',
+        theme: 'green',
+        currency: '铜币',
+        stake: 20,
+        cheatAllowed: true,
+        opponents: [
+          { name: '梅露缇', style: '保守', purse: 180 },
+        ],
+      }, null, 2),
+      statMut: null,
+    },
+    broke: {
+      raw: JSON.stringify({
+        game: 'cup_dice',
+        title: '高额夜桌（余额不足测试）',
+        venue: '黑市暗厢',
+        theme: 'crimson',
+        currency: '银币',
+        stake: 5,
+        cheatAllowed: true,
+        opponents: [
+          { name: '佩妮', style: '狡诈', purse: 40 },
+          { name: '黑市打手', style: '豪赌', purse: 55 },
+        ],
+      }, null, 2),
+      statMut: (base) => {
+        const s = JSON.parse(JSON.stringify(base));
+        s.玩家.资产 = { 魔晶: 0, 金币: 0, 银币: 2, 铜币: 40 };
+        return s;
+      },
+    },
+  };
+
+  // ===== 状态机与配置解析 =====
+  const dom = {
+    shell: document.getElementById('aurGbShell'),
+    cabinet: document.getElementById('aurGbCabinet'),
+    backdrop: document.getElementById('aurExpandBackdrop'),
+    title: document.getElementById('gbTitle'),
+    venuePill: document.getElementById('gbVenuePill'),
+    stakeLabel: document.getElementById('gbStakeLabel'),
+    capPill: document.getElementById('gbCapPill'),
+    capLabel: document.getElementById('gbCapLabel'),
+    roundNum: document.getElementById('gbRoundNum'),
+    modeBtn: document.getElementById('gbModeBtn'),
+    pairRuleBtn: document.getElementById('gbPairRuleBtn'),
+    muteBtn: document.getElementById('gbMuteBtn'),
+    rulesBtn: document.getElementById('gbRulesBtn'),
+    expandBtn: document.getElementById('gbExpandBtn'),
+    suspicionStrip: document.getElementById('gbSuspicionStrip'),
+    suspicionFill: document.getElementById('gbSuspicionFill'),
+    suspicionText: document.getElementById('gbSuspicionText'),
+    banner: document.getElementById('gbBanner'),
+    bannerText: document.getElementById('gbBannerText'),
+    stage: document.getElementById('gbTableStage'),
+    felt: document.getElementById('gbFelt'),
+    potTray: document.getElementById('gbPotTray'),
+    potValue: document.getElementById('gbPotValue'),
+    chipPile: document.getElementById('gbChipPile'),
+    stageMsg: document.getElementById('gbStageMsg'),
+    oppSeats: Array.from(document.querySelectorAll('.gb-seat[data-seat-idx]')),
+    playerSeat: document.getElementById('gbPlayerSeat'),
+    subbar: document.getElementById('gbSubbar'),
+    subbarText: document.getElementById('gbSubbarText'),
+    subbarActions: document.getElementById('gbSubbarActions'),
+    playerStats: document.getElementById('gbPlayerStats'),
+    actionBar: document.getElementById('gbActionBar'),
+    ledgerSummary: document.getElementById('gbLedgerSummary'),
+    purseSummary: document.getElementById('gbPurseSummary'),
+    rulesOverlay: document.getElementById('gbRulesOverlay'),
+    closeRulesBtn: document.getElementById('gbCloseRulesBtn'),
+    settleOverlay: document.getElementById('gbSettleOverlay'),
+    settleTitle: document.getElementById('gbSettleTitle'),
+    settleGrid: document.getElementById('gbSettleGrid'),
+    settleReport: document.getElementById('gbSettleReport'),
+    settleHint: document.getElementById('gbSettleHint'),
+    backToTableBtn: document.getElementById('gbBackToTableBtn'),
+    copyReportBtn: document.getElementById('gbCopyReportBtn'),
+    confirmSettleBtn: document.getElementById('gbConfirmSettleBtn'),
+    jsonTester: document.getElementById('aurJsonTester'),
+    jsonInput: document.getElementById('aurJsonInput'),
+    toggleJsonBtn: document.getElementById('aurToggleJsonBtn'),
+    applyJsonBtn: document.getElementById('aurApplyJsonBtn'),
+  };
+
+  let game = null;
+  let lastInitArgs = null;
+  let timers = [];
+  let holdTimer = null;
+  let holdStartMs = 0;
+
+  function clearAllTimers() {
+    timers.forEach(id => clearTimeout(id));
+    timers = [];
+    if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+  }
+  function schedule(fn, ms) {
+    const id = setTimeout(() => {
+      timers = timers.filter(x => x !== id);
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+
+  function showBanner(msg, ok = false) {
+    if (!msg) { dom.banner.hidden = true; return; }
+    dom.banner.hidden = false;
+    dom.banner.classList.toggle('is-ok', Boolean(ok));
+    dom.bannerText.textContent = msg;
+  }
+
+  function parseGamblePayload(raw) {
+    const fallback = {
+      title: '无名酒馆骰桌',
+      venue: '酒馆大堂',
+      theme: 'green',
+      currency: '银币',
+      stake: 2,
+      cheatAllowed: true,
+      opponents: [
+        { name: '佩妮', style: '吝啬', purse: 24 },
+        { name: '醉汉佣兵', style: '莽撞', purse: 18 },
+        { name: '老账房', style: '保守', purse: 30 },
+      ],
+    };
+    let parsed = null;
+    if (raw && typeof raw === 'object') {
+      parsed = raw;
+    } else {
+      const cleaned = String(raw || '').trim().replace(/^\x3cAurelianGamble>|\x3c\/AurelianGamble>$/gi, '').trim();
+      if (cleaned) {
+        try { parsed = JSON.parse(cleaned); } catch (_e) { parsed = null; }
+      }
+    }
+    if (!parsed || typeof parsed !== 'object') return { config: fallback, warning: '赌局数据解析失败，已使用默认酒馆桌开局。' };
+
+    const currency = CURRENCY_UNITS.includes(parsed.currency) ? parsed.currency : '银币';
+    const stake = Math.max(1, toInt(parsed.stake, currency === '铜币' ? 20 : 2));
+    const maxStakeRaw = toInt(parsed.maxStake, 0);
+    const maxStake = maxStakeRaw >= 1 ? Math.max(stake, maxStakeRaw) : 0;
+    const allowCurrencySwitch = currency === '魔晶' ? false : parsed.allowCurrencySwitch !== false;
+    const theme = parsed.theme === 'crimson' || /桥镇|暗厢|赌场|黑市/.test(String(parsed.venue || '') + String(parsed.title || '')) ? 'crimson' : 'green';
+    const rawOpps = Array.isArray(parsed.opponents) ? parsed.opponents.slice(0, 3) : [];
+    const opponents = rawOpps.length ? rawOpps.map((o, i) => {
+      const name = String(o?.name || `酒客${i + 1}`).slice(0, 14);
+      const style = STYLE_LIST.includes(o?.style) ? o.style : STYLE_LIST[i % STYLE_LIST.length];
+      const purse = Math.max(stake * 3, toInt(o?.purse, stake * (8 + i * 3)));
+      return { name, style, purse };
+    }) : fallback.opponents;
+
+    return {
+      config: {
+        title: String(parsed.title || fallback.title).slice(0, 32),
+        venue: String(parsed.venue || fallback.venue).slice(0, 20),
+        theme,
+        currency,
+        stake,
+        maxStake,
+        allowCurrencySwitch,
+        cheatAllowed: parsed.cheatAllowed !== false,
+        opponents,
+      },
+      warning: '',
+    };
+  }
+
+  function evaluateHand(dice, pairRule) {
+    const d1 = dice[0] || 1;
+    const d2 = dice[1] || 1;
+    const sum = d1 + d2;
+    const isPair = d1 === d2;
+    const isDoubleSix = isPair && d1 === 6;
+    const rank = (pairRule && isPair) ? (100 + d1) : sum;
+    const label = (pairRule && isPair)
+      ? (isDoubleSix ? '双六 12' : `对${d1}`)
+      : `${sum} 点`;
+    return { d1, d2, sum, isPair: Boolean(pairRule && isPair), isDoubleSix, rank, label };
+  }
+
+  function buildSeatAvatar(container, name, statData) {
+    container.textContent = '';
+    const engine = window.AurelianAvatarEngine;
+    if (engine && typeof engine.renderAvatarInto === 'function') {
+      try {
+        engine.renderAvatarInto(container, name, { statData, size: 48, className: 'gb-av-img' });
+        if (container.childNodes.length) return;
+      } catch (_e) {}
+    }
+    const badge = document.createElement('span');
+    badge.style.cssText = 'font-family:serif;font-size:18px;font-weight:700;color:#f4d58f;';
+    badge.textContent = String(name || '?').slice(0, 1);
+    container.appendChild(badge);
+  }
+
+  // 生成单颗 SVG/CSS 骨骰 DOM
+  const GAMBLE_ASSETS = {
+    cups: {
+      leather: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/cup-leather.webp',
+      oak: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/cup-oak.webp',
+      royal: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/cup-royal.webp',
+    },
+    dice: {
+      1: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/die-1.webp',
+      2: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/die-2.webp',
+      3: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/die-3.webp',
+      4: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/die-4.webp',
+      5: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/die-5.webp',
+      6: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/die-6.webp',
+    },
+    coins: {
+      铜币: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/coin-copper.webp',
+      银币: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/coin-silver.webp',
+      金币: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/coin-gold.webp',
+      魔晶: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/chip-crystal.webp',
+    },
+    stacks: {
+      silverCopper: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/stack-silver-copper.webp',
+      gold: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/gamble/stack-gold.webp',
+    },
+  };
+
+  function pickCupAsset(isPlayer, oppStyle, theme) {
+    if (isPlayer) return GAMBLE_ASSETS.cups.leather;
+    if (theme === 'crimson' || oppStyle === '豪赌' || oppStyle === '狡诈') {
+      return GAMBLE_ASSETS.cups.royal;
+    }
+    return GAMBLE_ASSETS.cups.oak;
+  }
+
+  function createDieEl(val, opts = {}) {
+    const el = document.createElement('div');
+    if (!val || opts.unknown) {
+      el.className = 'gb-die is-unknown';
+      el.textContent = '?';
+      return el;
+    }
+    el.className = 'gb-die';
+    if (opts.isPair) el.classList.add('is-pair');
+    if (opts.isGhost) el.classList.add('is-ghost');
+    if (opts.isPeeked) el.classList.add('is-peeked');
+    const clamped = Math.max(1, Math.min(6, Math.round(Number(val) || 1)));
+    const img = document.createElement('img');
+    img.className = 'gb-die-img';
+    img.src = GAMBLE_ASSETS.dice[clamped];
+    img.alt = `${clamped}点`;
+    img.draggable = false;
+    el.appendChild(img);
+    return el;
+  }
+
+  function createCupZoneDOM(isPlayer) {
+    const zone = document.createElement('div');
+    zone.className = isPlayer ? 'gb-cup-zone is-player-cup' : 'gb-cup-zone';
+    const shadow = document.createElement('div');
+    shadow.className = 'gb-cup-shadow';
+    const diceStage = document.createElement('div');
+    diceStage.className = 'gb-dice-stage';
+    const cup = document.createElement('div');
+    cup.className = 'gb-cup';
+    const cupImg = document.createElement('img');
+    cupImg.className = 'gb-cup-img';
+    cupImg.src = isPlayer ? GAMBLE_ASSETS.cups.leather : GAMBLE_ASSETS.cups.oak;
+    cupImg.alt = '';
+    cupImg.draggable = false;
+    cup.appendChild(cupImg);
+    const badge = document.createElement('div');
+    badge.className = 'gb-score-badge';
+    badge.hidden = true;
+    zone.append(shadow, diceStage, cup, badge);
+    return { zone, diceStage, cup, cupImg, badge };
+  }
+
+  function seatDomRefs(seatEl) {
+    return seatEl._gbRefs || null;
+  }
+
+  function initSeatElements() {
+    // 玩家座位
+    dom.playerSeat.textContent = '';
+    const pCard = document.createElement('div');
+    pCard.className = 'gb-seat-card is-player-card';
+    const pAvatar = document.createElement('div');
+    pAvatar.className = 'gb-avatar';
+    const pMeta = document.createElement('div');
+    pMeta.className = 'gb-seat-meta';
+    const pNameRow = document.createElement('div');
+    pNameRow.className = 'gb-seat-name-row';
+    const pName = document.createElement('span');
+    pName.className = 'gb-seat-name';
+    const pTag = document.createElement('span');
+    pTag.className = 'gb-style-tag';
+    pTag.textContent = '本人';
+    pNameRow.append(pName, pTag);
+    const pPurse = document.createElement('div');
+    pPurse.className = 'gb-seat-purse';
+    const pStatus = document.createElement('div');
+    pStatus.className = 'gb-seat-status';
+    pMeta.append(pNameRow, pPurse, pStatus);
+    pCard.append(pAvatar, pMeta);
+    const pCup = createCupZoneDOM(true);
+    dom.playerSeat.append(pCard, pCup.zone);
+    dom.playerSeat._gbRefs = { card: pCard, avatar: pAvatar, name: pName, purse: pPurse, status: pStatus, ...pCup };
+
+    // 按住玩家酒杯晃动 / 偷看
+    pCup.zone.addEventListener('pointerdown', (e) => {
+      if (!game || e.button > 0) return;
+      if (game.phase === 'ready' || game.phase === 'tiebreak_ready') {
+        e.preventDefault();
+        startPlayerHoldShake();
+      } else if (game.phase === 'betting') {
+        game.playerPeeking = !game.playerPeeking;
+        SoundFX.lift();
+        renderAll();
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      if (holdTimer) finishPlayerHoldShake();
+    });
+
+    // 对手座位
+    dom.oppSeats.forEach((el, idx) => {
+      el.textContent = '';
+      const card = document.createElement('div');
+      card.className = 'gb-seat-card';
+      const bubble = document.createElement('div');
+      bubble.className = 'gb-bubble';
+      const av = document.createElement('div');
+      av.className = 'gb-avatar';
+      const meta = document.createElement('div');
+      meta.className = 'gb-seat-meta';
+      const nameRow = document.createElement('div');
+      nameRow.className = 'gb-seat-name-row';
+      const name = document.createElement('span');
+      name.className = 'gb-seat-name';
+      const style = document.createElement('span');
+      style.className = 'gb-style-tag';
+      nameRow.append(name, style);
+      const purse = document.createElement('div');
+      purse.className = 'gb-seat-purse';
+      const status = document.createElement('div');
+      status.className = 'gb-seat-status';
+      meta.append(nameRow, purse, status);
+      card.append(bubble, av, meta);
+      const cup = createCupZoneDOM(false);
+      cup.zone.addEventListener('click', () => {
+        if (game && game.trickSelectMode === 'peek') {
+          executeArcanePeek(idx);
+        }
+      });
+      el.append(card, cup.zone);
+      el._gbRefs = { card, bubble, avatar: av, name, style, purse, status, ...cup };
+    });
+  }
+
+  // ===== 筹码飞行动画 =====
+  function flyChip(fromEl, toEl, currency) {
+    if (!fromEl || !toEl || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+    if (!r1.width || !r2.width) return;
+    const chip = document.createElement('img');
+    chip.className = 'gb-flying-chip';
+    chip.src = GAMBLE_ASSETS.coins[currency] || GAMBLE_ASSETS.coins.铜币;
+    chip.alt = '';
+    chip.draggable = false;
+    const sx = r1.left + r1.width / 2 - 13;
+    const sy = r1.top + r1.height / 2 - 13;
+    const dx = (r2.left + r2.width / 2 - 13) - sx;
+    const dy = (r2.top + r2.height / 2 - 13) - sy;
+    chip.style.left = `${sx}px`;
+    chip.style.top = `${sy}px`;
+    chip.style.transform = 'translate(0, 0) scale(1) rotate(0deg)';
+    document.body.appendChild(chip);
+    requestAnimationFrame(() => {
+      chip.style.transform = `translate(${dx}px, ${dy}px) scale(0.84) rotate(180deg)`;
+      chip.style.opacity = '0.2';
+    });
+    setTimeout(() => chip.remove(), 500);
+  }
+
+  function showBubble(seatIdx, text) {
+    const seatEl = dom.oppSeats[seatIdx];
+    const refs = seatEl && seatDomRefs(seatEl);
+    if (!refs || !text) return;
+    refs.bubble.textContent = text;
+    refs.bubble.classList.add('is-show');
+    schedule(() => refs.bubble.classList.remove('is-show'), 2600);
+  }
+
+  function setStageMsg(text, tone = '') {
+    dom.stageMsg.textContent = text;
+    dom.stageMsg.classList.remove('is-highlight', 'is-danger');
+    if (tone === 'hi') dom.stageMsg.classList.add('is-highlight');
+    if (tone === 'danger') dom.stageMsg.classList.add('is-danger');
+  }
+
+  // ===== 初始化整桌赌局 =====
+  function initGamble(rawPayload, statData, persistKey = '') {
+    clearAllTimers();
+    lastInitArgs = { rawPayload, statData: JSON.parse(JSON.stringify(statData || DEMO_STAT_DATA)), persistKey };
+    const { config, warning } = parseGamblePayload(rawPayload);
+    const playerInfo = computeEffectivePlayer(statData || DEMO_STAT_DATA);
+    const startWallet = normalizeCurrency(statData?.玩家?.资产 || {}, false);
+
+    game = {
+      config,
+      statData: JSON.parse(JSON.stringify(statData || DEMO_STAT_DATA)),
+      persistKey,
+      playerInfo,
+      wallet: startWallet,
+      startWallet: normalizeCurrency(startWallet, false),
+      mp: playerInfo.curMp,
+      maxMp: playerInfo.maxMp,
+      fastMode: false,
+      pairRule: true,
+      round: 1,
+      currency: config.currency,
+      phase: 'ready', // ready | shaking | betting | opps_acting | player_response | revealing | tiebreak_ready | round_end | caught | debt_end | settled
+      pot: 0,
+      stakeNow: config.stake,
+      currentBet: config.stake,
+      raiseDraft: config.stake,
+      betPanelOpen: false,
+      allInArmed: false,
+      pendingRaiserIdx: -1,
+      playerRaisedThisRound: false,
+      playerCounterRaised: false,
+      oppRaisedThisRound: false,
+      sidePotNote: '',
+      suspicion: 0,
+      trickUsedThisRound: false,
+      trickSelectMode: '', // '' | 'peek' | 'cheat'
+      playerPeeking: false,
+      player: {
+        dice: [1, 1],
+        bet: 0,
+        folded: false,
+        sittingOut: false,
+        revealed: false,
+        shaking: false,
+        slamming: false,
+        statusText: '待摇杯',
+        statusCls: '',
+        winner: false,
+        tieContender: false,
+      },
+      opps: config.opponents.map((o) => ({
+        name: o.name,
+        style: o.style,
+        purseCopper: config.currency === '魔晶' ? 0 : o.purse * CURRENCY_RATE[config.currency],
+        purseCrystal: config.currency === '魔晶' ? o.purse : 0,
+        dice: [1, 1],
+        bet: 0,
+        folded: false,
+        sittingOut: false,
+        revealed: false,
+        shaking: false,
+        slamming: false,
+        peekedDieIdx: -1,
+        statusText: '待开局',
+        statusCls: '',
+        winner: false,
+        tieContender: false,
+      })),
+      stats: {
+        roundsPlayed: 0,
+        wins: 0,
+        losses: 0,
+        folds: 0,
+        pairsHit: 0,
+        doubleSixHit: 0,
+        cheatsSucceeded: 0,
+        caught: false,
+        debtLeft: false,
+        debtNote: '',
+        netDelta: 0,
+      },
+      committed: false,
+      busy: false,
+    };
+
+    dom.title.textContent = config.title;
+    dom.venuePill.textContent = config.venue;
+    dom.stage.dataset.theme = config.theme;
+    dom.settleOverlay.hidden = true;
+    showBanner(warning || '', false);
+
+    // 绑定头像与摇骰杯皮肤
+    buildSeatAvatar(dom.playerSeat._gbRefs.avatar, playerInfo.name, game.statData);
+    dom.playerSeat._gbRefs.name.textContent = playerInfo.name;
+    dom.playerSeat._gbRefs.cupImg.src = pickCupAsset(true, '', config.theme);
+    dom.oppSeats.forEach((el, idx) => {
+      const opp = game.opps[idx];
+      el.hidden = !opp;
+      if (!opp) return;
+      buildSeatAvatar(el._gbRefs.avatar, opp.name, game.statData);
+      el._gbRefs.name.textContent = opp.name;
+      el._gbRefs.style.textContent = opp.style;
+      el._gbRefs.cupImg.src = pickCupAsset(false, opp.style, config.theme);
+    });
+
+    prepareRound(false);
+  }
+
+  function prepareRound(isNextRound = true) {
+    if (!game) return;
+    if (isNextRound) game.round += 1;
+    game.pot = 0;
+    game.currentBet = game.stakeNow;
+    game.raiseDraft = Math.max(1, game.stakeNow);
+    game.betPanelOpen = false;
+    game.allInArmed = false;
+    game.pendingRaiserIdx = -1;
+    game.playerRaisedThisRound = false;
+    game.playerCounterRaised = false;
+    game.oppRaisedThisRound = false;
+    game.sidePotNote = '';
+    game.trickUsedThisRound = false;
+    game.trickSelectMode = '';
+    game.playerPeeking = false;
+    game.phase = 'ready';
+    game.busy = false;
+
+    const resetActor = (a, isPlayer) => {
+      a.dice = [1, 1];
+      a.bet = 0;
+      a.folded = false;
+      a.sittingOut = false;
+      a.revealed = false;
+      a.shaking = false;
+      a.slamming = false;
+      a.winner = false;
+      a.tieContender = false;
+      a.statusText = isPlayer ? '待摇杯' : '准备摇杯';
+      a.statusCls = '';
+      if (!isPlayer) a.peekedDieIdx = -1;
+    };
+    resetActor(game.player, true);
+    game.opps.forEach((o, i) => {
+      // 仅在彻底破产时续兑筹码，避免切币种时凭空刷钱
+      const totallyBroke = game.currency === '魔晶' ? o.purseCrystal <= 0 : o.purseCopper <= 0;
+      if (totallyBroke) {
+        addOppCurrency(o, game.currency, Math.max(1, game.stakeNow * 5));
+        if (isNextRound) showBubble(i, '再去兑点筹码，继续！');
+      }
+      resetActor(o, false);
+    });
+
+    const pUnits = walletTotalUnits(game.wallet, game.currency);
+    if (pUnits < game.stakeNow) {
+      setStageMsg(`余额不足以支付底注 ${game.stakeNow} ${game.currency}，可调低底注/切币种或赊账离桌`, 'danger');
+    } else {
+      setStageMsg('自由调注后，按住酒杯或点「摇杯开局」');
+    }
+    renderAll();
+  }
+
+  function switchRoundCurrency(newCur) {
+    if (!game || game.phase !== 'ready' || !game.config.allowCurrencySwitch) return;
+    if (!['铜币', '银币', '金币'].includes(newCur) || newCur === game.currency) return;
+    const oldCur = game.currency;
+    game.currency = newCur;
+    const scaled = convertBaseUnitsToCurrency(game.stakeNow, oldCur, newCur);
+    const cap = getMaxStakeInCurrency(newCur);
+    game.stakeNow = cap > 0 ? Math.min(cap, Math.max(1, scaled)) : Math.max(1, scaled);
+    game.currentBet = game.stakeNow;
+    game.raiseDraft = game.stakeNow;
+    game.allInArmed = false;
+    showBanner('', false);
+    const pUnits = walletTotalUnits(game.wallet, newCur);
+    if (pUnits < game.stakeNow) {
+      setStageMsg(`已切至 ${newCur}：当前余额 ${pUnits} ${newCur}，请调低底注。`, 'danger');
+    } else {
+      setStageMsg(`已切至 ${newCur}（同桌筹码按 1:100:1000 折算，无损保留零头）`, 'hi');
+    }
+    renderAll();
+  }
+
+  function canAffordAnte(isTiebreak) {
+    if (isTiebreak) return true;
+    const cur = game.currency;
+    const tableCap = getMaxStakeInCurrency(cur);
+    if (tableCap > 0 && game.stakeNow > tableCap) {
+      showBanner(`当前底注超过本桌限红 ${tableCap} ${cur}。`, false);
+      return false;
+    }
+    const pUnits = walletTotalUnits(game.wallet, cur);
+    if (pUnits < game.stakeNow) {
+      showBanner(`当前 ${cur} 不足 ${game.stakeNow}，请调低底注、切换币种或选择赊账离桌。`, false);
+      return false;
+    }
+    const eligibleOpps = game.opps.filter(o => getOppUnits(o, cur) >= 1);
+    if (eligibleOpps.length === 0) {
+      showBanner(`同桌筹码不足以参与 ${cur} 赌局，请切回较小币种或调低底注。`, false);
+      return false;
+    }
+    return true;
+  }
+
+  // ===== 摇杯与发骰 =====
+  function anteUpAndRoll(isTiebreak = false, holdMs = 800) {
+    const cur = game.currency;
+    if (!isTiebreak) {
+      if (!canAffordAnte(false)) return false;
+      game.allInArmed = false;
+      game.betPanelOpen = false;
+      // 全员下底注（短筹码对手按余额全额上桌，凑不够 1 枚的本局观望）
+      game.wallet = addCurrency(game.wallet, cur, -game.stakeNow);
+      game.player.bet = game.stakeNow;
+      game.pot = game.stakeNow;
+      flyChip(dom.playerSeat._gbRefs.card, dom.potTray, cur);
+      game.opps.forEach((o, i) => {
+        const avail = getOppUnits(o, cur);
+        if (avail < 1) {
+          o.folded = true;
+          o.sittingOut = true;
+          o.bet = 0;
+          o.statusText = '本局观望';
+          o.statusCls = 'is-fold';
+          return;
+        }
+        const pay = Math.min(avail, game.stakeNow);
+        addOppCurrency(o, cur, -pay);
+        o.bet = pay;
+        game.pot += pay;
+        if (pay < game.stakeNow) {
+          o.statusText = `短筹全押 (${pay})`;
+          o.statusCls = 'is-allin';
+        }
+        flyChip(dom.oppSeats[i]._gbRefs.card, dom.potTray, cur);
+      });
+      SoundFX.chip();
+    }
+
+    const salt = performance.now() + holdMs;
+    const rollPair = (extra) => [secureRollDie(salt + extra), secureRollDie(salt + extra + 17)];
+
+    if (!isTiebreak || game.player.tieContender) {
+      game.player.dice = rollPair(1);
+      game.player.revealed = false;
+      game.player.slamming = true;
+      game.player.shaking = false;
+      game.player.statusText = '已扣杯';
+    }
+    game.opps.forEach((o, idx) => {
+      if (o.sittingOut) return;
+      if (!isTiebreak || o.tieContender) {
+        o.dice = rollPair(31 + idx * 13);
+        o.revealed = false;
+        o.slamming = true;
+        o.shaking = false;
+        o.peekedDieIdx = -1;
+        o.statusText = o.bet < game.stakeNow && !isTiebreak ? `短筹已扣 (${o.bet})` : '已扣杯';
+      }
+    });
+
+    SoundFX.slam();
+    dom.stage.classList.remove('is-shaking');
+    void dom.stage.offsetWidth;
+    dom.stage.classList.add('is-shaking');
+
+    schedule(() => {
+      if (!game) return;
+      game.player.slamming = false;
+      game.opps.forEach(o => { o.slamming = false; });
+      if (isTiebreak) {
+        game.phase = 'revealing';
+        startSequentialReveal(true);
+      } else if (game.fastMode) {
+        game.phase = 'revealing';
+        setStageMsg('极速开杯！逐一揭晓…', 'hi');
+        startSequentialReveal(false);
+      } else {
+        game.phase = 'betting';
+        game.playerPeeking = true;
+        game.raiseDraft = Math.max(1, Math.min(getMaxPlayerAddThisRound() || 1, game.stakeNow));
+        SoundFX.lift();
+        setStageMsg('掀角偷看完毕：决定跟注 / 自由加注 / 真全押 / 弃牌，或动点小手脚');
+      }
+      renderAll();
+    }, 240);
+
+    return true;
+  }
+
+  function startPlayerHoldShake() {
+    if (!game || game.busy) return;
+    const isTie = game.phase === 'tiebreak_ready';
+    if (!canAffordAnte(isTie)) return;
+    game.phase = isTie ? 'tiebreak_shaking' : 'shaking';
+    game.player.shaking = true;
+    game.opps.forEach((o, i) => {
+      if (o.sittingOut) return;
+      if (!isTie || o.tieContender) {
+        o.shaking = true;
+        if (Math.random() < 0.45) showBubble(i, pickBark(o.name, 'shake'));
+      }
+    });
+    holdStartMs = performance.now();
+    setStageMsg('摇晃中……松手落杯！', 'hi');
+    SoundFX.rattle();
+    holdTimer = setInterval(() => SoundFX.rattle(), 145);
+    renderAll();
+  }
+
+  function finishPlayerHoldShake() {
+    if (!holdTimer) return;
+    clearInterval(holdTimer);
+    holdTimer = null;
+    if (!game) return;
+    const isTie = game.phase === 'tiebreak_shaking';
+    const elapsed = Math.max(120, performance.now() - holdStartMs);
+    anteUpAndRoll(isTie, elapsed);
+    renderAll();
+  }
+
+  function quickShakeRoll() {
+    if (!game || game.busy) return;
+    const isTie = game.phase === 'tiebreak_ready';
+    if (!canAffordAnte(isTie)) return;
+    game.phase = isTie ? 'tiebreak_shaking' : 'shaking';
+    game.busy = true;
+    game.player.shaking = true;
+    game.opps.forEach((o, i) => {
+      if (o.sittingOut) return;
+      if (!isTie || o.tieContender) {
+        o.shaking = true;
+        if (Math.random() < 0.5) showBubble(i, pickBark(o.name, 'shake'));
+      }
+    });
+    setStageMsg('骨骰作响，扣杯落定……', 'hi');
+    let ticks = 0;
+    const iv = setInterval(() => {
+      SoundFX.rattle();
+      ticks += 1;
+      if (ticks >= 5) clearInterval(iv);
+    }, 130);
+    renderAll();
+    schedule(() => {
+      clearInterval(iv);
+      if (!game) return;
+      game.busy = false;
+      anteUpAndRoll(isTie, 720 + Math.random() * 500);
+      renderAll();
+    }, 760);
+  }
+
+  // ===== 暗注博弈 =====
+  function getCheatSuccessOdds(mode) {
+    const p = game.playerInfo;
+    const base = mode === 'plus1' ? 56 : 64;
+    const bonus = (p.eff.敏捷 - 10) * 2.2 + (p.eff.技艺 - 10) * 1.8 + p.stealthLv * 9;
+    const penalty = game.suspicion * 0.55;
+    return Math.round(Math.max(12, Math.min(92, base + bonus - penalty)));
+  }
+
+  function getPeekSuccessOdds() {
+    const p = game.playerInfo;
+    const base = 60;
+    const bonus = (p.eff.精神 - 10) * 3.0 + p.perceiveLv * 8;
+    const penalty = game.suspicion * 0.35;
+    return Math.round(Math.max(25, Math.min(96, base + bonus - penalty)));
+  }
+
+  function executeArcanePeek(oppIdx) {
+    if (!game || game.trickUsedThisRound || game.phase !== 'betting') return;
+    const opp = game.opps[oppIdx];
+    if (!opp || opp.folded || opp.sittingOut) return;
+    if (game.mp < 5) {
+      showBanner('魔力不足 5 点，无法施展灵识探杯。', false);
+      game.trickSelectMode = '';
+      renderAll();
+      return;
+    }
+    game.mp -= 5;
+    game.trickUsedThisRound = true;
+    game.trickSelectMode = '';
+    const odds = getPeekSuccessOdds();
+    const roll = Math.random() * 100;
+    SoundFX.peek();
+    if (roll <= odds) {
+      opp.peekedDieIdx = Math.random() < 0.5 ? 0 : 1;
+      game.suspicion = Math.min(100, game.suspicion + 8);
+      setStageMsg(`灵识穿透杯壁：窥见 ${opp.name} 有一颗「${opp.dice[opp.peekedDieIdx]} 点」！`, 'hi');
+    } else {
+      game.suspicion = Math.min(100, game.suspicion + 26);
+      showBubble(oppIdx, pickBark(opp.name, 'suspect'));
+      setStageMsg(`${opp.name} 警觉地护住酒杯！探查失败，警戒 +26%`, 'danger');
+      if (game.suspicion >= 100) {
+        triggerCaught(oppIdx);
+        return;
+      }
+    }
+    renderAll();
+  }
+
+  function executeSleightCheat(mode) {
+    if (!game || game.trickUsedThisRound || game.phase !== 'betting') return;
+    game.trickUsedThisRound = true;
+    game.trickSelectMode = '';
+    const odds = getCheatSuccessOdds(mode);
+    const roll = Math.random() * 100;
+
+    if (roll <= odds) {
+      game.stats.cheatsSucceeded += 1;
+      game.suspicion = Math.min(100, game.suspicion + 22);
+      if (mode === 'plus1') {
+        const idx = (game.player.dice[0] < 6 && game.player.dice[0] <= game.player.dice[1]) ? 0 : (game.player.dice[1] < 6 ? 1 : 0);
+        if (game.player.dice[idx] < 6) game.player.dice[idx] += 1;
+        setStageMsg(`指尖轻弹！自家一颗骰子暗改为 ${game.player.dice[idx]} 点（警戒 +22%）`, 'hi');
+      } else {
+        const idx = game.player.dice[0] <= game.player.dice[1] ? 0 : 1;
+        const old = game.player.dice[idx];
+        game.player.dice[idx] = secureRollDie(performance.now());
+        setStageMsg(`暗震换面！${old} 点重掷为 ${game.player.dice[idx]} 点（警戒 +22%）`, 'hi');
+      }
+      game.playerPeeking = true;
+      SoundFX.lift();
+      if (game.suspicion >= 100) {
+        triggerCaught(0);
+        return;
+      }
+    } else {
+      game.suspicion = 100;
+      triggerCaught(Math.floor(Math.random() * game.opps.length));
+      return;
+    }
+    renderAll();
+  }
+
+  function triggerCaught(spotterIdx) {
+    SoundFX.caught();
+    const spotter = game.opps[spotterIdx] || game.opps[0];
+    if (spotter) showBubble(spotterIdx, pickBark(spotter.name, 'caught'));
+    game.stats.caught = true;
+    game.stats.roundsPlayed += 1;
+    // 没收本局已投底注，额外提示赔偿冲突交 AI 处理
+    game.stats.netDelta = calcNetUnits();
+    game.phase = 'caught';
+    game.betPanelOpen = false;
+    game.allInArmed = false;
+    game.player.revealed = true;
+    game.opps.forEach(o => { if (!o.sittingOut) o.revealed = true; });
+    dom.stage.classList.remove('is-shaking');
+    void dom.stage.offsetWidth;
+    dom.stage.classList.add('is-shaking');
+    setStageMsg(`出千败露！${spotter ? spotter.name : '同桌'} 拍桌掀翻了酒杯！`, 'danger');
+    renderAll();
+  }
+
+  // ===== 超额未匹配筹码自动退还 =====
+  function refundUncalledExcess() {
+    const cur = game.currency;
+    const entries = [
+      { isPlayer: true, ref: game.player, name: game.playerInfo.name },
+      ...game.opps.map((o, idx) => ({ isPlayer: false, ref: o, name: o.name, idx })),
+    ].filter(e => e.ref.bet > 0);
+    if (entries.length === 0) return '';
+    entries.sort((a, b) => b.ref.bet - a.ref.bet);
+    const top = entries[0];
+    const secondBet = entries.length > 1 ? entries[1].ref.bet : 0;
+    const excess = top.ref.bet - secondBet;
+    if (excess <= 0) return '';
+    top.ref.bet -= excess;
+    game.pot = Math.max(0, game.pot - excess);
+    if (top.isPlayer) {
+      game.wallet = addCurrency(game.wallet, cur, excess);
+      flyChip(dom.potTray, dom.playerSeat._gbRefs.card, cur);
+      return `无人匹配你的超额注额，退还 ${excess} ${cur}`;
+    } else {
+      addOppCurrency(top.ref, cur, excess);
+      flyChip(dom.potTray, dom.oppSeats[top.idx]._gbRefs.card, cur);
+      return `退还 ${top.name} 未被匹配的超额筹码 ${excess} ${cur}`;
+    }
+  }
+
+  function finishBettingToReveal(note = '') {
+    const refundNote = refundUncalledExcess();
+    if (refundNote) game.sidePotNote = refundNote;
+    game.busy = false;
+    game.betPanelOpen = false;
+    game.allInArmed = false;
+    game.pendingRaiserIdx = -1;
+    game.phase = 'revealing';
+    setStageMsg(refundNote ? `${refundNote} · 依次掀杯——` : (note || '落定！依次掀杯——'), 'hi');
+    renderAll();
+    startSequentialReveal(false);
+  }
+
+  function decideOppAction(o, targetBet, allowCounterRaise) {
+    const cur = game.currency;
+    const h = evaluateHand(o.dice, game.pairRule);
+    const bluff = Math.random();
+    const oUnits = getOppUnits(o, cur);
+    const needPay = Math.max(0, targetBet - o.bet);
+    const raised = needPay > 0;
+    const stackTotal = Math.max(1, oUnits + o.bet);
+    const callRatio = needPay / stackTotal;
+    const stakeRatio = needPay / Math.max(1, game.stakeNow);
+    const maxTableAdd = getMaxStakeInCurrency(cur) > 0 ? Math.max(0, getMaxStakeInCurrency(cur) - o.bet) : oUnits;
+    const maxOppAdd = Math.min(oUnits, maxTableAdd);
+
+    if (raised) {
+      if (oUnits <= 0) return { act: 'call', raiseAdd: 0 };
+      if (h.isPair) {
+        if (o.style === '吝啬' && h.d1 <= 2 && stakeRatio >= 6 && callRatio > 0.75) return { act: 'fold', raiseAdd: 0 };
+        return { act: 'call', raiseAdd: 0 };
+      }
+      if (h.sum >= 10) return { act: 'call', raiseAdd: 0 };
+      if (h.sum >= 9) {
+        if (o.style === '吝啬' && stakeRatio >= 5 && callRatio > 0.65) return { act: 'fold', raiseAdd: 0 };
+        return { act: 'call', raiseAdd: 0 };
+      }
+      if (o.style === '豪赌') return { act: (h.sum <= 4 && stakeRatio >= 8 && bluff > 0.55) ? 'fold' : 'call', raiseAdd: 0 };
+      if (o.style === '莽撞') return { act: (h.sum <= 5 && stakeRatio >= 6 && bluff > 0.4) ? 'fold' : 'call', raiseAdd: 0 };
+      if (o.style === '吝啬') return { act: (stakeRatio > 1 || h.sum <= 8 || callRatio > 0.4) ? 'fold' : 'call', raiseAdd: 0 };
+      if (o.style === '保守') return { act: (h.sum <= 7 || stakeRatio >= 3) ? 'fold' : 'call', raiseAdd: 0 };
+      // 狡诈：面对重注更容易被唬住，面对小注偶有跟牌
+      if (h.sum <= 6 || (stakeRatio >= 3 && bluff > 0.35)) return { act: 'fold', raiseAdd: 0 };
+      return { act: 'call', raiseAdd: 0 };
+    }
+
+    // 尚未面对加注：允许 1 次主动加注制造博弈
+    if (allowCounterRaise && maxOppAdd >= game.stakeNow) {
+      const wantRaise =
+        (o.style === '豪赌' && (h.isPair || h.sum >= 8 || bluff < 0.28)) ||
+        (o.style === '狡诈' && (h.isPair || bluff < 0.22)) ||
+        (o.style === '莽撞' && (h.isPair || h.sum >= 9));
+      if (wantRaise) {
+        const mult = (h.isPair || (o.style === '豪赌' && bluff < 0.45)) ? 2 : 1;
+        const add = Math.max(1, Math.min(maxOppAdd, game.stakeNow * mult));
+        return { act: 'raise', raiseAdd: add };
+      }
+    }
+    if (o.style === '保守' && h.sum <= 4 && bluff < 0.3) return { act: 'fold', raiseAdd: 0 };
+    return { act: 'call', raiseAdd: 0 };
+  }
+
+  function runOpponentsRound({ playerFolded, onlyCatchUp }) {
+    const cur = game.currency;
+    const queue = game.opps
+      .map((o, idx) => ({ o, idx }))
+      .filter(({ o }) => !o.folded && !o.sittingOut && (!onlyCatchUp || o.bet < game.currentBet));
+
+    game.busy = true;
+    game.phase = 'opps_acting';
+    renderAll();
+
+    let delay = 260;
+    queue.forEach(({ o, idx }) => {
+      schedule(() => {
+        if (!game) return;
+        const allowOppRaise = !playerFolded && !onlyCatchUp && !game.playerRaisedThisRound && !game.oppRaisedThisRound && game.currentBet === game.player.bet;
+        const decision = decideOppAction(o, game.currentBet, allowOppRaise);
+        const oUnits = getOppUnits(o, cur);
+
+        if (decision.act === 'fold') {
+          o.folded = true;
+          o.statusText = '弃牌';
+          o.statusCls = 'is-fold';
+          showBubble(idx, pickBark(o.name, 'fold'));
+        } else if (decision.act === 'raise' && decision.raiseAdd > 0) {
+          const add = Math.min(oUnits, decision.raiseAdd);
+          addOppCurrency(o, cur, -add);
+          o.bet += add;
+          game.pot += add;
+          game.currentBet = Math.max(game.currentBet, o.bet);
+          game.oppRaisedThisRound = true;
+          game.pendingRaiserIdx = idx;
+          flyChip(dom.oppSeats[idx]._gbRefs.card, dom.potTray, cur);
+          SoundFX.chip();
+          o.statusText = `加注至 ${o.bet}`;
+          o.statusCls = 'is-raise';
+          showBubble(idx, pickBark(o.name, 'raise'));
+        } else {
+          const diff = Math.max(0, Math.min(oUnits, game.currentBet - o.bet));
+          if (diff > 0) {
+            addOppCurrency(o, cur, -diff);
+            o.bet += diff;
+            game.pot += diff;
+            flyChip(dom.oppSeats[idx]._gbRefs.card, dom.potTray, cur);
+            SoundFX.chip();
+          }
+          if (o.bet < game.currentBet && getOppUnits(o, cur) <= 0) {
+            o.statusText = `跟注全押 (${o.bet})`;
+            o.statusCls = 'is-allin';
+          } else {
+            o.statusText = o.bet > game.stakeNow ? `跟注 ${o.bet}` : '跟注';
+            o.statusCls = '';
+          }
+          if (Math.random() < 0.55) showBubble(idx, pickBark(o.name, 'call'));
+        }
+        renderAll();
+      }, delay);
+      delay += 420;
+    });
+
+    schedule(() => {
+      if (!game) return;
+      if (!playerFolded && !game.player.folded && game.currentBet > game.player.bet) {
+        // 对手主动加注，停住让玩家决定跟注/反加/弃牌
+        game.busy = false;
+        game.phase = 'player_response';
+        game.betPanelOpen = false;
+        game.allInArmed = false;
+        const raiser = game.opps[game.pendingRaiserIdx];
+        const need = game.currentBet - game.player.bet;
+        const pUnits = walletTotalUnits(game.wallet, cur);
+        game.raiseDraft = Math.max(1, Math.min(getMaxPlayerAddThisRound() || 1, need + game.stakeNow));
+        setStageMsg(
+          pUnits < need
+            ? `${raiser ? raiser.name : '对手'} 加注至 ${game.currentBet} ${cur}！余额不足补齐，可全押 ${pUnits} ${cur} 竞逐边池或弃牌`
+            : `${raiser ? raiser.name : '对手'} 加注至 ${game.currentBet} ${cur}！需补 ${need} ${cur}，请选择跟注、反加或弃牌`,
+          'hi'
+        );
+        renderAll();
+        return;
+      }
+      finishBettingToReveal();
+    }, delay + 160);
+  }
+
+  function playerBetAction(action, customAdd = 0) {
+    if (!game || game.busy) return;
+    if (game.phase !== 'betting' && game.phase !== 'player_response') return;
+    game.trickSelectMode = '';
+    const cur = game.currency;
+    const pUnits = walletTotalUnits(game.wallet, cur);
+    const maxAdd = getMaxPlayerAddThisRound();
+    const isResp = game.phase === 'player_response';
+    let playerFolded = false;
+
+    if (action === 'fold') {
+      playerFolded = true;
+      game.betPanelOpen = false;
+      game.allInArmed = false;
+      game.player.folded = true;
+      game.player.statusText = '已弃牌';
+      game.player.statusCls = 'is-fold';
+      game.stats.folds += 1;
+      setStageMsg(isResp ? '你选择弃牌止损，保住剩余筹码' : '你认怂弃牌，只亏掉底注');
+      if (isResp) {
+        finishBettingToReveal('你已弃牌，其余同桌开杯——');
+        return;
+      }
+    } else if (action === 'call') {
+      game.betPanelOpen = false;
+      game.allInArmed = false;
+      if (isResp) {
+        const need = Math.max(0, game.currentBet - game.player.bet);
+        const pay = Math.min(pUnits, need);
+        if (pay > 0) {
+          game.wallet = addCurrency(game.wallet, cur, -pay);
+          game.player.bet += pay;
+          game.pot += pay;
+          flyChip(dom.playerSeat._gbRefs.card, dom.potTray, cur);
+          SoundFX.chip();
+        }
+        game.player.statusText = pay < need ? `跟注全押 (${game.player.bet})` : `跟注 ${game.player.bet}`;
+        game.player.statusCls = pay < need ? 'is-allin' : '';
+        finishBettingToReveal();
+        return;
+      }
+      game.player.statusText = '跟注';
+      game.player.statusCls = '';
+    } else if (action === 'raise') {
+      const needMin = isResp ? Math.max(0, game.currentBet - game.player.bet) + 1 : 1;
+      const add = toInt(customAdd || game.raiseDraft, 0);
+      if (add < needMin) {
+        showBanner(isResp ? `反加至少需投入 ${needMin} ${cur}（高于当前跟注线）。` : `加注金额至少为 1 ${cur}。`, false);
+        return;
+      }
+      if (add > maxAdd) {
+        showBanner(
+          pUnits < add ? `余额不足以加注 ${add} ${cur}（最多可用 ${pUnits} ${cur}）。` : `超过本桌限红上限，最多可再加 ${maxAdd} ${cur}。`,
+          false
+        );
+        return;
+      }
+      game.betPanelOpen = false;
+      game.allInArmed = false;
+      game.wallet = addCurrency(game.wallet, cur, -add);
+      game.player.bet += add;
+      game.pot += add;
+      game.currentBet = Math.max(game.currentBet, game.player.bet);
+      game.playerRaisedThisRound = true;
+      if (isResp) game.playerCounterRaised = true;
+      flyChip(dom.playerSeat._gbRefs.card, dom.potTray, cur);
+      SoundFX.chip();
+      game.player.statusText = `加注至 ${game.player.bet}`;
+      game.player.statusCls = 'is-raise';
+    } else if (action === 'allin') {
+      if (maxAdd <= 0) { showBanner(`没有可全押的 ${cur} 了。`, false); return; }
+      game.betPanelOpen = false;
+      game.allInArmed = false;
+      const push = maxAdd;
+      game.wallet = addCurrency(game.wallet, cur, -push);
+      game.player.bet += push;
+      game.pot += push;
+      game.currentBet = Math.max(game.currentBet, game.player.bet);
+      game.playerRaisedThisRound = true;
+      if (isResp) game.playerCounterRaised = true;
+      flyChip(dom.playerSeat._gbRefs.card, dom.potTray, cur);
+      SoundFX.chip();
+      game.player.statusText = `全押 ${game.player.bet}`;
+      game.player.statusCls = 'is-allin';
+    }
+
+    runOpponentsRound({ playerFolded, onlyCatchUp: isResp });
+  }
+
+  // ===== 顺次掀杯与结算 =====
+  function startSequentialReveal(isTiebreak) {
+    if (!game) return;
+    game.busy = true;
+    game.playerPeeking = false;
+    const order = [1, 0, 2]; // 左 → 上 → 右 → 玩家压轴
+    let t = 220;
+
+    order.forEach((idx) => {
+      const o = game.opps[idx];
+      if (!o || o.folded || (isTiebreak && !o.tieContender)) return;
+      schedule(() => {
+        if (!game) return;
+        o.revealed = true;
+        SoundFX.lift();
+        const h = evaluateHand(o.dice, game.pairRule);
+        o.statusText = h.label;
+        o.statusCls = h.isPair ? 'is-win' : '';
+        if (h.isPair) showBubble(idx, pickBark(o.name, 'pair'));
+        renderAll();
+      }, t);
+      t += 480;
+    });
+
+    // 玩家压轴揭杯
+    schedule(() => {
+      if (!game) return;
+      if (!game.player.folded && (!isTiebreak || game.player.tieContender)) {
+        game.player.revealed = true;
+        SoundFX.lift();
+        const ph = evaluateHand(game.player.dice, game.pairRule);
+        game.player.statusText = ph.label;
+        game.player.statusCls = ph.isPair ? 'is-win' : '';
+      }
+      renderAll();
+    }, t);
+
+    schedule(() => {
+      if (!game) return;
+      game.busy = false;
+      resolveRound(isTiebreak);
+    }, t + 520);
+  }
+
+  function buildSidePots() {
+    const allActors = [
+      { isPlayer: true, ref: game.player, idx: -1, bet: game.player.bet, folded: game.player.folded, hand: evaluateHand(game.player.dice, game.pairRule) },
+      ...game.opps.map((o, idx) => ({ isPlayer: false, ref: o, idx, bet: o.bet, folded: o.folded || o.sittingOut, hand: evaluateHand(o.dice, game.pairRule) })),
+    ];
+    const levels = [...new Set(allActors.filter(a => a.bet > 0).map(a => a.bet))].sort((a, b) => a - b);
+    const pots = [];
+    let prev = 0;
+    for (const lvl of levels) {
+      let amount = 0;
+      const eligible = [];
+      for (const a of allActors) {
+        if (a.bet > prev) {
+          amount += Math.min(a.bet, lvl) - prev;
+          if (!a.folded && a.bet >= lvl) eligible.push(a);
+        }
+      }
+      if (amount > 0 && eligible.length > 0) pots.push({ level: lvl, amount, eligible });
+      prev = lvl;
+    }
+    return pots;
+  }
+
+  function resolveRound(isTiebreak) {
+    const cur = game.currency;
+    const contenders = [];
+    if (!game.player.folded && (!isTiebreak || game.player.tieContender)) {
+      contenders.push({ isPlayer: true, ref: game.player, hand: evaluateHand(game.player.dice, game.pairRule), idx: -1 });
+    }
+    game.opps.forEach((o, i) => {
+      if (!o.folded && !o.sittingOut && (!isTiebreak || o.tieContender)) {
+        contenders.push({ isPlayer: false, ref: o, hand: evaluateHand(o.dice, game.pairRule), idx: i });
+      }
+    });
+
+    // 全员弃牌则流局
+    if (contenders.length === 0) {
+      game.player.statusText = '本局流局';
+      setStageMsg('全桌弃牌，本局重开');
+      game.phase = 'round_end';
+      renderAll();
+      return;
+    }
+
+    const pots = buildSidePots();
+    const isMultiPot = pots.length > 1;
+    const bestRank = Math.max(...contenders.map(c => c.hand.rank));
+    const winners = contenders.filter(c => c.hand.rank === bestRank);
+
+    if (winners.length > 1 && !isMultiPot) {
+      // 同额单池平局触发加赛急摇；存在短筹边池时改为直接分层平分避免跨层重摇串账
+      game.player.tieContender = false;
+      game.opps.forEach(o => { o.tieContender = false; });
+      winners.forEach(w => {
+        w.ref.tieContender = true;
+        w.ref.statusText = `平局 ${w.hand.label} · 加赛`;
+        w.ref.statusCls = 'is-tie';
+      });
+      SoundFX.chip();
+      setStageMsg(`最高点数并列（${winners[0].hand.label}）！触发加赛急摇！`, 'hi');
+      game.phase = 'tiebreak_ready';
+      renderAll();
+      return;
+    }
+
+    // 决出胜者；若存在短筹边池，分层结算避免少赔多赢
+    const win = winners[0];
+    const isTopSplit = winners.length > 1 && isMultiPot;
+    game.stats.roundsPlayed += 1;
+    const payouts = new Map(); // ref -> amount
+    const creditActor = (actor, amt) => {
+      if (amt <= 0) return;
+      payouts.set(actor.ref, (payouts.get(actor.ref) || 0) + amt);
+      if (actor.isPlayer) game.wallet = addCurrency(game.wallet, cur, amt);
+      else addOppCurrency(actor.ref, cur, amt);
+    };
+
+    if (!isMultiPot) {
+      // 常规同额底池：全部归唯一最高牌
+      creditActor(win, game.pot);
+    } else {
+      let distributed = 0;
+      for (const sp of pots) {
+        const tierBest = Math.max(...sp.eligible.map(e => e.hand.rank));
+        const tierWinners = sp.eligible.filter(e => e.hand.rank === tierBest);
+        const share = Math.floor(sp.amount / tierWinners.length);
+        let rem = sp.amount - share * tierWinners.length;
+        tierWinners.forEach(tw => {
+          const got = share + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem -= 1;
+          creditActor(tw, got);
+        });
+        distributed += sp.amount;
+      }
+      // 极罕见死钱（该层无人存活）回流最高牌
+      if (distributed < game.pot) creditActor(win, game.pot - distributed);
+    }
+
+    // 双六彩头：仅唯一胜出（非边池平分）时向未弃牌且未观望者各讨 1 份底注
+    let bonusTotal = 0;
+    if (win.hand.isDoubleSix && !isTopSplit) {
+      if (win.isPlayer) game.stats.doubleSixHit += 1;
+      if (!win.isPlayer && !game.player.folded) {
+        const pay = Math.min(walletTotalUnits(game.wallet, cur), game.stakeNow);
+        game.wallet = addCurrency(game.wallet, cur, -pay);
+        bonusTotal += pay;
+      }
+      game.opps.forEach((o) => {
+        if (o !== win.ref && !o.folded && !o.sittingOut) {
+          const pay = Math.min(getOppUnits(o, cur), game.stakeNow);
+          addOppCurrency(o, cur, -pay);
+          bonusTotal += pay;
+        }
+      });
+      if (bonusTotal > 0) creditActor(win, bonusTotal);
+    }
+
+    const playerGain = payouts.get(game.player) || 0;
+    const mainWinPayout = payouts.get(win.ref) || 0;
+    const sideSummaryParts = [];
+    if (isMultiPot) {
+      payouts.forEach((amt, ref) => {
+        if (ref === win.ref) return;
+        const who = ref === game.player ? '你' : (game.opps.find(o => o === ref)?.name || '同桌');
+        sideSummaryParts.push(`${who} 获边池 ${amt}`);
+      });
+    }
+    const sideTag = sideSummaryParts.length ? `（边池/平分：${sideSummaryParts.join('，')}）` : '';
+
+    if (isTopSplit) {
+      winners.forEach(w => {
+        const amt = payouts.get(w.ref) || 0;
+        w.ref.winner = true;
+        w.ref.statusText = `平分 +${amt} · ${w.hand.label}`;
+        w.ref.statusCls = 'is-win';
+      });
+    } else {
+      win.ref.winner = true;
+      win.ref.statusText = `胜 · ${win.hand.label}`;
+      win.ref.statusCls = 'is-win';
+    }
+    const topSet = new Set(isTopSplit ? winners.map(w => w.ref) : [win.ref]);
+    if (playerGain > 0 && !topSet.has(game.player)) {
+      game.player.statusText = `边池 +${playerGain}`;
+      game.player.statusCls = 'is-win';
+    }
+    game.opps.forEach(o => {
+      if (!topSet.has(o) && (payouts.get(o) || 0) > 0) {
+        o.statusText = `边池 +${payouts.get(o)}`;
+        o.statusCls = 'is-win';
+      }
+    });
+
+    if (isTopSplit) {
+      if (playerGain > game.player.bet) game.stats.wins += 1;
+      else if (!game.player.folded && playerGain < game.player.bet) game.stats.losses += 1;
+      const names = winners.map(w => (w.isPlayer ? '你' : w.ref.name)).join('、');
+      SoundFX.chip();
+      setStageMsg(`${names} 并列「${win.hand.label}」平分底池（${win.isPlayer ? '你' : win.ref.name} 得 ${mainWinPayout} ${cur}）${sideTag}`, 'hi');
+    } else if (win.isPlayer) {
+      game.stats.wins += 1;
+      if (win.hand.isPair) game.stats.pairsHit += 1;
+      flyChip(dom.potTray, dom.playerSeat._gbRefs.card, cur);
+      SoundFX.win(win.hand.isPair);
+      const extraTag = win.hand.isDoubleSix ? `（含双六彩头 +${bonusTotal}）` : (win.hand.isPair ? ' · 对子通杀！' : '');
+      setStageMsg(`你赢下本局！入账 ${mainWinPayout} ${cur}${extraTag}${sideTag}`, 'hi');
+      game.opps.forEach((o, i) => {
+        if (!o.folded && !o.sittingOut && Math.random() < 0.55) showBubble(i, pickBark(o.name, 'lose'));
+      });
+    } else {
+      if (playerGain > game.player.bet) game.stats.wins += 1;
+      else if (!game.player.folded) game.stats.losses += 1;
+      flyChip(dom.potTray, dom.oppSeats[win.idx]._gbRefs.card, cur);
+      SoundFX.lose();
+      showBubble(win.idx, pickBark(win.ref.name, 'win'));
+      const extraTag = (win.hand.isDoubleSix && !game.player.folded && bonusTotal > 0)
+        ? `（双六彩头另扣 ${Math.min(game.stakeNow, bonusTotal)}）`
+        : '';
+      setStageMsg(`${win.ref.name} 以「${win.hand.label}」赢走 ${mainWinPayout} ${cur}${extraTag}${sideTag}`, '');
+    }
+
+    // 警戒值随正常对局略微回落
+    if (game.suspicion > 0) game.suspicion = Math.max(0, game.suspicion - 6);
+    game.pot = 0;
+    game.stats.netDelta = calcNetUnits();
+    game.phase = 'round_end';
+    renderAll();
+  }
+
+  function calcNetUnits() {
+    const cur = game.currency;
+    if (cur === '魔晶') return toInt(game.wallet?.魔晶, 0) - toInt(game.startWallet?.魔晶, 0);
+    return Math.round((walletTotalCopper(game.wallet) - walletTotalCopper(game.startWallet)) / CURRENCY_RATE[cur]);
+  }
+
+  // ===== 渲染 =====
+  function renderChipPile() {
+    dom.chipPile.textContent = '';
+    const cur = game.currency;
+    const pot = game.pot;
+    if (pot <= 0) return;
+    const ratio = pot / Math.max(1, game.stakeNow);
+    const coinSrc = GAMBLE_ASSETS.coins[cur] || GAMBLE_ASSETS.coins.铜币;
+    if (cur !== '魔晶' && ratio >= 5) {
+      const stack = document.createElement('img');
+      stack.className = 'gb-chip-stack-img';
+      stack.src = cur === '金币' || ratio >= 10 ? GAMBLE_ASSETS.stacks.gold : GAMBLE_ASSETS.stacks.silverCopper;
+      stack.alt = '';
+      stack.draggable = false;
+      dom.chipPile.appendChild(stack);
+    }
+    const looseCount = cur !== '魔晶' && ratio >= 5
+      ? Math.min(4, Math.max(1, Math.floor(ratio / 3)))
+      : Math.min(6, Math.max(2, Math.ceil(ratio * 1.1)));
+    for (let i = 0; i < looseCount; i++) {
+      const c = document.createElement('img');
+      c.className = 'gb-chip-img';
+      c.src = coinSrc;
+      c.alt = '';
+      c.draggable = false;
+      dom.chipPile.appendChild(c);
+    }
+  }
+
+  function renderActorCup(refs, actor, opts) {
+    refs.zone.classList.toggle('is-shaking', Boolean(actor.shaking));
+    refs.zone.classList.toggle('is-slam', Boolean(actor.slamming));
+    refs.zone.classList.toggle('is-peeking', Boolean(opts.peeking));
+    refs.zone.classList.toggle('is-revealed', Boolean(actor.revealed));
+    refs.zone.classList.toggle('is-peek-aura', Boolean(opts.peekedDieIdx >= 0 && !actor.revealed));
+
+    refs.diceStage.textContent = '';
+    const showBoth = Boolean(actor.revealed || opts.peeking);
+    const hand = evaluateHand(actor.dice, game.pairRule);
+
+    if (showBoth) {
+      refs.diceStage.append(
+        createDieEl(actor.dice[0], { isPair: hand.isPair }),
+        createDieEl(actor.dice[1], { isPair: hand.isPair })
+      );
+      refs.badge.hidden = false;
+      refs.badge.className = hand.isPair ? 'gb-score-badge is-pair' : 'gb-score-badge';
+      refs.badge.textContent = actor.revealed ? hand.label : `偷看：${hand.label}`;
+    } else if (opts.peekedDieIdx >= 0) {
+      const d0 = opts.peekedDieIdx === 0 ? createDieEl(actor.dice[0], { isPeeked: true }) : createDieEl(0, { unknown: true });
+      const d1 = opts.peekedDieIdx === 1 ? createDieEl(actor.dice[1], { isPeeked: true }) : createDieEl(0, { unknown: true });
+      refs.diceStage.append(d0, d1);
+      refs.badge.hidden = false;
+      refs.badge.className = 'gb-score-badge is-peek';
+      refs.badge.textContent = `灵识窥见 ${actor.dice[opts.peekedDieIdx]} 点`;
+    } else {
+      refs.diceStage.append(
+        createDieEl(0, { unknown: true }),
+        createDieEl(0, { unknown: true })
+      );
+      refs.badge.hidden = true;
+    }
+  }
+
+  function renderAnteSubbar() {
+    dom.subbar.hidden = false;
+    dom.subbar.classList.remove('is-peek');
+    dom.subbar.classList.add('is-bet');
+    dom.subbarText.textContent = '';
+    dom.subbarActions.textContent = '';
+
+    const cur = game.currency;
+    const pUnits = walletTotalUnits(game.wallet, cur);
+    const tableCap = getMaxStakeInCurrency(cur);
+    const maxInput = tableCap > 0 ? Math.max(1, tableCap) : Math.max(pUnits, game.stakeNow, 1);
+
+    const leftRow = document.createElement('div');
+    leftRow.className = 'gb-subbar-row';
+    const lbl = document.createElement('span');
+    lbl.textContent = '本局底注';
+    leftRow.appendChild(lbl);
+
+    if (game.config.allowCurrencySwitch) {
+      const curSel = document.createElement('select');
+      curSel.className = 'gb-stake-select';
+      curSel.setAttribute('aria-label', '切换本局币种');
+      ['铜币', '银币', '金币'].forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u;
+        opt.textContent = u;
+        opt.selected = u === cur;
+        curSel.appendChild(opt);
+      });
+      curSel.onchange = () => switchRoundCurrency(curSel.value);
+      leftRow.appendChild(curSel);
+    } else {
+      const pill = document.createElement('span');
+      pill.className = 'gb-pill';
+      pill.textContent = cur === '魔晶' ? '魔晶桌（独立）' : cur;
+      leftRow.appendChild(pill);
+    }
+
+    const numInput = document.createElement('input');
+    numInput.type = 'number';
+    numInput.min = '1';
+    numInput.step = '1';
+    numInput.inputMode = 'numeric';
+    numInput.className = 'gb-bet-input';
+    numInput.setAttribute('aria-label', '自定义底注金额');
+    numInput.value = String(game.stakeNow);
+    const syncStakeVisualInPlace = () => {
+      dom.stakeLabel.textContent = `${game.stakeNow} ${cur}`;
+      dom.subbarActions.querySelectorAll('.gb-chip-btn').forEach(btn => {
+        const target = Number(btn.dataset.stakeVal || 0);
+        btn.classList.toggle('is-active', target > 0 && target === game.stakeNow);
+      });
+      // 若仅是按钮文本变更则就地更新，避免失焦重建导致点击「摇杯开局」被吞
+      const primaryBtn = dom.actionBar.querySelector('.gb-btn-primary');
+      if (primaryBtn && pUnits >= game.stakeNow) {
+        primaryBtn.textContent = `摇杯开局（-${game.stakeNow} ${cur}）`;
+      }
+    };
+    const applyStakeVal = (rawVal, rerender = true) => {
+      let next = Math.max(1, toInt(rawVal, game.stakeNow));
+      if (tableCap > 0) next = Math.min(tableCap, next);
+      game.stakeNow = next;
+      game.currentBet = next;
+      game.raiseDraft = Math.max(1, next);
+      if (rerender) renderAll();
+      else syncStakeVisualInPlace();
+    };
+    numInput.addEventListener('input', () => {
+      const parsed = toInt(numInput.value, 0);
+      if (parsed >= 1) {
+        const wasAffordable = pUnits >= game.stakeNow;
+        applyStakeVal(parsed, false);
+        const nowAffordable = pUnits >= game.stakeNow;
+        if (wasAffordable !== nowAffordable) renderActionBar();
+      }
+    });
+    numInput.addEventListener('change', () => {
+      const wasAffordable = pUnits >= game.stakeNow;
+      applyStakeVal(numInput.value, false);
+      numInput.value = String(game.stakeNow);
+      if (wasAffordable !== (pUnits >= game.stakeNow)) renderActionBar();
+    });
+    numInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        applyStakeVal(numInput.value, true);
+        numInput.blur();
+      }
+    });
+    leftRow.appendChild(numInput);
+
+    const hint = document.createElement('span');
+    hint.className = 'gb-subbar-muted';
+    hint.textContent = `可用 ${pUnits} ${cur}${tableCap > 0 ? ` · 限红 ${tableCap}` : ''}`;
+    leftRow.appendChild(hint);
+    dom.subbarText.appendChild(leftRow);
+
+    const baseNow = getBaseStakeInCurrency(cur);
+    const multDefs = [
+      ['0.5×', Math.max(1, Math.round(baseNow * 0.5))],
+      ['1×', Math.max(1, baseNow)],
+      ['2×', Math.max(1, baseNow * 2)],
+      ['5×', Math.max(1, baseNow * 5)],
+    ];
+    const seen = new Set();
+    multDefs.forEach(([txt, val]) => {
+      const capped = tableCap > 0 ? Math.min(tableCap, val) : val;
+      if (capped < 1 || seen.has(capped)) return;
+      seen.add(capped);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.stakeVal = String(capped);
+      b.className = game.stakeNow === capped ? 'gb-chip-btn is-active' : 'gb-chip-btn';
+      b.textContent = `${txt} (${capped})`;
+      b.onclick = () => {
+        showBanner('', false);
+        applyStakeVal(capped, true);
+      };
+      dom.subbarActions.appendChild(b);
+    });
+    if (maxInput > 0 && pUnits >= 1) {
+      const maxBetBtn = document.createElement('button');
+      maxBetBtn.type = 'button';
+      const maxPlay = tableCap > 0 ? Math.min(pUnits, tableCap) : pUnits;
+      maxBetBtn.dataset.stakeVal = String(maxPlay);
+      maxBetBtn.className = game.stakeNow === maxPlay ? 'gb-chip-btn is-danger is-active' : 'gb-chip-btn is-danger';
+      maxBetBtn.textContent = `梭底 (${maxPlay})`;
+      maxBetBtn.onclick = () => {
+        showBanner('', false);
+        applyStakeVal(maxPlay, true);
+      };
+      dom.subbarActions.appendChild(maxBetBtn);
+    }
+  }
+
+  function renderRaiseSubbar() {
+    dom.subbar.hidden = false;
+    dom.subbar.classList.remove('is-peek');
+    dom.subbar.classList.add('is-bet');
+    dom.subbarText.textContent = '';
+    dom.subbarActions.textContent = '';
+
+    const cur = game.currency;
+    const isResp = game.phase === 'player_response';
+    const maxAdd = getMaxPlayerAddThisRound();
+    const minAdd = isResp ? Math.min(maxAdd, Math.max(0, game.currentBet - game.player.bet) + 1) : 1;
+    if (maxAdd < minAdd) {
+      game.betPanelOpen = false;
+      dom.subbar.hidden = true;
+      return;
+    }
+    game.raiseDraft = Math.max(minAdd, Math.min(maxAdd, toInt(game.raiseDraft, minAdd)));
+
+    const row = document.createElement('div');
+    row.className = 'gb-subbar-row';
+    row.style.flex = '1 1 280px';
+
+    const title = document.createElement('span');
+    title.textContent = isResp ? '反加投入' : '自由加注';
+    row.appendChild(title);
+
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.className = 'gb-bet-slider';
+    slider.min = String(minAdd);
+    slider.max = String(maxAdd);
+    slider.step = '1';
+    slider.value = String(game.raiseDraft);
+
+    const num = document.createElement('input');
+    num.type = 'number';
+    num.className = 'gb-bet-input';
+    num.min = String(minAdd);
+    num.max = String(maxAdd);
+    num.step = '1';
+    num.inputMode = 'numeric';
+    num.setAttribute('aria-label', '加注金额');
+    num.value = String(game.raiseDraft);
+
+    const unitLbl = document.createElement('span');
+    unitLbl.className = 'gb-subbar-muted';
+    unitLbl.textContent = `${cur}（总注 ${game.player.bet + game.raiseDraft}）`;
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'gb-btn gb-btn-primary';
+    confirmBtn.style.padding = '5px 11px';
+    confirmBtn.style.fontSize = '12px';
+    confirmBtn.textContent = `确认加注 +${game.raiseDraft}`;
+
+    const syncDraft = (rawVal) => {
+      const clamped = Math.max(minAdd, Math.min(maxAdd, toInt(rawVal, minAdd)));
+      game.raiseDraft = clamped;
+      slider.value = String(clamped);
+      num.value = String(clamped);
+      unitLbl.textContent = `${cur}（总注 ${game.player.bet + clamped}）`;
+      confirmBtn.textContent = `确认加注 +${clamped}`;
+    };
+
+    slider.addEventListener('input', () => syncDraft(slider.value));
+    num.addEventListener('input', () => {
+      const v = toInt(num.value, 0);
+      if (v >= minAdd && v <= maxAdd) {
+        game.raiseDraft = v;
+        slider.value = String(v);
+        unitLbl.textContent = `${cur}（总注 ${game.player.bet + v}）`;
+        confirmBtn.textContent = `确认加注 +${v}`;
+      }
+    });
+    num.addEventListener('change', () => syncDraft(num.value));
+    num.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        syncDraft(num.value);
+        playerBetAction('raise', game.raiseDraft);
+      }
+    });
+
+    row.append(slider, num, unitLbl);
+    dom.subbarText.appendChild(row);
+
+    const presets = [
+      ['+底注', Math.max(minAdd, game.stakeNow)],
+      ['+半池', Math.max(minAdd, Math.floor(game.pot / 2))],
+      ['+满池', Math.max(minAdd, game.pot)],
+    ];
+    presets.forEach(([label, val]) => {
+      const target = Math.min(maxAdd, val);
+      if (target < minAdd) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gb-chip-btn';
+      b.textContent = `${label} (${target})`;
+      b.onclick = () => syncDraft(target);
+      dom.subbarActions.appendChild(b);
+    });
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'gb-chip-btn is-danger';
+    allBtn.textContent = `拉满 (${maxAdd})`;
+    allBtn.onclick = () => syncDraft(maxAdd);
+
+    confirmBtn.onclick = () => playerBetAction('raise', game.raiseDraft);
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'gb-tool-btn';
+    cancel.textContent = '收起';
+    cancel.onclick = () => { game.betPanelOpen = false; renderAll(); };
+
+    dom.subbarActions.append(allBtn, confirmBtn, cancel);
+  }
+
+  function renderSubbar() {
+    dom.subbar.classList.remove('is-peek', 'is-bet');
+    if (game.phase === 'ready') {
+      renderAnteSubbar();
+      return;
+    }
+    if (game.betPanelOpen && (game.phase === 'betting' || game.phase === 'player_response')) {
+      renderRaiseSubbar();
+      return;
+    }
+    if (game.trickSelectMode === 'peek') {
+      dom.subbar.hidden = false;
+      dom.subbar.classList.add('is-peek');
+      dom.subbarText.textContent = `灵识探杯（成功率约 ${getPeekSuccessOdds()}% · 耗 5 MP）：请点击桌上未弃牌对手的酒杯`;
+      dom.subbarActions.textContent = '';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'gb-tool-btn';
+      cancel.textContent = '取消';
+      cancel.onclick = () => { game.trickSelectMode = ''; renderAll(); };
+      dom.subbarActions.appendChild(cancel);
+      return;
+    }
+    if (game.trickSelectMode === 'cheat') {
+      dom.subbar.hidden = false;
+      dom.subbarText.textContent = '选择出千手法（每局限 1 次，败露直接掀桌抓包）：';
+      dom.subbarActions.textContent = '';
+      const b1 = document.createElement('button');
+      b1.type = 'button';
+      b1.className = 'gb-btn gb-btn-sly';
+      b1.style.padding = '5px 10px';
+      b1.textContent = `暗加 +1 点（${getCheatSuccessOdds('plus1')}%）`;
+      b1.onclick = () => executeSleightCheat('plus1');
+      const b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.className = 'gb-btn gb-btn-sly';
+      b2.style.padding = '5px 10px';
+      b2.textContent = `重掷小骰（${getCheatSuccessOdds('reroll')}%）`;
+      b2.onclick = () => executeSleightCheat('reroll');
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'gb-tool-btn';
+      c.textContent = '算了';
+      c.onclick = () => { game.trickSelectMode = ''; renderAll(); };
+      dom.subbarActions.append(b1, b2, c);
+      return;
+    }
+    dom.subbar.hidden = true;
+  }
+
+  function renderActionBar() {
+    dom.actionBar.textContent = '';
+    const mk = (label, cls, fn, disabled = false) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `gb-btn ${cls}`;
+      b.textContent = label;
+      b.disabled = Boolean(disabled);
+      b.onclick = fn;
+      return b;
+    };
+    const cur = game.currency;
+    const pUnits = walletTotalUnits(game.wallet, cur);
+    const maxAdd = getMaxPlayerAddThisRound();
+
+    if (game.phase === 'ready') {
+      if (pUnits < game.stakeNow) {
+        dom.actionBar.append(
+          mk('赊账典当并离桌', 'gb-btn-danger', () => {
+            game.stats.debtLeft = true;
+            game.stats.debtNote = `余额不足 ${game.stakeNow} ${cur}，提请赊账/典当交涉`;
+            openSettlementModal();
+          }),
+          mk('离桌结算', 'gb-btn-ghost', () => openSettlementModal())
+        );
+      } else {
+        dom.actionBar.append(
+          mk(`摇杯开局（-${game.stakeNow} ${cur}）`, 'gb-btn-primary', quickShakeRoll),
+          mk('离桌结算', 'gb-btn-ghost', () => openSettlementModal())
+        );
+      }
+    } else if (game.phase === 'tiebreak_ready') {
+      dom.actionBar.append(mk('加赛急摇！', 'gb-btn-primary', quickShakeRoll));
+    } else if (game.phase === 'betting') {
+      const allInLabel = game.allInArmed ? `再点确认全押 (+${maxAdd})` : `全押 (${maxAdd})`;
+      const allInCls = game.allInArmed ? 'gb-btn-danger gb-btn-allin-armed' : 'gb-btn-danger';
+      dom.actionBar.append(
+        mk('跟注开杯', 'gb-btn-primary', () => playerBetAction('call')),
+        mk(game.betPanelOpen ? '收起加注' : '自由加注', '', () => {
+          game.trickSelectMode = '';
+          game.allInArmed = false;
+          game.betPanelOpen = !game.betPanelOpen;
+          renderAll();
+        }, maxAdd < 1),
+        mk(allInLabel, allInCls, () => {
+          if (!game.allInArmed) {
+            game.betPanelOpen = false;
+            game.trickSelectMode = '';
+            game.allInArmed = true;
+            renderAll();
+          } else {
+            playerBetAction('allin');
+          }
+        }, maxAdd <= 0),
+        mk('弃牌', 'gb-btn-ghost', () => playerBetAction('fold'))
+      );
+      if (game.config.cheatAllowed && !game.trickUsedThisRound) {
+        dom.actionBar.append(
+          mk('灵识探杯 · 5MP', 'gb-btn-arcane', () => {
+            game.betPanelOpen = false;
+            game.allInArmed = false;
+            game.trickSelectMode = game.trickSelectMode === 'peek' ? '' : 'peek';
+            renderAll();
+          }, game.mp < 5),
+          mk('指尖出千', 'gb-btn-sly', () => {
+            game.betPanelOpen = false;
+            game.allInArmed = false;
+            game.trickSelectMode = game.trickSelectMode === 'cheat' ? '' : 'cheat';
+            renderAll();
+          })
+        );
+      }
+    } else if (game.phase === 'player_response') {
+      const need = Math.max(0, game.currentBet - game.player.bet);
+      const callPay = Math.min(pUnits, need);
+      const callLabel = pUnits < need ? `跟注全押 (+${callPay} ${cur})` : `跟注 (+${callPay} ${cur})`;
+      const canCounter = !game.playerCounterRaised && maxAdd > need;
+      dom.actionBar.append(
+        mk(callLabel, 'gb-btn-primary', () => playerBetAction('call')),
+        mk(game.betPanelOpen ? '收起反加' : '反加', '', () => {
+          game.allInArmed = false;
+          game.betPanelOpen = !game.betPanelOpen;
+          renderAll();
+        }, !canCounter),
+        mk('弃牌', 'gb-btn-ghost', () => playerBetAction('fold'))
+      );
+    } else if (game.phase === 'round_end') {
+      dom.actionBar.append(
+        mk('再来一把', 'gb-btn-primary', () => prepareRound(true)),
+        mk('离桌结算', 'gb-btn-ghost', () => openSettlementModal())
+      );
+    } else if (game.phase === 'caught') {
+      dom.actionBar.append(mk('面对抓包 · 生成结算', 'gb-btn-danger', () => openSettlementModal()));
+    } else if (game.phase === 'settled') {
+      dom.actionBar.append(mk('已离桌结算（点击重开预览）', 'gb-btn-ghost', () => {
+        if (lastInitArgs) initGamble(lastInitArgs.rawPayload, lastInitArgs.statData, lastInitArgs.persistKey);
+      }));
+    } else {
+      dom.actionBar.append(mk('本局进行中……', 'gb-btn-ghost', () => {}, true));
+    }
+  }
+
+  function renderAll() {
+    if (!game) return;
+    const cur = game.currency;
+    const tableCap = getMaxStakeInCurrency(cur);
+    dom.stakeLabel.textContent = `${game.stakeNow} ${cur}`;
+    dom.capPill.hidden = tableCap <= 0;
+    if (tableCap > 0) dom.capLabel.textContent = `${tableCap} ${cur}`;
+    dom.roundNum.textContent = String(game.round);
+    dom.modeBtn.textContent = game.fastMode ? '模式：极速' : '模式：博弈';
+    dom.modeBtn.setAttribute('aria-pressed', String(!game.fastMode));
+    dom.pairRuleBtn.textContent = game.pairRule ? '对子通杀：开' : '对子通杀：关';
+    dom.pairRuleBtn.setAttribute('aria-pressed', String(game.pairRule));
+    dom.muteBtn.textContent = SoundFX.isMuted() ? '音效：关' : '音效：开';
+    dom.muteBtn.setAttribute('aria-pressed', String(SoundFX.isMuted()));
+
+    dom.suspicionStrip.hidden = !game.config.cheatAllowed;
+    dom.suspicionFill.style.width = `${game.suspicion}%`;
+    dom.suspicionText.textContent = `${game.suspicion}%`;
+    dom.suspicionStrip.classList.toggle('is-hot', game.suspicion >= 70);
+
+    dom.potValue.textContent = `${game.pot} ${cur}`;
+    renderChipPile();
+
+    // 玩家座位
+    const pRefs = dom.playerSeat._gbRefs;
+    pRefs.purse.textContent = `可用 ${walletTotalUnits(game.wallet, cur)} ${cur}`;
+    pRefs.status.textContent = game.player.statusText;
+    pRefs.status.className = `gb-seat-status ${game.player.statusCls}`;
+    dom.playerSeat.classList.toggle('is-folded', game.player.folded);
+    dom.playerSeat.classList.toggle('is-winner', game.player.winner);
+    renderActorCup(pRefs, game.player, { peeking: game.playerPeeking, peekedDieIdx: -1 });
+
+    // 对手座位
+    dom.oppSeats.forEach((el, idx) => {
+      const opp = game.opps[idx];
+      if (!opp) return;
+      const r = el._gbRefs;
+      const oppUnits = getOppUnits(opp, cur);
+      r.purse.textContent = `筹码 ${oppUnits} ${cur}`;
+      r.status.textContent = opp.statusText;
+      r.status.className = `gb-seat-status ${opp.statusCls}`;
+      el.classList.toggle('is-folded', opp.folded || opp.sittingOut);
+      el.classList.toggle('is-winner', opp.winner);
+      el.classList.toggle('is-targetable', game.trickSelectMode === 'peek' && !opp.folded && !opp.sittingOut);
+      renderActorCup(r, opp, { peeking: false, peekedDieIdx: opp.peekedDieIdx });
+    });
+
+    // 属性小条
+    const ef = game.playerInfo.eff;
+    dom.playerStats.textContent = '';
+    const bits = [
+      `魔力 ${game.mp}/${game.maxMp}`,
+      `敏 ${ef.敏捷}`,
+      `技 ${ef.技艺}`,
+      `精 ${ef.精神}`,
+      game.playerInfo.stealthLv ? `潜行 Lv.${game.playerInfo.stealthLv}` : '潜行 Lv.0',
+    ];
+    bits.forEach((txt, i) => {
+      if (i > 0) {
+        const dot = document.createElement('span');
+        dot.className = 'gb-stat-dot';
+        dot.textContent = '·';
+        dom.playerStats.appendChild(dot);
+      }
+      const sp = document.createElement('span');
+      sp.textContent = txt;
+      dom.playerStats.appendChild(sp);
+    });
+
+    // 战绩条（跨币种精确按铜币汇总净盈亏）
+    const sign = calcNetSign(game.startWallet, game.wallet);
+    dom.ledgerSummary.textContent = '';
+    const lTxt = document.createElement('span');
+    lTxt.textContent = `已玩 ${game.stats.roundsPlayed} 局（${game.stats.wins} 胜 / ${game.stats.losses} 负 / ${game.stats.folds} 弃）｜ 净盈亏 `;
+    const lNum = document.createElement('strong');
+    lNum.className = sign > 0 ? 'gb-ledger-pos' : sign < 0 ? 'gb-ledger-neg' : '';
+    lNum.textContent = formatWalletDiff(game.startWallet, game.wallet);
+    dom.ledgerSummary.append(lTxt, lNum);
+    dom.purseSummary.textContent = `总资产：${formatWalletShort(game.wallet)}`;
+
+    renderSubbar();
+    renderActionBar();
+  }
+
+  // ===== 离桌结算简报 =====
+  function buildSettlementReport() {
+    const opps = game.opps.map(o => o.name).join('、');
+    const lines = [
+      `【酒馆赌局结算 · ${game.config.title}】`,
+      `地点：${game.config.venue} ｜ 同桌：${opps}`,
+      `局数：${game.stats.roundsPlayed} 局（胜 ${game.stats.wins} / 负 ${game.stats.losses} / 弃 ${game.stats.folds}）`,
+      `资产变动：${formatWalletDiff(game.startWallet, game.wallet)}（当前总资产：${formatWalletShort(game.wallet)}）`,
+      `魔力消耗：剩余 ${game.mp}/${game.maxMp} MP`,
+    ];
+    if (game.stats.pairsHit > 0 || game.stats.doubleSixHit > 0) {
+      lines.push(`高光：摇出对子 ${game.stats.pairsHit} 次（其中双六 ${game.stats.doubleSixHit} 次）`);
+    }
+    if (game.stats.caught) {
+      lines.push('突发状况：出千被当场抓包掀桌！请承接现场对峙、赔偿或冲突剧情。');
+    } else if (game.stats.debtLeft) {
+      lines.push(`突发状况：${game.stats.debtNote}。请承接赊账/典当/抵押契约交涉。`);
+    }
+    lines.push('数据分权：四币资产与消耗魔力已由赌局前端写入当前状态，本轮请跳过重复增减，仅承接酒馆反应与后续剧情。');
+    return lines.join('\n');
+  }
+
+  function openSettlementModal() {
+    if (!game) return;
+    dom.settleTitle.textContent = game.stats.caught ? '出千被抓 · 掀桌结算' : game.stats.debtLeft ? '筹码耗尽 · 离桌交涉' : '离桌结算单';
+    dom.settleGrid.textContent = '';
+    const rows = [
+      ['对局数', `${game.stats.roundsPlayed} 局`],
+      ['胜 / 负 / 弃', `${game.stats.wins} / ${game.stats.losses} / ${game.stats.folds}`],
+      ['本桌盈亏', formatWalletDiff(game.startWallet, game.wallet)],
+      ['警戒最高/当前', `${game.suspicion}%`],
+    ];
+    rows.forEach(([k, v]) => {
+      const cell = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = `${k}：`;
+      cell.append(strong, document.createTextNode(v));
+      dom.settleGrid.appendChild(cell);
+    });
+    dom.settleReport.textContent = buildSettlementReport();
+    dom.settleHint.textContent = '离线预览模式：确认离桌仅演示结算状态，不会改动任何酒馆存档。';
+    dom.backToTableBtn.hidden = Boolean(game.stats.caught);
+    dom.settleOverlay.hidden = false;
+  }
+
+  async function commitSettlement() {
+    if (!game || game.committed) return;
+    const report = buildSettlementReport();
+    game.committed = true;
+    game.phase = 'settled';
+    // 同步写回预览副本，留出与 battle-preview.html 一致的实机写盘接口
+    const nextStat = JSON.parse(JSON.stringify(game.statData));
+    if (nextStat.玩家) {
+      nextStat.玩家.资产 = normalizeCurrency(game.wallet, false);
+      if (nextStat.玩家.战斗资源) nextStat.玩家.战斗资源.当前魔力 = game.mp;
+    }
+    let hw = window;
+    try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
+    const mvu = window.Mvu || hw.Mvu;
+    let note = '已生成结算简报（离线预览未连接酒馆）。';
+    if (mvu && typeof mvu.getMvuData === 'function' && typeof mvu.replaceMvuData === 'function') {
+      try {
+        const msgId = typeof window.getCurrentMessageId === 'function' ? window.getCurrentMessageId() : 'latest';
+        const oldMvu = mvu.getMvuData({ type: 'message', message_id: msgId });
+        if (oldMvu) {
+          await mvu.replaceMvuData({ ...oldMvu, stat_data: nextStat }, { type: 'message', message_id: msgId });
+          note = '四币资产与魔力已写入当前楼层状态。';
+        }
+      } catch (err) {
+        note = '状态写入失败，请按简报手动核对：' + (err?.message || err);
+      }
+    }
+    const createMsgs = typeof window.createChatMessages === 'function' ? window.createChatMessages : hw.createChatMessages;
+    if (typeof createMsgs === 'function') {
+      try {
+        await createMsgs([{ role: 'user', message: report }]);
+        note += ' · 已发送结算消息。';
+      } catch (_e) {}
+    }
+    dom.settleOverlay.hidden = true;
+    showBanner(note, true);
+    renderAll();
+  }
+
+  // ===== 顶栏交互与弹窗 =====
+  dom.modeBtn.addEventListener('click', () => {
+    if (!game) return;
+    game.fastMode = !game.fastMode;
+    renderAll();
+  });
+  dom.pairRuleBtn.addEventListener('click', () => {
+    if (!game) return;
+    if (game.phase !== 'ready' && game.phase !== 'round_end') {
+      showBanner('请在本局结束后切换对子规则。', false);
+      return;
+    }
+    game.pairRule = !game.pairRule;
+    renderAll();
+  });
+  dom.muteBtn.addEventListener('click', () => {
+    SoundFX.toggleMute();
+    renderAll();
+  });
+  dom.rulesBtn.addEventListener('click', () => { dom.rulesOverlay.hidden = false; });
+  dom.closeRulesBtn.addEventListener('click', () => { dom.rulesOverlay.hidden = true; });
+  dom.rulesOverlay.addEventListener('click', (e) => { if (e.target === dom.rulesOverlay) dom.rulesOverlay.hidden = true; });
+  dom.backToTableBtn.addEventListener('click', () => { dom.settleOverlay.hidden = true; });
+  dom.confirmSettleBtn.addEventListener('click', () => commitSettlement());
+  dom.copyReportBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(dom.settleReport.textContent);
+      dom.copyReportBtn.textContent = '已复制';
+      setTimeout(() => { dom.copyReportBtn.textContent = '复制简报'; }, 1400);
+    } catch (_e) {
+      dom.copyReportBtn.textContent = '请手动框选复制';
+    }
+  });
+  dom.expandBtn.addEventListener('click', () => {
+    const exp = !dom.cabinet.classList.contains('is-expanded');
+    dom.cabinet.classList.toggle('is-expanded', exp);
+    dom.backdrop.classList.toggle('is-open', exp);
+    document.body.classList.toggle('is-modal-locked', exp);
+    dom.expandBtn.textContent = exp ? '还原窗口' : '放大窗口';
+  });
+  dom.backdrop.addEventListener('click', () => {
+    dom.cabinet.classList.remove('is-expanded');
+    dom.backdrop.classList.remove('is-open');
+    document.body.classList.remove('is-modal-locked');
+    dom.expandBtn.textContent = '放大窗口';
+  });
+
+  // 键盘空格摇杯/停杯
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (!game || (game.phase !== 'ready' && game.phase !== 'tiebreak_ready')) return;
+    e.preventDefault();
+    startPlayerHoldShake();
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && holdTimer) finishPlayerHoldShake();
+  });
+
+  initSeatElements();
+
+  // ===== 酒馆实机桥接启动（读取本楼层 AurelianGamble 赌局块 + 真实 MVU stat_data） =====
+  function syncGambleResponsiveWidth() {
+    const w = document.documentElement.clientWidth || window.innerWidth || 900;
+    if (dom && dom.shell) {
+      dom.shell.dataset.width = w <= 560 ? 'mobile' : w <= 780 ? 'narrow' : 'desktop';
+    }
+  }
+  window.addEventListener('resize', syncGambleResponsiveWidth);
+
+  function readLiveGambleStatData() {
+    let hw = window;
+    try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
+    const mvu = window.Mvu || hw.Mvu;
+    const getVars = typeof window.getVariables === 'function' ? window.getVariables : hw.getVariables;
+    let msgId = 'latest';
+    try {
+      if (typeof window.getCurrentMessageId === 'function') {
+        const cid = window.getCurrentMessageId();
+        if (typeof cid === 'number' && Number.isFinite(cid)) msgId = cid;
+      }
+    } catch (_e) {}
+    const attempts = [
+      () => mvu?.getMvuData?.({ type: 'message', message_id: msgId })?.stat_data,
+      () => getVars?.({ type: 'message', message_id: msgId })?.stat_data,
+      () => mvu?.getMvuData?.({ type: 'message', message_id: 'latest' })?.stat_data,
+      () => getVars?.({ type: 'message', message_id: 'latest' })?.stat_data,
+      () => getVars?.({ type: 'chat' })?.stat_data,
+    ];
+    for (const fn of attempts) {
+      try {
+        const res = fn();
+        if (res && typeof res === 'object' && res.玩家) return res;
+      } catch (_e) {}
+    }
+    return null;
+  }
+
+  (async function bootLiveGamble() {
+    try {
+      syncGambleResponsiveWidth();
+      let hw = window;
+      try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
+
+      let msgId = 'latest';
+      try {
+        if (typeof window.getCurrentMessageId === 'function') {
+          const cid = window.getCurrentMessageId();
+          if (typeof cid === 'number' && Number.isFinite(cid)) msgId = cid;
+        }
+      } catch (_e) {}
+
+      let rawPayload = '';
+      const rawNode = document.getElementById('aurGambleRawPayload');
+      if (rawNode && rawNode.textContent) rawPayload = rawNode.textContent.trim();
+      if (!rawPayload) {
+        try {
+          const getMsgs = typeof window.getChatMessages === 'function' ? window.getChatMessages : hw.getChatMessages;
+          if (typeof getMsgs === 'function') {
+            const arr = getMsgs(msgId === 'latest' ? -1 : msgId);
+            const txt = Array.isArray(arr) && arr[0]?.message ? String(arr[0].message) : '';
+            const m = txt.match(/\x3cAurelianGamble>([\s\S]*?)\x3c\/AurelianGamble>/i);
+            if (m) rawPayload = m[1].trim();
+          }
+        } catch (_e) {}
+      }
+
+      try {
+        const waitFn = window.waitGlobalInitialized || hw.waitGlobalInitialized;
+        if (typeof waitFn === 'function') {
+          await Promise.race([waitFn('Mvu'), new Promise(r => setTimeout(r, 4000))]);
+        }
+      } catch (_e) {}
+
+      let liveStat = readLiveGambleStatData();
+      if (!liveStat) {
+        await new Promise(r => setTimeout(r, 450));
+        liveStat = readLiveGambleStatData();
+      }
+
+      let chatTag = 'chat';
+      try {
+        if (hw.SillyTavern?.getContext) {
+          const ctx = hw.SillyTavern.getContext();
+          if (ctx?.chatId) chatTag = String(ctx.chatId);
+        }
+      } catch (_e) {}
+
+      const persistKey = `${chatTag}:${msgId}:${hashStr(rawPayload)}`;
+      if (liveStat) {
+        initGamble(rawPayload, liveStat, persistKey);
+      } else {
+        initGamble(rawPayload, DEMO_STAT_DATA, persistKey);
+      }
+    } catch (bootErr) {
+      console.error('[aurelian-gamble] 启动异常:', bootErr);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
