@@ -1,5 +1,5 @@
 /**
- * 奥瑞利安大陆 · 魔导星盘悬浮球宿主常驻脚本（v1.0.3）
+ * 奥瑞利安大陆 · 魔导星盘悬浮球宿主常驻脚本（v1.0.4）
  * 集成本体自由停靠/侧边栏 + 世界地图 + 异闻录实体古书 + BGM 留声匣 + 魔导总控台
  * 幂等挂载于 SillyTavern 宿主页面，跨楼层不断播，切卡自动隐藏并停播清理。
  */
@@ -122,9 +122,8 @@
   orbRoot.innerHTML = ORB_HTML;
   doc.body.appendChild(orbRoot);
 
-  // 在宿主 window / document 闭包中执行 5 份真相源与悬浮球主逻辑
+  // 在宿主 window / document 闭包中执行 5 份真相源与悬浮球主逻辑（每次升级覆盖刷新统一头像引擎）
   ((window, document) => {
-    if (!window.AurelianAvatarEngine) {
 /**
  * 奥瑞利安大陆 · 统一角色头像与立绘渲染引擎（单一真相源）
  * 同时服务：状态栏（statusbar）、正文对话框宿主（dialogue_host）、正文 RPG 战斗前端（battle）
@@ -1101,7 +1100,6 @@
   globalThis.AurelianAvatarEngine = engine;
 })();
 
-    }
 /**
  * 奥瑞利安大陆 · 世界地图校准坐标与风貌真相源
  *
