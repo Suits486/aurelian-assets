@@ -4740,7 +4740,16 @@
       dom.settleGrid.appendChild(cell);
     });
     dom.settleReport.textContent = buildSettlementReport();
-    dom.settleHint.textContent = '离线预览模式：确认离桌仅演示结算状态，不会改动任何酒馆存档。';
+    let hwHint = window;
+    try { if (window.parent && window.parent !== window) hwHint = window.parent; } catch (_e) {}
+    const hasLiveHost = Boolean(
+      window.Mvu || hwHint.Mvu
+      || typeof window.createChatMessages === 'function' || typeof hwHint.createChatMessages === 'function'
+      || typeof window.triggerSlash === 'function' || typeof hwHint.triggerSlash === 'function'
+    );
+    dom.settleHint.textContent = hasLiveHost
+      ? '确认离桌后将同步四币资产与剩余魔力，并自动发送结算简报触发续写。'
+      : '离线预览模式：确认离桌仅演示结算状态，不会改动任何酒馆存档。';
     dom.backToTableBtn.hidden = Boolean(game.stats.caught);
     dom.settleOverlay.hidden = false;
   }
@@ -4750,7 +4759,7 @@
     const report = buildSettlementReport();
     game.committed = true;
     game.phase = 'settled';
-    // 同步写回预览副本，留出与 battle-preview.html 一致的实机写盘接口
+    // 同步写回预览副本，并与 battle-preview.html 保持一致的实机写盘与 /trigger 续写链路
     const nextStat = JSON.parse(JSON.stringify(game.statData));
     if (nextStat.玩家) {
       nextStat.玩家.资产 = normalizeCurrency(game.wallet, false);
@@ -4759,25 +4768,41 @@
     let hw = window;
     try { if (window.parent && window.parent !== window) hw = window.parent; } catch (_e) {}
     const mvu = window.Mvu || hw.Mvu;
+    const createMsgs = typeof window.createChatMessages === 'function' ? window.createChatMessages : hw.createChatMessages;
+    const triggerSl = typeof window.triggerSlash === 'function' ? window.triggerSlash : hw.triggerSlash;
     let note = '已生成结算简报（离线预览未连接酒馆）。';
     if (mvu && typeof mvu.getMvuData === 'function' && typeof mvu.replaceMvuData === 'function') {
       try {
-        const msgId = typeof window.getCurrentMessageId === 'function' ? window.getCurrentMessageId() : 'latest';
-        const oldMvu = mvu.getMvuData({ type: 'message', message_id: msgId });
-        if (oldMvu) {
-          await mvu.replaceMvuData({ ...oldMvu, stat_data: nextStat }, { type: 'message', message_id: msgId });
-          note = '四币资产与魔力已写入当前楼层状态。';
-        }
+        let msgId = 'latest';
+        try {
+          if (typeof window.getCurrentMessageId === 'function') {
+            const cid = window.getCurrentMessageId();
+            if (typeof cid === 'number' && Number.isFinite(cid)) msgId = cid;
+          }
+        } catch (_e) {}
+        const oldMvu = mvu.getMvuData({ type: 'message', message_id: msgId }) || {};
+        await mvu.replaceMvuData({ ...oldMvu, stat_data: nextStat }, { type: 'message', message_id: msgId });
+        note = '四币资产与魔力已写入当前楼层状态。';
       } catch (err) {
         note = '状态写入失败，请按简报手动核对：' + (err?.message || err);
       }
     }
-    const createMsgs = typeof window.createChatMessages === 'function' ? window.createChatMessages : hw.createChatMessages;
     if (typeof createMsgs === 'function') {
       try {
-        await createMsgs([{ role: 'user', message: report }]);
-        note += ' · 已发送结算消息。';
-      } catch (_e) {}
+        await createMsgs([{ role: 'user', message: report }], { refresh: 'affected' });
+        if (typeof triggerSl === 'function') await triggerSl('/trigger');
+        note += ' · 已发送结算消息并触发续写。';
+      } catch (err) {
+        note += ' · 发送结算消息失败：' + (err?.message || err);
+      }
+    } else if (typeof triggerSl === 'function') {
+      try {
+        await triggerSl('/send ' + report.replace(/\|/g, '｜'));
+        await triggerSl('/trigger');
+        note += ' · 已通过指令发送结算消息并触发续写。';
+      } catch (err) {
+        note += ' · 指令触发失败：' + (err?.message || err);
+      }
     }
     dom.settleOverlay.hidden = true;
     showBanner(note, true);
