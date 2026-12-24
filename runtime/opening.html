@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin />
+<link rel="stylesheet" href="https://fontsapi.zeoseven.com/298/main/result.css" />
 <title>奇魔物语 · 自定义开局面板预览（典籍启封 · 梦境对话 · 命运手稿）</title>
 <style>
   :root {
@@ -11,8 +13,9 @@
     --aur-open-ink: #f4f6fb;
     --aur-open-ink-soft: #b8c2d8;
     --aur-open-silver: #d8e1f2;
-    --aur-open-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-    --aur-open-ui: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    /* 开场白独立字体：荆南波波黑（ZeoSeven Fonts #298，与总设置字体切换完全隔离） */
+    --aur-open-serif: "荆南波波黑", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    --aur-open-ui: "荆南波波黑", "Microsoft YaHei UI", "PingFang SC", sans-serif;
 
     /* 第三幕：老化羊皮纸 & 绯红火漆复古色阶 */
     --aur-paper-bg: #efdfb8;
@@ -3003,6 +3006,363 @@
     color: var(--aur-paper-ink-soft);
   }
 
+  /* =========================================================
+     融合动漫世界分页专属样式（复用羊皮纸墨线与火漆体系）
+     ========================================================= */
+  .aur-fusion-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(112, 74, 36, 0.34);
+    background: rgba(255, 250, 236, 0.52);
+  }
+
+  .aur-fusion-toggle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+
+  .aur-fusion-toggle-title {
+    font-family: var(--aur-open-serif);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-fusion-toggle-sub {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--aur-paper-ink-soft);
+  }
+
+  .aur-fusion-seg {
+    display: inline-flex;
+    border: 1px solid rgba(112, 74, 36, 0.42);
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(244, 231, 202, 0.65);
+    flex-shrink: 0;
+  }
+
+  .aur-fusion-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--aur-paper-ink-soft);
+    font-family: var(--aur-open-serif);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .aur-fusion-seg-btn + .aur-fusion-seg-btn {
+    border-left: 1px solid rgba(112, 74, 36, 0.32);
+  }
+
+  .aur-fusion-seg-btn[aria-pressed="true"] {
+    background: var(--aur-wax);
+    color: #fff8ee;
+  }
+
+  .aur-fusion-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .aur-st-shell.is-mobile .aur-fusion-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .aur-fusion-work-card {
+    padding: 10px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(112, 74, 36, 0.36);
+    background: rgba(255, 250, 236, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .aur-fusion-work-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed rgba(112, 74, 36, 0.28);
+  }
+
+  .aur-fusion-work-badge {
+    font-family: var(--aur-open-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--aur-wax);
+  }
+
+  .aur-fusion-work-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .aur-fusion-check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .aur-fusion-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(112, 74, 36, 0.26);
+    background: rgba(255, 250, 236, 0.42);
+    cursor: pointer;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-fusion-check-item input[type="checkbox"] {
+    margin-top: 2px;
+    accent-color: var(--aur-wax);
+    flex-shrink: 0;
+  }
+
+  .aur-fusion-summary-bar {
+    padding: 9px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(127, 34, 36, 0.32);
+    background: rgba(127, 34, 36, 0.06);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-fusion-summary-bar strong {
+    color: var(--aur-wax);
+  }
+
+  /* =========================================================
+     初始羁绊（原典角色）分页专属样式
+     ========================================================= */
+  .aur-bond-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .aur-bond-card {
+    border-radius: 4px;
+    border: 1px solid rgba(112, 74, 36, 0.34);
+    background: rgba(255, 250, 236, 0.46);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .aur-bond-card.is-active {
+    border-color: var(--aur-wax);
+    background: rgba(255, 252, 244, 0.84);
+    box-shadow: inset 0 0 0 1px rgba(127, 34, 36, 0.2), 0 3px 10px rgba(84, 20, 22, 0.08);
+    padding: 12px;
+  }
+
+  .aur-bond-expanded {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .aur-bond-portrait-col {
+    flex: 0 0 162px;
+    width: 162px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .aur-bond-portrait-frame {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 5px;
+    border: 1.5px solid rgba(127, 34, 36, 0.52);
+    box-shadow: 0 4px 12px rgba(62, 34, 14, 0.16), inset 0 0 0 1px rgba(255, 246, 224, 0.6);
+    background: linear-gradient(180deg, rgba(244, 232, 206, 0.82), rgba(212, 186, 142, 0.65));
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--aur-wax);
+  }
+
+  .aur-bond-portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  .aur-bond-portrait-tag {
+    text-align: center;
+    font-size: 11px;
+    color: var(--aur-brass);
+    line-height: 1.35;
+  }
+
+  .aur-bond-main-col {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .aur-st-shell.is-narrow .aur-bond-portrait-col {
+    flex-basis: 138px;
+    width: 138px;
+  }
+
+  .aur-st-shell.is-mobile .aur-bond-expanded {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .aur-st-shell.is-mobile .aur-bond-portrait-col {
+    flex: none;
+    width: 176px;
+    margin: 0 auto;
+  }
+
+  .aur-bond-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-wrap: wrap;
+  }
+
+  .aur-bond-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(122, 82, 42, 0.55);
+    background: radial-gradient(circle at 50% 35%, rgba(255, 248, 230, 0.9), rgba(212, 184, 134, 0.65));
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--aur-wax);
+  }
+
+  .aur-bond-card.is-active .aur-bond-avatar {
+    border-color: var(--aur-wax);
+  }
+
+  .aur-bond-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  .aur-bond-info {
+    flex: 1 1 200px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .aur-bond-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .aur-bond-name {
+    font-family: var(--aur-open-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--aur-paper-ink);
+  }
+
+  .aur-bond-card.is-active .aur-bond-name {
+    color: var(--aur-wax);
+  }
+
+  .aur-bond-meta {
+    font-size: 11.5px;
+    color: var(--aur-brass);
+  }
+
+  .aur-bond-blurb {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--aur-paper-ink-soft);
+  }
+
+  .aur-bond-body {
+    padding-top: 9px;
+    border-top: 1px dashed rgba(112, 74, 36, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .aur-bond-body .aur-fusion-seg {
+    width: 100%;
+  }
+
+  .aur-bond-body .aur-fusion-seg-btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .aur-bond-affinity-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .aur-bond-range {
+    flex: 1 1 180px;
+    accent-color: var(--aur-wax);
+    cursor: pointer;
+  }
+
+  .aur-bond-affinity-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--aur-wax);
+    min-width: 92px;
+    text-align: right;
+  }
+
   @media (max-width: 720px) {
     .aur-grid-4,
     .aur-card-grid {
@@ -3022,6 +3382,19 @@
   }
 
   @media (max-width: 560px) {
+    .aur-bond-expanded {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .aur-bond-portrait-col {
+      flex: none;
+      width: 176px;
+      margin: 0 auto;
+    }
+    .aur-fusion-grid-2 {
+      grid-template-columns: 1fr;
+    }
     .aur-open-stage {
       min-height: 540px;
       border-radius: 8px;
@@ -4733,6 +5106,329 @@
     深夜: '23:30',
   };
 
+  /* =========================================================
+     融合动漫世界静态配置（可选拓展，默认关闭零开销）
+     ========================================================= */
+  const FUSION_MODES = [
+    {
+      id: 'assimilated',
+      label: '本土同化（推荐）',
+      shortLabel: '本土同化',
+      desc: '异界角色、势力与历史自古融入整个奥瑞利安大陆，自然换算为大陆风貌，无违和感。',
+    },
+    {
+      id: 'rift',
+      label: '裂隙交汇',
+      shortLabel: '裂隙交汇',
+      desc: '星历近年因异界裂隙，异界人物或建筑作为外来者降临滞留于大陆各地，保留身份反差。',
+    },
+    {
+      id: 'hidden',
+      label: '里世界并存',
+      shortLabel: '里世界并存',
+      desc: '表层仍是奥瑞利安，大陆各处的秘境、古迹或暗面组织中潜藏融合世界的法则与势力。',
+    },
+  ];
+
+  const FUSION_ELEMENTS = [
+    '角色人物',
+    '势力组织',
+    '力量体系',
+    '魔物与迷宫',
+    '道具与圣遗物',
+    '名场景事件',
+  ];
+
+  const FUSION_WEIGHTS = [
+    { id: 'primary', label: '主融合（核心戏份）', shortLabel: '主融合' },
+    { id: 'light', label: '轻度穿插（偶遇点缀）', shortLabel: '轻度穿插' },
+  ];
+
+  const FUSION_POWER_SCALES = [
+    {
+      id: 'unified',
+      label: '统一折算入奥瑞利安体系（推荐）',
+      shortLabel: '统一折算战力',
+      desc: '异界能力统一折算为 Lv.等级、六维、五大分支与魔力消耗，战力天花板对齐大陆。',
+    },
+    {
+      id: 'dual',
+      label: '双轨并存',
+      shortLabel: '双轨并存',
+      desc: '保留原著特色机制（如呼吸法、咒术、固有结界等），战斗结算时映射为血蓝与威力档。',
+    },
+    {
+      id: 'grounded',
+      label: '低魔写实压制',
+      shortLabel: '低魔写实压制',
+      desc: '将高魔或概念级异界能力大幅降维至写实奇幻水准，维持低魔冒险感。',
+    },
+  ];
+
+  const FUSION_BOND_RELATIONS = [
+    '旅途同伴',
+    '青梅竹马',
+    '师徒',
+    '救命恩人',
+    '恋人 / 暧昧',
+    '宿敌 / 竞争者',
+    '雇主与护卫',
+    '血亲 / 义兄妹',
+  ];
+
+  /* =========================================================
+     初始羁绊（9 位常见原典人物，排除 5 位列国高位与 2 位绝密高位）
+     数据严格对齐 WB-03e、zod_schema.js CANON_CHARACTER_DEFAULTS 与 avatar_engine.js
+     ========================================================= */
+  const CANON_BOND_RELATIONS = [
+    '青梅竹马',
+    '旅途同伴',
+    '朋友',
+    '师徒',
+    '救命恩人',
+    '恋人',
+    '暧昧对象',
+    '邻居 / 同乡',
+    '交易常客',
+    '欢喜冤家',
+  ];
+
+  const CANON_BOND_ROSTER = [
+    {
+      id: 'CHAR-01',
+      name: '蕾丝娜',
+      age: '17岁',
+      title: '白羽大圣堂修女',
+      home: '洛伦圣城 · 白羽大圣堂',
+      blurb: '纯真迷糊的光系疗愈天才，待人温柔真诚，见年轻男子容易结巴。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-01_lesna.png',
+      faction: '诸神教会 · 白羽大圣堂',
+      look: '17岁，淡金色长发及腰，天蓝色圆眼，身材纤瘦但发育饱满，神情温顺',
+      wear: '白底金边长袖修女袍与修女头纱，胸前挂白银羽翼圣徽',
+      combat: { 等级: 22, 等级上限: 58, 分支属性: '生机 / 灵识 · 光' },
+      talents: { 疗愈: 'Lv.3', 祝圣: 'Lv.2', 圣歌: 'Lv.1', 抄录: 'Lv.0', 礼仪: 'Lv.0' },
+      stats: { 体魄: 10, 魔源: 20, 精神: 22, 敏捷: 12, 技艺: 14, 魅力: 20 },
+    },
+    {
+      id: 'CHAR-02',
+      name: '阿黛拉',
+      age: '19岁',
+      title: '银盾骑士团巡防骑士',
+      home: '奥斯兰王国 · 白狮王城',
+      blurb: '白发高马尾、嘴硬傲娇的大小姐架子，实则节俭软糯又重情义。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-02_adela.png',
+      faction: '奥斯兰王国 · 银盾骑士团',
+      look: '19岁，纯白色长发束成高马尾，琥珀金瞳，身姿高挑匀称，神情带着傲气',
+      wear: '银白镶蓝边轻甲配修身骑士服，腰佩银纹导魔长剑与深蓝旧剑穗',
+      combat: { 等级: 26, 等级上限: 55, 分支属性: '体魔 · 风 / 光' },
+      talents: { 剑术: 'Lv.2', 身法: 'Lv.2', 礼仪: 'Lv.1', 养护: 'Lv.1', 理财: 'Lv.0' },
+      stats: { 体魄: 28, 魔源: 16, 精神: 17, 敏捷: 24, 技艺: 18, 魅力: 20 },
+    },
+    {
+      id: 'CHAR-03',
+      name: '赛琳',
+      age: '27岁',
+      title: '星穹总院法阵导师',
+      home: '维斯塔法域 · 星穹总院',
+      blurb: '散漫怕麻烦的蓝发大魔导，总像没睡醒，私下却很护短。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-03_celine.png',
+      faction: '维斯塔法域 · 星穹总院',
+      look: '27岁，雾蓝色长发垂腰，浅绿眼眸总像没睡醒，身段高挑丰满，神情平缓松弛',
+      wear: '深蓝金纹宽大导师袍，内搭浅色长裙，发间插木质魔导发簪',
+      combat: { 等级: 56, 等级上限: 68, 分支属性: '驭能 / 炼构 · 风 / 雷' },
+      talents: { 理论: 'Lv.3', 阵法: 'Lv.3', 魔法: 'Lv.2', 品茗: 'Lv.2', 家政: 'Lv.0' },
+      stats: { 体魄: 14, 魔源: 42, 精神: 36, 敏捷: 20, 技艺: 34, 魅力: 24 },
+    },
+    {
+      id: 'CHAR-04',
+      name: '可洛可',
+      age: '16岁',
+      title: '星穹总院高阶学徒',
+      home: '维斯塔法域 · 星穹总院',
+      blurb: '紫帽黑双马尾、灵动狡黠的罕见星魔法天才，爱捣蛋又嘴甜。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-04_coroco.png',
+      faction: '维斯塔法域 · 星穹总院',
+      look: '16岁，乌黑中长发短双马尾，身材纤细匀称、胸部中等，金色大眼灵动狡黠',
+      wear: '紫色宽袖法袍、银色星纹披肩与尖顶紫色法帽，手持镶碎星晶石的短法杖',
+      combat: { 等级: 34, 等级上限: 78, 分支属性: '星魔法 / 炼构 · 星辰' },
+      talents: { 星术: 'Lv.3', 炼构: 'Lv.2', 阵法: 'Lv.2', 潜行: 'Lv.1', 背诵: 'Lv.0' },
+      stats: { 体魄: 14, 魔源: 34, 精神: 28, 敏捷: 20, 技艺: 26, 魅力: 22 },
+    },
+    {
+      id: 'CHAR-05',
+      name: '克劳迪娅',
+      age: '29岁',
+      title: '帝国北境防务校官',
+      home: '布兰德帝国 · 铁棘帝都',
+      blurb: '酒红发冷硬自律的帝国女校官，行事干练，眉宇间暗藏常年军务倦意。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-05_claudia.png',
+      faction: '布兰德帝国 · 帝国军务署',
+      look: '29岁，酒红色长发盘成低髻，灰蓝色眼眸，身姿挺拔利落，气质冷硬克制',
+      wear: '深灰镶暗红滚边制式校官军服配厚重黑灰军大衣',
+      combat: { 等级: 58, 等级上限: 76, 分支属性: '驭能 / 炼构 · 冰 / 土' },
+      talents: { 统帅: 'Lv.3', 魔法: 'Lv.2', 战略: 'Lv.2', 政务: 'Lv.1', 格斗: 'Lv.0' },
+      stats: { 体魄: 22, 魔源: 38, 精神: 36, 敏捷: 20, 技艺: 30, 魅力: 26 },
+    },
+    {
+      id: 'CHAR-06',
+      name: '米蕾雅',
+      age: '表观约14岁，实际126岁',
+      title: '浮孢谷精灵药师',
+      home: '苍穹古林 · 荧光浮孢谷',
+      blurb: '甜美轻灵的精灵药师，实则爱设陷阱捉弄旅人的扭曲乐子人。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-06_mireya.png',
+      faction: '苍穹古林 · 荧光浮孢谷',
+      look: '精灵尖耳，浅翠绿色长发，淡紫红色眼眸，表观约14岁，甜美轻灵',
+      wear: '浅绿米白藤蔓刺绣精灵长袍，随身携带小药囊与荧光孢子瓶',
+      combat: { 等级: 46, 等级上限: 66, 分支属性: '生机 / 灵识 · 木 / 暗' },
+      talents: { 魔药: 'Lv.3', 幻术: 'Lv.3', 疗愈: 'Lv.2', 潜行: 'Lv.2', 伪装: 'Lv.1' },
+      stats: { 体魄: 12, 魔源: 30, 精神: 34, 敏捷: 22, 技艺: 26, 魅力: 28 },
+    },
+    {
+      id: 'CHAR-07',
+      name: '佩妮',
+      age: '22岁',
+      title: '魔导杂货铺店主',
+      home: '梅尔维自由同盟 · 百铃自由城',
+      blurb: '贪财机灵的猫耳亚人老板娘，句尾常带「喵」，魔导修器手艺扎实。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-07_penny.png',
+      faction: '梅尔维自由同盟',
+      look: '22岁，猫耳亚人，浅栗棕色波波头短发，深红色猫眼，机灵俏皮',
+      wear: '轻便商旅装与塞满修理工具的多袋工匠围裙',
+      combat: { 等级: 24, 等级上限: 36, 分支属性: '炼构 / 灵识 · 土 / 风' },
+      talents: { 炼构: 'Lv.3', 商贸: 'Lv.3', 鉴宝: 'Lv.2', 契约: 'Lv.2', 格斗: 'Lv.0' },
+      stats: { 体魄: 12, 魔源: 18, 精神: 20, 敏捷: 20, 技艺: 26, 魅力: 22 },
+    },
+    {
+      id: 'CHAR-15',
+      name: '梅露缇',
+      age: '20岁',
+      title: '骰子桥镇临时工',
+      home: '梅尔维自由同盟 · 骰子桥镇',
+      blurb: '粉白渐变发、别着白骰子发饰的倒霉打工少女，乐天爱抱怨却很靠谱。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-15_melty_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/02-55-54-3890953409.png',
+      faction: '梅尔维自由同盟 · 自由雇工',
+      look: '20岁，粉白渐变及肩长发，左侧别白色六面小骰子发饰，茶金色双眼，身材匀称',
+      wear: '黑白露肩女仆制服、白色蕾丝头饰、白色花边围裙与黑色过膝袜',
+      combat: { 等级: 18, 等级上限: 48, 分支属性: '体魔 / 灵识 · 风' },
+      talents: { 倒霉蛋: 'Lv.2', 逃跑: 'Lv.2', 杂务: 'Lv.2', 口才: 'Lv.1', 理财: 'Lv.0' },
+      stats: { 体魄: 14, 魔源: 12, 精神: 14, 敏捷: 22, 技艺: 14, 魅力: 16 },
+    },
+    {
+      id: 'CHAR-16',
+      name: '亚维斯',
+      age: '17岁',
+      title: '帝都文书署见习书记员',
+      home: '布兰德帝国 · 铁棘帝都',
+      blurb: '天蓝短发渐层瞳，初见冷脸少言，熟识后爱放空迷糊的呆萌少女。',
+      avatar: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/CHAR-16_avis_avatar.webp',
+      portrait: 'https://pub-42926e0de981478b8ab382df6c6267b1.r2.dev/22-20-44-3895716302.png',
+      faction: '布兰德帝国 · 市政文书总署',
+      look: '17岁，天蓝色蓬松中短发，蓝紫向暖金过渡的渐层眼眸，身形纤细清瘦，表情清淡',
+      wear: '象牙白立领衬衣、深蓝细缎带领结、海蓝银扣短马甲、冰蓝银边轻纱短披肩与浅冰蓝双层百褶裙',
+      combat: { 等级: 20, 等级上限: 62, 分支属性: '灵识 / 炼构 · 风' },
+      talents: { 整理: 'Lv.2', 记忆: 'Lv.2', 观察: 'Lv.2', 魔法: 'Lv.1', 交际: 'Lv.0' },
+      stats: { 体魄: 12, 魔源: 18, 精神: 24, 敏捷: 16, 技艺: 20, 魅力: 18 },
+    },
+  ];
+
+  function getAffinityTierLabel(val) {
+    const n = clampInt(val, 0, 100, 40);
+    if (n >= 80) return '挚爱 / 生死之交';
+    if (n >= 60) return '倾心 / 深交';
+    if (n >= 40) return '信赖 / 亲近';
+    if (n >= 20) return '熟识 / 友善';
+    return '浅交 / 初识';
+  }
+
+  const FUSION_PLOT_MODES = [
+    {
+      id: 'sandbox',
+      label: '自由沙盒（不跑原著主线）',
+      shortLabel: '仅借设定与人物，不跑原著主线',
+      desc: '仅借用角色、势力与设定融入大陆运转，不强制复刻原著主线事件。',
+    },
+    {
+      id: 'parallel',
+      label: '时间线并行（可介入改写）',
+      shortLabel: '时间线并行，可自由介入改写',
+      desc: '原著大事件在大陆各处同步酝酿，玩家可旁观、介入或引发蝴蝶效应。',
+    },
+    {
+      id: 'epilogue',
+      label: '后日谈 / 遗产时代',
+      shortLabel: '原著主线已落幕（后日谈）',
+      desc: '原著主线已成历史余韵，人物与遗迹以战后或旅途余波的姿态存在。',
+    },
+  ];
+
+  const FUSION_GUARDRAILS = [
+    { id: 'keepTone', label: '维持奇魔物语写实奇幻文风，禁止生硬玩梗与出戏吐槽' },
+    { id: 'keepPersona', label: '尊重原著角色核心性格与经典羁绊，避免 OOC' },
+    { id: 'crossNatives', label: '允许融合角色与奥瑞利安原住民（重要人物）自然产生交集' },
+  ];
+
+  const FUSION_PRESET_WORKS = [
+    {
+      title: '葬送的芙莉莲',
+      elements: ['角色人物', '力量体系', '魔物与迷宫', '道具与圣遗物'],
+      focus: '芙莉莲、菲伦、休塔尔克；民间魔法收集与魔族威压',
+    },
+    {
+      title: '无职转生',
+      elements: ['角色人物', '力量体系', '势力组织'],
+      focus: '剑神流/水神流/北神流与无咏唱魔术体系',
+    },
+    {
+      title: 'Re:从零开始的异世界生活',
+      elements: ['角色人物', '势力组织', '魔物与迷宫'],
+      focus: '王选阵营、精灵术与魔女教暗流',
+    },
+    {
+      title: '迷宫饭',
+      elements: ['角色人物', '魔物与迷宫', '道具与圣遗物'],
+      focus: '地下城生态链与魔物料理冒险小队',
+    },
+    {
+      title: '为美好的世界献上祝福',
+      elements: ['角色人物', '魔物与迷宫', '势力组织'],
+      focus: '新手城镇冒险者公会与奇葩高阶职业',
+    },
+    {
+      title: '关于我转生变成史莱姆这档事',
+      elements: ['角色人物', '势力组织', '力量体系', '魔物与迷宫'],
+      focus: '魔物联邦、独有技能与魔王势力平衡',
+    },
+    {
+      title: 'Fate / 型月',
+      elements: ['角色人物', '力量体系', '道具与圣遗物'],
+      focus: '魔术回路、英灵残影与圣遗物礼装',
+    },
+    {
+      title: '剑风传奇',
+      elements: ['角色人物', '势力组织', '魔物与迷宫'],
+      focus: '雇佣兵团、狂战士遗物与使徒阴影',
+    },
+    {
+      title: '鬼灭之刃',
+      elements: ['角色人物', '势力组织', '力量体系'],
+      focus: '呼吸法剑技、鬼杀队与食人恶鬼夜行',
+    },
+    {
+      title: '全职猎人',
+      elements: ['角色人物', '势力组织', '力量体系'],
+      focus: '猎人协会、念能力六系与遗迹赏金猎手',
+    },
+  ];
+
   // 8 套大陆风貌出身家庭（走马灯与「从零开始」共用）
   const FAMILY_CARDS = [
     {
@@ -5123,6 +5819,105 @@
       armor: { 名称: '轻铆钉皮甲', 品阶: '普通', 描述: '便于长途跋涉的制式轻甲', 加成: { 生命上限: 10 } },
       accessories: [],
       currency: { 魔晶: 0, 金币: 2, 银币: 4, 铜币: 0 },
+
+      // 初始羁绊（9 位常见原典人物，默认全部无关系）
+      canonBonds: createDefaultCanonBonds(),
+
+      // 融合动漫世界（可选扩展，默认关闭零开销）
+      worldFusion: createDefaultWorldFusion(),
+    };
+  }
+
+  function createDefaultCanonBondItem(partial = {}) {
+    return {
+      enabled: Boolean(partial.enabled),
+      relation: typeof partial.relation === 'string' && partial.relation.trim() ? partial.relation : '朋友',
+      affinity: clampInt(partial.affinity, 0, 100, 40),
+      present: Boolean(partial.present),
+      note: typeof partial.note === 'string' ? partial.note : '',
+    };
+  }
+
+  function createDefaultCanonBonds() {
+    const map = {};
+    CANON_BOND_ROSTER.forEach(c => {
+      map[c.name] = createDefaultCanonBondItem();
+    });
+    return map;
+  }
+
+  function normalizeCanonBonds(raw) {
+    const base = createDefaultCanonBonds();
+    if (!raw || typeof raw !== 'object') return base;
+    CANON_BOND_ROSTER.forEach(c => {
+      if (raw[c.name] && typeof raw[c.name] === 'object') {
+        base[c.name] = createDefaultCanonBondItem(raw[c.name]);
+      }
+    });
+    return base;
+  }
+
+  function createDefaultFusionWork(partial = {}) {
+    const rawElements = Array.isArray(partial.elements)
+      ? partial.elements.filter(item => FUSION_ELEMENTS.includes(item))
+      : ['角色人物', '力量体系'];
+    return {
+      title: typeof partial.title === 'string' ? partial.title : '',
+      weight: partial.weight === 'light' ? 'light' : 'primary',
+      elements: rawElements.length ? rawElements : ['角色人物'],
+      focus: typeof partial.focus === 'string' ? partial.focus : '',
+    };
+  }
+
+  function createDefaultFusionBond(partial = {}) {
+    return {
+      charName: typeof partial.charName === 'string' ? partial.charName : '',
+      workTitle: typeof partial.workTitle === 'string' ? partial.workTitle : '',
+      relation: typeof partial.relation === 'string' ? partial.relation : '',
+      note: typeof partial.note === 'string' ? partial.note : '',
+    };
+  }
+
+  function createDefaultWorldFusion() {
+    return {
+      enabled: false,
+      mode: 'assimilated',
+      works: [createDefaultFusionWork()],
+      bonds: [createDefaultFusionBond()],
+      powerScale: 'unified',
+      plotMode: 'sandbox',
+      guardrails: {
+        keepTone: true,
+        keepPersona: true,
+        crossNatives: true,
+      },
+      extraNote: '',
+    };
+  }
+
+  function normalizeWorldFusion(raw) {
+    const base = createDefaultWorldFusion();
+    if (!raw || typeof raw !== 'object') return base;
+    const works = Array.isArray(raw.works) && raw.works.length > 0
+      ? raw.works.slice(0, 3).map(w => createDefaultFusionWork(w || {}))
+      : base.works;
+    const bonds = Array.isArray(raw.bonds) && raw.bonds.length > 0
+      ? raw.bonds.slice(0, 3).map(b => createDefaultFusionBond(b || {}))
+      : base.bonds;
+    const g = raw.guardrails && typeof raw.guardrails === 'object' ? raw.guardrails : {};
+    return {
+      enabled: Boolean(raw.enabled),
+      mode: FUSION_MODES.some(m => m.id === raw.mode) ? raw.mode : base.mode,
+      works,
+      bonds,
+      powerScale: FUSION_POWER_SCALES.some(p => p.id === raw.powerScale) ? raw.powerScale : base.powerScale,
+      plotMode: FUSION_PLOT_MODES.some(p => p.id === raw.plotMode) ? raw.plotMode : base.plotMode,
+      guardrails: {
+        keepTone: g.keepTone !== undefined ? Boolean(g.keepTone) : true,
+        keepPersona: g.keepPersona !== undefined ? Boolean(g.keepPersona) : true,
+        crossNatives: g.crossNatives !== undefined ? Boolean(g.crossNatives) : true,
+      },
+      extraNote: typeof raw.extraNote === 'string' ? raw.extraNote : '',
     };
   }
 
@@ -5187,6 +5982,8 @@
             armor,
             accessories,
             elements: Array.isArray(parsed.elements) && parsed.elements.length > 0 ? parsed.elements : base.elements,
+            canonBonds: normalizeCanonBonds(parsed.canonBonds),
+            worldFusion: normalizeWorldFusion(parsed.worldFusion),
           };
         }
       }
@@ -5225,13 +6022,15 @@
     committedBundle: null,
   };
 
-  const ROMAN_NUMS = ['I', 'II', 'III', 'IV', 'V'];
+  const ROMAN_NUMS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
   function getPagesForMode(mode) {
     if (mode === 'newborn') {
       return [
         { id: 'identity', label: '初生印记' },
         { id: 'family', label: '出身家庭' },
+        { id: 'bonds', label: '初始羁绊' },
+        { id: 'fusion', label: '融合世界' },
         { id: 'finish', label: '降生启程' },
       ];
     }
@@ -5241,6 +6040,8 @@
         { id: 'location', label: '降临之地' },
         { id: 'realm', label: '境界六维' },
         { id: 'abilities', label: '天赋技能' },
+        { id: 'bonds', label: '初始羁绊' },
+        { id: 'fusion', label: '融合世界' },
         { id: 'gear', label: '行囊启程' },
       ];
     }
@@ -5248,6 +6049,8 @@
       { id: 'identity', label: '旅人印记' },
       { id: 'family', label: '出身家庭' },
       { id: 'lantern', label: '过往回忆' },
+      { id: 'bonds', label: '初始羁绊' },
+      { id: 'fusion', label: '融合世界' },
       { id: 'finish', label: '确认启程' },
     ];
   }
@@ -5271,6 +6074,14 @@
     }
     if (pageId === 'realm') {
       return d.elements.length > 0;
+    }
+    if (pageId === 'bonds') {
+      return true;
+    }
+    if (pageId === 'fusion') {
+      const wf = normalizeWorldFusion(d.worldFusion);
+      if (!wf.enabled) return true;
+      return wf.works.some(w => String(w.title || '').trim().length > 0);
     }
     if (pageId === 'abilities' || pageId === 'gear') {
       return true;
@@ -5404,12 +6215,213 @@
     } else {
       lines.push('・过往经历尚未填写（可在上方自由填写或点选快捷事件签）。');
     }
+    if (getActiveCanonBonds(d).length > 0) {
+      lines.push(`初始羁绊：${buildCanonBondsSummaryText(d.canonBonds)}`);
+    }
+    if (d.worldFusion?.enabled) {
+      lines.push(`融合世界：${buildFusionSummaryText(d.worldFusion)}`);
+    }
     return lines.join('\n');
+  }
+
+  function getActiveCanonBonds(d) {
+    const bonds = normalizeCanonBonds(d?.canonBonds);
+    return CANON_BOND_ROSTER
+      .map(c => ({ char: c, cfg: bonds[c.name] }))
+      .filter(item => item.cfg && item.cfg.enabled);
+  }
+
+  function buildCanonBondsSummaryText(rawBonds) {
+    const bonds = normalizeCanonBonds(rawBonds);
+    const active = CANON_BOND_ROSTER
+      .filter(c => bonds[c.name]?.enabled)
+      .map(c => {
+        const b = bonds[c.name];
+        const rel = String(b.relation || '').trim() || '朋友';
+        return `${c.name}（${rel} · 好感${b.affinity}${b.present ? ' · 同行' : ''}）`;
+      });
+    if (!active.length) return '暂未设定（开局与原典人物均素未谋面，由旅途自然邂逅）';
+    return `${active.length} 位：${active.join('、')}`;
+  }
+
+  function buildCanonBondsCommitData(d, startRegion, startLocation) {
+    const active = getActiveCanonBonds(d);
+    if (!active.length) return null;
+
+    const charsObj = {};
+    const msgLines = ['【初始人物羁绊（已写入初始角色档案）】'];
+    const startPlace = `${startRegion} · ${startLocation}`;
+
+    active.forEach(({ char: c, cfg: b }, idx) => {
+      const relation = String(b.relation || '').trim() || '朋友';
+      const affinity = clampInt(b.affinity, 0, 100, 40);
+      const note = String(b.note || '').trim();
+      const { hpMax, mpMax } = computeHpMp(c.stats);
+      const present = Boolean(b.present);
+      const cognition = [];
+      cognition.push(`与玩家为「${relation}」关系`);
+      if (note) cognition.push(note);
+
+      charsObj[c.name] = {
+        在场: present,
+        现场立场: present ? '同行' : '离场',
+        年龄: c.age,
+        身份势力: c.faction,
+        外貌: c.look,
+        服饰: c.wear,
+        外貌衣着: `${c.look}；${c.wear}`,
+        战力简档: {
+          等级: c.combat.等级,
+          等级上限: c.combat.等级上限,
+          经验值: 0,
+          分支属性: c.combat.分支属性,
+          代表能力: [],
+        },
+        天赋: { ...c.talents },
+        基础六维: { ...c.stats },
+        战斗资源: {
+          当前生命: hpMax,
+          生命上限: hpMax,
+          当前魔力: mpMax,
+          魔力上限: mpMax,
+          状态效果: [],
+        },
+        当前状态: present ? '与玩家同行中' : '在常驻地日常活动',
+        所在地点: present ? startPlace : c.home,
+        关系定位: relation,
+        好感度: affinity,
+        近况暗线: '',
+        对玩家认知: cognition,
+        关联人物: {},
+      };
+
+      const notePart = note ? `｜渊源：${note}` : '';
+      msgLines.push(
+        `${idx + 1}. ${c.name}（${c.title}）｜关系：${relation}｜初始好感：${affinity}/100（${getAffinityTierLabel(affinity)}）｜开局状态：${present ? `与玩家同行在「${startPlace}」` : `身处「${c.home}」（各自活动）`}${notePart}`
+      );
+    });
+
+    const summaryHint = `；初始羁绊角色（${active.map(x => `${x.char.name}·${String(x.cfg.relation || '').trim() || '朋友'}·好感${x.cfg.affinity}`).join('、')}）已写入第 0 层 /角色 档案，首轮请自然承接既定关系与在场状态`;
+
+    return {
+      charsObj,
+      messageBlock: msgLines.join('\n'),
+      summaryHint,
+    };
   }
 
   /**
    * 唯一真相源构建器：同时服务于只读预览、提交校验与最终发出的消息和初始变量。
    */
+  function buildFusionSummaryText(rawFusion) {
+    const wf = normalizeWorldFusion(rawFusion);
+    if (!wf.enabled) {
+      return '未开启（纯正奥瑞利安大陆原设，不写入额外融合字段）';
+    }
+    const validWorks = wf.works.filter(w => String(w.title || '').trim());
+    const validBonds = wf.bonds.filter(b => String(b.charName || '').trim());
+    const modeObj = FUSION_MODES.find(m => m.id === wf.mode) || FUSION_MODES[0];
+    const powerObj = FUSION_POWER_SCALES.find(p => p.id === wf.powerScale) || FUSION_POWER_SCALES[0];
+    const plotObj = FUSION_PLOT_MODES.find(p => p.id === wf.plotMode) || FUSION_PLOT_MODES[0];
+    const workSummary = validWorks.length
+      ? validWorks.map(w => w.title.trim()).join(' · ')
+      : '待填写作品名';
+    const bondPart = validBonds.length
+      ? ` ｜ 羁绊：${validBonds.map(b => `${b.charName.trim()}${b.relation.trim() ? `（${b.relation.trim()}）` : ''}`).join('、')}`
+      : '';
+    return `${modeObj.shortLabel} ｜ ${validWorks.length} 部作品（${workSummary}）｜ ${powerObj.shortLabel} ｜ ${plotObj.shortLabel}${bondPart}`;
+  }
+
+  function buildFusionCommitData(d) {
+    const wf = normalizeWorldFusion(d.worldFusion);
+    if (!wf.enabled) return null;
+    const validWorks = wf.works
+      .map(w => ({
+        名称: String(w.title || '').trim(),
+        比重: (FUSION_WEIGHTS.find(item => item.id === w.weight) || FUSION_WEIGHTS[0]).shortLabel,
+        引入要素: Array.isArray(w.elements) && w.elements.length ? w.elements.slice() : ['角色人物'],
+        重点关注: String(w.focus || '').trim(),
+      }))
+      .filter(w => w.名称.length > 0);
+    if (!validWorks.length) return null;
+
+    const validBonds = wf.bonds
+      .map(b => ({
+        角色: String(b.charName || '').trim(),
+        所属作品: String(b.workTitle || '').trim(),
+        关系: String(b.relation || '').trim() || '旅途相识',
+        补充: String(b.note || '').trim(),
+      }))
+      .filter(b => b.角色.length > 0);
+
+    const modeObj = FUSION_MODES.find(m => m.id === wf.mode) || FUSION_MODES[0];
+    const powerObj = FUSION_POWER_SCALES.find(p => p.id === wf.powerScale) || FUSION_POWER_SCALES[0];
+    const plotObj = FUSION_PLOT_MODES.find(p => p.id === wf.plotMode) || FUSION_PLOT_MODES[0];
+    const rules = FUSION_GUARDRAILS
+      .filter(g => wf.guardrails[g.id])
+      .map(g => g.label);
+    const extraNote = String(wf.extraNote || '').trim();
+
+    const statWorks = validWorks.map(w => {
+      const item = {
+        名称: w.名称,
+        比重: w.比重,
+        引入要素: w.引入要素,
+      };
+      if (w.重点关注) item.重点关注 = w.重点关注;
+      return item;
+    });
+
+    const statBonds = validBonds.map(b => {
+      const item = { 角色: b.角色, 关系: b.关系 };
+      if (b.所属作品) item.所属作品 = b.所属作品;
+      if (b.补充) item.补充 = b.补充;
+      return item;
+    });
+
+    const statPayload = {
+      融合方式: modeObj.shortLabel,
+      融合范围: '全域融入奥瑞利安大陆',
+      作品: statWorks,
+      战力规则: powerObj.shortLabel,
+      原著主线: plotObj.shortLabel,
+    };
+    if (statBonds.length) statPayload.羁绊角色 = statBonds;
+    if (rules.length) statPayload.叙事约束 = rules;
+    if (extraNote) statPayload.补充说明 = extraNote;
+
+    const workLines = validWorks.map((w, idx) => {
+      const focusPart = w.重点关注 ? `｜重点关注：${w.重点关注}` : '';
+      return `${idx + 1}. 《${w.名称}》（${w.比重}｜全域融入大陆｜引入：${w.引入要素.join('、')}${focusPart}）`;
+    });
+    const msgLines = [
+      `【融合动漫世界设定】`,
+      `融合方式：${modeObj.shortLabel}（${modeObj.desc}）`,
+      `融合作品（直接融入整个奥瑞利安大陆）：\n${workLines.join('\n')}`,
+      `战力体系：${powerObj.shortLabel}（${powerObj.desc}）｜原著主线：${plotObj.shortLabel}`,
+    ];
+    if (validBonds.length) {
+      const bondLines = validBonds.map((b, idx) => {
+        const fromPart = b.所属作品 ? `（《${b.所属作品}》）` : '';
+        const notePart = b.补充 ? `｜背景：${b.补充}` : '';
+        return `${idx + 1}. ${b.角色}${fromPart}｜与玩家关系：${b.关系}${notePart}`;
+      });
+      msgLines.push(`初始羁绊角色：\n${bondLines.join('\n')}`);
+    }
+    if (rules.length) msgLines.push(`叙事约束：${rules.join('；')}。`);
+    if (extraNote) msgLines.push(`融合补充说明：${extraNote}`);
+
+    const bondHint = validBonds.length
+      ? `；请自然承接玩家与初始羁绊角色（${validBonds.map(b => `${b.角色}·${b.关系}`).join('、')}）的既定关系`
+      : '';
+
+    return {
+      statPayload,
+      messageBlock: msgLines.join('\n'),
+      inheritHint: bondHint,
+    };
+  }
+
   function buildOpeningCommitBundle(d) {
     const name = d.name.trim() || '旅人';
     const gender = d.gender.trim() || '未定';
@@ -5421,6 +6433,8 @@
     const timeOfDay = TIME_SLOT_DEFAULT_TIME[timeSlot] || '07:30';
     const weather = d.weather.trim() || '晴朗';
     const wish = d.openingWish.trim();
+    const canonBondsCommit = buildCanonBondsCommitData(d, region, location);
+    const fusionCommit = buildFusionCommitData(d);
 
     if (d.mode === 'lantern') {
       const famTxt = getFamilyText(d) || '寻常大陆人家';
@@ -5438,6 +6452,7 @@
           当前大区: region,
           当前地点: location,
           近期动向: [],
+          ...(fusionCommit ? { 融合世界: fusionCommit.statPayload } : {}),
         },
         玩家: {
           基础档案: {
@@ -5475,7 +6490,7 @@
           当前委托: [],
           灵识契约: [],
         },
-        角色: {},
+        角色: canonBondsCommit ? canonBondsCommit.charsObj : {},
         经营: {},
       };
 
@@ -5487,9 +6502,11 @@
         `出身家庭：${famTxt}`,
         `过往回忆经历：\n${memLines.join('\n')}`,
       ];
+      if (canonBondsCommit) msgParts.push(canonBondsCommit.messageBlock);
+      if (fusionCommit) msgParts.push(fusionCommit.messageBlock);
       if (wish) msgParts.push(`开局情境愿望：${wish}`);
       msgParts.push(
-        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与过往回忆经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项，键名统一用2字笼统大类词如剑术/魔法/商贸/家政/政治)、初始技能(1~3个)、起手装备与合理资金（生命/魔力上限由脚本自动派生，勿手写上限），并同步在 /世界/神谕/上帝圣谕 写下首条贴合开局处境的简短圣谕。`
+        `【首轮建档指引】请直接从「${region} · ${location}」展开第一幕剧情，并依据上述出身家庭与过往回忆经历，在本轮变量更新中一次性为玩家推演定型契合的：身份头衔、等级与个人才能限界(等级上限，不设全局封顶)、主修分支、属性亲和、基础六维、天赋(Lv.0~Lv.3，上限6项，键名统一用2字笼统大类词如剑术/魔法/商贸/家政/政治)、初始技能(1~3个)、起手装备与合理资金（生命/魔力上限由脚本自动派生，勿手写上限）${canonBondsCommit ? canonBondsCommit.summaryHint : ''}${fusionCommit ? `${fusionCommit.inheritHint}，并依 /世界/融合世界 的融合方式与叙事约束自然融入异界风貌` : ''}，并同步在 /世界/神谕/上帝圣谕 写下首条贴合开局处境的简短圣谕。`
       );
 
       return {
@@ -5515,6 +6532,7 @@
           当前大区: region,
           当前地点: location,
           近期动向: [],
+          ...(fusionCommit ? { 融合世界: fusionCommit.statPayload } : {}),
         },
         玩家: {
           基础档案: {
@@ -5552,7 +6570,7 @@
           当前委托: [],
           灵识契约: [],
         },
-        角色: {},
+        角色: canonBondsCommit ? canonBondsCommit.charsObj : {},
         经营: {},
       };
 
@@ -5562,11 +6580,13 @@
         `降生之地：${region} · ${location}（${date} ${timeSlot} · ${weather}）`,
         `出身家庭：${famTxt}`,
       ];
+      if (canonBondsCommit) msgParts.push(canonBondsCommit.messageBlock);
+      if (fusionCommit) msgParts.push(fusionCommit.messageBlock);
       if (wish) msgParts.push(`开局氛围愿望：${wish}`);
       msgParts.push(
         isCustomFam
-          ? `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，并依据上述自定义家庭背景，在首轮变量更新中对幼年基础六维（建议每项 3~7）与 0~2 项先天潜质天赋（Lv.0~Lv.1，2字大类词）做轻微契合调整；保持等级为 Lv.1 未启蒙状态，可据血脉设定初始才能限界，并同步在 /世界/神谕/上帝圣谕 写下首条简短圣谕。`
-          : `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，结合家庭氛围写出真实的成长起点（初始幼年六维与先天潜质已就位，保持等级为 Lv.1 未启蒙状态），并在本轮变量更新的 /世界/神谕/上帝圣谕 写下首条简短圣谕。`
+          ? `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，并依据上述自定义家庭背景，在首轮变量更新中对幼年基础六维（建议每项 3~7）与 0~2 项先天潜质天赋（Lv.0~Lv.1，2字大类词）做轻微契合调整；保持等级为 Lv.1 未启蒙状态，可据血脉设定初始才能限界${canonBondsCommit ? canonBondsCommit.summaryHint : ''}${fusionCommit ? `${fusionCommit.inheritHint}，并依 /世界/融合世界 的融合方式与叙事约束自然融入异界风貌` : ''}，并同步在 /世界/神谕/上帝圣谕 写下首条简短圣谕。`
+          : `【首轮指引】请从玩家在「${region} · ${location}」降生的这一刻展开第一幕，结合家庭氛围写出真实的成长起点（初始幼年六维与先天潜质已就位，保持等级为 Lv.1 未启蒙状态）${canonBondsCommit ? canonBondsCommit.summaryHint : ''}${fusionCommit ? `${fusionCommit.inheritHint}，并依 /世界/融合世界 的融合方式与叙事约束自然融入异界风貌` : ''}，并在本轮变量更新的 /世界/神谕/上帝圣谕 写下首条简短圣谕。`
       );
 
       return {
@@ -5623,6 +6643,7 @@
         当前大区: region,
         当前地点: location,
         近期动向: [],
+        ...(fusionCommit ? { 融合世界: fusionCommit.statPayload } : {}),
       },
       玩家: {
         基础档案: {
@@ -5660,7 +6681,7 @@
         当前委托: [],
         灵识契约: [],
       },
-      角色: {},
+      角色: canonBondsCommit ? canonBondsCommit.charsObj : {},
       经营: {},
     };
 
@@ -5683,8 +6704,10 @@
     if (equipNotes.length) {
       msgParts.push(`起手装备：\n- ${equipNotes.join('\n- ')}`);
     }
+    if (canonBondsCommit) msgParts.push(canonBondsCommit.messageBlock);
+    if (fusionCommit) msgParts.push(fusionCommit.messageBlock);
     if (wish) msgParts.push(`开局情境：${wish}`);
-    msgParts.push(`**初始角色面板已写入第 0 层变量，无需重复修改已定基础数值**；首轮请在 /世界/神谕/上帝圣谕 写下贴合开局处境的首条简短圣谕。`);
+    msgParts.push(`**初始角色面板已写入第 0 层变量，无需重复修改已定基础数值**${canonBondsCommit ? canonBondsCommit.summaryHint : ''}${fusionCommit ? '；/世界/融合世界 已同步写入，请按约定方式与约束自然展开' : ''}；首轮请在 /世界/神谕/上帝圣谕 写下贴合开局处境的首条简短圣谕。`);
     msgParts.push(`根据以上信息生成开场。`);
 
     return {
@@ -5720,6 +6743,13 @@
       return {
         message: '选择了「自定义家庭」，请至少写一句家庭背景描述。',
         pageId: 'family',
+      };
+    }
+    const wf = normalizeWorldFusion(d.worldFusion);
+    if (wf.enabled && !wf.works.some(w => String(w.title || '').trim().length > 0)) {
+      return {
+        message: '已开启「融合动漫世界」，请至少填写 1 部作品名称（或关闭融合开关）。',
+        pageId: 'fusion',
       };
     }
     return null;
@@ -7088,6 +8118,12 @@
       `出身家庭：${famTxt}`,
       `Lv.1 幼年基线：生命 ${hpMax} / 魔力 ${mpMax} ｜ 先天潜质：${talentText}`,
     ];
+    if (getActiveCanonBonds(d).length > 0) {
+      lines.push(`初始羁绊：${buildCanonBondsSummaryText(d.canonBonds)}`);
+    }
+    if (d.worldFusion?.enabled) {
+      lines.push(`融合世界：${buildFusionSummaryText(d.worldFusion)}`);
+    }
 
     return el('div', { class: 'aur-section' }, [
       el('div', { class: 'aur-section-head' }, [
@@ -7620,7 +8656,678 @@
     ];
   }
 
+  function buildCanonBondsPageNodes(d) {
+    d.canonBonds = normalizeCanonBonds(d.canonBonds);
+    const bonds = d.canonBonds;
+    const activeCount = CANON_BOND_ROSTER.filter(c => bonds[c.name]?.enabled).length;
+
+    function refreshBondSummary() {
+      const box = document.getElementById('aurCanonBondSummaryBar');
+      if (!box) return;
+      box.textContent = '';
+      box.append(
+        el('strong', { text: '当前初始羁绊：' }),
+        document.createTextNode(buildCanonBondsSummaryText(bonds))
+      );
+    }
+
+    const cards = CANON_BOND_ROSTER.map(c => {
+      const b = bonds[c.name];
+
+      const toggleGroup = el('div', { class: 'aur-fusion-seg', role: 'group', 'aria-label': `${c.name} 初始关系开关` }, [
+        el('button', {
+          type: 'button',
+          class: 'aur-fusion-seg-btn',
+          'aria-pressed': b.enabled ? 'false' : 'true',
+          text: '无关系',
+          onclick: () => {
+            if (!b.enabled) return;
+            b.enabled = false;
+            saveDraft(d);
+            renderFolio();
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: 'aur-fusion-seg-btn',
+          'aria-pressed': b.enabled ? 'true' : 'false',
+          text: '设为旧识',
+          onclick: () => {
+            if (b.enabled) return;
+            b.enabled = true;
+            saveDraft(d);
+            renderFolio();
+          },
+        }),
+      ]);
+
+      const infoBlock = el('div', { class: 'aur-bond-info' }, [
+        el('div', { class: 'aur-bond-name-row' }, [
+          el('span', { class: 'aur-bond-name', text: c.name }),
+          el('span', { class: 'aur-bond-meta', text: `${c.title} ｜ ${c.home}` }),
+        ]),
+        el('div', { class: 'aur-bond-blurb', text: c.blurb }),
+      ]);
+
+      if (!b.enabled) {
+        const avatarImg = el('img', {
+          src: c.avatar,
+          alt: c.name,
+          loading: 'lazy',
+        });
+        const avatarBox = el('div', { class: 'aur-bond-avatar' }, [avatarImg]);
+        avatarImg.addEventListener('error', () => {
+          avatarBox.textContent = c.name.slice(0, 1);
+        });
+        const head = el('div', { class: 'aur-bond-head' }, [avatarBox, infoBlock, toggleGroup]);
+        return el('div', { class: 'aur-bond-card' }, [head]);
+      }
+
+      const portraitImg = el('img', {
+        src: c.portrait || c.avatar,
+        alt: `${c.name}立绘`,
+        loading: 'lazy',
+      });
+      const portraitFrame = el('div', { class: 'aur-bond-portrait-frame' }, [portraitImg]);
+      portraitImg.addEventListener('error', () => {
+        if (portraitImg.src !== c.avatar) {
+          portraitImg.src = c.avatar;
+        } else {
+          portraitFrame.textContent = c.name.slice(0, 1);
+        }
+      });
+      const portraitCol = el('div', { class: 'aur-bond-portrait-col' }, [
+        portraitFrame,
+        el('div', { class: 'aur-bond-portrait-tag', text: `Lv.${c.combat.等级} · ${c.age}` }),
+      ]);
+
+      const expandedHead = el('div', { class: 'aur-bond-head' }, [infoBlock, toggleGroup]);
+
+      const affValEl = el('span', {
+        class: 'aur-bond-affinity-val',
+        text: `${b.affinity} · ${getAffinityTierLabel(b.affinity)}`,
+      });
+
+      const body = el('div', { class: 'aur-bond-body' }, [
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '与玩家的关系（可点快捷签，也可自由输入）' }),
+          el('div', { class: 'aur-chip-row', style: 'margin-bottom:6px;' }, CANON_BOND_RELATIONS.map(rel =>
+            el('button', {
+              type: 'button',
+              class: 'aur-chip',
+              'aria-pressed': String(b.relation || '').trim() === rel ? 'true' : 'false',
+              text: rel,
+              onclick: () => {
+                b.relation = rel;
+                saveDraft(d);
+                renderFolio();
+              },
+            })
+          )),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            maxlength: '32',
+            value: b.relation || '',
+            placeholder: '自定义关系：如「曾共度险境的旧友」「暗生情愫的同窗」…',
+            oninput: e => {
+              b.relation = e.target.value;
+              saveDraft(d);
+              refreshBondSummary();
+            },
+          }),
+        ]),
+        el('div', { class: 'aur-grid-2' }, [
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', text: '初始好感度（0～100）' }),
+            el('div', { class: 'aur-bond-affinity-row' }, [
+              el('input', {
+                class: 'aur-bond-range',
+                type: 'range',
+                min: '0',
+                max: '100',
+                step: '5',
+                value: String(b.affinity),
+                oninput: e => {
+                  b.affinity = clampInt(e.target.value, 0, 100, 40);
+                  affValEl.textContent = `${b.affinity} · ${getAffinityTierLabel(b.affinity)}`;
+                  saveDraft(d);
+                  refreshBondSummary();
+                },
+              }),
+              affValEl,
+            ]),
+          ]),
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', text: '开局位置状态' }),
+            el('div', { class: 'aur-fusion-seg', role: 'group', 'aria-label': `${c.name} 开局位置状态` }, [
+              el('button', {
+                type: 'button',
+                class: 'aur-fusion-seg-btn',
+                'aria-pressed': b.present ? 'false' : 'true',
+                title: '开局时角色在各自常驻地日常活动',
+                text: '各自活动',
+                onclick: () => {
+                  if (!b.present) return;
+                  b.present = false;
+                  saveDraft(d);
+                  renderFolio();
+                },
+              }),
+              el('button', {
+                type: 'button',
+                class: 'aur-fusion-seg-btn',
+                'aria-pressed': b.present ? 'true' : 'false',
+                title: '开局时角色与玩家同行并在身边',
+                text: '开局同行',
+                onclick: () => {
+                  if (b.present) return;
+                  b.present = true;
+                  saveDraft(d);
+                  renderFolio();
+                },
+              }),
+            ]),
+          ]),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '羁绊渊源 / 对玩家印象（选填）' }),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            maxlength: '120',
+            value: b.note || '',
+            placeholder: `选填：例如「半年前帮${c.name}解过一次围，彼此常有书信往来」`,
+            oninput: e => {
+              b.note = e.target.value;
+              saveDraft(d);
+            },
+          }),
+        ]),
+      ]);
+
+      return el('div', { class: 'aur-bond-card is-active' }, [
+        el('div', { class: 'aur-bond-expanded' }, [
+          portraitCol,
+          el('div', { class: 'aur-bond-main-col' }, [expandedHead, body]),
+        ]),
+      ]);
+    });
+
+    return [
+      el('div', { class: 'aur-section' }, [
+        el('div', { class: 'aur-section-head' }, [
+          el('h2', { class: 'aur-section-title', text: `初始羁绊 · 大陆旧识（已选 ${activeCount}/${CANON_BOND_ROSTER.length}）` }),
+          activeCount > 0
+            ? el('button', {
+                type: 'button',
+                class: 'aur-btn aur-btn-sm',
+                text: '全部清空',
+                onclick: () => {
+                  d.canonBonds = createDefaultCanonBonds();
+                  saveDraft(d);
+                  renderFolio();
+                },
+              })
+            : el('span', { class: 'aur-section-hint', text: '已排除列国高位与绝密人物；默认全部素未谋面，可按喜好点选设定' }),
+        ]),
+        el('div', { class: 'aur-bond-list' }, cards),
+      ]),
+      el('div', { class: 'aur-fusion-summary-bar', id: 'aurCanonBondSummaryBar' }, [
+        el('strong', { text: '当前初始羁绊：' }),
+        document.createTextNode(buildCanonBondsSummaryText(bonds)),
+      ]),
+    ];
+  }
+
+  function buildWorldFusionPageNodes(d) {
+    d.worldFusion = normalizeWorldFusion(d.worldFusion);
+    const wf = d.worldFusion;
+
+    function refreshFusionSummary() {
+      const box = document.getElementById('aurFusionSummaryBar');
+      if (!box) return;
+      box.textContent = '';
+      box.append(
+        el('strong', { text: '当前融合方案：' }),
+        document.createTextNode(buildFusionSummaryText(wf))
+      );
+    }
+
+    const headerSection = el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '融合动漫世界（可选扩展）' }),
+        el('span', { class: 'aur-section-hint', text: '默认关闭；开启后可融入 1～3 部动漫/轻小说世界观，并随存档长期生效' }),
+      ]),
+      el('div', { class: 'aur-fusion-toggle-bar' }, [
+        el('div', { class: 'aur-fusion-toggle-copy' }, [
+          el('div', {
+            class: 'aur-fusion-toggle-title',
+            text: wf.enabled ? '已开启异界融合 · 自定义规则生效中' : '当前为纯正奥瑞利安原设',
+          }),
+          el('div', {
+            class: 'aur-fusion-toggle-sub',
+            text: wf.enabled
+              ? '融合设定将同步写入首条开局消息与世界底层变量，长局不遗忘。'
+              : '不写入任何融合字段，保持原版大陆风貌；若想联动其他动漫世界，点右侧开启。',
+          }),
+        ]),
+        el('div', { class: 'aur-fusion-seg', role: 'group', 'aria-label': '融合世界总开关' }, [
+          el('button', {
+            type: 'button',
+            class: 'aur-fusion-seg-btn',
+            'aria-pressed': wf.enabled ? 'false' : 'true',
+            text: '关闭（原版）',
+            onclick: () => {
+              if (!wf.enabled) return;
+              wf.enabled = false;
+              saveDraft(d);
+              renderFolio();
+            },
+          }),
+          el('button', {
+            type: 'button',
+            class: 'aur-fusion-seg-btn',
+            'aria-pressed': wf.enabled ? 'true' : 'false',
+            text: '开启融合世界',
+            onclick: () => {
+              if (wf.enabled) return;
+              wf.enabled = true;
+              if (!wf.works.length) wf.works = [createDefaultFusionWork()];
+              saveDraft(d);
+              renderFolio();
+            },
+          }),
+        ]),
+      ]),
+    ]);
+
+    if (!wf.enabled) {
+      return [
+        headerSection,
+        el('div', { class: 'aur-fusion-summary-bar', id: 'aurFusionSummaryBar' }, [
+          el('strong', { text: '当前状态：' }),
+          document.createTextNode(buildFusionSummaryText(wf)),
+        ]),
+      ];
+    }
+
+    // 1. 融合方式（3 选 1）
+    const modeSection = el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '融合方式' }),
+        el('span', { class: 'aur-section-hint', text: '异界设定将直接融入整个奥瑞利安大陆，选择衔接方式' }),
+      ]),
+      el('div', { class: 'aur-card-grid' }, FUSION_MODES.map(m =>
+        el('button', {
+          type: 'button',
+          class: 'aur-choice-card',
+          'aria-pressed': wf.mode === m.id ? 'true' : 'false',
+          onclick: () => {
+            wf.mode = m.id;
+            saveDraft(d);
+            renderFolio();
+          },
+        }, [
+          el('span', { class: 'aur-choice-name', text: m.label }),
+          el('span', { class: 'aur-choice-desc', text: m.desc }),
+        ])
+      )),
+    ]);
+
+    // 2. 融合作品配置（1~3 部 + 快捷预设，直接融入整个大陆）
+    const existingTitles = new Set(wf.works.map(w => String(w.title || '').trim()));
+    const presetRow = el('div', { class: 'aur-chip-row' }, FUSION_PRESET_WORKS.map(preset =>
+      el('button', {
+        type: 'button',
+        class: 'aur-chip',
+        'aria-pressed': existingTitles.has(preset.title) ? 'true' : 'false',
+        text: preset.title,
+        onclick: () => {
+          const hitIdx = wf.works.findIndex(w => String(w.title || '').trim() === preset.title);
+          if (hitIdx >= 0) {
+            if (wf.works.length > 1) {
+              wf.works.splice(hitIdx, 1);
+            } else {
+              wf.works[0] = createDefaultFusionWork();
+            }
+            saveDraft(d);
+            renderFolio();
+            return;
+          }
+          const emptyIdx = wf.works.findIndex(w => !String(w.title || '').trim());
+          const newWork = createDefaultFusionWork({
+            title: preset.title,
+            weight: wf.works.some(w => String(w.title || '').trim()) ? 'light' : 'primary',
+            elements: preset.elements.slice(),
+            focus: preset.focus,
+          });
+          if (emptyIdx >= 0) {
+            wf.works[emptyIdx] = newWork;
+          } else if (wf.works.length < 3) {
+            wf.works.push(newWork);
+          } else {
+            wf.works[wf.works.length - 1] = newWork;
+          }
+          saveDraft(d);
+          renderFolio();
+        },
+      })
+    ));
+
+    const workCards = wf.works.map((work, idx) =>
+      el('div', { class: 'aur-fusion-work-card' }, [
+        el('div', { class: 'aur-fusion-work-head' }, [
+          el('span', { class: 'aur-fusion-work-badge', text: `融合作品 #${idx + 1}` }),
+          el('div', { class: 'aur-fusion-work-actions' }, [
+            ...FUSION_WEIGHTS.map(wt => el('button', {
+              type: 'button',
+              class: 'aur-chip',
+              'aria-pressed': work.weight === wt.id ? 'true' : 'false',
+              text: wt.shortLabel,
+              onclick: () => {
+                work.weight = wt.id;
+                saveDraft(d);
+                renderFolio();
+              },
+            })),
+            wf.works.length > 1
+              ? el('button', {
+                  type: 'button',
+                  class: 'aur-ink-link',
+                  text: '移除',
+                  onclick: () => {
+                    wf.works.splice(idx, 1);
+                    saveDraft(d);
+                    renderFolio();
+                  },
+                })
+              : null,
+          ]),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '作品名称（必填，可自由手填）' }),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            maxlength: '40',
+            value: work.title || '',
+            placeholder: '如：葬送的芙莉莲、钢之炼金术师、鬼灭之刃…',
+            oninput: e => {
+              work.title = e.target.value;
+              saveDraft(d);
+              refreshFusionSummary();
+            },
+          }),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '引入要素（可多选，至少留 1 项）' }),
+          el('div', { class: 'aur-chip-row' }, FUSION_ELEMENTS.map(elem => {
+            const active = work.elements.includes(elem);
+            return el('button', {
+              type: 'button',
+              class: 'aur-chip',
+              'aria-pressed': active ? 'true' : 'false',
+              text: elem,
+              onclick: () => {
+                if (active) {
+                  if (work.elements.length <= 1) return;
+                  work.elements = work.elements.filter(item => item !== elem);
+                } else {
+                  work.elements = [...work.elements, elem];
+                }
+                saveDraft(d);
+                renderFolio();
+              },
+            });
+          })),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '重点角色 / 指定元素（选填）' }),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            maxlength: '120',
+            value: work.focus || '',
+            placeholder: '选填：如「芙莉莲、菲伦；保留一级魔法使考试」；留空则由 AI 自然安排',
+            oninput: e => {
+              work.focus = e.target.value;
+              saveDraft(d);
+            },
+          }),
+        ]),
+      ])
+    );
+
+    const worksSection = el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: `目标作品配置（${wf.works.length}/3）` }),
+        wf.works.length < 3
+          ? el('button', {
+              type: 'button',
+              class: 'aur-btn aur-btn-sm',
+              text: '＋ 添加融合作品',
+              onclick: () => {
+                wf.works.push(createDefaultFusionWork({ weight: 'light' }));
+                saveDraft(d);
+                renderFolio();
+              },
+            })
+          : el('span', { class: 'aur-section-hint', text: '已达 3 部作品上限，保持设定聚焦' }),
+      ]),
+      el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', text: '奇幻向快捷预设（点击一键填入，可继续修改；再次点击可移出）' }),
+        presetRow,
+      ]),
+      el('div', { class: 'aur-list-stack' }, workCards),
+    ]);
+
+    // 3. 初始羁绊角色与自定义关系（选填，最多 3 位）
+    const filledWorkTitles = wf.works.map(w => String(w.title || '').trim()).filter(Boolean);
+    const bondCards = wf.bonds.map((bond, idx) =>
+      el('div', { class: 'aur-fusion-work-card' }, [
+        el('div', { class: 'aur-fusion-work-head' }, [
+          el('span', { class: 'aur-fusion-work-badge', text: `羁绊角色 #${idx + 1}` }),
+          wf.bonds.length > 1
+            ? el('button', {
+                type: 'button',
+                class: 'aur-ink-link',
+                text: '移除',
+                onclick: () => {
+                  wf.bonds.splice(idx, 1);
+                  saveDraft(d);
+                  renderFolio();
+                },
+              })
+            : el('span', { class: 'aur-section-hint', text: '留空角色名即不启用' }),
+        ]),
+        el('div', { class: 'aur-grid-2' }, [
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', text: '动漫角色姓名（选填）' }),
+            el('input', {
+              class: 'aur-input',
+              type: 'text',
+              maxlength: '30',
+              value: bond.charName || '',
+              placeholder: '如：芙莉莲、雷姆、玛露西尔…',
+              oninput: e => {
+                bond.charName = e.target.value;
+                saveDraft(d);
+                refreshFusionSummary();
+              },
+            }),
+          ]),
+          el('div', { class: 'aur-field' }, [
+            el('label', { class: 'aur-label', text: '所属作品（选填）' }),
+            el('input', {
+              class: 'aur-input',
+              type: 'text',
+              maxlength: '40',
+              value: bond.workTitle || '',
+              placeholder: filledWorkTitles.length ? `如：${filledWorkTitles[0]}` : '留空由 AI 自行识别',
+              oninput: e => {
+                bond.workTitle = e.target.value;
+                saveDraft(d);
+              },
+            }),
+          ]),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '玩家与该角色的关系（可点快捷签，也可自由自定义）' }),
+          el('div', { class: 'aur-chip-row', style: 'margin-bottom:6px;' }, FUSION_BOND_RELATIONS.map(rel =>
+            el('button', {
+              type: 'button',
+              class: 'aur-chip',
+              'aria-pressed': bond.relation.trim() === rel ? 'true' : 'false',
+              text: rel,
+              onclick: () => {
+                bond.relation = rel;
+                saveDraft(d);
+                renderFolio();
+              },
+            })
+          )),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            maxlength: '40',
+            value: bond.relation || '',
+            placeholder: '自定义关系：如「曾共同探索迷宫的旧友」「私下契约的护卫」…',
+            oninput: e => {
+              bond.relation = e.target.value;
+              saveDraft(d);
+              refreshFusionSummary();
+            },
+          }),
+        ]),
+        el('div', { class: 'aur-field' }, [
+          el('label', { class: 'aur-label', text: '羁绊背景补充（选填）' }),
+          el('input', {
+            class: 'aur-input',
+            type: 'text',
+            maxlength: '120',
+            value: bond.note || '',
+            placeholder: '选填：如「三年前在酒馆结识，目前正同行前往北境」「彼此心照不宣的旧交」',
+            oninput: e => {
+              bond.note = e.target.value;
+              saveDraft(d);
+            },
+          }),
+        ]),
+      ])
+    );
+
+    const bondsSection = el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: `初始羁绊角色（${wf.bonds.length}/3，选填）` }),
+        wf.bonds.length < 3
+          ? el('button', {
+              type: 'button',
+              class: 'aur-btn aur-btn-sm',
+              text: '＋ 添加羁绊角色',
+              onclick: () => {
+                wf.bonds.push(createDefaultFusionBond());
+                saveDraft(d);
+                renderFolio();
+              },
+            })
+          : el('span', { class: 'aur-section-hint', text: '最多设定 3 位初始羁绊角色' }),
+      ]),
+      el('div', { class: 'aur-list-stack' }, bondCards),
+    ]);
+
+    // 4. 战力体系换算
+    const powerSection = el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '战力体系换算' }),
+        el('span', { class: 'aur-section-hint', text: '防止异界体系打架或战力失衡' }),
+      ]),
+      el('div', { class: 'aur-card-grid' }, FUSION_POWER_SCALES.map(ps =>
+        el('button', {
+          type: 'button',
+          class: 'aur-choice-card',
+          'aria-pressed': wf.powerScale === ps.id ? 'true' : 'false',
+          onclick: () => {
+            wf.powerScale = ps.id;
+            saveDraft(d);
+            renderFolio();
+          },
+        }, [
+          el('span', { class: 'aur-choice-name', text: ps.label }),
+          el('span', { class: 'aur-choice-desc', text: ps.desc }),
+        ])
+      )),
+    ]);
+
+    // 4. 原著主线、叙事护栏与补充说明
+    const extraArea = el('textarea', {
+      class: 'aur-textarea',
+      rows: '2',
+      placeholder: '选填：写具体脑洞、禁区或第一幕想偶遇的角色（例如“芙莉莲正在镜湖悬塔都翻找旧魔法书”“禁止某角色剧情杀”）。',
+      oninput: e => {
+        wf.extraNote = e.target.value;
+        saveDraft(d);
+      },
+    });
+    extraArea.value = wf.extraNote || '';
+
+    const narrativeSection = el('div', { class: 'aur-section' }, [
+      el('div', { class: 'aur-section-head' }, [
+        el('h2', { class: 'aur-section-title', text: '原著主线与叙事约束' }),
+        el('span', { class: 'aur-section-hint', text: '控制剧透边界、角色性格与文风统一' }),
+      ]),
+      el('div', { class: 'aur-card-grid' }, FUSION_PLOT_MODES.map(pm =>
+        el('button', {
+          type: 'button',
+          class: 'aur-choice-card',
+          'aria-pressed': wf.plotMode === pm.id ? 'true' : 'false',
+          onclick: () => {
+            wf.plotMode = pm.id;
+            saveDraft(d);
+            renderFolio();
+          },
+        }, [
+          el('span', { class: 'aur-choice-name', text: pm.label }),
+          el('span', { class: 'aur-choice-desc', text: pm.desc }),
+        ])
+      )),
+      el('div', { class: 'aur-fusion-check-list' }, FUSION_GUARDRAILS.map(g => {
+        const cb = el('input', {
+          type: 'checkbox',
+          onchange: e => {
+            wf.guardrails[g.id] = Boolean(e.target.checked);
+            saveDraft(d);
+          },
+        });
+        cb.checked = Boolean(wf.guardrails[g.id]);
+        return el('label', { class: 'aur-fusion-check-item' }, [
+          cb,
+          el('span', { text: g.label }),
+        ]);
+      })),
+      el('div', { class: 'aur-field' }, [
+        el('label', { class: 'aur-label', text: '自定义融合补充说明（选填）' }),
+        extraArea,
+      ]),
+    ]);
+
+    // 5. 实时摘要条
+    const summarySection = el('div', { class: 'aur-fusion-summary-bar', id: 'aurFusionSummaryBar' }, [
+      el('strong', { text: '当前融合方案：' }),
+      document.createTextNode(buildFusionSummaryText(wf)),
+    ]);
+
+    return [headerSection, modeSection, worksSection, bondsSection, powerSection, narrativeSection, summarySection];
+  }
+
   function buildActivePageNodes(d, pageId) {
+    if (pageId === 'bonds') {
+      return buildCanonBondsPageNodes(d);
+    }
+    if (pageId === 'fusion') {
+      return buildWorldFusionPageNodes(d);
+    }
+
     if (d.mode === 'lantern') {
       if (pageId === 'identity') {
         return [
@@ -8608,7 +10315,10 @@
             class: 'aur-btn aur-btn-sm',
             text: '载入',
             onclick: () => {
-              state.draft = { ...createDefaultDraft(), ...JSON.parse(JSON.stringify(item.draft)) };
+              const loaded = { ...createDefaultDraft(), ...JSON.parse(JSON.stringify(item.draft)) };
+              loaded.canonBonds = normalizeCanonBonds(loaded.canonBonds);
+              loaded.worldFusion = normalizeWorldFusion(loaded.worldFusion);
+              state.draft = loaded;
               saveDraft(state.draft);
               closePresetModal();
               goToPage(0, { animate: false, preserveStatus: true });
