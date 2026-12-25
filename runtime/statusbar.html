@@ -1226,6 +1226,45 @@
     }
   }
 
+  .aur-comm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    border: 2px solid #8ea8cf;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #27314a 0%, #171d2e 55%, #0e121e 100%);
+    box-shadow:
+      0 0 0 1px #0a0c14,
+      inset 0 1px 0 rgba(224, 236, 255, 0.28),
+      inset 0 -2px 0 rgba(8, 10, 18, 0.8),
+      0 3px 0 rgba(10, 12, 20, 0.82);
+    color: #eaf1fc;
+    font-family: var(--aur-font);
+    font-size: 13px;
+    font-weight: 800;
+    text-shadow: 1px 1px 0 #090c14;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+
+  .aur-comm-btn-icon {
+    width: 14px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .aur-comm-btn:hover,
+  .aur-comm-btn:focus-visible {
+    border-color: #dce9ff;
+    background: linear-gradient(180deg, #354366 0%, #1f2840 55%, #131828 100%);
+    filter: brightness(1.08);
+    outline: none;
+  }
+
   .aur-rumor-btn {
     display: inline-flex;
     align-items: center;
@@ -6027,6 +6066,45 @@
     }
   }
 
+  .aur-comm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    border: 2px solid #8ea8cf;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #27314a 0%, #171d2e 55%, #0e121e 100%);
+    box-shadow:
+      0 0 0 1px #0a0c14,
+      inset 0 1px 0 rgba(224, 236, 255, 0.28),
+      inset 0 -2px 0 rgba(8, 10, 18, 0.8),
+      0 3px 0 rgba(10, 12, 20, 0.82);
+    color: #eaf1fc;
+    font-family: var(--aur-font);
+    font-size: 13px;
+    font-weight: 800;
+    text-shadow: 1px 1px 0 #090c14;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  }
+
+  .aur-comm-btn-icon {
+    width: 14px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .aur-comm-btn:hover,
+  .aur-comm-btn:focus-visible {
+    border-color: #dce9ff;
+    background: linear-gradient(180deg, #354366 0%, #1f2840 55%, #131828 100%);
+    filter: brightness(1.08);
+    outline: none;
+  }
+
   .aur-rumor-btn {
     border: 2px solid #b58442;
     border-radius: 2px;
@@ -6548,6 +6626,11 @@
             <img class="aur-topbar-crest" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/guild-crest.webp" alt="" aria-hidden="true" />
             <div class="aur-topbar-info" id="aurTopbarInfo"></div>
             <div class="aur-topbar-actions">
+              <button type="button" class="aur-comm-btn" id="aurCommBtn" title="打开魔法通讯器">
+                <img class="aur-comm-btn-icon" src="https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/communicator/icon-device.webp" alt="" aria-hidden="true" />
+                <span>通讯器</span>
+                <span class="aur-count-badge" id="aurCommCount">0</span>
+              </button>
               <button type="button" class="aur-rumor-btn" id="aurRumorBtn" data-oracle-state="none" title="查看神谕">
                 <span data-svg="rumorIcon"></span>
                 <span>神谕</span>
@@ -8554,6 +8637,8 @@
         近况暗线: '正偷偷攒钱买碎砖巷的古怪星纹残片',
         对玩家认知: ['出手帮自己挡过一次教务处查岗', '对星魔法原理理解很快，适合当助手'],
         关联人物: { 赛琳: '师徒', 佩妮: '残片交易' },
+        已交换传讯: true,
+        近期传讯记忆: ['4月1日午后：约好改完星尘照明球后一起去碎砖巷淘零件'],
       },
       阿黛拉: {
         在场: true,
@@ -8574,6 +8659,7 @@
         近况暗线: '护送奥斯兰王室密信来法域交涉',
         对玩家认知: ['不像普通法师那样傲慢', '实战时反应干脆可靠'],
         关联人物: { 蕾丝娜: '教廷护卫旧识', 赛琳: '临时交涉' },
+        已交换传讯: true,
       },
       赛琳: {
         在场: true,
@@ -8945,6 +9031,13 @@
       <rect x="5" y="9" width="2" height="2" fill="#ffe8a8"/>
       <rect x="9" y="9" width="2" height="2" fill="#ffe8a8"/>
       <rect x="7" y="11" width="2" height="3" fill="#211208"/>
+    </svg>`,
+    commIcon: `<svg class="aur-pixel-svg" viewBox="0 0 14 14" width="14" height="14">
+      <rect x="3" y="1" width="8" height="12" rx="1" fill="#182238" stroke="#c8daf6" stroke-width="1.2"/>
+      <rect x="4.5" y="3" width="5" height="6.5" fill="#7cb2f8" opacity="0.85"/>
+      <rect x="6.5" y="4.5" width="1" height="3.5" fill="#ffffff"/>
+      <rect x="5.2" y="5.7" width="3.6" height="1" fill="#ffffff"/>
+      <rect x="6" y="10.7" width="2" height="1" fill="#e8d3a8"/>
     </svg>`,
     rumorIcon: `<svg class="aur-pixel-svg" viewBox="0 0 14 14" width="14" height="14">
       <rect x="6" y="1" width="2" height="12" fill="#fff8dc"/>
@@ -12464,6 +12557,8 @@
     const hasGodOracle = Boolean(String(oracleObj.上帝圣谕 || '').trim());
     const hasSnakeOracle = Boolean(String(oracleObj.黑蛇指引 || '').trim());
     const oracleCount = (hasGodOracle ? 1 : 0) + (hasSnakeOracle ? 1 : 0);
+    const commCount = Object.values(state.角色 || {}).filter(ch => ch && typeof ch === 'object' && ch.已交换传讯).length;
+    setBadge('aurCommCount', commCount);
     setBadge('aurRumorCount', oracleCount);
     const oracleBtn = document.getElementById('aurRumorBtn');
     if (oracleBtn) {
@@ -13025,7 +13120,54 @@
     requestAnimationFrame(redrawVisibleParchments);
   }
 
+  function openMagicCommunicatorFromStatusbar() {
+    const hw = getAlchemyHostWindow();
+    try {
+      if (hw && hw.AurelianMagicCommunicator && typeof hw.AurelianMagicCommunicator.toggle === 'function') {
+        hw.AurelianMagicCommunicator.toggle();
+        return;
+      }
+      if (window.AurelianMagicCommunicator && typeof window.AurelianMagicCommunicator.toggle === 'function') {
+        window.AurelianMagicCommunicator.toggle();
+        return;
+      }
+    } catch (_e) {}
+
+    // 离线单开状态栏预览页兜底：按需动态加载同目录魔法通讯器模块并挂载到当前预览页
+    const loadScriptOnce = (src) => new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(`无法加载 ${src}`));
+      document.head.appendChild(s);
+    });
+
+    const bootLocal = async () => {
+      if (!window.AurelianCommunicatorData) await loadScriptOnce('./communicator-data.js');
+      if (!window.AurelianMagicCommunicatorFactory) await loadScriptOnce('./communicator-ui.js');
+      const inst = window.AurelianMagicCommunicatorFactory.initSingleton({
+        defaultMockFallback: true,
+        getChatId: () => 'statusbar_preview_comm',
+        getStatData: () => activeState,
+        mutateStatData: async (fn) => {
+          fn(activeState);
+          renderState(activeState);
+          return { ok: true, persisted: 'statusbar-preview' };
+        },
+      });
+      inst.open();
+    };
+
+    bootLocal().catch(() => {
+      alert('魔法通讯器宿主模块尚未就绪，请确认已启用「魔导星盘悬浮球」脚本。');
+    });
+  }
+
   document.getElementById('aurPortraitBtn').addEventListener('click', () => openProfileModal(false));
+  const commTriggerBtn = document.getElementById('aurCommBtn');
+  if (commTriggerBtn) {
+    commTriggerBtn.addEventListener('click', openMagicCommunicatorFromStatusbar);
+  }
   document.getElementById('aurRumorBtn').addEventListener('click', openRumorsModal);
   document.querySelectorAll('[data-open-modal]').forEach(btn => {
     btn.addEventListener('click', () => {

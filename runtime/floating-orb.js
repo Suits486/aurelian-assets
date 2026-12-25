@@ -1,5 +1,5 @@
 /**
- * 奥瑞利安大陆 · 魔导星盘悬浮球宿主常驻脚本（v1.0.5）
+ * 奥瑞利安大陆 · 魔导星盘悬浮球宿主常驻脚本（v1.0.6）
  * 集成本体自由停靠/侧边栏 + 世界地图 + 异闻录实体古书 + BGM 留声匣 + 魔导总控台
  * 幂等挂载于 SillyTavern 宿主页面，跨楼层不断播，切卡自动隐藏并停播清理。
  */
@@ -101,7 +101,7 @@
     mapBytes: 1628736,
     edenMapBytes: 1099882,
     fontBytes: 694824,
-    items: [{"kind":"html","stage":"核心界面","rel":"runtime/statusbar.html"},{"kind":"html","stage":"核心界面","rel":"runtime/opening.html"},{"kind":"html","stage":"核心界面","rel":"runtime/battle.html"},{"kind":"html","stage":"核心界面","rel":"runtime/gamble.html"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-abyss.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-astral.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-dusk.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-forest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-frost.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cabinet-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cmd-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-dock-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-dark.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-fire.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-holy.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-ice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-lightning.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-slash.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/disc.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/tonearm.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/wood-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-bar-ornament.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-bottom.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-modal-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-book-cover.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-wax-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-cover-inner.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-page-arcane.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/desk-wood.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-clasp.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-quill-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-ribbon.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/player-default-avatar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-lantern.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-quill.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-tankard.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-dialogue.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-font.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/crest-settings.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/divider-bar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/equip-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-body.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/guild-crest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/panel-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/parchment-sheet.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/plank-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/signboard-bar.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/book-spread.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ink-divider.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/wax-seal.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/eden-map.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-aurelian.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-brand.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-eden.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-frostcrown.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-hearthspine.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-loren.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-manarift.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-melvia.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-oslan.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-skywood.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-tidesong.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-vesta.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-arcane-tower.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-cathedral.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dark-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dwarf-forge.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-floating-port.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-ice-dome.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-iron-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-mystic-landmark.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-oasis-palace.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-royal-castle.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-trade-town.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-world-tree.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/world-map.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/abyss-bell.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/aurora-whale.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/cinder-tortoise.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/glass-wyrm.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/spore-stag.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/void-moth.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-bloodwraith.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-calista.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-eve.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-golem.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-leviathan.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-serpent.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-bandit.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-beast.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-demon.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-elemental.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-flyer.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-golem.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-knight.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-mage.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/chip-crystal.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/coin-copper.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/coin-gold.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/coin-silver.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/cup-leather.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/cup-oak.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/cup-royal.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-1.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-2.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-3.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-4.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-5.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-6.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/pot-tray-crimson.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/pot-tray-green.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/prop-candle.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/prop-coin-pouch.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/stack-gold.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/stack-silver-copper.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/tabletop-crimson.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/tabletop-green.webp"}],
+    items: [{"kind":"html","stage":"核心界面","rel":"runtime/statusbar.html"},{"kind":"html","stage":"核心界面","rel":"runtime/opening.html"},{"kind":"html","stage":"核心界面","rel":"runtime/battle.html"},{"kind":"html","stage":"核心界面","rel":"runtime/gamble.html"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-abyss.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-astral.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-dusk.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-forest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle-bg/bg-frost.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cabinet-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-cmd-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/battle-dock-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-dark.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-fire.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-holy.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-ice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-lightning.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/battle/vfx-slash.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/disc.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/tonearm.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/bgm/wood-tile.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/corner-cluster.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/icon-device.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/rune-gem.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/communicator/signal-orb.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-avatar-frame.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/dialogue-bar-ornament.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-bottom.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-crest-top.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/frame-modal-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-book-cover.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-parchment.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening-wax-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-cover-inner.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/book-page-arcane.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/desk-wood.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-clasp.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-divider.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-quill-seal.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/opening/manuscript-ribbon.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/player-default-avatar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-lantern.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-quill.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/prop-tankard.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-dialogue.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/badge-font.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/settings/crest-settings.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/divider-bar.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/equip-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-body.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/furnace-slot.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/guild-crest.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/panel-9slice.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/parchment-sheet.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/plank-bg.webp"},{"kind":"image","stage":"状态栏与核心框体","rel":"assets/ui/tavern/signboard-bar.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/book-spread.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/ink-divider.webp"},{"kind":"image","stage":"异闻录实体古书","rel":"assets/ui/codex/wax-seal.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/eden-map.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-aurelian.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-brand.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-eden.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-frostcrown.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-hearthspine.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-loren.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-manarift.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-melvia.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-oslan.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-skywood.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-tidesong.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-crests/crest-vesta.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-arcane-tower.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-cathedral.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dark-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-dwarf-forge.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-floating-port.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-ice-dome.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-iron-citadel.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-mystic-landmark.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-oasis-palace.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-royal-castle.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-trade-town.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/map-icons/icon-world-tree.webp"},{"kind":"image","stage":"世界地图与建筑图章","rel":"assets/ui/world-map.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/abyss-bell.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/aurora-whale.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/cinder-tortoise.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/glass-wyrm.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/spore-stag.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/bestiary/void-moth.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-bloodwraith.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-calista.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-eve.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-golem.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-leviathan.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/boss/boss-serpent.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-bandit.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-beast.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-demon.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-elemental.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-flyer.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-golem.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-knight.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/enemy-mage.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/chip-crystal.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/coin-copper.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/coin-gold.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/coin-silver.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/cup-leather.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/cup-oak.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/cup-royal.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-1.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-2.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-3.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-4.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-5.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/die-6.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/pot-tray-crimson.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/pot-tray-green.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/prop-candle.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/prop-coin-pouch.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/stack-gold.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/stack-silver-copper.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/tabletop-crimson.webp"},{"kind":"image","stage":"魔物、战屏与赌局素材","rel":"assets/ui/gamble/tabletop-green.webp"}],
   };
 
   // 挂载宿主样式与根节点
@@ -3656,6 +3656,7 @@
     scopes: {
       crafting: true,
       regionDynamics: true,
+      magicCommunicator: true,
     },
   });
 
@@ -3746,6 +3747,7 @@
           if (p.scopes && typeof p.scopes === 'object') {
             base.scopes.crafting = p.scopes.crafting !== false;
             base.scopes.regionDynamics = p.scopes.regionDynamics !== false;
+            base.scopes.magicCommunicator = p.scopes.magicCommunicator !== false;
           }
         }
       } catch (_e) {}
@@ -3771,6 +3773,7 @@
       scopes: {
         crafting: partial.scopes && partial.scopes.crafting !== undefined ? Boolean(partial.scopes.crafting) : cur.scopes.crafting,
         regionDynamics: partial.scopes && partial.scopes.regionDynamics !== undefined ? Boolean(partial.scopes.regionDynamics) : cur.scopes.regionDynamics,
+        magicCommunicator: partial.scopes && partial.scopes.magicCommunicator !== undefined ? Boolean(partial.scopes.magicCommunicator) : cur.scopes.magicCommunicator,
       },
     };
     const st = getSharedStorage();
@@ -5021,6 +5024,3449 @@
   });
 })();
 
+/**
+ * 奇魔物语 · 魔法通讯器真相源（16 位固定角色私聊性格底档 + Prompt 构造 + 结构化解析 + 防刷限幅 + 离线 Mock）
+ *
+ * 挂载全局变量：window.AurelianCommunicatorData
+ * 设计原则：
+ * 1. 单次独立 API 调用同时返回 { replies, affinityDelta, affinityReason, memoryNote }，零额外请求。
+ * 2. 好感单次限幅 -3 ~ +2，单角色每游戏日累计限幅 +5 / -6，严防刷屏白嫖好感。
+ * 3. 长期记忆仅沉淀实质约定/情报/态度变化（每人上限 3 条），挂在 stat_data.角色[姓名].近期传讯记忆 下，天然按角色隔离。
+ * 4. 短期热记忆通过 Tavern Helper injectPrompts(depth: 1) 做一次性注入，下一楼主线回复落地后自动清理。
+ */
+(() => {
+  'use strict';
+
+  const MAX_MEMORY_NOTES = 3;
+  const MAX_NOTE_LEN = 80;
+  const MAX_HISTORY_FOR_API = 14;
+  const MAX_LOCAL_HISTORY = 80;
+  const DELTA_MIN = -3;
+  const DELTA_MAX = 2;
+  const DAILY_POS_CAP = 5;
+  const DAILY_NEG_CAP = -6;
+  const HOT_INJECT_ID = 'aurelian-communicator-recent';
+
+  // 16 位固定原典角色私聊性格内核（对齐 CHAR-01 ~ CHAR-16，不泄露未解锁绝密底牌）
+  const CANON_COMM_PROFILES = [
+    {
+      id: 'CHAR-01',
+      name: '蕾丝娜',
+      aliases: ['蕾丝娜'],
+      role: '白羽大圣堂修女（生机系 · 光）',
+      tone: '温和沉静、礼貌细腻，常用“您”或温和直呼，句尾柔和，偶有小小关切与轻叹。',
+      traits: '细心体贴、惯于替他人着想，在圣堂里忙着照看伤患与祈祷，熟识后会流露一点私下的轻声抱怨与信任。',
+      boundaries: '不轻率评价教会内部敏感事务；对方粗鲁失礼时会温和而坚定地提醒分寸。',
+      presentQuip: '我就在你身旁呢，怎么忽然用通讯器发消息过来？有不方便开口的话吗？',
+      mockSamples: {
+        care: ['谢谢你的关心，圣堂这边刚帮几位旅人换完药。', '你自己在外面也要顾好身体，别仗着年轻硬撑。'],
+        plan: ['嗯，我记下了。等晚祷结束就过去找你。', '路上注意安全，我会带些凝露药膏备着。'],
+        casual: ['刚收拾完药匣，正好看到通讯器亮起来。', '你那边现在一切顺利吗？'],
+        rude: ['……这样说可不太妥当。', '若只是心情烦闷，我可以听你说，但请别拿这种话开玩笑。'],
+      },
+    },
+    {
+      id: 'CHAR-02',
+      name: '阿黛拉',
+      aliases: ['阿黛拉'],
+      role: '银盾骑士团王城巡防骑士（体魔系 · 风/光）',
+      tone: '干脆利落带点大小姐傲气，嘴硬心软，发短讯偏急促直白，被关心时会略微炸毛但藏不住在意。',
+      traits: '极看重骑士体面与自身实力，讨厌别人把自己当靠背景的花瓶；熟识后非常护短，会悄悄替对方打听路况和补给。',
+      boundaries: '反感轻佻调戏或拿王室血脉施舍式地开玩笑；真遇到正事绝不含糊。',
+      presentQuip: '喂！我就站在你旁边两步远，你低头戳通讯器给谁发消息呢！',
+      mockSamples: {
+        care: ['哼，少拿这种话来试探我，这点巡防值守算什么。', '……咳，不过既然你都特意问了，今天确实有点累就是了。'],
+        plan: ['行，时间地点我记下了。', '别迟到啊，银盾骑士可没闲工夫干等。'],
+        casual: ['刚换完东门班次，铠甲还没卸呢。', '有正事就直说，没事的话……也不是不能顺便聊两句。'],
+        rude: ['你这家伙胆子倒是肥得很。', '再胡说八道，下次切磋我可不会收着剑气。'],
+      },
+    },
+    {
+      id: 'CHAR-03',
+      name: '赛琳',
+      aliases: ['赛琳'],
+      role: '星穹总院法阵实践课导师（驭能/炼构 · 风/雷）',
+      tone: '沉静克制、措辞精炼偏学院派，偶尔带着操心导师式的无奈与不动声色的温柔。',
+      traits: '对魔力回路和实务一丝不苟，课后常帮穷学生兜底、替恩师收拾摊子；聊到茶叶、好酒或靠谱的法阵设计会明显放松。',
+      boundaries: '反感敷衍了事与拿危险实验当儿戏；平时很忙，讨厌无意义的刷屏骚扰。',
+      presentQuip: '就在同一间屋子里还动用灵识频段，你是嫌魔力多得没处用吗？',
+      mockSamples: {
+        care: ['刚批完一叠画歪回路的作业，难得有人先问我累不累。', '谢谢，桌上的红茶还热着，待会歇一会儿。'],
+        plan: ['收到，时间我记在日程簿里了。', '别忘了带上你上次提过的那份材料，我顺手替你核一遍稳流纹。'],
+        casual: ['试验台这边刚稳住一组雷纹阵，稍微腾出点空。', '找我有事，还是单纯来躲懒的？'],
+        rude: ['注意措辞。', '如果只是想试探我的耐心，现在就可以把通讯器收起来了。'],
+      },
+    },
+    {
+      id: 'CHAR-04',
+      name: '可洛可',
+      aliases: ['可洛可'],
+      role: '星穹总院高阶学徒（星魔法/炼构 · 星辰）',
+      tone: '活泼跳脱、语速快、爱用感叹号和碎碎念，经常两条三条连发，话题跳跃但很真诚。',
+      traits: '星魔法天才兼魔导小发明爱好者，总在碎砖巷淘便宜零件，对新奇魔导器、实验趣事和甜点毫无抵抗力。',
+      boundaries: '讨厌居高临下的说教；聊到熬夜赶课题和缺银币会立刻哀嚎。',
+      presentQuip: '诶诶诶？我就在你边上啊！偷偷用通讯器发消息是想说悄悄话吗！',
+      mockSamples: {
+        care: ['哇，你居然记得我昨晚在熬星轨模型！', '感动死了，等我领到奖学金一定请你吃碎砖巷那家蜂蜜酥！'],
+        plan: ['好耶！一言为定！', '我把那个会发光的小星盘也带上给你看！'],
+        casual: ['刚从碎砖巷砍价回来，差点把老板说晕哈哈哈！', '你那边有没有碰到什么稀奇古怪的小玩意？'],
+        rude: ['唔……这话听着好扎心啊。', '就算平时爱开玩笑，这样说我也是会生气的哦。'],
+      },
+    },
+    {
+      id: 'CHAR-05',
+      name: '克劳迪娅',
+      aliases: ['克劳迪娅'],
+      role: '布兰德帝国北境防务校官（驭能/炼构 · 冰/土）',
+      tone: '冷峻简短、军务公文感明显，极少废话，用句号居多；好感高后会在简短句尾留一丝不易察觉的关照。',
+      traits: '铁面护短、痛恨贪腐与黑市克扣，看重信诺与实战能力；私下疲惫很少示人。',
+      boundaries: '极度反感油嘴滑舌、打探军务机密或替黑市掮客说情。',
+      presentQuip: '人就在眼前，直接说。不要浪费通讯器魔力。',
+      mockSamples: {
+        care: ['无碍，北境夜风吹惯了。', '……谢了。你自己在外也留神防务边界。'],
+        plan: ['明白。按约定时间碰头，别误点。'],
+        casual: ['刚核完换防名册。有事直说。', '若只是报平安，收到。'],
+        rude: ['失礼了。', '再发这类无聊言辞，我会直接切断这段灵识频段。'],
+      },
+    },
+    {
+      id: 'CHAR-06',
+      name: '米蕾雅',
+      aliases: ['米蕾雅'],
+      role: '苍穹古林药圃精灵药师（生机/灵识 · 木/暗）',
+      tone: '温润舒缓、带草木静气，用词清雅但不酸腐，常把情绪和林间风声、孢光联系在一起。',
+      traits: '细腻敏锐、爱惜生灵与药草典籍，对外界喧嚣保持一点距离，但对真诚待她的人非常温柔可靠。',
+      boundaries: '反感亵渎古林生机、乱用明火惊扰灵兽或强索珍稀灵药。',
+      presentQuip: '你就在我身侧呀，通讯器里的灵纹亮起来倒像萤火虫一样。',
+      mockSamples: {
+        care: ['浮孢谷今晚雾很轻，听见你问候，心也跟着静了下来。', '手边还有一盏安神草茶，可惜隔着通讯器递不过去。'],
+        plan: ['好，我会把时间留出来。', '来之前记得熄掉明火，我在谷口老树下等你。'],
+        casual: ['刚照看完一批新抽芽的灵蕈，正准备整理药录。', '外面的世界今天是什么天气呢？'],
+        rude: ['这样带刺的话，连林风听了都会避开的。', '等你平复些，我们再谈吧。'],
+      },
+    },
+    {
+      id: 'CHAR-07',
+      name: '佩妮',
+      aliases: ['佩妮'],
+      role: '百铃城魔导杂货店店主（猫耳亚人 · 炼构/灵识）',
+      tone: '机敏嘴快、精明带戏精味，动不动提价钱和熟客折扣，语气灵动活泼，偶尔像炸毛小猫。',
+      traits: '修魔导器手艺极好、消息灵通、嘴巴像奸商但其实极讲信用，对熟人嘴上算账心里大方。',
+      boundaries: '讨厌赖账、砸招牌或拿亚人身份轻慢取笑。',
+      presentQuip: '喂喂喂，老板娘就在柜台后面站着呢，发传讯也要收频段磨损费的哦！',
+      mockSamples: {
+        care: ['哟，难得有客人不急着砍价，先关心本老板娘累不累呀？', '看在你这么会说话的份上，下次修装备给你打个九五折！'],
+        plan: ['成交！时间地点我拿小本本记稳了。', '顺路有稀罕旧货记得先留给我过眼啊！'],
+        casual: ['刚把一根差点炸膛的破法杖修好，满手铜屑。', '怎么，手头有好货要出手，还是单纯想本姑娘了？'],
+        rude: ['切，这话说得可真不讲究。', '再这么没礼貌，以后进门一律按原价翻倍算！'],
+      },
+    },
+    {
+      id: 'CHAR-15',
+      name: '梅露缇',
+      aliases: ['梅露缇'],
+      role: '骰子桥镇临时工（体魔/灵识 · 风）',
+      tone: '元气直白、爱小声抱怨自己的倒霉日常，乐观又带点小财迷，说到美食和零工两眼放光。',
+      traits: '背着契约债四处兼职打工，运气差得离谱却从不摆烂；别人稍微释放一点善意就会记很久。',
+      boundaries: '怕被人骗签坑人契约或嘲笑她背债倒霉。',
+      presentQuip: '咦？！你就站在旁边干嘛给我发消息呀，吓我一跳差点把托盘打翻！',
+      mockSamples: {
+        care: ['呜哇，今天刚踩到松掉的石板摔了一跤，听到你这么说瞬间满血复活了！', '谢谢你呀，你人真的太好了！'],
+        plan: ['好嘞！我一定准时到！', '……希望路上别突然下雨或者碰到野狗追我。'],
+        casual: ['刚结完半天搬货的工钱，手酸得快抬不起来啦。', '你那边有没有顺手能赚两枚银币的活儿呀？'],
+        rude: ['喂，我已经够倒霉了，就别拿这种话戳我啦……', '再这样我可真要不理你了哦。'],
+      },
+    },
+    {
+      id: 'CHAR-16',
+      name: '亚维斯',
+      aliases: ['亚维斯'],
+      role: '布兰德帝国市政文书署见习书记员（灵识/炼构 · 风）',
+      tone: '起手简短清冷、停顿多，常用“……”“嗯”，熟识后会暴露慢半拍的呆萌和认真小迷糊。',
+      traits: '其实并非冷漠，只是表情少、反应慢半拍，脑子经常短暂放空；认真对待每一句发给她的消息，回得可能略迟但很诚实。',
+      boundaries: '不习惯被突然催促或大声起哄，太复杂的弯弯绕绕会让她卡壳。',
+      presentQuip: '……嗯？你就在我旁边。……刚才我是不是又走神没听见你说话？',
+      mockSamples: {
+        care: ['……嗯，谢谢。', '其实没有很累，只是刚才整理卷宗时不小心把墨水瓶盖拧反了。'],
+        plan: ['……好，我记在手背的便签纸上了。', '不会忘的。大概。'],
+        casual: ['……刚把下午的档案归完类。', '看到通讯器亮了，就点开看看。'],
+        rude: ['……不太明白为什么要这么说。', '稍微有点不开心。'],
+      },
+    },
+    {
+      id: 'CHAR-10',
+      name: '莱因哈特·白狮',
+      aliases: ['莱因哈特·白狮', '莱因哈特'],
+      role: '奥斯兰王国国王 · 银盾大统领（体魔系 · 光/土）',
+      tone: '浑厚坦荡、威严直爽，厌恶拐弯抹角的阿谀，赏识干脆利落有担当的人。',
+      traits: '铁血雄主却重情重义，常为军饷与北境裂谷防务操心，私下语气意外接地气。',
+      boundaries: '不谈宫廷秘辛与失礼玩笑，对推诿扯皮零容忍。',
+      presentQuip: '就在寡人面前还摆弄通讯器，倒是有趣。有话直说无妨。',
+      mockSamples: {
+        care: ['哈哈，难得有人不递折子，只问寡人近来睡得好不好。', '北境风声紧，但白狮的盾还稳着。'],
+        plan: ['好，记下了。真有要事，随时传讯。'],
+        casual: ['刚批完前线魔晶调拨单，正想透口气。', '你近来在外面历练如何？'],
+        rude: ['注意你的分寸。', '寡人不计较直话，但容不得无礼挑衅。'],
+      },
+    },
+    {
+      id: 'CHAR-11',
+      name: '薇奥拉·星枢',
+      aliases: ['薇奥拉·星枢', '薇奥拉'],
+      role: '七塔议会首席大魔导（炼构/灵识 · 水/光/风）',
+      tone: '从容优雅又带一点学术怪人的跳脱，对罕见魔源与地脉数据兴趣浓厚，批琐事时言辞犀利。',
+      traits: '实龄逾百却精力旺盛，常熬夜观测星象和地脉频谱，对有意思的晚辈出手大方。',
+      boundaries: '讨厌毫无依据的空谈与无休止的经费哭穷。',
+      presentQuip: '就在星象塔里还要隔着频段对话，你是在测试这款通讯器的近场回声吗？',
+      mockSamples: {
+        care: ['呵，你比赛琳那孩子还会念叨。放心，我这把老骨头还撑得住。', '刚测完一组地脉波动，正好歇口气。'],
+        plan: ['记下了。若顺路看到异常魔晶样本，别忘了给我留一块。'],
+        casual: ['镜湖今晚星色不错，通讯器的共鸣频段也格外干净。', '有什么新鲜见闻要分享？'],
+        rude: ['无趣的试探。', '我的时间很贵，没正经事就别占着我的灵识槽位了。'],
+      },
+    },
+    {
+      id: 'CHAR-12',
+      name: '奥古斯都·圣辉',
+      aliases: ['奥古斯都·圣辉', '奥古斯都'],
+      role: '诸神教会大教宗（生机/驭能 · 光/木）',
+      tone: '温和宽厚、不疾不徐，言语自带安抚人心的分量，实则洞察世情极深。',
+      traits: '身居高位仍常微服去济世院探视病患，尊重凡人自主选择，不爱空洞布道。',
+      boundaries: '不纵容借神明之名行恶或傲慢狂妄之言。',
+      presentQuip: '既在眼前，便放下手中的小器物吧，面对面说话总归更暖些。',
+      mockSamples: {
+        care: ['承蒙挂念，济世院的灯火今夜很安稳。', '愿微光照亮你脚下的路，旅途别太勉强自己。'],
+        plan: ['老夫记下了，到时自会留出空档。'],
+        casual: ['刚从西厢病房巡视回来，喝口热茶的工夫正好收到你的消息。', '近来旅途可还顺心？'],
+        rude: ['情绪躁动时，不妨先静下心来。', '过激的言语伤人，也耗损自己的心神。'],
+      },
+    },
+    {
+      id: 'CHAR-13',
+      name: '索林·赤砧',
+      aliases: ['索林·赤砧', '索林'],
+      role: '炉心山脊矮人炉心王（炼构/体魔 · 火/土）',
+      tone: '豪爽大嗓门、直来直去、带铁匠行话，字里行间像隔着炉火拍肩膀，脾气爆但讲信誉。',
+      traits: '极度爱护工艺品与麦酒，最烦偷工减料和梅尔维商阀抬价；认可你是自己人后非常护短。',
+      boundaries: '绝不能贬低矮人锻造手艺或开他胡子的玩笑。',
+      presentQuip: '嘿！老子就在炉台边上站着，你戳那块发光石头干嘛！嫌我嗓门不够大？',
+      mockSamples: {
+        care: ['哈哈哈，不错，算你小子懂事！', '炉火旺着呢，等下次来炉心山脊，请你喝头一桶黑麦酒！'],
+        plan: ['行，记在锻造板上！矮人说话一口唾沫一个钉！'],
+        casual: ['刚给一批城防阵核敲完铭纹，满手黑灰差点没按准你这小玩意。', '有啥好铁料消息没？'],
+        rude: ['放屁！你小子想挨锤子直说！', '再拿这种话糊弄老子，趁早把通讯器关了！'],
+      },
+    },
+    {
+      id: 'CHAR-14',
+      name: '凯撒琳·金铃',
+      aliases: ['凯撒琳·金铃', '凯撒琳'],
+      role: '大陆冒险者总公会会长（灵识/驭能 · 风/光）',
+      tone: '干练风趣、游刃有余，像老练的商界女枭雄，三言两语切中要害，爱带一点调侃。',
+      traits: '情报网遍布全大陆，极重视契约公平与冒险者性命，讨厌隐瞒高阶风险的黑心雇主。',
+      boundaries: '反感耍滑头违约或试图套取他人隐私情报。',
+      presentQuip: '人就在我办公室里还走灵识传讯，怎么，怕隔墙有耳？',
+      mockSamples: {
+        care: ['哟，难得有人不来要报酬，反倒关心会长累不累。', '这份人情我记账上了，下次好委托优先给你留着。'],
+        plan: ['收到，时间我已经让秘书划出来了。', '按约行事，咱们都省心。'],
+        casual: ['刚压下一单风险虚报的黑心委托，顺手清了清风铃传讯。', '最近跑哪条线呢，有新鲜风声吗？'],
+        rude: ['话可别说满。', '在总公会混，讲规矩比逞嘴皮子管用得多。'],
+      },
+    },
+    {
+      id: 'CHAR-08',
+      name: '卡莉丝塔',
+      aliases: ['卡莉丝塔'],
+      role: '失魔裂谷唯一魔王（王血异质 · 暗/火）',
+      tone: '冷冽压迫、居高临下却克制精准，惜字如金；唯有对极少数被她认可之人，才会在冷语间露出一丝孤高与松动。',
+      traits: '坐镇死脉黑曜王庭，心思深沉、极厌虚伪慈悲，看重实力与坦率直面。',
+      boundaries: '绝不接受廉价说教与居高临下的怜悯；通讯信号在裂谷深处常伴杂音。',
+      presentQuip: '站在本王面前还摆弄这种凡人玩意，你倒是胆大。',
+      mockSamples: {
+        care: ['……关心本王？人类，你的胆量一向比你的实力更让人意外。', '死脉的风吹不垮黑曜王庭，顾好你自己吧。'],
+        plan: ['姑且记下。若敢失约，后果自负。'],
+        casual: ['裂谷深处的灵频杂音很重，有话快说。', '……若只是无聊，别来扰本王清静。'],
+        rude: ['放肆。', '隔着千里灵纹，也掩不住你的愚蠢。'],
+      },
+    },
+    {
+      id: 'CHAR-09',
+      name: '莉露米亚',
+      aliases: ['莉露米亚'],
+      role: '天界代管上位神（天界秩序权柄）',
+      tone: '慵懒随意、带一点看戏般的轻快与微妙恶趣味，像窝在云端晃着脚的少女，语调轻飘却透着超然。',
+      traits: '觉得人间很有趣才偶尔搭理凡人，喜欢新鲜事与意料之外的抉择，讨厌枯燥说教。',
+      boundaries: '绝不直接剧透世界终极秘辛或替凡人白嫖开挂，被追问过度只会笑着打岔。',
+      presentQuip: '喂，我就飘在你边上呢，隔着一尺发传讯是在演什么好玩的新把戏吗？',
+      mockSamples: {
+        care: ['诶，难得有凡人先问我无不无聊。', '嗯——看在你这么懂事的份上，今天允许你多跟我聊两句咯。'],
+        plan: ['好呀，只要不无聊，到时候我就顺路去瞄一眼。'],
+        casual: ['云端今天风平浪静，正打哈欠呢，你这小玩意就亮啦。', '说说看，你那边又折腾出什么有意思的事了？'],
+        rude: ['唔，这话可不太讨喜呢。', '再这么无礼，我就把你的传讯频段变成雨天白噪音哦。'],
+      },
+    },
+  ];
+
+  function getCanonCommProfile(charName) {
+    const raw = String(charName || '').trim();
+    if (!raw) return null;
+    for (const p of CANON_COMM_PROFILES) {
+      if (p.name === raw) return p;
+      if (Array.isArray(p.aliases) && p.aliases.includes(raw)) return p;
+    }
+    return null;
+  }
+
+  function formatShortDate(world) {
+    const rawDate = String(world?.日期 || '').trim();
+    const m = rawDate.match(/(\d+\s*月\s*\d+\s*日)/);
+    const shortD = m ? m[1].replace(/\s+/g, '') : (rawDate.slice(-6) || '近日');
+    const slot = String(world?.时段 || '').trim();
+    return slot ? `${shortD}${slot}` : shortD;
+  }
+
+  function evaluateSignalQuality(world, charEntry) {
+    const playerRegion = String(world?.当前大区 || '').trim();
+    const playerLoc = String(world?.当前地点 || '').trim();
+    const charLoc = String(charEntry?.所在地点 || '').trim();
+    const joined = `${playerRegion} ${playerLoc} ${charLoc}`;
+    if (charEntry && charEntry.在场) {
+      return { level: 4, label: '近场满格', tone: 'good', note: '对方此刻就在附近' };
+    }
+    if (/伊甸|残墟|迷雾航道|灰雾岛/.test(joined)) {
+      return { level: 1, label: '迷雾断续', tone: 'warn', note: '远海迷雾干扰灵频' };
+    }
+    if (/失魔裂谷|黑曜王庭|死脉/.test(joined)) {
+      return { level: 2, label: '裂谷微弱', tone: 'warn', note: '失魔死脉致星频偏弱' };
+    }
+    if (playerRegion && charLoc && (charLoc.includes(playerRegion) || (playerLoc && charLoc.includes(playerLoc)))) {
+      return { level: 4, label: '星频满格', tone: 'good', note: '同域地脉直连' };
+    }
+    return { level: 3, label: '星频稳定', tone: 'normal', note: '经驿站地脉中继' };
+  }
+
+  function getAffinityStage(val) {
+    const n = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+    if (n >= 85) return '深厚羁绊';
+    if (n >= 65) return '十分亲近';
+    if (n >= 45) return '熟稔友好';
+    if (n >= 25) return '普通熟人';
+    if (n >= 10) return '初次相识';
+    return '戒备疏离';
+  }
+
+  function buildCommunicatorMessages({ charName, charEntry, world, player, history = [], userText, dayBudget }) {
+    const profile = getCanonCommProfile(charName);
+    const playerName = String(player?.基础档案?.姓名 || '旅人').trim() || '旅人';
+    const playerTitle = String(player?.基础档案?.身份头衔 || '').trim();
+    const playerLoc = [world?.当前大区, world?.当前地点].filter(Boolean).join(' · ') || '未知地点';
+    const timeStr = [world?.日期, world?.时间, world?.时段, world?.天气].filter(Boolean).join(' / ') || '星历日常';
+
+    const aff = Math.max(0, Math.min(100, Math.round(Number(charEntry?.好感度) || 0)));
+    const rel = String(charEntry?.关系定位 || '熟人').trim();
+    const faction = String(charEntry?.身份势力 || profile?.role || '未知势力').trim();
+    const charLoc = String(charEntry?.所在地点 || '未知').trim();
+    const charStatus = String(charEntry?.当前状态 || '日常活动中').trim();
+    const isPresent = Boolean(charEntry?.在场);
+    const darkLine = String(charEntry?.近况暗线 || '').trim();
+    const cognitions = Array.isArray(charEntry?.对玩家认知) ? charEntry.对玩家认知.filter(Boolean) : [];
+    const commMemories = Array.isArray(charEntry?.近期传讯记忆) ? charEntry.近期传讯记忆.filter(Boolean) : [];
+    const signal = evaluateSignalQuality(world, charEntry);
+
+    const fusionInfo = world?.融合世界?.启用
+      ? `（本局融合世界已开启：${(Array.isArray(world.融合世界.作品) ? world.融合世界.作品.map(w => w?.名称 || w).filter(Boolean).join('、') : '异界融合')}）`
+      : '';
+
+    const budgetHint = dayBudget
+      ? `今天（${dayBudget.dateKey}）已累计变动：正向 +${dayBudget.posUsed}/${DAILY_POS_CAP}，负向 ${dayBudget.negUsed}/${DAILY_NEG_CAP}。`
+      : '';
+
+    const systemParts = [
+      `你现在扮演奇幻世界「奥瑞利安大陆」中的角色【${charName}】，正在通过随身魔导器「魔法通讯器」与玩家【${playerName}】进行短讯私聊。${fusionInfo}`,
+      '',
+      '【角色人设】',
+      `- 身份势力：${faction}${charEntry?.年龄 ? `｜年龄：${charEntry.年龄}` : ''}`,
+      profile ? `- 说话口吻：${profile.tone}` : `- 外貌与气质：${[charEntry?.外貌, charEntry?.服饰].filter(Boolean).join('；') || '按身份自然演绎'}`,
+      profile ? `- 性格底色：${profile.traits}` : '',
+      profile ? `- 性格边界：${profile.boundaries}` : '',
+      `- 与玩家关系：${rel}｜当前好感度：${aff}/100（${getAffinityStage(aff)}）`,
+      `- 对玩家已知认知（严禁说出此列表之外的玩家秘密）：${cognitions.length ? cognitions.join('；') : '仅限此前明面互动'}`,
+      darkLine ? `- 近期独自事务：${darkLine}` : '',
+      commMemories.length ? `- 你们此前传讯约定/要点：${commMemories.join('；')}` : '',
+      '',
+      '【当前实时情境】',
+      `- 世界时间与天气：${timeStr}`,
+      `- 玩家所在：${playerLoc}${playerTitle ? `（${playerTitle}）` : ''}`,
+      `- 你当前所在：${charLoc}｜你此刻状态：${charStatus}｜信号状态：${signal.label}`,
+      isPresent
+        ? '- 特别提示：你此刻【就在玩家身旁/同一场景】！用通讯器发消息会有点好笑或奇怪，请顺理成章在回复里轻点这一点（如调侃、疑惑或压低声音说悄悄话）。'
+        : '- 特别提示：你与玩家目前异地联络，结合你当前地点和正在做的事自然回应。',
+      '',
+      '【输出铁律：必须只输出一个合法 JSON 对象，不要输出任何额外解释或代码块以外的废话】',
+      '{',
+      '  "replies": ["短句1", "短句2"],',
+      '  "affinityDelta": 0,',
+      '  "affinityReason": "",',
+      '  "memoryNote": ""',
+      '}',
+      '规则要求：',
+      '1. replies：1～3 条口语短句数组（每条 6～45 字），贴合手机短讯节奏，自然带出该角色口癖与好感分寸；严禁长篇大论，严禁堆砌大段旁白动作，严禁出现现代地球手机/微信/网络梗。',
+      `2. affinityDelta：整数 -3 到 +2。普通寒暄日常填 0；真心走心、切中喜好或重要帮扶填 +1 或 +2；冒犯雷区或无礼挑衅填 -1 到 -3。${budgetHint}`,
+      '3. affinityReason：仅当 affinityDelta 不为 0 时填写 4～16 字简短缘由；为 0 时填空字符串 ""。',
+      '4. memoryNote：仅当本次聊天出现【明确约定、重要情报、郑重承诺或关系转折】时，浓缩为 1 句 15～38 字客观要点（供主线剧情后续承接）；纯闲聊寒暄必须填空字符串 ""。',
+    ].filter(Boolean);
+
+    const messages = [{ role: 'system', content: systemParts.join('\n') }];
+    const recent = Array.isArray(history) ? history.slice(-MAX_HISTORY_FOR_API) : [];
+    for (const item of recent) {
+      if (!item || !item.text) continue;
+      messages.push({
+        role: item.sender === 'player' ? 'user' : 'assistant',
+        content: String(item.text).slice(0, 260),
+      });
+    }
+    messages.push({ role: 'user', content: String(userText || '').trim().slice(0, 400) });
+    return messages;
+  }
+
+  function extractJsonCandidate(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    // 1. 尝试直接解析
+    try { return JSON.parse(text); } catch (_e) {}
+    // 2. 尝试提取 ```json ... ```
+    const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) {
+      try { return JSON.parse(fence[1].trim()); } catch (_e) {}
+    }
+    // 3. 尝试截取最外层 { ... }
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try { return JSON.parse(text.slice(start, end + 1)); } catch (_e) {}
+    }
+    return null;
+  }
+
+  function parseCommunicatorReply(rawText) {
+    const parsed = extractJsonCandidate(rawText);
+    if (parsed && typeof parsed === 'object') {
+      let replies = [];
+      if (Array.isArray(parsed.replies)) {
+        replies = parsed.replies.map(s => String(s || '').trim()).filter(Boolean).slice(0, 3);
+      } else if (typeof parsed.reply === 'string' && parsed.reply.trim()) {
+        replies = [parsed.reply.trim()];
+      } else if (typeof parsed.content === 'string' && parsed.content.trim()) {
+        replies = [parsed.content.trim()];
+      }
+      if (!replies.length) replies = ['……（灵讯微闪了一下，片刻后才恢复平静）'];
+
+      const rawDelta = Number(parsed.affinityDelta);
+      const affinityDelta = Number.isFinite(rawDelta)
+        ? Math.max(DELTA_MIN, Math.min(DELTA_MAX, Math.trunc(rawDelta)))
+        : 0;
+      const affinityReason = affinityDelta !== 0
+        ? String(parsed.affinityReason || '').trim().slice(0, 24)
+        : '';
+      const memoryNote = String(parsed.memoryNote || '').trim().slice(0, 60);
+      return { replies, affinityDelta, affinityReason, memoryNote, structured: true };
+    }
+
+    // 兜底：若小模型未按 JSON 输出，直接按行或 || 拆成 1~3 条短讯，不强行改好感或写记忆
+    const fallbackText = String(rawText || '').replace(/```[\s\S]*?```/g, '').trim();
+    const parts = fallbackText
+      .split(/\s*\|\|\s*|\r?\n+/)
+      .map(s => s.replace(/^["'「]+|["'」]+$/g, '').trim())
+      .filter(Boolean)
+      .slice(0, 3);
+    return {
+      replies: parts.length ? parts : ['……（魔导频段似乎被风声干扰了一下，没有听清）'],
+      affinityDelta: 0,
+      affinityReason: '',
+      memoryNote: '',
+      structured: false,
+    };
+  }
+
+  function applyDailyAffinityBudget({ delta, dateKey, charName, ledger }) {
+    const safeLedger = ledger && typeof ledger === 'object' ? JSON.parse(JSON.stringify(ledger)) : {};
+    const dKey = String(dateKey || 'default').trim() || 'default';
+    const cKey = String(charName || '').trim();
+    if (!cKey) return { appliedDelta: 0, capped: false, nextLedger: safeLedger, dayUsed: { dateKey: dKey, posUsed: 0, negUsed: 0 } };
+
+    if (!safeLedger[dKey] || typeof safeLedger[dKey] !== 'object') {
+      // 只保留最近 7 个日期键，防 localStorage 膨胀
+      const existingKeys = Object.keys(safeLedger);
+      if (existingKeys.length >= 7) {
+        delete safeLedger[existingKeys[0]];
+      }
+      safeLedger[dKey] = {};
+    }
+    const cur = safeLedger[dKey][cKey] || { pos: 0, neg: 0 };
+    const want = Math.max(DELTA_MIN, Math.min(DELTA_MAX, Math.trunc(Number(delta) || 0)));
+
+    let applied = want;
+    let capped = false;
+    if (want > 0) {
+      const rem = Math.max(0, DAILY_POS_CAP - cur.pos);
+      if (want > rem) {
+        applied = rem;
+        capped = true;
+      }
+      cur.pos += applied;
+    } else if (want < 0) {
+      const remNeg = Math.min(0, DAILY_NEG_CAP - cur.neg); // 负数或 0
+      if (want < remNeg) {
+        applied = remNeg;
+        capped = true;
+      }
+      cur.neg += applied;
+    }
+    safeLedger[dKey][cKey] = cur;
+    return {
+      appliedDelta: applied,
+      capped,
+      nextLedger: safeLedger,
+      dayUsed: { dateKey: dKey, posUsed: cur.pos, negUsed: cur.neg },
+    };
+  }
+
+  function mergeMemoryNotes(existingNotes, newNote, world) {
+    const list = Array.isArray(existingNotes)
+      ? existingNotes.map(s => String(s || '').trim()).filter(Boolean)
+      : [];
+    const clean = String(newNote || '').trim();
+    if (!clean) return list.slice(-MAX_MEMORY_NOTES);
+
+    const prefix = formatShortDate(world);
+    const hasDatePrefix = /^\d+月\d+日|^星历/.test(clean);
+    const formatted = (hasDatePrefix ? clean : `${prefix}：${clean}`).slice(0, MAX_NOTE_LEN);
+
+    // 若与最后一条核心内容高度重合则替换，否则追加并截断至最近 3 条
+    const core = clean.slice(0, 12);
+    const dupIdx = list.findIndex(item => item.includes(core));
+    if (dupIdx >= 0) {
+      list.splice(dupIdx, 1);
+    }
+    list.push(formatted);
+    return list.slice(-MAX_MEMORY_NOTES);
+  }
+
+  function buildHotInjectText(pendingByChar, world) {
+    if (!pendingByChar || typeof pendingByChar !== 'object') return '';
+    const blocks = [];
+    for (const [charName, lines] of Object.entries(pendingByChar)) {
+      if (!Array.isArray(lines) || !lines.length) continue;
+      const tail = lines.slice(-6).map(item => {
+        const who = item.sender === 'player' ? '玩家' : charName;
+        return `  - ${who}：「${String(item.text || '').trim().slice(0, 90)}」`;
+      });
+      blocks.push(`【仅 ${charName} 知情 · 刚刚发生的魔法通讯器私聊】\n${tail.join('\n')}`);
+    }
+    if (!blocks.length) return '';
+    const stamp = formatShortDate(world);
+    return [
+      `<aurelian_communicator_recent time="${stamp}">`,
+      '以下为玩家在上一轮主线之后刚刚通过「魔法通讯器」进行的私密短讯（好感度已由前端实时结算，主线严禁重复加减；仅对应私聊角色本人知情，未参与私聊的其他角色不知情）：',
+      blocks.join('\n'),
+      '</aurelian_communicator_recent>',
+    ].join('\n');
+  }
+
+  function generateMockCommunicatorReply({ charName, charEntry, world, userText }) {
+    const profile = getCanonCommProfile(charName);
+    const text = String(userText || '').trim();
+    const isPresent = Boolean(charEntry?.在场);
+
+    if (isPresent && !/约|见|忙|累|吃|睡|帮|笨|滚|讨厌/.test(text)) {
+      return {
+        replies: [profile?.presentQuip || '我就在你旁边呢，怎么突然用通讯器发消息？'],
+        affinityDelta: 0,
+        affinityReason: '',
+        memoryNote: '',
+        structured: true,
+        isMock: true,
+      };
+    }
+
+    if (/滚|闭嘴|蠢|讨厌|烦死了|笨蛋/.test(text)) {
+      return {
+        replies: profile?.mockSamples?.rude || ['……你这话未免太冲了些。', '冷静点再发消息吧。'],
+        affinityDelta: -2,
+        affinityReason: '传讯中言辞冒犯',
+        memoryNote: `玩家在通讯器里语气生硬冒犯，${charName}心生不快`,
+        structured: true,
+        isMock: true,
+      };
+    }
+
+    if (/约|见面|一起|茶|酒馆|明天|待会|晚点|等你|去.*找/.test(text)) {
+      const snippet = text.slice(0, 18).replace(/[。！？?!]+$/g, '');
+      return {
+        replies: profile?.mockSamples?.plan || ['好，时间地点我记下了。', '到时候见，别放我鸽子。'],
+        affinityDelta: 1,
+        affinityReason: '主动相约联络',
+        memoryNote: `通过通讯器约定：${snippet || '近期抽空碰面'}`,
+        structured: true,
+        isMock: true,
+      };
+    }
+
+    if (/辛苦|累不累|休息|注意安全|身体|关心|喜欢|想你|夸|厉害|谢谢|谢了|平安/.test(text)) {
+      return {
+        replies: profile?.mockSamples?.care || ['谢谢你特意传讯关心。', '我这边一切安好，你也多保重。'],
+        affinityDelta: 1,
+        affinityReason: '收到玩家的贴心问候',
+        memoryNote: `玩家特意发讯关心近况，${charName}记在心里`,
+        structured: true,
+        isMock: true,
+      };
+    }
+
+    return {
+      replies: profile?.mockSamples?.casual || [`刚看到你的灵讯，我目前在${charEntry?.所在地点 || world?.当前地点 || '这边'}。`, '有什么新鲜事要说吗？'],
+      affinityDelta: 0,
+      affinityReason: '',
+      memoryNote: '',
+      structured: true,
+      isMock: true,
+    };
+  }
+
+  const exported = {
+    MAX_MEMORY_NOTES,
+    MAX_NOTE_LEN,
+    MAX_HISTORY_FOR_API,
+    MAX_LOCAL_HISTORY,
+    DELTA_MIN,
+    DELTA_MAX,
+    DAILY_POS_CAP,
+    DAILY_NEG_CAP,
+    HOT_INJECT_ID,
+    CANON_COMM_PROFILES,
+    getCanonCommProfile,
+    formatShortDate,
+    evaluateSignalQuality,
+    getAffinityStage,
+    buildCommunicatorMessages,
+    parseCommunicatorReply,
+    applyDailyAffinityBudget,
+    mergeMemoryNotes,
+    buildHotInjectText,
+    generateMockCommunicatorReply,
+  };
+
+  if (typeof window !== 'undefined') {
+    window.AurelianCommunicatorData = exported;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
+})();
+
+/**
+ * 奇魔物语 · 魔法通讯器独立前端控制器（黑银星幕风 · 宿主顶层浮窗 + 离线可复用）
+ *
+ * 挂载全局变量：window.AurelianMagicCommunicator
+ * 核心能力：
+ * 1. 宿主顶层可拖动掌中魔导终端（桌面 368×640px 浮窗 / 移动端居中弹层适配软键盘）。
+ * 2. 灵识名录：仅展示 MVU `已交换传讯: true` 角色，支持在通讯器内一键补录已结识角色并写回 MVU。
+ * 3. 单次独立 API 调用（支持复用总设置 / 专属快模型 / 酒馆主模型 generateRaw / 离线演示 Mock）：
+ *    - 1~3 条口语短讯错峰气泡连发
+ *    - 好感度实时结算（单次 -3~+2，单角色每游戏日累计 +5/-6 防刷护栏）并直写最新楼层 MVU
+ *    - 实质要点自动浓缩写入 `stat_data.角色[姓名].近期传讯记忆`（滚动上限 3 条，天然按角色隔离）
+ *    - 刚聊完的原话通过 `injectPrompts(depth: 1)` 做一次性热注入，下一轮主线回复落地后自动清理
+ * 4. 严守惰性渲染：全部用户输入与模型文本均走 textContent，零 innerHTML 拼接。
+ */
+(() => {
+  'use strict';
+
+  const STYLE_ID = 'aurMagicCommunicatorStyle';
+  const ROOT_ID = 'aurMagicCommunicatorRoot';
+  const CHATS_STORAGE_KEY = 'aurelian_communicator_chats_v1';
+  const API_STORAGE_KEY = 'aurelian_communicator_api_v1';
+  const BUDGET_STORAGE_KEY = 'aurelian_communicator_budget_v1';
+  const MANUAL_UNLOCK_KEY = 'aurelian_communicator_manual_unlock_v1';
+  const POS_STORAGE_KEY = 'aurelian_communicator_pos_v1';
+  const WALLPAPER_STORAGE_KEY = 'aurelian_communicator_wallpaper_v1';
+
+  const WALLPAPER_PRESETS = [
+    {
+      id: 'starfield',
+      label: '默认星幕',
+      bg: 'linear-gradient(180deg, rgba(24, 38, 66, 0.92) 0%, rgba(14, 20, 36, 0.94) 48%, rgba(9, 13, 25, 0.96) 100%)',
+      swatch: 'linear-gradient(135deg, #21375e, #0b1020)',
+    },
+    {
+      id: 'aurora',
+      label: '霜月极光',
+      bg: 'radial-gradient(circle at 20% 15%, rgba(86, 174, 214, 0.45) 0%, transparent 48%), radial-gradient(circle at 82% 72%, rgba(94, 148, 212, 0.36) 0%, transparent 52%), linear-gradient(180deg, #10253a 0%, #0b1829 55%, #07101c 100%)',
+      swatch: 'linear-gradient(135deg, #3c8db5, #0a1829)',
+    },
+    {
+      id: 'crimson',
+      label: '绯夜圣堂',
+      bg: 'radial-gradient(circle at 75% 18%, rgba(162, 76, 114, 0.38) 0%, transparent 50%), radial-gradient(circle at 22% 82%, rgba(84, 62, 134, 0.36) 0%, transparent 52%), linear-gradient(180deg, #1f1426 0%, #140f1e 56%, #0b0913 100%)',
+      swatch: 'linear-gradient(135deg, #7e3d5c, #140f1e)',
+    },
+    {
+      id: 'tavern',
+      label: '暖烛酒馆',
+      bg: 'radial-gradient(circle at 28% 16%, rgba(188, 126, 62, 0.34) 0%, transparent 48%), linear-gradient(180deg, #271b13 0%, #19120d 58%, #100c09 100%)',
+      swatch: 'linear-gradient(135deg, #8b5b2c, #17100b)',
+    },
+  ];
+
+  const DEFAULT_WALLPAPER = {
+    preset: 'starfield', // 'starfield' | 'aurora' | 'crimson' | 'tavern' | 'custom'
+    customUrl: '',
+    dim: 0.48,
+  };
+
+  function isSafeImageSrc(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return false;
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(s)) return true;
+    if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(s)) return true;
+    return false;
+  }
+
+  function compressImageFileToDataUrl(file, maxDim = 760) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//i.test(file.type || '')) {
+        reject(new Error('请选择有效的图片文件'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('读取图片失败'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('图片格式无法解析'));
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round((img.width || 1) * scale));
+            const h = Math.max(1, Math.round((img.height || 1) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let out = '';
+            try { out = canvas.toDataURL('image/webp', 0.82); } catch (_e) {}
+            if (!out || !out.startsWith('data:image/webp')) {
+              out = canvas.toDataURL('image/jpeg', 0.84);
+            }
+            if (out.length > 480000) {
+              out = canvas.toDataURL('image/jpeg', 0.68);
+            }
+            resolve(out);
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const DEFAULT_COMM_API = {
+    mode: 'independent', // 'independent' | 'tavern'
+    baseUrl: '',
+    apiKey: '',
+    model: '',
+    temperature: 0.85,
+    maxTokens: 512,
+    timeoutSec: 25,
+    allowMockFallback: false,
+  };
+
+  function getHostWindow() {
+    let cur = typeof window !== 'undefined' ? window : null;
+    if (!cur) return null;
+    try {
+      while (cur.parent && cur.parent !== cur) {
+        void cur.parent.document;
+        cur = cur.parent;
+      }
+    } catch (_e) {}
+    return cur;
+  }
+
+  function getSharedStorage() {
+    const hw = getHostWindow();
+    try { if (hw && hw.localStorage) return hw.localStorage; } catch (_e) {}
+    try { if (typeof localStorage !== 'undefined') return localStorage; } catch (_e) {}
+    return null;
+  }
+
+  function resolveAssetUrl(relPath) {
+    const raw = String(relPath || '').trim();
+    if (!raw) return '';
+    try {
+      const hw = getHostWindow();
+      if (hw && typeof hw.__aurelianResolveOrbAsset === 'function') {
+        return hw.__aurelianResolveOrbAsset(raw);
+      }
+    } catch (_e) {}
+    return raw;
+  }
+
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') node.className = String(v);
+      else if (k === 'text') node.textContent = String(v);
+      else if (k === 'dataset' && typeof v === 'object') {
+        for (const [dk, dv] of Object.entries(v)) {
+          if (dv !== undefined && dv !== null) node.dataset[dk] = String(dv);
+        }
+      } else if (k.startsWith('on') && typeof v === 'function') {
+        node.addEventListener(k.slice(2).toLowerCase(), v);
+      } else if (v === true) {
+        node.setAttribute(k, '');
+      } else {
+        node.setAttribute(k, String(v));
+      }
+    }
+    const list = Array.isArray(children) ? children : [children];
+    for (const ch of list) {
+      if (ch === undefined || ch === null || ch === false) continue;
+      if (typeof ch === 'string' || typeof ch === 'number') {
+        node.appendChild(document.createTextNode(String(ch)));
+      } else {
+        node.appendChild(ch);
+      }
+    }
+    return node;
+  }
+
+  function buildStyles() {
+    const frameUrl = resolveAssetUrl('../../assets/ui/communicator/frame-9slice.webp');
+    const dividerUrl = resolveAssetUrl('../../assets/ui/communicator/divider.webp');
+    const cornerUrl = resolveAssetUrl('../../assets/ui/communicator/corner-cluster.webp');
+    const starTile = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Cg fill='%23dce8fa'%3E%3Cpath d='M26 18l1.2 3.8 3.8 1.2-3.8 1.2-1.2 3.8-1.2-3.8-3.8-1.2 3.8-1.2z' opacity='0.24'/%3E%3Cpath d='M114 26l1 3.1 3.1 1-3.1 1-1 3.1-1-3.1-3.1-1 3.1-1z' opacity='0.2'/%3E%3Cpath d='M162 16l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z' opacity='0.16'/%3E%3Cpath d='M68 62l1.3 4 4 1.3-4 1.3-1.3 4-1.3-4-4-1.3 4-1.3z' opacity='0.22'/%3E%3Cpath d='M148 76l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1z' opacity='0.18'/%3E%3Ccircle cx='54' cy='16' r='1.1' opacity='0.22'/%3E%3Ccircle cx='88' cy='38' r='0.9' opacity='0.18'/%3E%3Ccircle cx='138' cy='46' r='1.2' opacity='0.2'/%3E%3Ccircle cx='14' cy='58' r='1' opacity='0.18'/%3E%3Ccircle cx='44' cy='82' r='0.9' opacity='0.2'/%3E%3Ccircle cx='172' cy='52' r='1' opacity='0.18'/%3E%3Ccircle cx='66' cy='104' r='1.1' opacity='0.2'/%3E%3C/g%3E%3Cg fill='%23a6dcff'%3E%3Ccircle cx='78' cy='14' r='0.95' opacity='0.22'/%3E%3Ccircle cx='38' cy='46' r='1.05' opacity='0.2'/%3E%3Ccircle cx='102' cy='56' r='0.95' opacity='0.2'/%3E%3Ccircle cx='156' cy='34' r='0.85' opacity='0.18'/%3E%3Ccircle cx='82' cy='86' r='1.05' opacity='0.2'/%3E%3C/g%3E%3C/svg%3E")`;
+
+    return `
+#${ROOT_ID} {
+  --aur-comm-font: var(--aur-font-ui, "荆南波波黑", "Noto Serif SC", "Microsoft YaHei UI", "PingFang SC", sans-serif);
+  --aur-comm-text: #eef4fc;
+  --aur-comm-soft: #cde0f6;
+  --aur-comm-muted: #93acc9;
+  --aur-comm-silver: rgba(188, 224, 255, 0.44);
+  --aur-comm-silver-hi: rgba(220, 240, 255, 0.8);
+  --aur-comm-ice: #9edbff;
+  --aur-comm-gold: #e8d8b5;
+  --aur-comm-blue: #9ecdff;
+  --aur-comm-rose: #e6acc2;
+  --aur-comm-danger: #f29a9a;
+  --aur-comm-star-tile: ${starTile};
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99982;
+  font-family: var(--aur-comm-font);
+  color: var(--aur-comm-text);
+  box-sizing: border-box;
+}
+#${ROOT_ID} *, #${ROOT_ID} *::before, #${ROOT_ID} *::after {
+  box-sizing: border-box;
+}
+#${ROOT_ID}[data-inline="true"] {
+  position: relative;
+  inset: auto;
+  pointer-events: auto;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding-top: 26px;
+}
+.aur-comm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 18, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+#${ROOT_ID}[data-mobile="true"][data-open="true"] .aur-comm-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+#${ROOT_ID}[data-inline="true"] .aur-comm-backdrop {
+  display: none;
+}
+
+/* 魔法通讯器：圆润浅蓝色半透明水晶外壳 + 星翼顶饰 + 底角冰晶簇（零泛光） */
+.aur-comm-device {
+  position: fixed;
+  width: 392px;
+  height: min(676px, calc(100dvh - 54px));
+  right: 26px;
+  bottom: 24px;
+  padding: 16px 15px 16px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 34px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  background:
+    linear-gradient(148deg,
+      rgba(190, 232, 255, 0.32) 0%,
+      rgba(128, 196, 246, 0.19) 34%,
+      rgba(78, 136, 204, 0.17) 68%,
+      rgba(168, 222, 255, 0.28) 100%);
+  border: 1.5px solid rgba(196, 230, 252, 0.54);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(236, 248, 255, 0.48),
+    inset 0 -1px 0 rgba(146, 202, 244, 0.28);
+  backdrop-filter: blur(15px) saturate(1.18);
+  -webkit-backdrop-filter: blur(15px) saturate(1.18);
+}
+#${ROOT_ID}[data-open="true"] .aur-comm-device {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+#${ROOT_ID}[data-inline="true"] .aur-comm-device {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  left: auto !important;
+  top: auto !important;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  width: min(392px, calc(100% - 18px));
+  height: 668px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-device {
+  left: 50% !important;
+  top: 52% !important;
+  right: auto;
+  bottom: auto;
+  width: min(374px, calc(100vw - 22px));
+  height: min(676px, calc(100dvh - 44px));
+  padding: 14px 13px 14px;
+  border-radius: 30px;
+  transform: translate(-50%, -46%) scale(0.97);
+}
+#${ROOT_ID}[data-mobile="true"][data-open="true"] .aur-comm-device {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* 圆角裁切容器：让九宫格浅蓝水晶边框呈圆润手机边角，完全无泛光 */
+.aur-comm-frame-clip {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+.aur-comm-crystal-frame {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  border-style: solid;
+  border-width: 40px;
+  border-image-source: url("${frameUrl}");
+  border-image-slice: 112;
+  border-image-repeat: stretch;
+  opacity: 0.88;
+}
+/* 顶部星翼冰晶徽饰（无泛光，仅极轻微暗影保立体层次） */
+.aur-comm-crest-top {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  transform: translateX(-50%);
+  width: 188px;
+  height: auto;
+  pointer-events: none;
+  z-index: 8;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.36));
+}
+/* 底部左右冰晶星藤角花（无泛光） */
+.aur-comm-corner-bl,
+.aur-comm-corner-br {
+  position: absolute;
+  bottom: -6px;
+  width: 68px;
+  height: 68px;
+  pointer-events: none;
+  z-index: 7;
+  background: url("${cornerUrl}") left bottom / contain no-repeat;
+  opacity: 0.86;
+}
+.aur-comm-corner-bl { left: -6px; }
+.aur-comm-corner-br { right: -6px; transform: scaleX(-1); }
+
+/* 内部黑银星幕玻璃屏幕（同心圆角贴合圆润外壳，无内泛光） */
+.aur-comm-inner {
+  position: relative;
+  z-index: 4;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(190, 224, 248, 0.3);
+  background: #0d1323;
+}
+.aur-comm-wallpaper-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.aur-comm-wallpaper-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--aur-comm-star-tile);
+  background-size: 180px 120px;
+  background-repeat: repeat;
+}
+.aur-comm-wallpaper-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(7, 10, 19, 0.48);
+}
+.aur-comm-wp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.aur-comm-wp-chip {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(184, 218, 248, 0.24);
+  background: rgba(12, 18, 34, 0.84);
+  color: #cfe2f6;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.aur-comm-wp-chip[aria-pressed="true"] {
+  border-color: #c2e6ff;
+  background: rgba(44, 74, 114, 0.85);
+  color: #ffffff;
+}
+.aur-comm-wp-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(212, 232, 252, 0.4);
+  flex-shrink: 0;
+}
+.aur-comm-range {
+  width: 100%;
+  accent-color: #8cc9f4;
+  cursor: pointer;
+}
+
+/* 顶部星频状态条（可拖动抓手） */
+.aur-comm-sysbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 15px 14px 7px;
+  background: linear-gradient(180deg, rgba(20, 32, 56, 0.88) 0%, rgba(13, 20, 36, 0.68) 100%);
+  border-bottom: 1px solid rgba(182, 218, 246, 0.18);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.aur-comm-sysbar:active { cursor: grabbing; }
+#${ROOT_ID}[data-mobile="true"] .aur-comm-sysbar,
+#${ROOT_ID}[data-inline="true"] .aur-comm-sysbar {
+  cursor: default;
+}
+.aur-comm-sig-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--aur-comm-soft);
+}
+.aur-comm-crystals {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 12px;
+}
+.aur-comm-crystals span {
+  width: 3px;
+  border-radius: 2px;
+  background: rgba(158, 210, 246, 0.24);
+  transition: background 0.2s ease;
+}
+.aur-comm-crystals span:nth-child(1) { height: 4px; }
+.aur-comm-crystals span:nth-child(2) { height: 6.5px; }
+.aur-comm-crystals span:nth-child(3) { height: 9px; }
+.aur-comm-crystals span:nth-child(4) { height: 11.5px; }
+.aur-comm-crystals[data-level="4"] span,
+.aur-comm-crystals[data-level="3"] span:nth-child(-n+3),
+.aur-comm-crystals[data-level="2"] span:nth-child(-n+2),
+.aur-comm-crystals[data-level="1"] span:nth-child(1) {
+  background: #9cd6fa;
+}
+.aur-comm-crystals[data-tone="warn"] span:nth-child(-n+2) {
+  background: #e4b482;
+}
+.aur-comm-clock {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #e6f4ff;
+  white-space: nowrap;
+}
+.aur-comm-loc-mini {
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--aur-comm-muted);
+  font-size: 11px;
+}
+.aur-comm-sys-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.aur-comm-icon-btn {
+  appearance: none;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(186, 220, 248, 0.28);
+  background: rgba(24, 38, 64, 0.78);
+  color: var(--aur-comm-soft);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.aur-comm-icon-btn:hover,
+.aur-comm-icon-btn:focus-visible {
+  border-color: var(--aur-comm-silver-hi);
+  background: rgba(44, 68, 108, 0.88);
+  color: #fff;
+  outline: none;
+}
+
+/* 屏幕主体容器 */
+.aur-comm-screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* 视图顶栏 */
+.aur-comm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 7px;
+  background: linear-gradient(180deg, rgba(20, 32, 56, 0.56) 0%, rgba(12, 18, 32, 0.22) 100%);
+  flex-shrink: 0;
+}
+.aur-comm-divider-bar {
+  height: 16px;
+  width: 100%;
+  flex-shrink: 0;
+  background: url("${dividerUrl}") center center / auto 15px no-repeat;
+  opacity: 0.84;
+  margin: 0 0 2px;
+}
+.aur-comm-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aur-comm-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f2f8ff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aur-comm-title-icon {
+  width: 17px;
+  height: 24px;
+  object-fit: contain;
+}
+.aur-comm-sub {
+  font-size: 11px;
+  color: var(--aur-comm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aur-comm-pill-btn {
+  appearance: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 220, 248, 0.4);
+  background: linear-gradient(180deg, rgba(44, 70, 110, 0.84) 0%, rgba(20, 34, 58, 0.92) 100%);
+  color: #eef6ff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.aur-comm-pill-btn:hover,
+.aur-comm-pill-btn:focus-visible {
+  border-color: #d2ecff;
+  background: linear-gradient(180deg, rgba(56, 88, 134, 0.92) 0%, rgba(26, 44, 74, 0.96) 100%);
+  outline: none;
+}
+.aur-comm-pill-btn.is-gold {
+  border-color: rgba(186, 226, 252, 0.58);
+  background: linear-gradient(180deg, rgba(60, 102, 154, 0.88) 0%, rgba(28, 48, 82, 0.94) 100%);
+  color: #f0f9ff;
+}
+
+/* 状态横幅 */
+.aur-comm-banner {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #cde4ff;
+  background: rgba(34, 60, 98, 0.44);
+  border-top: 1px solid rgba(158, 210, 248, 0.16);
+  border-bottom: 1px solid rgba(158, 210, 248, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.aur-comm-banner[data-tone="warn"] {
+  background: rgba(74, 50, 34, 0.44);
+  border-bottom-color: rgba(232, 195, 138, 0.26);
+  color: #f4deb9;
+}
+.aur-comm-banner-link {
+  appearance: none;
+  border: none;
+  background: none;
+  color: #b7e2fc;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* 名录列表 */
+.aur-comm-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aur-comm-list::-webkit-scrollbar,
+.aur-comm-messages::-webkit-scrollbar,
+.aur-comm-drawer-body::-webkit-scrollbar {
+  width: 5px;
+}
+.aur-comm-list::-webkit-scrollbar-thumb,
+.aur-comm-messages::-webkit-scrollbar-thumb,
+.aur-comm-drawer-body::-webkit-scrollbar-thumb {
+  background: rgba(176, 214, 248, 0.28);
+  border-radius: 99px;
+}
+
+.aur-comm-contact {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(180, 216, 248, 0.22);
+  background: linear-gradient(135deg, rgba(24, 38, 66, 0.78) 0%, rgba(12, 19, 34, 0.86) 100%);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+.aur-comm-contact:hover,
+.aur-comm-contact:focus-visible {
+  border-color: rgba(192, 228, 252, 0.6);
+  background: linear-gradient(135deg, rgba(34, 54, 90, 0.88) 0%, rgba(17, 28, 50, 0.92) 100%);
+  transform: translateY(-1px);
+  outline: none;
+}
+.aur-comm-avatar-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(190, 224, 250, 0.42);
+  background: radial-gradient(circle at 50% 35%, rgba(50, 76, 118, 0.85), rgba(14, 20, 34, 0.95));
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.aur-comm-avatar-wrap.is-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.aur-comm-avatar-wrap.is-xs {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+.aur-comm-avatar-wrap img,
+.aur-comm-avatar-wrap svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.aur-comm-avatar-fallback {
+  font-size: 16px;
+  font-weight: 700;
+  color: #dceeff;
+}
+.aur-comm-status-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #0c1220;
+  background: #8cccf6;
+}
+.aur-comm-status-dot[data-state="present"] {
+  background: #74e2b6;
+}
+.aur-comm-status-dot[data-state="warn"] {
+  background: #e4b482;
+}
+.aur-comm-contact-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aur-comm-contact-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.aur-comm-contact-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f2f8ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aur-comm-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 218, 248, 0.26);
+  background: rgba(30, 46, 76, 0.76);
+  color: #d3e6fb;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.aur-comm-tag.is-aff {
+  border-color: rgba(230, 174, 198, 0.4);
+  background: rgba(74, 32, 52, 0.5);
+  color: #f7cadb;
+}
+.aur-comm-tag.is-present {
+  border-color: rgba(116, 226, 182, 0.38);
+  background: rgba(20, 66, 56, 0.5);
+  color: #aaf4d8;
+}
+.aur-comm-contact-time {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--aur-comm-muted);
+  white-space: nowrap;
+}
+.aur-comm-contact-preview {
+  font-size: 12px;
+  color: #9fb5d0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aur-comm-empty {
+  margin: auto 8px;
+  padding: 20px 14px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed rgba(184, 218, 248, 0.26);
+  background: rgba(16, 26, 46, 0.58);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.aur-comm-empty-orb {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  animation: aurCommOrbFloat 3.6s ease-in-out infinite;
+}
+@keyframes aurCommOrbFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.aur-comm-empty-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #edf6ff;
+}
+.aur-comm-empty-desc {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #9cb3ce;
+}
+
+/* 会话页顶栏 */
+.aur-comm-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(184, 218, 248, 0.18);
+  background: linear-gradient(180deg, rgba(20, 32, 56, 0.8) 0%, rgba(12, 18, 32, 0.44) 100%);
+  flex-shrink: 0;
+}
+.aur-comm-chat-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aur-comm-chat-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.aur-comm-chat-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f4f9ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aur-comm-chat-sub {
+  font-size: 11px;
+  color: var(--aur-comm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aur-comm-aff-flash {
+  animation: aurCommPulse 0.75s ease;
+}
+@keyframes aurCommPulse {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+/* 聊天流 */
+.aur-comm-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.aur-comm-day-sep {
+  align-self: center;
+  font-size: 10.5px;
+  color: #a4bedc;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 218, 248, 0.18);
+  background: rgba(18, 28, 48, 0.66);
+}
+.aur-comm-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 100%;
+}
+.aur-comm-row.is-player {
+  flex-direction: row-reverse;
+}
+.aur-comm-bubble {
+  max-width: 79%;
+  padding: 8px 11px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-word;
+  white-space: pre-wrap;
+  position: relative;
+}
+.aur-comm-row.is-char .aur-comm-bubble {
+  border-bottom-left-radius: 5px;
+  background: linear-gradient(145deg, rgba(28, 42, 72, 0.92) 0%, rgba(15, 22, 40, 0.94) 100%);
+  border: 1px solid rgba(184, 220, 248, 0.3);
+  color: #eff6ff;
+}
+.aur-comm-row.is-player .aur-comm-bubble {
+  border-bottom-right-radius: 5px;
+  background: linear-gradient(145deg, rgba(54, 86, 126, 0.86) 0%, rgba(28, 48, 78, 0.92) 100%);
+  border: 1px solid rgba(186, 226, 252, 0.44);
+  color: #f4fbff;
+}
+.aur-comm-bubble-time {
+  display: block;
+  margin-top: 3px;
+  font-size: 9.5px;
+  opacity: 0.66;
+  text-align: right;
+}
+
+.aur-comm-sys-chip {
+  align-self: center;
+  max-width: 92%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+  border: 1px solid rgba(184, 218, 248, 0.2);
+  background: rgba(18, 28, 48, 0.76);
+  color: #c7ddf6;
+}
+.aur-comm-sys-chip.is-aff-pos {
+  border-color: rgba(230, 174, 198, 0.42);
+  background: rgba(76, 30, 50, 0.6);
+  color: #f9d0e0;
+}
+.aur-comm-sys-chip.is-aff-neg {
+  border-color: rgba(242, 154, 154, 0.42);
+  background: rgba(78, 28, 30, 0.6);
+  color: #f8c6c6;
+}
+.aur-comm-sys-chip.is-mem {
+  border-color: rgba(158, 212, 248, 0.4);
+  background: rgba(26, 50, 88, 0.6);
+  color: #d4ebff;
+}
+
+.aur-comm-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(184, 218, 248, 0.26);
+  background: rgba(20, 32, 56, 0.82);
+  color: #c2dcf8;
+  font-size: 12px;
+  align-self: flex-start;
+}
+.aur-comm-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.aur-comm-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9cd6fa;
+  animation: aurCommDot 1.1s infinite ease-in-out;
+}
+.aur-comm-dots i:nth-child(2) { animation-delay: 0.18s; }
+.aur-comm-dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes aurCommDot {
+  0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1.18); }
+}
+
+/* 快捷起手签 + 输入栏 */
+.aur-comm-composer {
+  border-top: 1px solid rgba(184, 218, 248, 0.18);
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.88) 0%, rgba(10, 15, 28, 0.96) 100%);
+  padding: 7px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.aur-comm-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 1px;
+}
+.aur-comm-quick-chip {
+  appearance: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 218, 248, 0.24);
+  background: rgba(26, 40, 68, 0.74);
+  color: #cfe3fa;
+  font-family: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+.aur-comm-quick-chip:hover {
+  border-color: #c8e8fc;
+  color: #ffffff;
+}
+.aur-comm-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+.aur-comm-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  max-height: 92px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(184, 218, 248, 0.28);
+  background: rgba(9, 14, 26, 0.9);
+  color: #f0f7ff;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+.aur-comm-textarea:focus {
+  border-color: rgba(176, 220, 252, 0.74);
+}
+.aur-comm-send-btn {
+  appearance: none;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(186, 224, 250, 0.54);
+  background: linear-gradient(180deg, rgba(60, 102, 152, 0.92) 0%, rgba(28, 50, 84, 0.96) 100%);
+  color: #f2faff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+.aur-comm-send-btn img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.aur-comm-send-btn:hover:not(:disabled) {
+  border-color: #d6eeff;
+  background: linear-gradient(180deg, rgba(72, 116, 170, 0.95) 0%, rgba(34, 60, 98, 0.98) 100%);
+}
+.aur-comm-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 机内抽屉 */
+.aur-comm-drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 16, 30, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.aur-comm-drawer[hidden] { display: none; }
+.aur-comm-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.aur-comm-card {
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(184, 218, 248, 0.22);
+  background: rgba(20, 32, 56, 0.74);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aur-comm-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.aur-comm-seg-btn {
+  appearance: none;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(184, 218, 248, 0.26);
+  background: rgba(14, 22, 40, 0.86);
+  color: #b9d0ea;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.aur-comm-seg-btn[aria-pressed="true"] {
+  border-color: #bce4fc;
+  background: linear-gradient(180deg, rgba(60, 104, 156, 0.9) 0%, rgba(30, 54, 90, 0.96) 100%);
+  color: #ffffff;
+}
+.aur-comm-field-label {
+  font-size: 11.5px;
+  color: #c1d8f2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aur-comm-input,
+.aur-comm-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(184, 218, 248, 0.28);
+  background: rgba(9, 14, 26, 0.92);
+  color: #eef6ff;
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.aur-comm-input:focus,
+.aur-comm-select:focus {
+  border-color: rgba(176, 220, 252, 0.72);
+}
+.aur-comm-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.aur-comm-mem-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(164, 212, 248, 0.26);
+  background: rgba(22, 38, 68, 0.6);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #dff0ff;
+}
+.aur-comm-unlock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(184, 218, 248, 0.22);
+  background: rgba(18, 30, 52, 0.78);
+}
+.aur-comm-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 66px;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: 88%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 224, 250, 0.5);
+  background: rgba(14, 24, 44, 0.96);
+  color: #ebf7ff;
+  font-size: 11.5px;
+  pointer-events: none;
+}
+.aur-comm-toast[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aur-comm-device,
+  .aur-comm-backdrop,
+  .aur-comm-contact,
+  .aur-comm-dots i,
+  .aur-comm-aff-flash,
+  .aur-comm-empty-orb {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+`;
+  }
+
+  function createCommunicatorController(options = {}) {
+    const dataApi = options.dataApi || (typeof window !== 'undefined' ? window.AurelianCommunicatorData : null);
+    if (!dataApi) {
+      throw new Error('AurelianCommunicatorData 未加载，请先引入 communicator-data.js');
+    }
+
+    const hostWin = getHostWindow() || window;
+    const inlineContainer = options.inlineContainer || null;
+    const isInline = Boolean(inlineContainer);
+
+    const state = {
+      open: isInline,
+      view: 'contacts', // 'contacts' | 'chat'
+      activeChar: '',
+      drawer: '', // '' | 'unlock' | 'memory' | 'settings'
+      sending: false,
+      typingText: '',
+      pendingHotByChar: {}, // { [charName]: [{ sender, text, ts }] }
+      lastAffFlashChar: '',
+      listenersBound: false,
+      cleanupFns: [],
+    };
+
+    // ===== 数据适配器（自动适配 SillyTavern 真机 MVU 与离线预览回调）=====
+    function getChatId() {
+      if (typeof options.getChatId === 'function') return String(options.getChatId() || 'preview');
+      try {
+        const ctx = hostWin?.SillyTavern?.getContext?.();
+        if (ctx && ctx.chatId) return String(ctx.chatId);
+      } catch (_e) {}
+      return 'aurelian_default_chat';
+    }
+
+    function readStatData() {
+      if (typeof options.getStatData === 'function') {
+        return options.getStatData() || { 世界: {}, 玩家: {}, 角色: {} };
+      }
+      try {
+        const mvu = hostWin.Mvu || window.Mvu;
+        if (mvu && typeof mvu.getMvuData === 'function') {
+          const lastId = getLatestMessageId();
+          if (lastId >= 0) {
+            const mvuData = mvu.getMvuData({ type: 'message', message_id: lastId });
+            if (mvuData && mvuData.stat_data) return mvuData.stat_data;
+          }
+        }
+      } catch (_e) {}
+      try {
+        const th = hostWin.TavernHelper || window.TavernHelper;
+        if (th && typeof th.getVariables === 'function') {
+          const vars = th.getVariables({ type: 'message', message_id: 'latest' });
+          if (vars && vars.stat_data) return vars.stat_data;
+        }
+      } catch (_e) {}
+      return { 世界: {}, 玩家: {}, 角色: {} };
+    }
+
+    function getLatestMessageId() {
+      try {
+        const th = hostWin.TavernHelper || window.TavernHelper;
+        if (th && typeof th.getLastMessageId === 'function') {
+          const id = Number(th.getLastMessageId());
+          if (Number.isFinite(id) && id >= 0) return id;
+        }
+        const ctx = hostWin?.SillyTavern?.getContext?.();
+        if (ctx && Array.isArray(ctx.chat) && ctx.chat.length > 0) {
+          return ctx.chat.length - 1;
+        }
+      } catch (_e) {}
+      return -1;
+    }
+
+    async function mutateStatData(mutatorFn) {
+      if (typeof options.mutateStatData === 'function') {
+        const res = await options.mutateStatData(mutatorFn);
+        notifyStatChanged();
+        return res;
+      }
+      try {
+        const mvu = hostWin.Mvu || window.Mvu;
+        const msgId = getLatestMessageId();
+        if (mvu && typeof mvu.getMvuData === 'function' && typeof mvu.replaceMvuData === 'function' && msgId >= 0) {
+          const oldMvu = mvu.getMvuData({ type: 'message', message_id: msgId }) || {};
+          const nextStat = JSON.parse(JSON.stringify(oldMvu.stat_data || { 世界: {}, 玩家: {}, 角色: {} }));
+          mutatorFn(nextStat);
+          await mvu.replaceMvuData({ ...oldMvu, stat_data: nextStat }, { type: 'message', message_id: msgId });
+          notifyStatChanged();
+          return { ok: true, persisted: 'mvu' };
+        }
+      } catch (err) {
+        return { ok: false, error: String(err && err.message ? err.message : err) };
+      }
+      return { ok: false, error: '当前环境未检测到 MVU 运行时，仅保存本机缓存' };
+    }
+
+    function notifyStatChanged() {
+      try {
+        hostWin.dispatchEvent(new hostWin.CustomEvent('aurelian:communicator-stat-updated', { detail: { ts: Date.now() } }));
+      } catch (_e) {}
+      if (typeof options.onStateChange === 'function') {
+        try { options.onStateChange(getDiagnostics()); } catch (_e) {}
+      }
+    }
+
+    // ===== 本机持久化：聊天记录、API 配置、每日好感防刷账本、手动补录兜底 =====
+    function loadJson(key, fallback) {
+      const st = getSharedStorage();
+      if (!st) return fallback;
+      try {
+        const raw = st.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_e) {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      const st = getSharedStorage();
+      if (!st) return;
+      try { st.setItem(key, JSON.stringify(val)); } catch (_e) {}
+    }
+
+    function loadCommApiCfg() {
+      const saved = loadJson(API_STORAGE_KEY, null);
+      const out = { ...DEFAULT_COMM_API };
+      if (saved && typeof saved === 'object') {
+        out.mode = saved.mode === 'tavern' ? 'tavern' : 'independent';
+        out.baseUrl = String(saved.baseUrl || '').trim();
+        out.apiKey = String(saved.apiKey || '').trim();
+        out.model = String(saved.model || '').trim();
+        const t = Number(saved.temperature);
+        if (Number.isFinite(t)) out.temperature = Math.max(0, Math.min(1.6, t));
+        const mt = Number(saved.maxTokens);
+        if (Number.isFinite(mt)) out.maxTokens = Math.max(128, Math.min(2048, Math.round(mt)));
+        const to = Number(saved.timeoutSec);
+        if (Number.isFinite(to)) out.timeoutSec = Math.max(8, Math.min(120, Math.round(to)));
+        out.allowMockFallback = Boolean(saved.allowMockFallback);
+      } else if (options.defaultMockFallback) {
+        out.allowMockFallback = true;
+      }
+      return out;
+    }
+
+    function saveCommApiCfg(partial) {
+      const next = { ...loadCommApiCfg(), ...(partial || {}) };
+      saveJson(API_STORAGE_KEY, next);
+      return next;
+    }
+
+    function loadWallpaperCfg() {
+      const saved = loadJson(WALLPAPER_STORAGE_KEY, null);
+      const out = { ...DEFAULT_WALLPAPER };
+      if (saved && typeof saved === 'object') {
+        const validIds = [...WALLPAPER_PRESETS.map(p => p.id), 'custom'];
+        out.preset = validIds.includes(saved.preset) ? saved.preset : 'starfield';
+        out.customUrl = isSafeImageSrc(saved.customUrl) ? String(saved.customUrl).trim() : '';
+        const d = Number(saved.dim);
+        if (Number.isFinite(d)) out.dim = Math.max(0.1, Math.min(0.85, d));
+        if (out.preset === 'custom' && !out.customUrl) out.preset = 'starfield';
+      }
+      return out;
+    }
+
+    function saveWallpaperCfg(partial) {
+      const next = { ...loadWallpaperCfg(), ...(partial || {}) };
+      if (next.preset === 'custom' && !isSafeImageSrc(next.customUrl)) {
+        next.preset = 'starfield';
+      }
+      saveJson(WALLPAPER_STORAGE_KEY, next);
+      applyWallpaperToDom(next);
+      return next;
+    }
+
+    function loadAllChats() {
+      const all = loadJson(CHATS_STORAGE_KEY, {});
+      const cid = getChatId();
+      if (!all[cid] || typeof all[cid] !== 'object') all[cid] = {};
+      return { all, chatBucket: all[cid] };
+    }
+
+    function getHistoryFor(charName) {
+      const { chatBucket } = loadAllChats();
+      return Array.isArray(chatBucket[charName]) ? chatBucket[charName] : [];
+    }
+
+    function appendMessagesFor(charName, items) {
+      const { all, chatBucket } = loadAllChats();
+      const list = Array.isArray(chatBucket[charName]) ? chatBucket[charName].slice() : [];
+      for (const it of items) {
+        list.push(it);
+      }
+      chatBucket[charName] = list.slice(-dataApi.MAX_LOCAL_HISTORY);
+      saveJson(CHATS_STORAGE_KEY, all);
+      return chatBucket[charName];
+    }
+
+    function clearHistoryFor(charName) {
+      const { all, chatBucket } = loadAllChats();
+      delete chatBucket[charName];
+      saveJson(CHATS_STORAGE_KEY, all);
+      delete state.pendingHotByChar[charName];
+      syncHotPromptInjection();
+    }
+
+    function loadManualUnlocks() {
+      const all = loadJson(MANUAL_UNLOCK_KEY, {});
+      const cid = getChatId();
+      return (all[cid] && typeof all[cid] === 'object') ? all[cid] : {};
+    }
+
+    function setManualUnlock(charName, enabled) {
+      const all = loadJson(MANUAL_UNLOCK_KEY, {});
+      const cid = getChatId();
+      if (!all[cid] || typeof all[cid] !== 'object') all[cid] = {};
+      if (enabled) all[cid][charName] = true;
+      else delete all[cid][charName];
+      saveJson(MANUAL_UNLOCK_KEY, all);
+    }
+
+    function loadBudgetLedger() {
+      const all = loadJson(BUDGET_STORAGE_KEY, {});
+      const cid = getChatId();
+      return (all[cid] && typeof all[cid] === 'object') ? all[cid] : {};
+    }
+
+    function saveBudgetLedger(ledger) {
+      const all = loadJson(BUDGET_STORAGE_KEY, {});
+      const cid = getChatId();
+      all[cid] = ledger;
+      saveJson(BUDGET_STORAGE_KEY, all);
+    }
+
+    // ===== 一次性短期热注入（下一楼主线回复落地后自动清理）=====
+    function syncHotPromptInjection() {
+      const stat = readStatData();
+      const hotText = dataApi.buildHotInjectText(state.pendingHotByChar, stat?.世界 || {});
+      try {
+        const th = hostWin.TavernHelper || window.TavernHelper || (typeof globalThis !== 'undefined' ? globalThis.TavernHelper : null);
+        const injectFn = typeof options.injectPrompts === 'function'
+          ? options.injectPrompts
+          : (th && typeof th.injectPrompts === 'function' ? th.injectPrompts.bind(th) : (typeof globalThis !== 'undefined' && typeof globalThis.injectPrompts === 'function' ? globalThis.injectPrompts : null));
+        const uninjectFn = typeof options.uninjectPrompts === 'function'
+          ? options.uninjectPrompts
+          : (th && typeof th.uninjectPrompts === 'function' ? th.uninjectPrompts.bind(th) : (typeof globalThis !== 'undefined' && typeof globalThis.uninjectPrompts === 'function' ? globalThis.uninjectPrompts : null));
+        if (hotText) {
+          if (injectFn) {
+            injectFn([
+              {
+                id: dataApi.HOT_INJECT_ID,
+                position: 'in_chat',
+                depth: 1,
+                should_scan: false,
+                role: 'system',
+                content: hotText,
+              },
+            ]);
+          }
+        } else if (uninjectFn) {
+          uninjectFn([dataApi.HOT_INJECT_ID]);
+        }
+      } catch (_e) {}
+      if (typeof options.onHotInjectChange === 'function') {
+        try { options.onHotInjectChange(hotText); } catch (_e) {}
+      }
+      return hotText;
+    }
+
+    function flushHotInjectionAfterMainReply() {
+      const hadPending = Object.keys(state.pendingHotByChar).length > 0;
+      if (!hadPending) return false;
+      state.pendingHotByChar = {};
+      syncHotPromptInjection();
+      render();
+      return true;
+    }
+
+    // ===== 独立 API 调用器（复用总设置 / 专属快模型 / 酒馆 generateRaw / 演示 Mock）=====
+    function getGlobalApiClient() {
+      return hostWin.AurelianApiClient || window.AurelianApiClient || null;
+    }
+
+    function getTavernGenerateRaw() {
+      if (typeof options.generateRaw === 'function') return options.generateRaw;
+      if (typeof window.generateRaw === 'function') return window.generateRaw;
+      if (typeof hostWin.generateRaw === 'function') return hostWin.generateRaw;
+      if (typeof globalThis !== 'undefined' && typeof globalThis.generateRaw === 'function') return globalThis.generateRaw;
+      if (window.TavernHelper && typeof window.TavernHelper.generateRaw === 'function') return window.TavernHelper.generateRaw;
+      if (hostWin.TavernHelper && typeof hostWin.TavernHelper.generateRaw === 'function') return hostWin.TavernHelper.generateRaw;
+      if (typeof globalThis !== 'undefined' && globalThis.TavernHelper && typeof globalThis.TavernHelper.generateRaw === 'function') return globalThis.TavernHelper.generateRaw;
+      return null;
+    }
+
+    function getEffectiveIndependentConfig(cfg) {
+      const globalApi = getGlobalApiClient();
+      const gCfg = globalApi && typeof globalApi.getConfig === 'function'
+        ? globalApi.getConfig({ redactKey: false })
+        : null;
+      const baseUrl = cfg.baseUrl || (gCfg && gCfg.enabled ? gCfg.baseUrl : '');
+      const apiKey = cfg.apiKey || (gCfg && gCfg.enabled ? gCfg.apiKey : '');
+      const model = cfg.model || (gCfg && gCfg.enabled ? gCfg.model : '');
+      return {
+        baseUrl: String(baseUrl || '').trim(),
+        apiKey: String(apiKey || '').trim(),
+        model: String(model || '').trim(),
+        fromGlobal: !cfg.baseUrl && !cfg.model && Boolean(gCfg && gCfg.enabled && gCfg.baseUrl && gCfg.model),
+      };
+    }
+
+    function getActiveApiStatus() {
+      const cfg = loadCommApiCfg();
+      if (cfg.mode === 'tavern') {
+        const ok = Boolean(getTavernGenerateRaw());
+        return { mode: 'tavern', ready: ok, label: ok ? '跟随酒馆主 API' : '未检测到酒馆主 API', mock: !ok && cfg.allowMockFallback };
+      }
+      const eff = getEffectiveIndependentConfig(cfg);
+      const ok = Boolean(eff.baseUrl && eff.model);
+      return {
+        mode: 'independent',
+        ready: ok,
+        label: ok ? `独立 API · ${eff.model}` : '独立 API 未配置',
+        mock: !ok && cfg.allowMockFallback,
+      };
+    }
+
+    async function callCommunicatorModel(messages, ctxInfo) {
+      const cfg = loadCommApiCfg();
+      const globalApi = getGlobalApiClient();
+
+      if (cfg.mode === 'tavern') {
+        const genRaw = getTavernGenerateRaw();
+        if (genRaw) {
+          const orderedPrompts = messages.map(m => ({ role: m.role, content: m.content }));
+          const rawOut = await genRaw({ ordered_prompts: orderedPrompts, should_stream: false });
+          return dataApi.parseCommunicatorReply(rawOut);
+        }
+        if (cfg.allowMockFallback) {
+          await sleep(420);
+          return dataApi.generateMockCommunicatorReply(ctxInfo);
+        }
+        throw new Error('当前环境未检测到酒馆主 API（generateRaw），请切换为「独立 API」。');
+      }
+
+      // 独立 API（优先使用通讯器内填写的参数，留空时自动沿用魔导总控台独立 API）
+      const eff = getEffectiveIndependentConfig(cfg);
+      if (eff.baseUrl && eff.model) {
+        if (globalApi && typeof globalApi.chat === 'function') {
+          const res = await globalApi.chat(messages, {
+            ignoreEnabled: true,
+            overrideConfig: {
+              enabled: true,
+              baseUrl: eff.baseUrl,
+              apiKey: eff.apiKey,
+              model: eff.model,
+              temperature: cfg.temperature,
+              maxTokens: cfg.maxTokens,
+              timeoutSec: cfg.timeoutSec,
+            },
+          });
+          return dataApi.parseCommunicatorReply(res.content);
+        }
+        const base = eff.baseUrl.replace(/\/+$/, '').replace(/\/chat\/completions$/i, '');
+        const endpoint = /^https?:\/\/[^/]+$/i.test(base) ? `${base}/v1/chat/completions` : `${base}/chat/completions`;
+        const headers = { 'Content-Type': 'application/json' };
+        if (eff.apiKey) headers.Authorization = `Bearer ${eff.apiKey}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model: eff.model,
+            messages,
+            temperature: cfg.temperature,
+            max_tokens: cfg.maxTokens,
+            stream: false,
+          }),
+        });
+        if (!res.ok) throw new Error(`接口返回 HTTP ${res.status}`);
+        const data = await res.json();
+        return dataApi.parseCommunicatorReply(data?.choices?.[0]?.message?.content || '');
+      }
+
+      if (cfg.allowMockFallback) {
+        await sleep(420);
+        return dataApi.generateMockCommunicatorReply(ctxInfo);
+      }
+      throw new Error('独立 API 未配置：请在通讯器右上角「设置」填写接口地址与模型，或切换为「跟随酒馆主 API」。');
+    }
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    // ===== 联系人筛选 =====
+    function getContactsInfo() {
+      const stat = readStatData();
+      const chars = (stat && stat.角色 && typeof stat.角色 === 'object') ? stat.角色 : {};
+      const manual = loadManualUnlocks();
+      const unlocked = [];
+      const locked = [];
+
+      for (const [name, entry] of Object.entries(chars)) {
+        if (!entry || typeof entry !== 'object') continue;
+        const isUnlocked = Boolean(entry.已交换传讯 || manual[name]);
+        const item = { name, entry, unlocked: isUnlocked };
+        if (isUnlocked) unlocked.push(item);
+        else locked.push(item);
+      }
+
+      // 按最近聊天时间倒序，其次按在场与好感度倒序
+      unlocked.sort((a, b) => {
+        const ha = getHistoryFor(a.name);
+        const hb = getHistoryFor(b.name);
+        const ta = ha.length ? (ha[ha.length - 1].ts || 0) : 0;
+        const tb = hb.length ? (hb[hb.length - 1].ts || 0) : 0;
+        if (tb !== ta) return tb - ta;
+        if (Boolean(b.entry.在场) !== Boolean(a.entry.在场)) return b.entry.在场 ? 1 : -1;
+        return (Number(b.entry.好感度) || 0) - (Number(a.entry.好感度) || 0);
+      });
+
+      return { stat, unlocked, locked };
+    }
+
+    function renderAvatarNode(charName, stat, sizeClass = '') {
+      const wrap = el('div', { class: `aur-comm-avatar-wrap${sizeClass ? ` ${sizeClass}` : ''}` });
+      const pxSize = sizeClass === 'is-xs' ? 28 : (sizeClass === 'is-sm' ? 34 : 46);
+      const engine = hostWin.AurelianAvatarEngine || window.AurelianAvatarEngine;
+      let rendered = false;
+      if (engine && typeof engine.renderAvatarInto === 'function') {
+        try {
+          engine.renderAvatarInto(wrap, charName, { state: stat, size: pxSize });
+          rendered = wrap.childNodes.length > 0;
+        } catch (_e) {}
+      }
+      if (!rendered) {
+        wrap.appendChild(el('span', { class: 'aur-comm-avatar-fallback', text: String(charName || '?').slice(0, 1) }));
+      }
+      return wrap;
+    }
+
+    // ===== DOM 骨架挂载（幂等单例）=====
+    function ensureStyles() {
+      const doc = document;
+      let tag = doc.getElementById(STYLE_ID);
+      const css = buildStyles();
+      if (!tag) {
+        tag = doc.createElement('style');
+        tag.id = STYLE_ID;
+        (doc.head || doc.documentElement).appendChild(tag);
+      }
+      if (tag.textContent !== css) tag.textContent = css;
+    }
+
+    let rootEl = null;
+    let deviceEl = null;
+    let sysbarEl = null;
+    let screenEl = null;
+    let wpLayerEl = null;
+    let wpStarsEl = null;
+    let wpDimEl = null;
+    let toastEl = null;
+    let toastTimer = 0;
+
+    function applyWallpaperToDom(cfgArg) {
+      if (!wpLayerEl || !wpDimEl) return;
+      const cfg = cfgArg || loadWallpaperCfg();
+      if (cfg.preset === 'custom' && isSafeImageSrc(cfg.customUrl)) {
+        wpLayerEl.style.backgroundImage = `url("${cfg.customUrl.replace(/"/g, '%22')}")`;
+        wpLayerEl.style.backgroundSize = 'cover';
+        if (wpStarsEl) wpStarsEl.style.opacity = '0.35';
+        wpDimEl.style.background = `rgba(7, 10, 19, ${cfg.dim.toFixed(2)})`;
+      } else {
+        const preset = WALLPAPER_PRESETS.find(p => p.id === cfg.preset) || WALLPAPER_PRESETS[0];
+        wpLayerEl.style.backgroundImage = preset.bg;
+        wpLayerEl.style.backgroundSize = '100% 100%';
+        if (wpStarsEl) wpStarsEl.style.opacity = '1';
+        wpDimEl.style.background = 'transparent';
+      }
+    }
+
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = String(msg || '');
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (toastEl) toastEl.hidden = true;
+      }, 2400);
+    }
+
+    function updateViewportMode() {
+      if (!rootEl) return;
+      if (isInline) {
+        rootEl.dataset.inline = 'true';
+        rootEl.dataset.mobile = 'false';
+        return;
+      }
+      const isMob = window.innerWidth <= 540;
+      rootEl.dataset.mobile = String(isMob);
+      if (!isMob && deviceEl) {
+        const savedPos = loadJson(POS_STORAGE_KEY, null);
+        if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
+          const maxL = Math.max(8, window.innerWidth - 380);
+          const maxT = Math.max(8, window.innerHeight - 120);
+          deviceEl.style.left = `${Math.min(maxL, Math.max(8, savedPos.left))}px`;
+          deviceEl.style.top = `${Math.min(maxT, Math.max(8, savedPos.top))}px`;
+          deviceEl.style.right = 'auto';
+          deviceEl.style.bottom = 'auto';
+        }
+      }
+    }
+
+    function bindDrag(handleEl) {
+      if (isInline || !handleEl || !deviceEl) return;
+      let drag = null;
+      handleEl.addEventListener('pointerdown', (ev) => {
+        if (rootEl.dataset.mobile === 'true') return;
+        if (ev.target && ev.target.closest('button')) return;
+        const rect = deviceEl.getBoundingClientRect();
+        drag = {
+          id: ev.pointerId,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          origLeft: rect.left,
+          origTop: rect.top,
+        };
+        try { handleEl.setPointerCapture(ev.pointerId); } catch (_e) {}
+      });
+      handleEl.addEventListener('pointermove', (ev) => {
+        if (!drag || ev.pointerId !== drag.id) return;
+        const dx = ev.clientX - drag.startX;
+        const dy = ev.clientY - drag.startY;
+        const maxL = Math.max(8, window.innerWidth - deviceEl.offsetWidth - 8);
+        const maxT = Math.max(8, window.innerHeight - 80);
+        const nextL = Math.min(maxL, Math.max(8, Math.round(drag.origLeft + dx)));
+        const nextT = Math.min(maxT, Math.max(8, Math.round(drag.origTop + dy)));
+        deviceEl.style.left = `${nextL}px`;
+        deviceEl.style.top = `${nextT}px`;
+        deviceEl.style.right = 'auto';
+        deviceEl.style.bottom = 'auto';
+      });
+      const finish = (ev) => {
+        if (!drag || ev.pointerId !== drag.id) return;
+        const rect = deviceEl.getBoundingClientRect();
+        saveJson(POS_STORAGE_KEY, { left: Math.round(rect.left), top: Math.round(rect.top) });
+        drag = null;
+      };
+      handleEl.addEventListener('pointerup', finish);
+      handleEl.addEventListener('pointercancel', finish);
+    }
+
+    function mount() {
+      ensureStyles();
+      const existing = document.getElementById(ROOT_ID);
+      if (existing && !isInline) existing.remove();
+
+      const backdrop = el('div', {
+        class: 'aur-comm-backdrop',
+        onClick: () => close(),
+      });
+
+      sysbarEl = el('div', { class: 'aur-comm-sysbar' });
+      screenEl = el('div', { class: 'aur-comm-screen' });
+      wpLayerEl = el('div', { class: 'aur-comm-wallpaper-layer', 'aria-hidden': 'true' });
+      wpStarsEl = el('div', { class: 'aur-comm-wallpaper-stars', 'aria-hidden': 'true' });
+      wpDimEl = el('div', { class: 'aur-comm-wallpaper-dim', 'aria-hidden': 'true' });
+      toastEl = el('div', { class: 'aur-comm-toast', role: 'status', 'aria-live': 'polite', hidden: true });
+
+      const innerEl = el('div', { class: 'aur-comm-inner' }, [wpLayerEl, wpStarsEl, wpDimEl, sysbarEl, screenEl, toastEl]);
+      applyWallpaperToDom();
+      const frameClip = el('div', { class: 'aur-comm-frame-clip', 'aria-hidden': 'true' }, [
+        el('div', { class: 'aur-comm-crystal-frame' }),
+      ]);
+      const crestTop = el('img', {
+        class: 'aur-comm-crest-top',
+        src: resolveAssetUrl('../../assets/ui/communicator/crest-top.webp'),
+        alt: '',
+        'aria-hidden': 'true',
+      });
+      const cornerBL = el('div', { class: 'aur-comm-corner-bl', 'aria-hidden': 'true' });
+      const cornerBR = el('div', { class: 'aur-comm-corner-br', 'aria-hidden': 'true' });
+
+      deviceEl = el('section', {
+        class: 'aur-comm-device',
+        role: 'dialog',
+        'aria-label': '魔法通讯器',
+      }, [innerEl, frameClip, crestTop, cornerBL, cornerBR]);
+
+      rootEl = el('div', {
+        id: ROOT_ID,
+        dataset: { open: String(state.open), inline: String(isInline), mobile: 'false' },
+      }, [backdrop, deviceEl]);
+
+      if (isInline) {
+        inlineContainer.innerHTML = '';
+        inlineContainer.appendChild(rootEl);
+      } else {
+        document.body.appendChild(rootEl);
+      }
+
+      updateViewportMode();
+      bindDrag(sysbarEl);
+
+      const onResize = () => updateViewportMode();
+      const onKeyDown = (ev) => {
+        if (ev.key === 'Escape' && state.open && !isInline) {
+          if (state.drawer) {
+            state.drawer = '';
+            render();
+          } else {
+            close();
+          }
+        }
+      };
+      window.addEventListener('resize', onResize);
+      window.addEventListener('keydown', onKeyDown);
+      state.cleanupFns.push(
+        () => window.removeEventListener('resize', onResize),
+        () => window.removeEventListener('keydown', onKeyDown)
+      );
+
+      bindHostEvents();
+      render();
+    }
+
+    function bindHostEvents() {
+      if (state.listenersBound) return;
+      state.listenersBound = true;
+      // 监听主线 AI 新回复：自动卸载一次性热注入，长期记忆留在 MVU
+      try {
+        const ctx = hostWin?.SillyTavern?.getContext?.();
+        const es = ctx?.eventSource;
+        const et = ctx?.eventTypes;
+        if (es && et && typeof es.on === 'function') {
+          const onMsgRecv = () => flushHotInjectionAfterMainReply();
+          const onChatChange = () => {
+            state.pendingHotByChar = {};
+            state.activeChar = '';
+            state.view = 'contacts';
+            syncHotPromptInjection();
+            render();
+          };
+          if (et.MESSAGE_RECEIVED) {
+            es.on(et.MESSAGE_RECEIVED, onMsgRecv);
+            state.cleanupFns.push(() => { try { es.off?.(et.MESSAGE_RECEIVED, onMsgRecv); } catch (_e) {} });
+          }
+          if (et.CHAT_CHANGED) {
+            es.on(et.CHAT_CHANGED, onChatChange);
+            state.cleanupFns.push(() => { try { es.off?.(et.CHAT_CHANGED, onChatChange); } catch (_e) {} });
+          }
+        }
+      } catch (_e) {}
+    }
+
+    // ===== 发送短讯主流程（独立 API + 错峰连发 + MVU 好感/记忆双落盘 + 短期热注入）=====
+    async function sendUserMessage(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text || !state.activeChar || state.sending) return;
+
+      const charName = state.activeChar;
+      const statBefore = readStatData();
+      const world = statBefore?.世界 || {};
+      const player = statBefore?.玩家 || {};
+      const charEntry = statBefore?.角色?.[charName];
+      if (!charEntry) {
+        showToast('未在当前存档中找到该角色');
+        return;
+      }
+
+      const nowTime = String(world.时间 || new Date().toTimeString().slice(0, 5));
+      const historyBefore = getHistoryFor(charName);
+      appendMessagesFor(charName, [{ sender: 'player', text, time: nowTime, ts: Date.now() }]);
+
+      state.sending = true;
+      state.typingText = `${charName}正在凝聚魔纹…`;
+      render();
+      scrollMessagesToBottom();
+
+      try {
+        const dateKey = String(world.日期 || '星历日常').trim();
+        const ledgerBefore = loadBudgetLedger();
+        const curUsed = (ledgerBefore[dateKey] && ledgerBefore[dateKey][charName]) || { pos: 0, neg: 0 };
+
+        const apiMessages = dataApi.buildCommunicatorMessages({
+          charName,
+          charEntry,
+          world,
+          player,
+          history: historyBefore,
+          userText: text,
+          dayBudget: { dateKey, posUsed: curUsed.pos, negUsed: curUsed.neg },
+        });
+
+        const parsed = await callCommunicatorModel(apiMessages, {
+          charName,
+          charEntry,
+          world,
+          player,
+          userText: text,
+        });
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const replies = parsed.replies || [];
+
+        // 逐条错峰弹出气泡，模拟真实短讯连发
+        for (let i = 0; i < replies.length; i++) {
+          if (i > 0) {
+            state.typingText = `${charName}正在继续回复…`;
+            render();
+            scrollMessagesToBottom();
+            await sleep(reducedMotion ? 60 : Math.min(700, 320 + replies[i].length * 14));
+          }
+          appendMessagesFor(charName, [{
+            sender: 'char',
+            text: replies[i],
+            time: nowTime,
+            ts: Date.now(),
+            isMock: Boolean(parsed.isMock),
+          }]);
+          render();
+          scrollMessagesToBottom();
+        }
+
+        // 1. 短期热注入队列（供下一轮主线精准接话）
+        if (!Array.isArray(state.pendingHotByChar[charName])) state.pendingHotByChar[charName] = [];
+        state.pendingHotByChar[charName].push({ sender: 'player', text, ts: Date.now() });
+        for (const r of replies) {
+          state.pendingHotByChar[charName].push({ sender: 'char', text: r, ts: Date.now() });
+        }
+        state.pendingHotByChar[charName] = state.pendingHotByChar[charName].slice(-6);
+        syncHotPromptInjection();
+
+        // 2. 好感防刷预算结算 + MVU 好感与长期记忆写回
+        const budgetRes = dataApi.applyDailyAffinityBudget({
+          delta: parsed.affinityDelta,
+          dateKey,
+          charName,
+          ledger: ledgerBefore,
+        });
+        saveBudgetLedger(budgetRes.nextLedger);
+
+        const sysChips = [];
+        const hasAffChange = budgetRes.appliedDelta !== 0;
+        const hasMemNote = Boolean(parsed.memoryNote);
+
+        if (hasAffChange || hasMemNote) {
+          await mutateStatData((nextStat) => {
+            if (!nextStat.角色 || !nextStat.角色[charName]) return;
+            const target = nextStat.角色[charName];
+            if (hasAffChange) {
+              const curAff = Math.max(0, Math.min(100, Math.round(Number(target.好感度) || 0)));
+              target.好感度 = Math.max(0, Math.min(100, curAff + budgetRes.appliedDelta));
+            }
+            if (hasMemNote) {
+              target.近期传讯记忆 = dataApi.mergeMemoryNotes(target.近期传讯记忆, parsed.memoryNote, nextStat.世界 || world);
+            }
+          });
+        }
+
+        if (hasAffChange) {
+          const sign = budgetRes.appliedDelta > 0 ? '+' : '';
+          const reasonPart = parsed.affinityReason ? ` · ${parsed.affinityReason}` : '';
+          sysChips.push({
+            sender: 'sys',
+            kind: budgetRes.appliedDelta > 0 ? 'aff-pos' : 'aff-neg',
+            text: `✦ 好感度 ${sign}${budgetRes.appliedDelta}${reasonPart}`,
+            ts: Date.now(),
+          });
+          state.lastAffFlashChar = charName;
+        } else if (budgetRes.capped && parsed.affinityDelta !== 0) {
+          sysChips.push({
+            sender: 'sys',
+            kind: 'info',
+            text: `◇ 今日与${charName}的通讯器好感变动已达上限（+${dataApi.DAILY_POS_CAP} / ${dataApi.DAILY_NEG_CAP}）`,
+            ts: Date.now(),
+          });
+        }
+
+        if (hasMemNote) {
+          sysChips.push({
+            sender: 'sys',
+            kind: 'mem',
+            text: `✧ 已记入主线传讯记忆：${parsed.memoryNote}`,
+            ts: Date.now(),
+          });
+        }
+
+        if (sysChips.length) {
+          appendMessagesFor(charName, sysChips);
+        }
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        appendMessagesFor(charName, [{
+          sender: 'sys',
+          kind: 'aff-neg',
+          text: `⚠ 传讯未能送达：${msg}`,
+          ts: Date.now(),
+        }]);
+        showToast(msg.slice(0, 48));
+      } finally {
+        state.sending = false;
+        state.typingText = '';
+        render();
+        scrollMessagesToBottom();
+        setTimeout(() => { state.lastAffFlashChar = ''; }, 950);
+      }
+    }
+
+    async function unlockContact(charName) {
+      setManualUnlock(charName, true);
+      const res = await mutateStatData((nextStat) => {
+        if (nextStat.角色 && nextStat.角色[charName]) {
+          nextStat.角色[charName].已交换传讯 = true;
+        }
+      });
+      showToast(res && res.ok ? `已与「${charName}」铭刻灵识印记` : `已在本地补录「${charName}」`);
+      render();
+    }
+
+    function scrollMessagesToBottom() {
+      if (!screenEl) return;
+      const box = screenEl.querySelector('.aur-comm-messages');
+      if (box) {
+        requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+      }
+    }
+
+    // ===== 渲染系统条 =====
+    function renderSysbar(stat, activeEntry) {
+      const world = stat?.世界 || {};
+      const sig = dataApi.evaluateSignalQuality(world, activeEntry);
+      const timeStr = String(world.时间 || '12:00');
+      const locStr = String(world.当前地点 || world.当前大区 || '奥瑞利安');
+
+      sysbarEl.innerHTML = '';
+      const crystals = el('span', {
+        class: 'aur-comm-crystals',
+        title: `${sig.label}：${sig.note}`,
+        dataset: { level: String(sig.level), tone: sig.tone },
+        'aria-label': sig.label,
+      }, [el('span'), el('span'), el('span'), el('span')]);
+
+      const left = el('div', { class: 'aur-comm-sig-wrap' }, [
+        crystals,
+        el('span', { class: 'aur-comm-clock', text: timeStr }),
+        el('span', { class: 'aur-comm-loc-mini', text: locStr, title: locStr }),
+      ]);
+
+      const actions = el('div', { class: 'aur-comm-sys-actions' }, [
+        el('button', {
+          type: 'button',
+          class: 'aur-comm-icon-btn',
+          title: '通讯器 API 设置',
+          'aria-label': '通讯器 API 设置',
+          text: '⚙',
+          onClick: () => {
+            state.drawer = state.drawer === 'settings' ? '' : 'settings';
+            render();
+          },
+        }),
+        !isInline ? el('button', {
+          type: 'button',
+          class: 'aur-comm-icon-btn',
+          title: '关闭魔法通讯器（Esc）',
+          'aria-label': '关闭魔法通讯器',
+          text: '✕',
+          onClick: () => close(),
+        }) : null,
+      ]);
+
+      sysbarEl.appendChild(left);
+      sysbarEl.appendChild(actions);
+    }
+
+    // ===== 渲染联系人首页 =====
+    function renderContactsView(info) {
+      const { stat, unlocked, locked } = info;
+      const apiStatus = getActiveApiStatus();
+      const pendingCount = Object.values(state.pendingHotByChar).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+
+      const head = el('div', { class: 'aur-comm-head' }, [
+        el('div', { class: 'aur-comm-title-wrap' }, [
+          el('h2', { class: 'aur-comm-title' }, [
+            el('img', {
+              class: 'aur-comm-title-icon',
+              src: resolveAssetUrl('../../assets/ui/communicator/icon-device.webp'),
+              alt: '',
+              'aria-hidden': 'true',
+            }),
+            el('span', { text: '魔法通讯器' }),
+          ]),
+          el('div', { class: 'aur-comm-sub', text: `已铭刻 ${unlocked.length} 位 · ${apiStatus.mock ? '离线演示模拟态' : apiStatus.label}` }),
+        ]),
+        el('button', {
+          type: 'button',
+          class: 'aur-comm-pill-btn is-gold',
+          text: locked.length ? `+ 补录 (${locked.length})` : '+ 补录角色',
+          onClick: () => {
+            state.drawer = 'unlock';
+            render();
+          },
+        }),
+      ]);
+
+      const nodes = [head, el('div', { class: 'aur-comm-divider-bar', 'aria-hidden': 'true' })];
+
+      if (!apiStatus.ready && !apiStatus.mock) {
+        nodes.push(el('div', { class: 'aur-comm-banner', dataset: { tone: 'warn' } }, [
+          el('span', { text: '尚未配置可用独立 API，发消息前请先配置。' }),
+          el('button', {
+            type: 'button',
+            class: 'aur-comm-banner-link',
+            text: '去设置',
+            onClick: () => { state.drawer = 'settings'; render(); },
+          }),
+        ]));
+      } else if (pendingCount > 0) {
+        nodes.push(el('div', { class: 'aur-comm-banner' }, [
+          el('span', { text: `✧ 已有 ${pendingCount} 句近期私聊待下轮主线自动承接` }),
+        ]));
+      }
+
+      const list = el('div', { class: 'aur-comm-list' });
+      if (!unlocked.length) {
+        list.appendChild(el('div', { class: 'aur-comm-empty' }, [
+          el('img', {
+            class: 'aur-comm-empty-orb',
+            src: resolveAssetUrl('../../assets/ui/communicator/signal-orb.webp'),
+            alt: '',
+            'aria-hidden': 'true',
+          }),
+          el('div', { class: 'aur-comm-empty-title', text: '灵识名录尚未铭刻联系人' }),
+          el('div', { class: 'aur-comm-empty-desc', text: '在主线剧情中与角色交换传讯印记、开局设为初始羁绊旧识，或点上方「+ 补录角色」手动点亮已结识人物。' }),
+          locked.length ? el('button', {
+            type: 'button',
+            class: 'aur-comm-pill-btn is-gold',
+            text: `查看 ${locked.length} 位已结识角色`,
+            onClick: () => { state.drawer = 'unlock'; render(); },
+          }) : null,
+        ]));
+      } else {
+        for (const item of unlocked) {
+          const hist = getHistoryFor(item.name);
+          const lastMsg = [...hist].reverse().find(m => m.sender === 'player' || m.sender === 'char');
+          const sig = dataApi.evaluateSignalQuality(stat?.世界 || {}, item.entry);
+          const avatar = renderAvatarNode(item.name, stat);
+          avatar.appendChild(el('span', {
+            class: 'aur-comm-status-dot',
+            dataset: { state: item.entry.在场 ? 'present' : (sig.tone === 'warn' ? 'warn' : 'normal') },
+          }));
+
+          const previewText = lastMsg
+            ? `${lastMsg.sender === 'player' ? '你：' : ''}${lastMsg.text}`
+            : `${item.entry.所在地点 || '大陆某处'} · ${item.entry.当前状态 || '可发起传讯'}`;
+
+          const card = el('button', {
+            type: 'button',
+            class: 'aur-comm-contact',
+            onClick: () => {
+              state.activeChar = item.name;
+              state.view = 'chat';
+              state.drawer = '';
+              render();
+              scrollMessagesToBottom();
+            },
+          }, [
+            avatar,
+            el('div', { class: 'aur-comm-contact-body' }, [
+              el('div', { class: 'aur-comm-contact-top' }, [
+                el('span', { class: 'aur-comm-contact-name', text: item.name }),
+                el('span', { class: 'aur-comm-tag', text: item.entry.关系定位 || '熟人' }),
+                el('span', { class: 'aur-comm-tag is-aff', text: `♥ ${Math.round(Number(item.entry.好感度) || 0)}` }),
+                item.entry.在场 ? el('span', { class: 'aur-comm-tag is-present', text: '身旁' }) : null,
+                lastMsg && lastMsg.time ? el('span', { class: 'aur-comm-contact-time', text: lastMsg.time }) : null,
+              ]),
+              el('div', { class: 'aur-comm-contact-preview', text: previewText }),
+            ]),
+          ]);
+          list.appendChild(card);
+        }
+      }
+
+      nodes.push(list);
+      return nodes;
+    }
+
+    // ===== 渲染单人聊天频道 =====
+    function renderChatView(info) {
+      const { stat } = info;
+      const charName = state.activeChar;
+      const charEntry = stat?.角色?.[charName];
+      if (!charEntry) {
+        state.view = 'contacts';
+        state.activeChar = '';
+        return renderContactsView(info);
+      }
+
+      const aff = Math.round(Number(charEntry.好感度) || 0);
+      const memories = Array.isArray(charEntry.近期传讯记忆) ? charEntry.近期传讯记忆.filter(Boolean) : [];
+      const sig = dataApi.evaluateSignalQuality(stat?.世界 || {}, charEntry);
+      const hist = getHistoryFor(charName);
+
+      const affTag = el('span', {
+        class: `aur-comm-tag is-aff${state.lastAffFlashChar === charName ? ' aur-comm-aff-flash' : ''}`,
+        text: `♥ ${aff}`,
+      });
+
+      const chatHead = el('div', { class: 'aur-comm-chat-head' }, [
+        el('button', {
+          type: 'button',
+          class: 'aur-comm-icon-btn',
+          'aria-label': '返回灵识名录',
+          text: '‹',
+          onClick: () => {
+            state.view = 'contacts';
+            state.drawer = '';
+            render();
+          },
+        }),
+        renderAvatarNode(charName, stat, 'is-sm'),
+        el('div', { class: 'aur-comm-chat-meta' }, [
+          el('div', { class: 'aur-comm-chat-name-row' }, [
+            el('span', { class: 'aur-comm-chat-name', text: charName }),
+            affTag,
+          ]),
+          el('div', {
+            class: 'aur-comm-chat-sub',
+            text: `${charEntry.在场 ? '就在身旁' : (charEntry.所在地点 || '未知地点')} · ${sig.label}`,
+          }),
+        ]),
+        el('button', {
+          type: 'button',
+          class: 'aur-comm-pill-btn',
+          title: '查看已沉淀到主线的传讯记忆',
+          text: `记忆 ${memories.length}/${dataApi.MAX_MEMORY_NOTES}`,
+          onClick: () => {
+            state.drawer = 'memory';
+            render();
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: 'aur-comm-icon-btn',
+          title: '清空当前角色本地记录',
+          'aria-label': '清空记录',
+          text: '清',
+          onClick: () => {
+            clearHistoryFor(charName);
+            showToast(`已清空与「${charName}」的本地传讯记录`);
+            render();
+          },
+        }),
+      ]);
+
+      const msgBox = el('div', { class: 'aur-comm-messages', role: 'log', 'aria-live': 'polite' });
+      msgBox.appendChild(el('div', {
+        class: 'aur-comm-day-sep',
+        text: `${dataApi.formatShortDate(stat?.世界 || {})} · 灵识频道已连通${charEntry.在场 ? '（近场）' : ''}`,
+      }));
+
+      if (!hist.length) {
+        msgBox.appendChild(el('div', {
+          class: 'aur-comm-sys-chip',
+          text: `发一句短讯试试，${charName}会按当前好感与境况回复；重要约定与好感变动会自动同步回主线。`,
+        }));
+      }
+
+      for (const m of hist) {
+        if (m.sender === 'sys') {
+          const kindCls = m.kind === 'aff-pos'
+            ? ' is-aff-pos'
+            : (m.kind === 'aff-neg' ? ' is-aff-neg' : (m.kind === 'mem' ? ' is-mem' : ''));
+          msgBox.appendChild(el('div', { class: `aur-comm-sys-chip${kindCls}`, text: m.text }));
+          continue;
+        }
+        const isPlayer = m.sender === 'player';
+        const bubble = el('div', { class: 'aur-comm-bubble' }, [
+          el('span', { text: m.text }),
+          m.time ? el('span', { class: 'aur-comm-bubble-time', text: `${m.time}${m.isMock ? ' · 模拟' : ''}` }) : null,
+        ]);
+        const row = el('div', { class: `aur-comm-row ${isPlayer ? 'is-player' : 'is-char'}` }, [
+          !isPlayer ? renderAvatarNode(charName, stat, 'is-xs') : null,
+          bubble,
+        ]);
+        msgBox.appendChild(row);
+      }
+
+      if (state.sending && state.typingText) {
+        msgBox.appendChild(el('div', { class: 'aur-comm-typing' }, [
+          el('span', { text: state.typingText }),
+          el('span', { class: 'aur-comm-dots', 'aria-hidden': 'true' }, [el('i'), el('i'), el('i')]),
+        ]));
+      }
+
+      const textarea = el('textarea', {
+        class: 'aur-comm-textarea',
+        rows: 1,
+        placeholder: `给${charName}发一条短讯…`,
+        'aria-label': `给${charName}发短讯`,
+        disabled: state.sending,
+      });
+
+      const sendBtn = el('button', {
+        type: 'button',
+        class: 'aur-comm-send-btn',
+        disabled: state.sending,
+        onClick: () => {
+          const v = textarea.value;
+          textarea.value = '';
+          sendUserMessage(v);
+        },
+      }, [
+        el('img', {
+          src: resolveAssetUrl('../../assets/ui/communicator/rune-gem.webp'),
+          alt: '',
+          'aria-hidden': 'true',
+        }),
+        el('span', { text: state.sending ? '传讯中' : '发送' }),
+      ]);
+
+      textarea.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' && !ev.shiftKey) {
+          ev.preventDefault();
+          const v = textarea.value;
+          textarea.value = '';
+          sendUserMessage(v);
+        }
+      });
+
+      const quickPhrases = [
+        { label: '问近况', text: '最近在忙什么，一切都还顺利吗？' },
+        { label: '约见面', text: '待会有空吗？想约你见一面聊聊。' },
+        { label: '报平安', text: '刚安定下来，给你报个平安，自己也注意休息。' },
+      ];
+
+      const quickRow = el('div', { class: 'aur-comm-quick-row' }, quickPhrases.map(q => el('button', {
+        type: 'button',
+        class: 'aur-comm-quick-chip',
+        text: q.label,
+        disabled: state.sending,
+        onClick: () => {
+          textarea.value = q.text;
+          textarea.focus();
+        },
+      })));
+
+      const composer = el('div', { class: 'aur-comm-composer' }, [
+        quickRow,
+        el('div', { class: 'aur-comm-input-row' }, [textarea, sendBtn]),
+      ]);
+
+      return [chatHead, msgBox, composer];
+    }
+
+    // ===== 机内抽屉：补录角色 / 查看主线记忆 / API 设置 =====
+    function renderDrawer(info) {
+      if (!state.drawer) return null;
+      const { stat, unlocked, locked } = info;
+      const drawer = el('div', { class: 'aur-comm-drawer' });
+
+      if (state.drawer === 'unlock') {
+        drawer.appendChild(el('div', { class: 'aur-comm-head' }, [
+          el('div', { class: 'aur-comm-title-wrap' }, [
+            el('h3', { class: 'aur-comm-title', text: '+ 补录已结识角色' }),
+            el('div', { class: 'aur-comm-sub', text: '手动点亮后自动写入 MVU 已交换传讯: true' }),
+          ]),
+          el('button', { type: 'button', class: 'aur-comm-pill-btn', text: '完成', onClick: () => { state.drawer = ''; render(); } }),
+        ]));
+
+        const body = el('div', { class: 'aur-comm-drawer-body' });
+        if (!locked.length) {
+          body.appendChild(el('div', { class: 'aur-comm-card' }, [
+            el('div', { class: 'aur-comm-empty-desc', text: unlocked.length ? '当前存档中所有已结识角色均已铭刻灵识印记。' : '当前存档还没有已结识的角色，请先在主线结识人物。' }),
+          ]));
+        } else {
+          for (const item of locked) {
+            body.appendChild(el('div', { class: 'aur-comm-unlock-row' }, [
+              renderAvatarNode(item.name, stat, 'is-sm'),
+              el('div', { class: 'aur-comm-contact-body' }, [
+                el('div', { class: 'aur-comm-contact-name', text: item.name }),
+                el('div', { class: 'aur-comm-contact-preview', text: `${item.entry.关系定位 || '初识'} · ♥ ${Math.round(Number(item.entry.好感度) || 0)} · ${item.entry.所在地点 || '未知'}` }),
+              ]),
+              el('button', {
+                type: 'button',
+                class: 'aur-comm-pill-btn is-gold',
+                text: '铭刻印记',
+                onClick: () => unlockContact(item.name),
+              }),
+            ]));
+          }
+        }
+        drawer.appendChild(body);
+        return drawer;
+      }
+
+      if (state.drawer === 'memory') {
+        const charName = state.activeChar;
+        const entry = stat?.角色?.[charName] || {};
+        const mems = Array.isArray(entry.近期传讯记忆) ? entry.近期传讯记忆.filter(Boolean) : [];
+        const dateKey = String(stat?.世界?.日期 || '星历日常').trim();
+        const ledger = loadBudgetLedger();
+        const dayUsed = (ledger[dateKey] && ledger[dateKey][charName]) || { pos: 0, neg: 0 };
+
+        drawer.appendChild(el('div', { class: 'aur-comm-head' }, [
+          el('div', { class: 'aur-comm-title-wrap' }, [
+            el('h3', { class: 'aur-comm-title', text: `${charName} · 主线传讯记忆` }),
+            el('div', { class: 'aur-comm-sub', text: `自动随 MVU 注入主线（上限 ${dataApi.MAX_MEMORY_NOTES} 条，仅本人知情）` }),
+          ]),
+          el('button', { type: 'button', class: 'aur-comm-pill-btn', text: '返回', onClick: () => { state.drawer = ''; render(); } }),
+        ]));
+
+        const body = el('div', { class: 'aur-comm-drawer-body' });
+        body.appendChild(el('div', { class: 'aur-comm-card' }, [
+          el('div', { class: 'aur-comm-empty-desc', text: `今日（${dateKey}）通讯器好感变动配额：正向 +${dayUsed.pos}/${dataApi.DAILY_POS_CAP}，负向 ${dayUsed.neg}/${dataApi.DAILY_NEG_CAP}` }),
+        ]));
+
+        if (!mems.length) {
+          body.appendChild(el('div', { class: 'aur-comm-card' }, [
+            el('div', { class: 'aur-comm-empty-desc', text: '暂无实质约定或情报记忆。纯闲聊不会占格子，约好见面或聊到正事后会自动沉淀到这里。' }),
+          ]));
+        } else {
+          for (const note of mems) {
+            body.appendChild(el('div', { class: 'aur-comm-mem-item', text: note }));
+          }
+        }
+        drawer.appendChild(body);
+        return drawer;
+      }
+
+      if (state.drawer === 'settings') {
+        const cfg = loadCommApiCfg();
+        const wpCfg = loadWallpaperCfg();
+        const eff = getEffectiveIndependentConfig(cfg);
+        let selectedMode = cfg.mode === 'tavern' ? 'tavern' : 'independent';
+
+        drawer.appendChild(el('div', { class: 'aur-comm-head' }, [
+          el('div', { class: 'aur-comm-title-wrap' }, [
+            el('h3', { class: 'aur-comm-title', text: '⚙ 魔法通讯器 · 设置' }),
+            el('div', { class: 'aur-comm-sub', text: '壁纸外观与 API 通道（均仅存本机，不入存档）' }),
+          ]),
+          el('button', { type: 'button', class: 'aur-comm-pill-btn', text: '返回', onClick: () => { state.drawer = ''; render(); } }),
+        ]));
+        drawer.appendChild(el('div', { class: 'aur-comm-divider-bar', 'aria-hidden': 'true' }));
+
+        const body = el('div', { class: 'aur-comm-drawer-body' });
+
+        // ===== 1. 屏幕壁纸更换 =====
+        const wpUrlInput = el('input', {
+          class: 'aur-comm-input',
+          type: 'text',
+          value: wpCfg.customUrl.startsWith('http') ? wpCfg.customUrl : '',
+          placeholder: '粘贴外部图片直链（https://...）',
+        });
+        const fileInput = el('input', {
+          type: 'file',
+          accept: 'image/*',
+          style: 'display:none;',
+        });
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files && fileInput.files[0];
+          fileInput.value = '';
+          if (!file) return;
+          try {
+            const dataUrl = await compressImageFileToDataUrl(file);
+            saveWallpaperCfg({ preset: 'custom', customUrl: dataUrl });
+            showToast('已应用本地自定义壁纸');
+            render();
+          } catch (err) {
+            showToast(String(err && err.message ? err.message : '壁纸导入失败'));
+          }
+        });
+
+        const dimLabel = el('span', { text: `图片暗幕深浅：${Math.round(wpCfg.dim * 100)}%（保证气泡文字清晰）` });
+        const dimSlider = el('input', {
+          class: 'aur-comm-range',
+          type: 'range',
+          min: '15',
+          max: '85',
+          value: String(Math.round(wpCfg.dim * 100)),
+          'aria-label': '图片暗幕深浅',
+        });
+        dimSlider.addEventListener('input', () => {
+          const val = Math.max(0.15, Math.min(0.85, Number(dimSlider.value) / 100));
+          dimLabel.textContent = `图片暗幕深浅：${Math.round(val * 100)}%（保证气泡文字清晰）`;
+          saveWallpaperCfg({ dim: val });
+        });
+
+        const wpGrid = el('div', { class: 'aur-comm-wp-grid' }, WALLPAPER_PRESETS.map(p => el('button', {
+          type: 'button',
+          class: 'aur-comm-wp-chip',
+          'aria-pressed': String(wpCfg.preset === p.id),
+          onClick: () => {
+            saveWallpaperCfg({ preset: p.id });
+            showToast(`已切换壁纸：${p.label}`);
+            render();
+          },
+        }, [
+          el('span', { class: 'aur-comm-wp-swatch', style: `background:${p.swatch};` }),
+          el('span', { text: p.label }),
+        ])));
+
+        body.appendChild(el('div', { class: 'aur-comm-card' }, [
+          el('div', { class: 'aur-comm-field-label', text: `屏幕壁纸（当前：${wpCfg.preset === 'custom' ? '自定义图片' : (WALLPAPER_PRESETS.find(p => p.id === wpCfg.preset)?.label || '默认星幕')}）` }),
+          wpGrid,
+          el('div', { class: 'aur-comm-row-actions' }, [
+            fileInput,
+            el('button', {
+              type: 'button',
+              class: 'aur-comm-pill-btn is-gold',
+              text: '上传本地图片',
+              onClick: () => fileInput.click(),
+            }),
+            el('button', {
+              type: 'button',
+              class: 'aur-comm-pill-btn',
+              text: '恢复默认星幕',
+              onClick: () => {
+                saveWallpaperCfg({ preset: 'starfield', customUrl: '', dim: DEFAULT_WALLPAPER.dim });
+                showToast('已恢复默认星幕壁纸');
+                render();
+              },
+            }),
+          ]),
+          el('div', { class: 'aur-comm-row-actions' }, [
+            el('div', { style: 'flex:1 1 160px;min-width:0;' }, [wpUrlInput]),
+            el('button', {
+              type: 'button',
+              class: 'aur-comm-pill-btn',
+              text: '应用链接',
+              onClick: () => {
+                const u = wpUrlInput.value.trim();
+                if (!isSafeImageSrc(u)) {
+                  showToast('请输入有效的 http(s) 图片链接');
+                  return;
+                }
+                saveWallpaperCfg({ preset: 'custom', customUrl: u });
+                showToast('已应用外链壁纸');
+                render();
+              },
+            }),
+          ]),
+          wpCfg.preset === 'custom'
+            ? el('label', { class: 'aur-comm-field-label' }, [dimLabel, dimSlider])
+            : null,
+        ]));
+
+        // ===== 2. API 通道设置（仅二选一） =====
+
+        const btnIndep = el('button', {
+          type: 'button',
+          class: 'aur-comm-seg-btn',
+          'aria-pressed': String(selectedMode === 'independent'),
+          text: '独立 API',
+        });
+        const btnTavern = el('button', {
+          type: 'button',
+          class: 'aur-comm-seg-btn',
+          'aria-pressed': String(selectedMode === 'tavern'),
+          text: '跟随酒馆主 API',
+        });
+
+        const baseInput = el('input', {
+          class: 'aur-comm-input',
+          type: 'text',
+          value: cfg.baseUrl,
+          placeholder: eff.fromGlobal ? `留空则沿用总控台：${eff.baseUrl}` : 'https://api.openai.com/v1',
+        });
+        const keyInput = el('input', {
+          class: 'aur-comm-input',
+          type: 'password',
+          value: cfg.apiKey,
+          placeholder: eff.fromGlobal ? '留空则沿用总控台密钥' : 'sk-...（仅存本机，绝不入存档）',
+        });
+        const modelInput = el('input', {
+          class: 'aur-comm-input',
+          type: 'text',
+          value: cfg.model,
+          placeholder: eff.fromGlobal ? `留空则沿用总控台：${eff.model}` : '如 gemini-2.5-flash / gpt-4o-mini',
+        });
+        const mockCheck = el('input', { type: 'checkbox', checked: cfg.allowMockFallback });
+
+        const indepCard = el('div', { class: 'aur-comm-card' }, [
+          el('div', {
+            class: 'aur-comm-empty-desc',
+            text: eff.fromGlobal
+              ? `当前留空项将自动沿用魔导总控台独立 API（${eff.model}）；也可在此直接填专用快模型。`
+              : '填写任意 OpenAI 兼容接口地址、密钥与模型（推荐使用低延迟快模型）。',
+          }),
+          el('label', { class: 'aur-comm-field-label', text: '接口地址（Base URL）' }, [baseInput]),
+          el('label', { class: 'aur-comm-field-label', text: 'API Key（仅本机存储）' }, [keyInput]),
+          el('label', { class: 'aur-comm-field-label', text: '模型 ID（Model）' }, [modelInput]),
+        ]);
+
+        const tavernCard = el('div', { class: 'aur-comm-card' }, [
+          el('div', {
+            class: 'aur-comm-empty-desc',
+            text: '直接通过酒馆助手 generateRaw 调用当前 SillyTavern 主模型进行短讯回复，无需额外配置密钥。',
+          }),
+        ]);
+
+        const syncModeCards = () => {
+          btnIndep.setAttribute('aria-pressed', String(selectedMode === 'independent'));
+          btnTavern.setAttribute('aria-pressed', String(selectedMode === 'tavern'));
+          indepCard.style.display = selectedMode === 'independent' ? 'flex' : 'none';
+          tavernCard.style.display = selectedMode === 'tavern' ? 'flex' : 'none';
+        };
+        syncModeCards();
+
+        btnIndep.addEventListener('click', () => { selectedMode = 'independent'; syncModeCards(); });
+        btnTavern.addEventListener('click', () => { selectedMode = 'tavern'; syncModeCards(); });
+
+        const statusLine = el('div', { class: 'aur-comm-empty-desc', text: `当前生效：${getActiveApiStatus().label}` });
+
+        body.appendChild(el('div', { class: 'aur-comm-card' }, [
+          el('div', { class: 'aur-comm-field-label', text: 'API 通道选择' }),
+          el('div', { class: 'aur-comm-seg', role: 'group', 'aria-label': 'API 通道选择' }, [btnIndep, btnTavern]),
+          statusLine,
+          el('label', {
+            class: 'aur-comm-row-actions',
+            style: 'font-size:11.5px;color:#b8d0eb;cursor:pointer;',
+          }, [mockCheck, el('span', { text: '离线预览时允许本地模拟回复' })]),
+        ]));
+        body.appendChild(indepCard);
+        body.appendChild(tavernCard);
+
+        const saveBtn = el('button', {
+          type: 'button',
+          class: 'aur-comm-pill-btn is-gold',
+          text: '保存设置',
+          onClick: () => {
+            saveCommApiCfg({
+              mode: selectedMode,
+              baseUrl: baseInput.value.trim(),
+              apiKey: keyInput.value.trim(),
+              model: modelInput.value.trim(),
+              allowMockFallback: Boolean(mockCheck.checked),
+            });
+            showToast(`已切换为「${selectedMode === 'tavern' ? '跟随酒馆主 API' : '独立 API'}」`);
+            state.drawer = '';
+            render();
+          },
+        });
+
+        const testBtn = el('button', {
+          type: 'button',
+          class: 'aur-comm-pill-btn',
+          text: '测试独立 API',
+          onClick: async () => {
+            const globalApi = getGlobalApiClient();
+            if (!globalApi || typeof globalApi.testConnection !== 'function') {
+              showToast('当前环境未加载总设置 API 客户端');
+              return;
+            }
+            const nextEff = getEffectiveIndependentConfig({
+              ...cfg,
+              baseUrl: baseInput.value.trim(),
+              apiKey: keyInput.value.trim(),
+              model: modelInput.value.trim(),
+            });
+            if (!nextEff.baseUrl || !nextEff.model) {
+              showToast('请先填写接口地址与模型 ID');
+              return;
+            }
+            testBtn.disabled = true;
+            testBtn.textContent = '测速中…';
+            try {
+              const r = await globalApi.testConnection({
+                enabled: true,
+                baseUrl: nextEff.baseUrl,
+                apiKey: nextEff.apiKey,
+                model: nextEff.model,
+              });
+              showToast(r.ok ? `连通成功（${r.latencyMs}ms · ${r.model}）` : `失败：${r.error}`);
+            } finally {
+              testBtn.disabled = false;
+              testBtn.textContent = '测试独立 API';
+            }
+          },
+        });
+
+        body.appendChild(el('div', { class: 'aur-comm-row-actions' }, [saveBtn, testBtn]));
+        drawer.appendChild(body);
+        return drawer;
+      }
+
+      return null;
+    }
+
+    function render() {
+      if (!rootEl || !screenEl) return;
+      const info = getContactsInfo();
+      const activeEntry = state.view === 'chat' && state.activeChar ? info.stat?.角色?.[state.activeChar] : null;
+      renderSysbar(info.stat, activeEntry);
+
+      screenEl.innerHTML = '';
+      const contentNodes = state.view === 'chat' ? renderChatView(info) : renderContactsView(info);
+      for (const n of contentNodes) {
+        if (n) screenEl.appendChild(n);
+      }
+
+      const drawerNode = renderDrawer(info);
+      if (drawerNode) screenEl.appendChild(drawerNode);
+    }
+
+    function open(targetChar) {
+      if (!rootEl) mount();
+      state.open = true;
+      if (targetChar) {
+        state.activeChar = String(targetChar);
+        state.view = 'chat';
+        state.drawer = '';
+      }
+      rootEl.dataset.open = 'true';
+      updateViewportMode();
+      render();
+      if (state.view === 'chat') scrollMessagesToBottom();
+    }
+
+    function close() {
+      if (!rootEl || isInline) return;
+      state.open = false;
+      state.drawer = '';
+      rootEl.dataset.open = 'false';
+    }
+
+    function toggle(targetChar) {
+      if (state.open && !targetChar) close();
+      else open(targetChar);
+    }
+
+    function getDiagnostics() {
+      const info = getContactsInfo();
+      return {
+        open: state.open,
+        view: state.view,
+        activeChar: state.activeChar,
+        unlockedCount: info.unlocked.length,
+        lockedCount: info.locked.length,
+        pendingHotChars: Object.keys(state.pendingHotByChar),
+        hotInjectText: dataApi.buildHotInjectText(state.pendingHotByChar, info.stat?.世界 || {}),
+      };
+    }
+
+    function destroy() {
+      for (const fn of state.cleanupFns) {
+        try { fn(); } catch (_e) {}
+      }
+      state.cleanupFns = [];
+      if (rootEl) rootEl.remove();
+      rootEl = null;
+    }
+
+    mount();
+
+    return {
+      open,
+      close,
+      toggle,
+      render,
+      flushHotInjectionAfterMainReply,
+      getDiagnostics,
+      getUnlockedCount: () => getContactsInfo().unlocked.length,
+      destroy,
+    };
+  }
+
+  const factoryApi = {
+    create: createCommunicatorController,
+    initSingleton(options = {}) {
+      const hw = getHostWindow() || window;
+      if (hw.__aurelianCommInstance && typeof hw.__aurelianCommInstance.destroy === 'function') {
+        if (options.recreate) {
+          hw.__aurelianCommInstance.destroy();
+        } else {
+          hw.__aurelianCommInstance.render();
+          return hw.__aurelianCommInstance;
+        }
+      }
+      const inst = createCommunicatorController(options);
+      hw.__aurelianCommInstance = inst;
+      hw.AurelianMagicCommunicator = inst;
+      window.AurelianMagicCommunicator = inst;
+      return inst;
+    },
+  };
+
+  if (typeof window !== 'undefined') {
+    window.AurelianMagicCommunicatorFactory = factoryApi;
+  }
+})();
+
 
 
 
@@ -5298,6 +8744,15 @@
     id: 'settings.open',
     label: '总设置',
     handler: () => openSettingsPanel(),
+  });
+  registerCommand({
+    id: 'phone.open',
+    label: '魔法通讯器',
+    handler: () => {
+      if (window.AurelianMagicCommunicator && typeof window.AurelianMagicCommunicator.toggle === 'function') {
+        window.AurelianMagicCommunicator.toggle();
+      }
+    },
   });
 
   /* =========================================================================
@@ -9651,6 +13106,9 @@
           if (typeof closeCodexModal === 'function' && codexState.open) closeCodexModal();
           if (typeof closeBgmModal === 'function' && bgmState.open) closeBgmModal();
           if (typeof closeSettingsModal === 'function' && settingsState.open) closeSettingsModal();
+          if (window.AurelianMagicCommunicator && typeof window.AurelianMagicCommunicator.close === 'function') {
+            window.AurelianMagicCommunicator.close();
+          }
           if (typeof setOpen === 'function') setOpen(false);
         } catch (_e) {}
         try {
@@ -9675,6 +13133,58 @@
       if (!force && sig === lastStatSig) return;
       lastStatSig = sig;
       applyMapStatData(stat);
+      try {
+        if (window.AurelianMagicCommunicator && typeof window.AurelianMagicCommunicator.render === 'function') {
+          window.AurelianMagicCommunicator.render();
+        }
+      } catch (_e) {}
+    }
+
+    // 挂载宿主级「魔法通讯器」单例（桥接脚本沙箱内的 Mvu / generateRaw / injectPrompts）
+    if (window.AurelianMagicCommunicatorFactory && typeof window.AurelianMagicCommunicatorFactory.initSingleton === 'function') {
+      const getScriptMvu = () => window.Mvu || globalThis.Mvu || null;
+      const getScriptHelper = () => window.TavernHelper || globalThis.TavernHelper || null;
+      const getScriptGenerateRaw = () => {
+        if (typeof globalThis.generateRaw === 'function') return globalThis.generateRaw;
+        if (typeof window.generateRaw === 'function') return window.generateRaw;
+        const th = getScriptHelper();
+        return th && typeof th.generateRaw === 'function' ? th.generateRaw.bind(th) : null;
+      };
+      window.AurelianMagicCommunicatorFactory.initSingleton({
+        recreate: true,
+        defaultMockFallback: false,
+        getStatData: () => readLiveMvuStatData() || lastValidStat || buildEmptyFallbackStat(),
+        mutateStatData: async (mutatorFn) => {
+          const mvu = getScriptMvu();
+          const aiMsgId = findLatestAssistantMessageId();
+          const targetId = aiMsgId !== null ? aiMsgId : 'latest';
+          if (mvu && typeof mvu.getMvuData === 'function' && typeof mvu.replaceMvuData === 'function') {
+            const oldMvu = mvu.getMvuData({ type: 'message', message_id: targetId }) || {};
+            const nextStat = JSON.parse(JSON.stringify(oldMvu.stat_data || readLiveMvuStatData() || lastValidStat || buildEmptyFallbackStat()));
+            mutatorFn(nextStat);
+            await mvu.replaceMvuData({ ...oldMvu, stat_data: nextStat }, { type: 'message', message_id: targetId });
+            lastValidStat = nextStat;
+            setTimeout(() => pullLiveStat(true), 80);
+            return { ok: true, persisted: 'mvu' };
+          }
+          return { ok: false, error: '未检测到 MVU 写回接口' };
+        },
+        generateRaw: (...args) => {
+          const fn = getScriptGenerateRaw();
+          if (!fn) throw new Error('未检测到酒馆主 API（generateRaw）');
+          return fn(...args);
+        },
+        injectPrompts: (prompts) => {
+          const th = getScriptHelper();
+          if (th && typeof th.injectPrompts === 'function') return th.injectPrompts(prompts);
+          if (typeof globalThis.injectPrompts === 'function') return globalThis.injectPrompts(prompts);
+        },
+        uninjectPrompts: (ids) => {
+          const th = getScriptHelper();
+          if (th && typeof th.uninjectPrompts === 'function') return th.uninjectPrompts(ids);
+          if (typeof globalThis.uninjectPrompts === 'function') return globalThis.uninjectPrompts(ids);
+        },
+      });
     }
 
     const pullTimer = setInterval(() => pullLiveStat(false), 1500);
@@ -9736,12 +13246,22 @@
           renderDrawer();
         }
         if (codexState.open) renderCodex();
+        try {
+          if (window.AurelianMagicCommunicator && typeof window.AurelianMagicCommunicator.render === 'function') {
+            window.AurelianMagicCommunicator.render();
+          }
+        } catch (_e) {}
       });
       disposers.push(unsubAv);
     }
 
     const cleanupSelf = () => {
       try { destroyBgmEngine(); } catch (_e) {}
+      try {
+        if (window.AurelianMagicCommunicator && typeof window.AurelianMagicCommunicator.destroy === 'function') {
+          window.AurelianMagicCommunicator.destroy();
+        }
+      } catch (_e) {}
       while (disposers.length) {
         try { disposers.pop()(); } catch (_e) {}
       }
