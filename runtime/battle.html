@@ -2352,6 +2352,101 @@
     '俺', 'おれ', 'オレ', '僕', 'ぼく', 'ボク', '私', 'わたし', 'ワタシ', 'あたし', 'アタシ', 'わたくし', '我', '俺様',
   ]);
 
+  // 常见日本新字体/繁体人名与头衔汉字 → 简体中文归一化（兜底纠偏如 豊川祥子→丰川祥子、黒→黑、桜→樱）
+  const JP_KANJI_TO_SC = {
+    豊: '丰', 豐: '丰', 黒: '黑', 桜: '樱', 櫻: '樱', 剣: '剑', 劍: '剑', 竜: '龙', 龍: '龙',
+    聖: '圣', 悪: '恶', 惡: '恶', 獣: '兽', 獸: '兽', 沢: '泽', 澤: '泽', 辺: '边', 邊: '边',
+    広: '广', 廣: '广', 斉: '齐', 齊: '齐', 斎: '斋', 齋: '斋', 実: '实', 實: '实', 絵: '绘',
+    繪: '绘', 綾: '绫', 総: '总', 總: '总', 続: '续', 續: '续', 楽: '乐', 樂: '乐', 鉄: '铁',
+    鐵: '铁', 銀: '银', 鋼: '钢', 銅: '铜', 嵐: '岚', 響: '响', 輝: '辉', 葉: '叶', 華: '华',
+    蒼: '苍', 紅: '红', 蓮: '莲', 麗: '丽', 暁: '晓', 曉: '晓', 陽: '阳', 陰: '阴', 霊: '灵',
+    靈: '灵', 衛: '卫', 戦: '战', 戰: '战', 騎: '骑', 導: '导', 険: '险', 險: '险', 錬: '炼',
+    鍛: '锻', 薬: '药', 藥: '药', 鳥: '鸟', 魚: '鱼', 馬: '马', 雲: '云', 霧: '雾', 風: '风',
+    電: '电', 槍: '枪', 鎧: '铠', 環: '环', 鏡: '镜', 鐘: '钟', 門: '门', 館: '馆', 島: '岛',
+    園: '园', 団: '团', 團: '团', 図: '图', 圖: '图', 書: '书', 學: '学', 変: '变', 變: '变',
+    戀: '恋', 愛: '爱', 夢: '梦', 涙: '泪', 淚: '泪', 聲: '声', 姫: '姬', 嬢: '娘', 孃: '娘',
+    様: '样', 樣: '样', 師: '师', 長: '长', 頭: '头', 顔: '颜', 髪: '发', 髮: '发', 満: '满',
+    滿: '满', 優: '优', 純: '纯', 靜: '静', 涼: '凉', 熱: '热', 時: '时', 歳: '岁', 歲: '岁',
+    萬: '万', 億: '亿', 円: '圆', 圓: '圆', 対: '对', 對: '对', 伝: '传', 傳: '传', 転: '转',
+    轉: '转', 軽: '轻', 輕: '轻', 輪: '轮', 撃: '击', 擊: '击', 壊: '坏', 壞: '坏', 滅: '灭',
+    絶: '绝', 絕: '绝', 継: '继', 繼: '继', 繋: '系', 縛: '缚', 織: '织', 縄: '绳', 線: '线',
+    維: '维', 縁: '缘', 緣: '缘', 統: '统', 編: '编', 紙: '纸', 緑: '绿', 綠: '绿', 紺: '绀',
+    藍: '蓝', 緋: '绯', 黃: '黄', 東: '东', 車: '车', 見: '见', 貝: '贝', 頁: '页', 飛: '飞',
+    麥: '麦', 歯: '齿', 齒: '齿', 亀: '龟', 龜: '龟', 亜: '亚', 亞: '亚', 児: '儿', 兒: '儿',
+    関: '关', 關: '关', 観: '观', 觀: '观', 権: '权', 權: '权', 歓: '欢', 歡: '欢', 勧: '劝',
+    勸: '劝', 専: '专', 專: '专', 恵: '惠', 賢: '贤', 謙: '谦', 譲: '让', 議: '议', 証: '证',
+    識: '识', 護: '护', 読: '读', 語: '语', 説: '说', 調: '调', 談: '谈', 論: '论', 詩: '诗',
+    誠: '诚', 課: '课', 誰: '谁', 請: '请', 諸: '诸', 謝: '谢', 謹: '谨', 貴: '贵', 賀: '贺',
+    資: '资', 賞: '赏', 質: '质', 頼: '赖', 瀬: '濑', 瀨: '濑', 浜: '滨', 濱: '滨', 淺: '浅',
+    浄: '净', 淨: '净', 済: '济', 濟: '济', 渓: '溪', 渋: '涩', 澁: '涩', 漁: '渔', 漢: '汉',
+    焼: '烧', 煙: '烟', 燈: '灯', 焔: '焰', 燐: '磷', 燦: '灿', 燿: '耀', 瑪: '玛', 瑤: '瑶',
+    現: '现', 蘭: '兰', 蛍: '萤', 螢: '萤', 蟬: '蝉', 蟲: '虫', 鈴: '铃', 鍵: '键', 鎮: '镇',
+    鎖: '锁', 錦: '锦', 閃: '闪', 開: '开', 間: '间', 閣: '阁', 闘: '斗', 陸: '陆', 隊: '队',
+    階: '阶', 際: '际', 隠: '隐', 隱: '隐', 隻: '只', 雙: '双', 雑: '杂', 雜: '杂', 離: '离',
+    難: '难', 頂: '顶', 順: '顺', 須: '须', 預: '预', 頑: '顽', 領: '领', 題: '题', 願: '愿',
+    類: '类', 顧: '顾', 顯: '显', 顕: '显', 颯: '飒', 飢: '饥', 飯: '饭', 飲: '饮', 飾: '饰',
+    馳: '驰', 駆: '驱', 駅: '站', 駐: '驻', 騒: '骚', 験: '验', 驚: '惊', 髏: '髅', 鯨: '鲸',
+    鳴: '鸣', 鳳: '凤', 鴎: '鸥', 鴨: '鸭', 鴻: '鸿', 鵠: '鹄', 鶴: '鹤', 鷲: '鹫', 鷹: '鹰',
+    點: '点', 國: '国',
+  };
+
+  function toSimplifiedKanji(str) {
+    const s = String(str || '');
+    let changed = false;
+    let out = '';
+    for (const ch of s) {
+      const mapped = JP_KANJI_TO_SC[ch];
+      if (mapped) {
+        out += mapped;
+        changed = true;
+      } else {
+        out += ch;
+      }
+    }
+    return changed ? out : s;
+  }
+
+  function collectLiveStatNames(statData) {
+    const names = [];
+    if (!isPlainObj(statData)) return names;
+    const playerName = String(statData?.玩家?.基础档案?.姓名 || '').trim();
+    if (playerName) names.push(playerName);
+    if (isPlainObj(statData.角色)) {
+      for (const k of Object.keys(statData.角色)) {
+        const cleanK = String(k || '').trim();
+        if (cleanK) names.push(cleanK);
+      }
+    }
+    const fusion = statData?.世界?.融合世界;
+    if (isPlainObj(fusion)) {
+      const bonds = fusion.初始羁绊 || fusion.初始角色 || fusion.羁绊角色;
+      if (Array.isArray(bonds)) {
+        for (const item of bonds) {
+          const n = typeof item === 'string'
+            ? item.trim()
+            : String(item?.姓名 || item?.角色名 || item?.名称 || item?.name || '').trim();
+          if (n) names.push(n);
+        }
+      }
+    }
+    return names;
+  }
+
+  function matchLiveOrKnownBySc(candidate, statData) {
+    if (!candidate) return '';
+    const sc = toSimplifiedKanji(candidate);
+    const liveNames = collectLiveStatNames(statData);
+    for (const n of liveNames) {
+      if (n === candidate) return n;
+    }
+    for (const n of liveNames) {
+      if (n === sc || toSimplifiedKanji(n) === sc) return n;
+    }
+    if (KNOWN_ROLE_HINTS[sc] || CHAR_PORTRAIT_URLS[sc]) return sc;
+    if (JP_SPEAKER_ALIAS_MAP[sc]) return JP_SPEAKER_ALIAS_MAP[sc];
+    return '';
+  }
+
   function normalizeSpeakerName(rawName, statData) {
     const clean = String(rawName || '').trim();
     if (!clean) return '';
@@ -2361,10 +2456,19 @@
     }
     if (JP_SPEAKER_ALIAS_MAP[clean]) return JP_SPEAKER_ALIAS_MAP[clean];
 
+    // 优先匹配当前存档/融合世界/原典中的既有姓名（若存档原名本身即精确匹配则原样保留）
+    const exactOrScLive = matchLiveOrKnownBySc(clean, statData);
+    if (exactOrScLive) return exactOrScLive;
+
     // 兼容日文中点 `・` 与中文间隔号 `·` 拼接称号（如 `銀盾の騎士・アデラ`）
     if (/[·・]/.test(clean)) {
       const parts = clean.split(/[·・]/).map((s) => s.trim()).filter(Boolean);
-      const mapped = parts.map((p) => JP_SPEAKER_ALIAS_MAP[p] || p);
+      const mapped = parts.map((p) => {
+        if (JP_SPEAKER_ALIAS_MAP[p]) return JP_SPEAKER_ALIAS_MAP[p];
+        const live = matchLiveOrKnownBySc(p, statData);
+        if (live) return live;
+        return toSimplifiedKanji(p);
+      });
       // 若尾段或首段命中已知人物且另一段含假名，直接返回纯中文名
       const tail = mapped[mapped.length - 1] || '';
       const head = mapped[0] || '';
@@ -2379,13 +2483,23 @@
       }
     }
 
-    // 去除常见日文敬称后缀后二次查表（如 `アデラさん` / `コロコちゃん`）
+    // 去除常见日文敬称后缀后二次查表与简繁归一（如 `アデラさん` / `豊川祥子さん`）
     if (hasKana(clean)) {
       const stripped = clean.replace(/(?:さん|ちゃん|くん|様|さま|殿|どの|先生|先輩)$/, '').trim();
-      if (stripped && JP_SPEAKER_ALIAS_MAP[stripped]) {
-        return JP_SPEAKER_ALIAS_MAP[stripped];
+      if (stripped) {
+        if (JP_SPEAKER_ALIAS_MAP[stripped]) return JP_SPEAKER_ALIAS_MAP[stripped];
+        const liveStripped = matchLiveOrKnownBySc(stripped, statData);
+        if (liveStripped) return liveStripped;
+        if (!hasKana(stripped)) {
+          const scStripped = toSimplifiedKanji(stripped);
+          if (scStripped !== stripped || stripped !== clean) return scStripped;
+        }
       }
     }
+
+    // 通用日本新字体/繁体汉字 → 简体中文兜底（如旧楼层尚未建档的 `豊川祥子` → `丰川祥子`）
+    const scClean = toSimplifiedKanji(clean);
+    if (scClean !== clean) return scClean;
     return clean;
   }
 
