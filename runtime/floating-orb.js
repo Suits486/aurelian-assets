@@ -3983,8 +3983,10 @@
 [data-aur-font="default"] .aur-bi-block,
 [data-aur-font="default"] .custom-aur-bi-block,
 [data-aur-font="default"] .aur-topbar,
-[data-aur-font="default"] .aur-tarot-modal {
-  font-family: ${defProf.stack};
+[data-aur-font="default"] .aur-tarot-modal,
+[data-aur-font="default"] #aurMagicCommunicatorRoot,
+[data-aur-font="default"] #aurMagicCommunicatorRoot * {
+  font-family: ${defProf.stack} !important;
 }
 `);
     } else {
@@ -4022,7 +4024,9 @@
 [data-aur-font="${activeFontKey}"] .aur-bi-block,
 [data-aur-font="${activeFontKey}"] .custom-aur-bi-block,
 [data-aur-font="${activeFontKey}"] .aur-topbar,
-[data-aur-font="${activeFontKey}"] .aur-tarot-modal {
+[data-aur-font="${activeFontKey}"] .aur-tarot-modal,
+[data-aur-font="${activeFontKey}"] #aurMagicCommunicatorRoot,
+[data-aur-font="${activeFontKey}"] #aurMagicCommunicatorRoot * {
   font-family: ${prof.stack} !important;
   font-smooth: never;
   -webkit-font-smoothing: none;
@@ -5701,6 +5705,10 @@
 
   const STYLE_ID = 'aurMagicCommunicatorStyle';
   const ROOT_ID = 'aurMagicCommunicatorRoot';
+  const DEFAULT_FONT_LINK_ID = 'aurDefaultFontLink';
+  const DEFAULT_FONT_CSS_URL = 'https://fontsapi.zeoseven.com/298/main/result.css';
+  const SETTINGS_STORAGE_KEY = 'aurelian_settings_v1';
+  const SETTINGS_SYNC_EVENT = 'aurelian:settings-updated';
   const CHATS_STORAGE_KEY = 'aurelian_communicator_chats_v1';
   const API_STORAGE_KEY = 'aurelian_communicator_api_v1';
   const BUDGET_STORAGE_KEY = 'aurelian_communicator_budget_v1';
@@ -5869,7 +5877,7 @@
 
     return `
 #${ROOT_ID} {
-  --aur-comm-font: var(--aur-font-ui, "荆南波波黑", "Noto Serif SC", "Microsoft YaHei UI", "PingFang SC", sans-serif);
+  --aur-comm-font: var(--aur-font, var(--aur-font-ui, "荆南波波黑", "Noto Serif SC", "Microsoft YaHei UI", "PingFang SC", sans-serif));
   --aur-comm-text: #eef4fc;
   --aur-comm-soft: #cde0f6;
   --aur-comm-muted: #93acc9;
@@ -5885,12 +5893,20 @@
   inset: 0;
   pointer-events: none;
   z-index: 99982;
-  font-family: var(--aur-comm-font);
+  font-family: var(--aur-comm-font) !important;
   color: var(--aur-comm-text);
   box-sizing: border-box;
 }
+#${ROOT_ID}[data-aur-font="fusion"],
+#${ROOT_ID}[data-aur-font="pixel"] {
+  --aur-comm-font: "AurelianFusionPixel", "Fusion Pixel 12px Proportional zh_hans", "Zpix", "Microsoft YaHei UI", sans-serif;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+  letter-spacing: 0.02em;
+}
 #${ROOT_ID} *, #${ROOT_ID} *::before, #${ROOT_ID} *::after {
   box-sizing: border-box;
+  font-family: var(--aur-comm-font) !important;
 }
 #${ROOT_ID}[data-inline="true"] {
   position: relative;
@@ -6914,6 +6930,7 @@
       sending: false,
       typingText: '',
       pendingHotByChar: {}, // { [charName]: [{ sender, text, ts }] }
+      clearSeqByChar: {},
       lastAffFlashChar: '',
       listenersBound: false,
       cleanupFns: [],
@@ -7092,12 +7109,23 @@
       return chatBucket[charName];
     }
 
-    function clearHistoryFor(charName) {
+    async function clearHistoryFor(charName, { clearMvuMemory = true } = {}) {
+      state.clearSeqByChar[charName] = (state.clearSeqByChar[charName] || 0) + 1;
       const { all, chatBucket } = loadAllChats();
       delete chatBucket[charName];
       saveJson(CHATS_STORAGE_KEY, all);
       delete state.pendingHotByChar[charName];
       syncHotPromptInjection();
+      let mvuCleared = false;
+      if (clearMvuMemory) {
+        const res = await mutateStatData((nextStat) => {
+          if (nextStat.角色 && nextStat.角色[charName]) {
+            nextStat.角色[charName].近期传讯记忆 = [];
+          }
+        });
+        mvuCleared = Boolean(res && res.ok);
+      }
+      return { ok: true, mvuCleared };
     }
 
     function loadManualUnlocks() {
@@ -7337,8 +7365,42 @@
     }
 
     // ===== DOM 骨架挂载（幂等单例）=====
+    function readActiveFontProfile() {
+      try {
+        const store = hostWin.AurelianSettingsStore || window.AurelianSettingsStore;
+        if (store && typeof store.loadSettings === 'function') {
+          const s = store.loadSettings();
+          if (s && (s.fontProfile === 'fusion' || s.fontProfile === 'pixel' || s.fontProfile === 'ark')) return 'fusion';
+          return 'default';
+        }
+      } catch (_e) {}
+      try {
+        const saved = loadJson(SETTINGS_STORAGE_KEY, null);
+        if (saved && (saved.fontProfile === 'fusion' || saved.fontProfile === 'pixel' || saved.fontProfile === 'ark')) {
+          return 'fusion';
+        }
+      } catch (_e) {}
+      try {
+        const attr = document.documentElement?.dataset?.aurFont;
+        if (attr === 'fusion' || attr === 'pixel' || attr === 'ark') return 'fusion';
+      } catch (_e) {}
+      return 'default';
+    }
+
+    function syncFontProfile() {
+      if (!rootEl) return;
+      rootEl.dataset.aurFont = readActiveFontProfile();
+    }
+
     function ensureStyles() {
       const doc = document;
+      if (!doc.getElementById(DEFAULT_FONT_LINK_ID)) {
+        const linkEl = doc.createElement('link');
+        linkEl.id = DEFAULT_FONT_LINK_ID;
+        linkEl.rel = 'stylesheet';
+        linkEl.href = DEFAULT_FONT_CSS_URL;
+        (doc.head || doc.documentElement).appendChild(linkEl);
+      }
       let tag = doc.getElementById(STYLE_ID);
       const css = buildStyles();
       if (!tag) {
@@ -7497,9 +7559,14 @@
       }
 
       updateViewportMode();
+      syncFontProfile();
       bindDrag(sysbarEl);
 
       const onResize = () => updateViewportMode();
+      const onSettingsSync = () => syncFontProfile();
+      const onStorageSync = (ev) => {
+        if (!ev || !ev.key || ev.key === SETTINGS_STORAGE_KEY) syncFontProfile();
+      };
       const onKeyDown = (ev) => {
         if (ev.key === 'Escape' && state.open && !isInline) {
           if (state.drawer) {
@@ -7512,10 +7579,22 @@
       };
       window.addEventListener('resize', onResize);
       window.addEventListener('keydown', onKeyDown);
+      window.addEventListener(SETTINGS_SYNC_EVENT, onSettingsSync);
+      window.addEventListener('storage', onStorageSync);
       state.cleanupFns.push(
         () => window.removeEventListener('resize', onResize),
-        () => window.removeEventListener('keydown', onKeyDown)
+        () => window.removeEventListener('keydown', onKeyDown),
+        () => window.removeEventListener(SETTINGS_SYNC_EVENT, onSettingsSync),
+        () => window.removeEventListener('storage', onStorageSync)
       );
+      if (hostWin && hostWin !== window && typeof hostWin.addEventListener === 'function') {
+        hostWin.addEventListener(SETTINGS_SYNC_EVENT, onSettingsSync);
+        hostWin.addEventListener('storage', onStorageSync);
+        state.cleanupFns.push(
+          () => hostWin.removeEventListener(SETTINGS_SYNC_EVENT, onSettingsSync),
+          () => hostWin.removeEventListener('storage', onStorageSync)
+        );
+      }
 
       bindHostEvents();
       render();
@@ -7556,6 +7635,7 @@
       if (!text || !state.activeChar || state.sending) return;
 
       const charName = state.activeChar;
+      const sendSeq = state.clearSeqByChar[charName] || 0;
       const statBefore = readStatData();
       const world = statBefore?.世界 || {};
       const player = statBefore?.玩家 || {};
@@ -7596,6 +7676,11 @@
           player,
           userText: text,
         });
+
+        // 若等待回复期间用户已点击「清空记录」，丢弃本次过期回复，防止回写旧记忆
+        if ((state.clearSeqByChar[charName] || 0) !== sendSeq) {
+          return;
+        }
 
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const replies = parsed.replies || [];
@@ -7939,12 +8024,16 @@
         el('button', {
           type: 'button',
           class: 'aur-comm-icon-btn',
-          title: '清空当前角色本地记录',
-          'aria-label': '清空记录',
+          title: '清空当前角色传讯记录与传讯记忆',
+          'aria-label': '清空记录与记忆',
           text: '清',
-          onClick: () => {
-            clearHistoryFor(charName);
-            showToast(`已清空与「${charName}」的本地传讯记录`);
+          disabled: state.sending,
+          onClick: async () => {
+            if (state.sending) return;
+            const res = await clearHistoryFor(charName);
+            showToast(res.mvuCleared
+              ? `已清空与「${charName}」的传讯记录与记忆`
+              : `已清空与「${charName}」的本地传讯记录`);
             render();
           },
         }),
@@ -8120,6 +8209,18 @@
           for (const note of mems) {
             body.appendChild(el('div', { class: 'aur-comm-mem-item', text: note }));
           }
+          body.appendChild(el('div', { class: 'aur-comm-row-actions' }, [
+            el('button', {
+              type: 'button',
+              class: 'aur-comm-pill-btn',
+              text: '清空记录与记忆',
+              onClick: async () => {
+                await clearHistoryFor(charName, { clearMvuMemory: true });
+                showToast(`已清空「${charName}」的传讯记录与记忆`);
+                render();
+              },
+            }),
+          ]));
         }
         drawer.appendChild(body);
         return drawer;
@@ -8410,6 +8511,7 @@
       }
       rootEl.dataset.open = 'true';
       updateViewportMode();
+      syncFontProfile();
       render();
       if (state.view === 'chat') scrollMessagesToBottom();
     }
@@ -8455,6 +8557,7 @@
       close,
       toggle,
       render,
+      clearHistoryFor,
       flushHotInjectionAfterMainReply,
       getDiagnostics,
       getUnlockedCount: () => getContactsInfo().unlocked.length,
