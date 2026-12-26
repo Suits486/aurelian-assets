@@ -949,16 +949,34 @@
     return /^(?:https?:\/\/|data:image\/|\.{0,2}\/)/i.test(s);
   }
 
+  function lookupCanonUrl(urlMap, clean, baseName) {
+    if (!isPlainObj(urlMap)) return '';
+    const direct = (isSafeImageUrl(urlMap[clean]) && urlMap[clean].trim())
+      || (isSafeImageUrl(urlMap[baseName]) && urlMap[baseName].trim())
+      || '';
+    if (direct) return direct;
+    for (const candidate of [clean, baseName]) {
+      if (!candidate || !/[·・]/.test(candidate)) continue;
+      const parts = candidate.split(/[·・]/).map((s) => s.trim()).filter(Boolean);
+      if (!parts.length) continue;
+      const tail = parts[parts.length - 1];
+      const head = parts[0];
+      if (tail && isSafeImageUrl(urlMap[tail])) return urlMap[tail].trim();
+      if (head && isSafeImageUrl(urlMap[head])) return urlMap[head].trim();
+    }
+    return '';
+  }
+
   function resolveAvatar(rawName, opts) {
     const o = isPlainObj(opts) ? opts : {};
-    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const statData = o.statData || o.state;
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, statData);
     const clean = String(rawName || '').trim();
     const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
 
     const presetUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
       || (isSafeImageUrl(stateUrl) && stateUrl)
-      || (isSafeImageUrl(CHAR_PORTRAIT_URLS[clean]) && CHAR_PORTRAIT_URLS[clean].trim())
-      || (isSafeImageUrl(CHAR_PORTRAIT_URLS[baseName]) && CHAR_PORTRAIT_URLS[baseName].trim())
+      || lookupCanonUrl(CHAR_PORTRAIT_URLS, clean, baseName)
       || '';
 
     if (presetUrl) {
@@ -978,14 +996,14 @@
 
   function resolvePortrait(rawName, opts) {
     const o = isPlainObj(opts) ? opts : {};
-    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, o.statData);
+    const statData = o.statData || o.state;
+    const { baseName, hintObj, stateUrl } = resolveHintAndStateUrl(rawName, o.hintObj, statData);
     const clean = String(rawName || '').trim();
     const explicitStateUrl = typeof o.stateUrl === 'string' ? o.stateUrl.trim() : '';
 
     const portraitUrl = (isSafeImageUrl(explicitStateUrl) && explicitStateUrl)
       || (isSafeImageUrl(stateUrl) && stateUrl)
-      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[clean]) && CHAR_ILLUSTRATION_URLS[clean].trim())
-      || (isSafeImageUrl(CHAR_ILLUSTRATION_URLS[baseName]) && CHAR_ILLUSTRATION_URLS[baseName].trim())
+      || lookupCanonUrl(CHAR_ILLUSTRATION_URLS, clean, baseName)
       || '';
 
     if (portraitUrl) {
@@ -998,10 +1016,7 @@
     const clean = String(rawName || '').trim();
     if (!clean) return '';
     const baseName = resolveBaseName(clean);
-    const url = (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[clean]) && CHAR_BACK_ILLUSTRATION_URLS[clean].trim())
-      || (isSafeImageUrl(CHAR_BACK_ILLUSTRATION_URLS[baseName]) && CHAR_BACK_ILLUSTRATION_URLS[baseName].trim())
-      || '';
-    return url;
+    return lookupCanonUrl(CHAR_BACK_ILLUSTRATION_URLS, clean, baseName);
   }
 
   function renderPortraitInto(container, rawName, opts) {
@@ -1101,6 +1116,9 @@
   };
 
   globalThis.AurelianAvatarEngine = engine;
+  if (typeof window !== 'undefined' && window) {
+    window.AurelianAvatarEngine = engine;
+  }
 })();
 
 
