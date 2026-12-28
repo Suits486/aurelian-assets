@@ -549,7 +549,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 14px;
+    gap: 6px 8px;
     padding: 4px 10px 4px 16px;
     background-color: #21120a;
     background-image:
@@ -570,8 +570,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 6px 14px;
+    justify-content: flex-start;
+    gap: 6px 10px;
     flex: 1 1 0;
     min-width: 0;
     max-width: 100%;
@@ -712,6 +712,7 @@
   }
 
   .aur-cs-bar-track {
+    display: block;
     width: 68px;
     height: 8px;
     background: #140b06;
@@ -720,6 +721,7 @@
   }
 
   .aur-cs-bar-fill {
+    display: block;
     height: 100%;
     transition: width 0.2s ease;
   }
@@ -5397,7 +5399,7 @@
     height: 34px;
     object-fit: contain;
     flex-shrink: 0;
-    margin: -3px 2px -3px 0;
+    margin: -3px 0 -3px 0;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
     image-rendering: auto;
   }
@@ -5552,6 +5554,7 @@
   }
 
   .aur-cs-bar-track {
+    display: block;
     width: 68px;
     height: 8px;
     background: #140b06;
@@ -5560,6 +5563,7 @@
   }
 
   .aur-cs-bar-fill {
+    display: block;
     height: 100%;
     transition: width 0.2s ease;
   }
@@ -6318,13 +6322,20 @@
   }
 
   /* 实绘锻铁金花分割条替换纯色横线 */
+  /* 极简半透明暖金分割横线 */
   .aur-section-divider {
-    height: 18px;
-    background: url('https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/tavern/divider-bar.webp') center / 100% 100% no-repeat;
+    height: 1px;
+    margin: 8px 0;
     border: none;
-    box-shadow: none;
-    margin: 0 -2px;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.68));
+    background: linear-gradient(
+      90deg,
+      rgba(226, 186, 118, 0.06) 0%,
+      rgba(226, 186, 118, 0.34) 18%,
+      rgba(226, 186, 118, 0.34) 82%,
+      rgba(226, 186, 118, 0.06) 100%
+    );
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.32);
+    filter: none;
   }
 
   /* 6. 魔导装备槽：实绘暗橡木铆钉天鹅绒凹槽格 */
@@ -13469,10 +13480,10 @@
     let baseUrl = alchCfg.baseUrl;
     let apiKey = alchCfg.apiKey;
     let model = alchCfg.model;
-    // 兼容旧版：若炼成专属未填且曾填过总设置 API，则自动兜底继承一次
+    // 炼成专属未填时，沿用总设置独立 API（需总开关开启且勾选「魔导炼成炉」）
     if (!baseUrl && !apiKey && !model) {
       const g = loadGlobalApiCfg();
-      if (g && g.baseUrl && g.model) {
+      if (g && g.enabled && (!g.scopes || g.scopes.crafting !== false) && g.baseUrl && g.model) {
         baseUrl = g.baseUrl;
         apiKey = g.apiKey || '';
         model = g.model;

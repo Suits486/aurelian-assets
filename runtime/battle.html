@@ -3618,7 +3618,7 @@
     return null;
   }
 
-  // 8 类通用像素敌方立绘路径表（将原图放入 assets/raw/enemy-xxx-raw.* 并运行 process-ui-assets.py 即自动生效）
+  // 14 类通用像素敌方立绘路径表（将原图放入 assets/raw/enemy-xxx-raw.* 或 enemy-ex-sheet-raw.png 并运行 process-ui-assets.py 即自动生效）
   const GENERIC_ENEMY_ARCHETYPE_URLS = {
     bandit: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-bandit.webp',
     knight: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-knight.webp',
@@ -3628,6 +3628,12 @@
     golem: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-golem.webp',
     demon: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-demon.webp',
     elemental: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-elemental.webp',
+    slime: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-slime.webp',
+    plant: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-plant.webp',
+    undead: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-undead.webp',
+    goblin: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-goblin.webp',
+    dragon: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-dragon.webp',
+    succubus: 'https://cdn.jsdelivr.net/gh/Suits486/aurelian-assets@main/assets/ui/enemy-succubus.webp',
   };
 
   // 同图异色轻量光晕滤镜（中性色通用像素立绘按属性自动泛出对应魔力光感）
@@ -3647,12 +3653,18 @@
     const nm = String(unit.name || '');
     const sp = String(unit.species || '');
     const rl = String(unit.role || '');
-    // 先匹配最具体的形体名词（构装 / 翼兽 / 元素灵），避免「深渊」「暗影」等修饰词误判到魔族
+    // 先匹配最具体的形体名词（构装 / 史莱姆 / 魔植 / 亡灵 / 诱欲魅魔 / 亚龙 / 翼兽 / 哥布林 / 元素灵）
     if (sp === '构装' || /构装|石像|傀儡|机兵|魔偶|巨人|机械/.test(nm)) return 'golem';
-    if (/飞龙|亚龙|巨龙|狮鹫|双翼|魔禽|翼兽|鹰|鸦|蝠|禽|鸟|蜂|蛾|飞/.test(nm)) return 'flyer';
-    if (/史莱姆|元素|灵体|幽魂|幽灵|魔晶|魔植|藤|花妖|软泥|异象/.test(nm)) return 'elemental';
-    if (sp === '魔兽' || /狼|熊|兽|狮|虎|豹|蛇|蛛|犬|猪|鹿|蝎/.test(nm)) return 'beast';
-    if (sp === '魔族' || /魔族|影魔|恶魔|魅魔|魔将|魔王|魔主|堕落|深渊/.test(nm)) return 'demon';
+    if (/史莱姆|软泥|蜜胶|黏液|凝胶/.test(nm)) return 'slime';
+    if (/魔植|藤|花妖|孢子|树精|食人花|蔓|荆棘|菌/.test(nm)) return 'plant';
+    if (sp === '亡灵' || /亡灵|骷髅|死灵|僵尸|幽魂|幽灵|怨灵|骸骨|巫妖|鬼魂/.test(nm)) return 'undead';
+    if (/魅魔|狐魅|梦魇|诱欲|淫魔|魅妖/.test(nm)) return 'succubus';
+    if (/飞龙|亚龙|巨龙|蜃龙|古龙|魔龙|火龙|冰龙|毒龙|双足飞龙|龙兽|龙族/.test(nm)) return 'dragon';
+    if (/狮鹫|双翼|魔禽|翼兽|鹰|鸦|蝠|禽|鸟|蜂|蛾|飞/.test(nm)) return 'flyer';
+    if (/哥布林|地精|狗头人|兽人|半兽人|豺狼人|绿皮|食人魔/.test(nm)) return 'goblin';
+    if (/元素|灵体|魔晶|异象/.test(nm)) return 'elemental';
+    if (sp === '魔兽' || /狼|熊|兽|狮|虎|豹|蛇|蛛|犬|猪|鹿|蝎|蟹|海怪|鱼人|水母/.test(nm)) return 'beast';
+    if (sp === '魔族' || /魔族|影魔|恶魔|魔将|魔王|魔主|堕落|深渊/.test(nm)) return 'demon';
     if (/盗贼|匪|强盗|刺客|杀手|游侠|雇佣兵|密探|斥候|海盗|混混/.test(nm)) return 'bandit';
     if (/骑士|卫兵|士兵|军官|武士|重甲|铁甲|守卫|战酋|圣殿|剑士/.test(nm)) return 'knight';
     if (/法师|魔导|术士|导师|学徒|祭司|修女|巫师|学者/.test(nm) || ['驭能系', '灵识系', '生机系', '炼构系'].includes(rl)) return 'mage';
@@ -4001,7 +4013,7 @@
     let type = '攻击', tier = level >= 45 ? '高' : '中', mpCost = 14 + tierScale * 4;
     if (/愈|治|回春|祈|生机/.test(s)) { type = '治疗'; mpCost = 16 + tierScale * 4; }
     else if (/盾|壁垒|护|障壁|庇护/.test(s)) { type = '防御'; mpCost = 14 + tierScale * 3; }
-    else if (/鼓舞|祝福|强化|战意/.test(s)) { type = '增益'; mpCost = 14 + tierScale * 3; }
+    else if (/鼓舞|祝福|强化|战意|增益|辅助|加速|迅捷|共鸣|振奋|坚韧|护体/.test(s)) { type = '增益'; mpCost = 14 + tierScale * 3; }
     else if (/禁锢|束缚|震慑|咆哮|冰封|咒/.test(s)) { type = '控制'; mpCost = 16 + tierScale * 3; }
     if (/必杀|终焉|裁决|魔潮/.test(s)) { tier = '高'; mpCost += 12; }
     const scope = isAoeSkill({ 名称: s }) ? '群体' : '单体';
@@ -4671,7 +4683,7 @@
   function getEffectiveSpeed(u) {
     if (!u) return 10;
     const chillMult = u.statuses?.冰缓 ? 0.72 : 1;
-    const hasteMult = u.statuses?.鼓舞 ? 1.12 : 1;
+    const hasteMult = (u.statuses?.鼓舞 ? 1.12 : 1) * (u.statuses?.迅捷 ? 1.25 : 1);
     return Math.max(4, Math.round((u.spd || 10) * chillMult * hasteMult));
   }
 
@@ -4934,7 +4946,7 @@
       if (!actor.alive) { finishCurrentTurn(); return; }
     }
 
-    for (const k of ['冰缓', '虚弱', '鼓舞']) {
+    for (const k of ['冰缓', '虚弱', '鼓舞', '迅捷', '坚韧']) {
       if (actor.statuses[k]) {
         actor.statuses[k] -= 1;
         if (actor.statuses[k] <= 0) delete actor.statuses[k];
@@ -4985,6 +4997,7 @@
     let amt = Math.max(1, Math.round(rawAmount));
     if (target.statuses.防御) amt = Math.max(1, Math.round(amt * 0.55));
     else if (target.statuses.闪避) amt = Math.max(1, Math.round(amt * 0.80));
+    if (target.statuses.坚韧) amt = Math.max(1, Math.round(amt * 0.80));
     let absorbed = 0;
     if (target.shield > 0) {
       absorbed = Math.min(target.shield, amt);
@@ -5040,9 +5053,34 @@
           popTxt = `护盾 +${shieldAmt}`; popCls = 'is-mp';
           effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 护盾 +${shieldAmt}` });
         } else {
-          tgt.statuses.鼓舞 = 2;
-          popTxt = '鼓舞!'; popCls = 'is-heal';
-          effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 攻势提振` });
+          const buffText = `${skill.名称 || ''} ${skill.效果简述 || ''}`;
+          const baseDur = skill.威力档 === '高' ? 4 : (skill.威力档 === '中' ? 3 : 2);
+          const dur = Math.min(5, baseDur + (toInt(skill.等级, 1) >= 6 ? 1 : 0));
+          if (/速|迅捷|疾|加速|风行|折跃|灵动|先手|敏捷/.test(buffText)) {
+            tgt.statuses.迅捷 = Math.max(tgt.statuses.迅捷 || 0, dur);
+            if (tgt.statuses.冰缓) delete tgt.statuses.冰缓;
+            popTxt = `迅捷 ${dur}T`; popCls = 'is-heal';
+            effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 行动提速(${dur}回合)` });
+          } else if (/坚韧|护体|铁壁|减伤|抗性|钢|稳固|庇佑|防/.test(buffText)) {
+            tgt.statuses.坚韧 = Math.max(tgt.statuses.坚韧 || 0, dur);
+            const bonusShield = Math.round((actor.def * 0.55 + actor.mag * 0.35) * mult * lvScale * 0.55);
+            if (bonusShield > 0) tgt.shield = Math.min(Math.round(tgt.maxHp * 0.55), tgt.shield + bonusShield);
+            popTxt = `坚韧 ${dur}T`; popCls = 'is-mp';
+            effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 减伤护体(${dur}回合)` });
+          } else if (/回蓝|魔力|冥想|涌流|聚魔|充能|灵泉/.test(buffText)) {
+            const mpGain = Math.round((14 + actor.spirit * 0.65) * mult * lvScale);
+            const prevMp = tgt.mp;
+            tgt.mp = Math.min(tgt.maxMp, tgt.mp + mpGain);
+            const realMp = tgt.mp - prevMp;
+            tgt.statuses.鼓舞 = Math.max(tgt.statuses.鼓舞 || 0, Math.max(2, dur - 1));
+            popTxt = `MP +${realMp}`; popCls = 'is-mp';
+            effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 魔力 +${realMp} 并提振攻势` });
+          } else {
+            tgt.statuses.鼓舞 = Math.max(tgt.statuses.鼓舞 || 0, dur);
+            if (tgt.statuses.虚弱) delete tgt.statuses.虚弱;
+            popTxt = `鼓舞 ${dur}T`; popCls = 'is-heal';
+            effects.push({ tgt, popTxt, popCls, detail: `${tgt.name} 攻势提振(${dur}回合)` });
+          }
         }
       }
       if (isAoe) {
@@ -5051,7 +5089,7 @@
         const one = effects[0];
         if (skill.类型 === '治疗') pushLog(`${actor.name} 咏唱了『${skill.名称}』，${one.tgt.name} 回复 ${one.popTxt.slice(1)} 点生命！`);
         else if (skill.类型 === '防御') pushLog(`${actor.name} 展开『${skill.名称}』，${one.tgt.name} 获得 ${one.popTxt.replace('护盾 +', '')} 点魔力护盾！`);
-        else pushLog(`${actor.name} 咏唱了『${skill.名称}』，${one.tgt.name} 攻势提振！`);
+        else pushLog(`${actor.name} 咏唱增益技『${skill.名称}』，${one.detail}！`);
       }
       renderAll();
       effects.forEach((ef, idx) => {
@@ -5877,6 +5915,8 @@
     if (unit.statuses.防御) container.appendChild(makeStatusIcon('防', 'is-buff', ''));
     if (unit.statuses.闪避) container.appendChild(makeStatusIcon('闪', 'is-shield', ''));
     if (unit.statuses.鼓舞) container.appendChild(makeStatusIcon('攻', 'is-buff', unit.statuses.鼓舞));
+    if (unit.statuses.迅捷) container.appendChild(makeStatusIcon('速', 'is-buff', unit.statuses.迅捷));
+    if (unit.statuses.坚韧) container.appendChild(makeStatusIcon('韧', 'is-buff', unit.statuses.坚韧));
     if (unit.statuses.灼烧) container.appendChild(makeStatusIcon('燃', 'is-debuff', unit.statuses.灼烧));
     if (unit.statuses.冰缓) container.appendChild(makeStatusIcon('缓', 'is-warn', unit.statuses.冰缓));
     if (unit.statuses.眩晕) container.appendChild(makeStatusIcon('晕', 'is-debuff', unit.statuses.眩晕));
@@ -6092,12 +6132,13 @@
         btn.type = 'button'; btn.className = 'rm-sub-item'; btn.disabled = !ok;
         const top = document.createElement('div'); top.className = 'rm-sub-item-top';
         const isAoe = isAoeSkill(sk);
+        const isSupTag = ['治疗', '防御', '增益'].includes(sk.类型);
         const nm = document.createElement('span'); nm.textContent = `${sk.名称} · Lv.${sk.等级}${isAoe ? ' [群体]' : ''}`;
         const cost = document.createElement('span'); cost.className = 'rm-sub-cost' + (ok ? '' : ' is-short');
         cost.textContent = ok ? `${sk.消耗魔力} MP` : `缺蓝 (${sk.消耗魔力})`;
         top.append(nm, cost);
         const desc = document.createElement('div'); desc.className = 'rm-sub-desc';
-        desc.textContent = `${isAoe ? '群体' : '单体'}·${sk.类型}·${sk.属性}·${sk.威力档}档 ｜ ${sk.效果简述 || '魔导招式'}`;
+        desc.textContent = `${isSupTag ? '己方' : '敌方'}·${isAoe ? '群体' : '单体'}·${sk.类型}·${sk.属性}·${sk.威力档}档 ｜ ${sk.效果简述 || '魔导招式'}`;
         btn.append(top, desc);
         btn.addEventListener('click', () => {
           battle.selectedSkillIdx = idx;
