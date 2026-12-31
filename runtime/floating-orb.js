@@ -5897,10 +5897,12 @@
   --aur-comm-rose: #e6acc2;
   --aur-comm-danger: #f29a9a;
   --aur-comm-star-tile: ${starTile};
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99982;
+  position: fixed !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+  z-index: 99982 !important;
   font-family: var(--aur-comm-font) !important;
   color: var(--aur-comm-text);
   box-sizing: border-box;
@@ -5917,46 +5919,66 @@
   font-family: var(--aur-comm-font) !important;
 }
 #${ROOT_ID}[data-inline="true"] {
-  position: relative;
-  inset: auto;
-  pointer-events: auto;
-  z-index: 2;
-  display: flex;
+  position: relative !important;
+  inset: auto !important;
+  pointer-events: auto !important;
+  z-index: 2 !important;
+  display: flex !important;
   justify-content: center;
-  padding-top: 26px;
+  padding-top: 26px !important;
 }
-.aur-comm-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 9, 18, 0.5);
+#${ROOT_ID}[data-mobile="true"] {
+  position: fixed !important;
+  top: var(--aur-comm-vv-top, 0px) !important;
+  left: var(--aur-comm-vv-left, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--aur-comm-vv-w, 100vw) !important;
+  height: var(--aur-comm-vv-h, 100dvh) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: max(26px, calc(env(safe-area-inset-top, 0px) + 20px)) 10px max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px)) !important;
+  overflow: hidden !important;
+}
+#${ROOT_ID} .aur-comm-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background: rgba(5, 9, 18, 0.56);
   opacity: 0;
-  pointer-events: none;
+  pointer-events: none !important;
   transition: opacity 0.2s ease;
 }
 #${ROOT_ID}[data-mobile="true"][data-open="true"] .aur-comm-backdrop {
-  opacity: 1;
-  pointer-events: auto;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 #${ROOT_ID}[data-inline="true"] .aur-comm-backdrop {
-  display: none;
+  display: none !important;
 }
 
 /* 魔法通讯器：圆润浅蓝色半透明水晶外壳 + 星翼顶饰 + 底角冰晶簇（零泛光） */
-.aur-comm-device {
+#${ROOT_ID} .aur-comm-device {
   position: fixed;
   width: 392px;
+  max-width: calc(100vw - 16px);
   height: min(676px, calc(100dvh - 54px));
+  max-height: calc(100dvh - 36px);
   right: 26px;
   bottom: 24px;
+  margin: 0 !important;
   padding: 16px 15px 16px;
-  display: flex;
-  flex-direction: column;
+  display: flex !important;
+  flex-direction: column !important;
   border-radius: 34px;
   overflow: visible;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
+  z-index: 2;
   transform: translateY(14px) scale(0.97);
-  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.2s;
   background:
     linear-gradient(148deg,
       rgba(190, 232, 255, 0.32) 0%,
@@ -5973,34 +5995,80 @@
 }
 #${ROOT_ID}[data-open="true"] .aur-comm-device {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 #${ROOT_ID}[data-inline="true"] .aur-comm-device {
-  position: relative;
-  right: auto;
-  bottom: auto;
+  position: relative !important;
+  right: auto !important;
+  bottom: auto !important;
   left: auto !important;
   top: auto !important;
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
-  transform: none;
+  transform: none !important;
   width: min(392px, calc(100% - 18px));
   height: 668px;
+  max-height: none;
 }
 #${ROOT_ID}[data-mobile="true"] .aur-comm-device {
-  left: 50% !important;
-  top: 52% !important;
-  right: auto;
-  bottom: auto;
-  width: min(374px, calc(100vw - 22px));
-  height: min(676px, calc(100dvh - 44px));
-  padding: 14px 13px 14px;
-  border-radius: 30px;
-  transform: translate(-50%, -46%) scale(0.97);
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: min(392px, 100%) !important;
+  max-width: 100% !important;
+  height: min(676px, 100%) !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  padding: 12px 11px 12px !important;
+  border-radius: 26px !important;
+  transform: translateY(10px) scale(0.98) !important;
 }
 #${ROOT_ID}[data-mobile="true"][data-open="true"] .aur-comm-device {
-  transform: translate(-50%, -50%) scale(1);
+  transform: none !important;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-crystal-frame {
+  border-width: 30px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-crest-top {
+  top: -22px;
+  width: 144px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-corner-bl,
+#${ROOT_ID}[data-mobile="true"] .aur-comm-corner-br {
+  width: 52px;
+  height: 52px;
+  bottom: -4px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-corner-bl { left: -4px; }
+#${ROOT_ID}[data-mobile="true"] .aur-comm-corner-br { right: -4px; }
+#${ROOT_ID}[data-mobile="true"] .aur-comm-inner {
+  border-radius: 18px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-sysbar {
+  padding: 12px 10px 6px;
+  gap: 6px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-loc-mini {
+  max-width: 86px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-head {
+  padding: 7px 10px 6px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-chat-head {
+  padding: 6px 8px;
+  gap: 5px;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-bubble {
+  max-width: 84%;
+}
+#${ROOT_ID}[data-mobile="true"] .aur-comm-composer {
+  padding: 6px 8px 8px;
 }
 
 /* 圆角裁切容器：让九宫格浅蓝水晶边框呈圆润手机边角，完全无泛光 */
@@ -6132,6 +6200,7 @@
 .aur-comm-sysbar {
   position: relative;
   z-index: 5;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7607,17 +7676,57 @@
         rootEl.dataset.mobile = 'false';
         return;
       }
-      const isMob = window.innerWidth <= 540;
+      const vv = window.visualViewport || null;
+      const vw = Math.round(
+        (vv && Number.isFinite(vv.width) && vv.width > 0 ? vv.width : 0)
+        || window.innerWidth
+        || document.documentElement?.clientWidth
+        || 1280
+      );
+      const vh = Math.round(
+        (vv && Number.isFinite(vv.height) && vv.height > 0 ? vv.height : 0)
+        || window.innerHeight
+        || document.documentElement?.clientHeight
+        || 800
+      );
+      const vvTop = vv && Number.isFinite(vv.offsetTop) ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+      const vvLeft = vv && Number.isFinite(vv.offsetLeft) ? Math.max(0, Math.round(vv.offsetLeft)) : 0;
+      let isTouch = false;
+      try {
+        isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      } catch (_e) {}
+      const isMob = vw <= 768 || (isTouch && vw <= 900) || vh <= 560;
       rootEl.dataset.mobile = String(isMob);
-      if (!isMob && deviceEl) {
-        const savedPos = loadJson(POS_STORAGE_KEY, null);
-        if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
-          const maxL = Math.max(8, window.innerWidth - 380);
-          const maxT = Math.max(8, window.innerHeight - 120);
-          deviceEl.style.left = `${Math.min(maxL, Math.max(8, savedPos.left))}px`;
-          deviceEl.style.top = `${Math.min(maxT, Math.max(8, savedPos.top))}px`;
-          deviceEl.style.right = 'auto';
-          deviceEl.style.bottom = 'auto';
+      if (isMob) {
+        if (rootEl.style && typeof rootEl.style.setProperty === 'function') {
+          rootEl.style.setProperty('--aur-comm-vv-w', `${vw}px`);
+          rootEl.style.setProperty('--aur-comm-vv-h', `${vh}px`);
+          rootEl.style.setProperty('--aur-comm-vv-top', `${vvTop}px`);
+          rootEl.style.setProperty('--aur-comm-vv-left', `${vvLeft}px`);
+        }
+        if (deviceEl) {
+          deviceEl.style.left = '';
+          deviceEl.style.top = '';
+          deviceEl.style.right = '';
+          deviceEl.style.bottom = '';
+        }
+      } else {
+        if (rootEl.style && typeof rootEl.style.removeProperty === 'function') {
+          rootEl.style.removeProperty('--aur-comm-vv-w');
+          rootEl.style.removeProperty('--aur-comm-vv-h');
+          rootEl.style.removeProperty('--aur-comm-vv-top');
+          rootEl.style.removeProperty('--aur-comm-vv-left');
+        }
+        if (deviceEl) {
+          const savedPos = loadJson(POS_STORAGE_KEY, null);
+          if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
+            const maxL = Math.max(8, vw - 392 - 8);
+            const maxT = Math.max(36, vh - 120);
+            deviceEl.style.left = `${Math.min(maxL, Math.max(8, savedPos.left))}px`;
+            deviceEl.style.top = `${Math.min(maxT, Math.max(36, savedPos.top))}px`;
+            deviceEl.style.right = 'auto';
+            deviceEl.style.bottom = 'auto';
+          }
         }
       }
     }
@@ -7730,15 +7839,26 @@
         }
       };
       window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', onResize);
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener(SETTINGS_SYNC_EVENT, onSettingsSync);
       window.addEventListener('storage', onStorageSync);
       state.cleanupFns.push(
         () => window.removeEventListener('resize', onResize),
+        () => window.removeEventListener('orientationchange', onResize),
         () => window.removeEventListener('keydown', onKeyDown),
         () => window.removeEventListener(SETTINGS_SYNC_EVENT, onSettingsSync),
         () => window.removeEventListener('storage', onStorageSync)
       );
+      if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+        const vv = window.visualViewport;
+        vv.addEventListener('resize', onResize);
+        vv.addEventListener('scroll', onResize);
+        state.cleanupFns.push(
+          () => vv.removeEventListener('resize', onResize),
+          () => vv.removeEventListener('scroll', onResize)
+        );
+      }
       if (hostWin && hostWin !== window && typeof hostWin.addEventListener === 'function') {
         hostWin.addEventListener(SETTINGS_SYNC_EVENT, onSettingsSync);
         hostWin.addEventListener('storage', onStorageSync);
@@ -8968,17 +9088,32 @@
   const MAX_HISTORY = 30;
 
   function resolveHostWindow() {
+    let cur = typeof window !== 'undefined' ? window : null;
+    if (!cur) return window;
     try {
-      if (window.parent && window.parent !== window && window.parent.document) {
-        return window.parent;
+      while (cur.parent && cur.parent !== cur) {
+        void cur.parent.document;
+        cur = cur.parent;
       }
     } catch (_e) {}
-    return window;
+    return cur;
   }
 
   function resolveAssetUrl(relPath) {
-    const clean = String(relPath || '').replace(/^\.\.\/\.\.\/assets\/ui\//, '');
+    const raw = String(relPath || '').trim();
+    if (!raw) return '';
+    if (/^(?:https?:|data:|blob:)/i.test(raw)) return raw;
+    const clean = raw.replace(/^\.\.\/\.\.\/assets\/ui\//, '').replace(/^\/+/, '');
+    const fullRel = `../../assets/ui/${clean}`;
     const hostWin = resolveHostWindow();
+    try {
+      const resolver = (hostWin && typeof hostWin.__aurelianResolveOrbAsset === 'function' && hostWin.__aurelianResolveOrbAsset)
+        || (typeof window !== 'undefined' && typeof window.__aurelianResolveOrbAsset === 'function' && window.__aurelianResolveOrbAsset);
+      if (resolver) {
+        const resolved = resolver(fullRel);
+        if (resolved) return resolved;
+      }
+    } catch (_e) {}
     const bases = [
       window.AURELIAN_ASSET_BASE,
       hostWin && hostWin.AURELIAN_ASSET_BASE,
@@ -8987,7 +9122,7 @@
       const b = String(bases[0]).replace(/\/+$/, '');
       return `${b}/${clean}`;
     }
-    return `../../assets/ui/${clean}`;
+    return fullRel;
   }
 
   function loadPersistedState() {
