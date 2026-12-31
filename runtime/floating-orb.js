@@ -3963,7 +3963,7 @@
       }
     }
 
-    // 2. 全局字体（默认荆南波波黑 / 缝合像素切换）
+    // 2. 前端界面字体（默认荆南波波黑 / 缝合像素切换；严格限定于本卡前端容器，绝不污染酒馆聊天正文 .mes_text 与宿主 UI）
     const activeFontKey = normalizeFontProfile(settings.fontProfile);
     if (activeFontKey === 'default') {
       const defProf = FONT_PROFILES.default;
@@ -3974,19 +3974,17 @@
   --aur-font-num: ${defProf.stack};
   --aur-font-body: ${defProf.stack};
   --aur-font-heading: ${defProf.stack};
-  --aur-dlg-font: ${defProf.stack};
-  --aur-dlg-ui-font: ${defProf.stack};
   --aur-tb-font: ${defProf.stack};
   --aur-tb-ui-font: ${defProf.stack};
 }
-[data-aur-font="default"] .sim-msg,
-[data-aur-font="default"] .mes_text,
-[data-aur-font="default"] .aur-dlg-row,
-[data-aur-font="default"] .custom-aur-dlg-row,
-[data-aur-font="default"] .aur-bi-block,
-[data-aur-font="default"] .custom-aur-bi-block,
+[data-aur-font="default"] #aurFloatingOrbRoot,
+[data-aur-font="default"] #aurFloatingOrbRoot *,
 [data-aur-font="default"] .aur-topbar,
+[data-aur-font="default"] .aur-topbar *,
+[data-aur-font="default"] #aurTarotOverlay,
+[data-aur-font="default"] #aurTarotOverlay *,
 [data-aur-font="default"] .aur-tarot-modal,
+[data-aur-font="default"] .aur-tarot-modal *,
 [data-aur-font="default"] #aurMagicCommunicatorRoot,
 [data-aur-font="default"] #aurMagicCommunicatorRoot *,
 [data-aur-font="default"] #aurGuideAssistantRoot,
@@ -4013,23 +4011,17 @@
   --aur-font-num: ${prof.stack};
   --aur-font-body: ${prof.stack};
   --aur-font-heading: ${prof.stack};
-  --aur-dlg-font: ${prof.stack};
-  --aur-dlg-ui-font: ${prof.stack};
   --aur-tb-font: ${prof.stack};
   --aur-tb-ui-font: ${prof.stack};
 }
-[data-aur-font="${activeFontKey}"],
-[data-aur-font="${activeFontKey}"] button,
-[data-aur-font="${activeFontKey}"] input,
-[data-aur-font="${activeFontKey}"] select,
-[data-aur-font="${activeFontKey}"] textarea,
-[data-aur-font="${activeFontKey}"] .sim-msg,
-[data-aur-font="${activeFontKey}"] .aur-dlg-row,
-[data-aur-font="${activeFontKey}"] .custom-aur-dlg-row,
-[data-aur-font="${activeFontKey}"] .aur-bi-block,
-[data-aur-font="${activeFontKey}"] .custom-aur-bi-block,
+[data-aur-font="${activeFontKey}"] #aurFloatingOrbRoot,
+[data-aur-font="${activeFontKey}"] #aurFloatingOrbRoot *,
 [data-aur-font="${activeFontKey}"] .aur-topbar,
+[data-aur-font="${activeFontKey}"] .aur-topbar *,
+[data-aur-font="${activeFontKey}"] #aurTarotOverlay,
+[data-aur-font="${activeFontKey}"] #aurTarotOverlay *,
 [data-aur-font="${activeFontKey}"] .aur-tarot-modal,
+[data-aur-font="${activeFontKey}"] .aur-tarot-modal *,
 [data-aur-font="${activeFontKey}"] #aurMagicCommunicatorRoot,
 [data-aur-font="${activeFontKey}"] #aurMagicCommunicatorRoot *,
 [data-aur-font="${activeFontKey}"] #aurGuideAssistantRoot,
